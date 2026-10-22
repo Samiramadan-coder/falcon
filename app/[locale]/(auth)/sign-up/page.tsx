@@ -1,4 +1,6 @@
 import AuthCard from "@/components/auth/auth-card";
+import SignInSignUpSwitcher from "@/components/auth/sign-in-sign-up-switcher";
+import { Link } from "@/i18n/navigation";
 
 export async function generateMetadata() {
   return {
@@ -14,7 +16,16 @@ export default function SignUpPage() {
       subtitle="Join the Club"
       description="Sign up to book flights, track training, and manage your membership"
     >
-      Sign In Page
+      <div>
+        <SignInSignUpSwitcher />
+
+        <p className="text-center text-[15px] mt-4.5">
+          Already have an account?{" "}
+          <Link href="/sign-in" className="text-primary">
+            Sign In
+          </Link>
+        </p>
+      </div>
     </AuthCard>
   );
 }

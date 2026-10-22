@@ -1,4 +1,6 @@
 import AuthCard from "@/components/auth/auth-card";
+import SignInSignUpSwitcher from "@/components/auth/sign-in-sign-up-switcher";
+import { Link } from "@/i18n/navigation";
 
 export async function generateMetadata() {
   return {
@@ -14,7 +16,23 @@ export default function SignInPage() {
       subtitle="Welcome Back"
       description="Enter your details to continue to your Falcon dashboard."
     >
-      Sign In Page
+      <div>
+        <SignInSignUpSwitcher />
+
+        <p className="text-center text-[15px] mt-4.5">
+          Don&apos;t have an account?{" "}
+          <Link href="/sign-up" className="text-primary">
+            Register
+          </Link>
+        </p>
+
+        <p className="text-center text-[15px] mt-4.5">
+          Received a gift?{" "}
+          <Link href="/sign-up" className="text-primary">
+            Redeem a gift
+          </Link>
+        </p>
+      </div>
     </AuthCard>
   );
 }
