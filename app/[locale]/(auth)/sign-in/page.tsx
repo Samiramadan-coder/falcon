@@ -1,4 +1,5 @@
 import AuthCard from "@/components/auth/auth-card";
+import SignInForm from "@/components/auth/sign-in-form";
 import SignInSignUpSwitcher from "@/components/auth/sign-in-sign-up-switcher";
 import { Link } from "@/i18n/navigation";
 
@@ -18,6 +19,8 @@ export default function SignInPage() {
     >
       <div>
         <SignInSignUpSwitcher />
+
+        <SignInForm />
 
         <p className="text-center text-[15px] mt-4.5">
           Don&apos;t have an account?{" "}

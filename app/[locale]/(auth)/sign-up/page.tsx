@@ -1,5 +1,6 @@
 import AuthCard from "@/components/auth/auth-card";
 import SignInSignUpSwitcher from "@/components/auth/sign-in-sign-up-switcher";
+import SignUpForm from "@/components/auth/sign-up-form";
 import { Link } from "@/i18n/navigation";
 
 export async function generateMetadata() {
@@ -18,6 +19,8 @@ export default function SignUpPage() {
     >
       <div>
         <SignInSignUpSwitcher />
+
+        <SignUpForm />
 
         <p className="text-center text-[15px] mt-4.5">
           Already have an account?{" "}
