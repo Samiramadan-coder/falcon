@@ -13,7 +13,7 @@ export default function AuthCard({
   description: string;
 }) {
   return (
-    <Card className="p-6 sm:p-10 rounded-[28px] gap-0">
+    <Card className="p-6 sm:p-10 rounded-[28px] gap-0 shrink-0">
       <BackBtn />
 
       <div className="mb-8">

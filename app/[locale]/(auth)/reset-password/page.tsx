@@ -1,4 +1,5 @@
 import AuthCard from "@/components/auth/auth-card";
+import ResetPasswordForm from "@/components/auth/reset-password-form";
 
 export async function generateMetadata() {
   return {
@@ -14,7 +15,9 @@ export default function ResetPasswordPage() {
       subtitle="Account Recovery"
       description="Choose a new password for your Falcon account."
     >
-      Sign In Page
+      <div>
+        <ResetPasswordForm />
+      </div>
     </AuthCard>
   );
 }

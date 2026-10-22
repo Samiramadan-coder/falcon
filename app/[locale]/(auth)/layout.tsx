@@ -13,7 +13,7 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <main className="min-h-screen flex relative text-[#f3efe4]">
+    <main className="h-dvh overflow-hidden flex relative text-[#f3efe4]">
       <div className="hidden lg:block flex-1 border-e border-border relative">
         <Image
           src="/auth-bg.webp"
@@ -52,7 +52,7 @@ export default function AuthLayout({
       </div>
 
       {/* Page Content */}
-      <div className="flex w-full flex-col items-center justify-center px-5 py-10 min-[1024px]:w-[min(48%,640px)] min-[1024px]:shrink-0 min-[1024px]:px-14">
+      <div className="flex w-full flex-col items-center justify-center-safe overflow-y-auto px-5 py-10 min-[1024px]:w-[min(48%,640px)] min-[1024px]:shrink-0 min-[1024px]:px-14">
         {children}
       </div>
     </main>

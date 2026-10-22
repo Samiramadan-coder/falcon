@@ -94,7 +94,7 @@ export default function SignUpForm() {
         required
       />
 
-      <SubmitBtn label="Sign In" loading={isSubmitting} />
+      <SubmitBtn label="Register" loading={isSubmitting} />
     </form>
   );
 }
