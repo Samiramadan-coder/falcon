@@ -9,7 +9,7 @@ export default function Logo({ size = 100 }: { size?: number }) {
         alt="Falcon"
         width={size}
         height={size}
-        priority
+        preload
         className="h-auto w-auto"
       />
     </Link>

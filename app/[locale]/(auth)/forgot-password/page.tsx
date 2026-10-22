@@ -1,23 +1,24 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import AuthCard from "@/components/auth/auth-card";
 import ForgotPasswordForm from "@/components/auth/forgot-password-form";
 
-export async function generateMetadata() {
-  return {
-    title: "Forgot Password",
-    description: "Recover your account password",
-  };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Auth.ForgotPassword");
+
+  return { title: t("metaTitle"), description: t("metaDescription") };
 }
 
-export default function ForgotPasswordPage() {
+export default async function ForgotPasswordPage() {
+  const t = await getTranslations("Auth.ForgotPassword");
+
   return (
     <AuthCard
-      title="Reset your password"
-      subtitle="Account Recovery"
-      description="Enter your email and we'll send you a demo reset link."
+      eyebrow={t("eyebrow")}
+      title={t("title")}
+      description={t("description")}
     >
-      <div>
-        <ForgotPasswordForm />
-      </div>
+      <ForgotPasswordForm />
     </AuthCard>
   );
 }

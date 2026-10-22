@@ -1,71 +1,81 @@
 "use client";
 
-import z from "zod";
-import { T } from "@/types/common";
-import { Link } from "@/i18n/navigation";
+import { useMemo } from "react";
+import { useForm } from "react-hook-form";
 import { useTranslations } from "next-intl";
-import FormInput from "../reusable/form-input";
-import SubmitBtn from "../reusable/submit-btn";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, SubmitHandler } from "react-hook-form";
-
-const signInSchema = (t: T) =>
-  z.object({
-    email: z.email("Invalid Email"),
-    password: z.string().min(8, "Password must be at least 8 characters"),
-  });
-
-export type SignInFormValues = z.infer<ReturnType<typeof signInSchema>>;
+import { signIn } from "@/lib/api/auth";
+import { getErrorMessage } from "@/lib/utils";
+import { Link, useRouter } from "@/i18n/navigation";
+import { FieldError } from "@/components/ui/field";
+import FormInput from "@/components/reusable/form-input";
+import SubmitBtn from "@/components/reusable/submit-btn";
+import { signInSchema, type SignInValues } from "@/lib/validations/auth";
 
 export default function SignInForm() {
   const t = useTranslations();
+  const router = useRouter();
+  const schema = useMemo(() => signInSchema(t), [t]);
 
   const {
     control,
     handleSubmit,
-    formState: { isSubmitting },
-  } = useForm<SignInFormValues>({
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<SignInValues>({
+    resolver: zodResolver(schema),
     defaultValues: { email: "", password: "" },
-    resolver: zodResolver(signInSchema(t)),
   });
 
-  const onSubmit: SubmitHandler<SignInFormValues> = async (data) => {
-    console.log(data);
+  const onSubmit = async (values: SignInValues) => {
+    try {
+      await signIn(values);
+      router.replace("/");
+    } catch (error) {
+      setError("root", {
+        message: getErrorMessage(error, t("Auth.Common.genericError")),
+      });
+    }
   };
 
   return (
     <form
-      className="flex flex-col gap-4.5 mt-4.5"
+      noValidate
+      className="flex flex-col gap-4.5"
       onSubmit={handleSubmit(onSubmit)}
     >
       <FormInput
         control={control}
         name="email"
-        label="Email Address"
-        placeholder="you@example.com"
         type="email"
+        autoComplete="email"
+        label={t("Auth.Fields.email.label")}
+        placeholder={t("Auth.Fields.email.placeholder")}
         required
       />
 
-      <div>
+      <div className="flex flex-col gap-2">
         <FormInput
           control={control}
           name="password"
-          label="Password"
-          placeholder="********"
           type="password"
+          autoComplete="current-password"
+          label={t("Auth.Fields.password.label")}
+          placeholder={t("Auth.Fields.password.placeholder")}
           required
         />
 
         <Link
           href="/forgot-password"
-          className="block text-end text-primary mt-2 text-[15px]"
+          className="self-end text-[15px] text-primary hover:underline"
         >
-          Forgot Password?
+          {t("Auth.SignIn.forgotPassword")}
         </Link>
       </div>
 
-      <SubmitBtn label="Sign In" loading={isSubmitting} />
+      <FieldError className="text-center" errors={[errors.root]} />
+
+      <SubmitBtn label={t("Auth.SignIn.submit")} loading={isSubmitting} />
     </form>
   );
 }

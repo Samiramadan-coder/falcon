@@ -1,50 +1,75 @@
 "use client";
 
-import z from "zod";
-import { T } from "@/types/common";
+import { useMemo, useState } from "react";
+import { useForm } from "react-hook-form";
 import { useTranslations } from "next-intl";
-import FormInput from "../reusable/form-input";
-import SubmitBtn from "../reusable/submit-btn";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, SubmitHandler } from "react-hook-form";
-
-const forgotPasswordSchema = (t: T) =>
-  z.object({
-    email: z.email("Invalid Email"),
-  });
-
-export type ForgotPasswordFormValues = z.infer<
-  ReturnType<typeof forgotPasswordSchema>
->;
+import { getErrorMessage } from "@/lib/utils";
+import { requestPasswordReset } from "@/lib/api/auth";
+import { FieldError } from "@/components/ui/field";
+import FormInput from "@/components/reusable/form-input";
+import SubmitBtn from "@/components/reusable/submit-btn";
+import {
+  forgotPasswordSchema,
+  type ForgotPasswordValues,
+} from "@/lib/validations/auth";
 
 export default function ForgotPasswordForm() {
   const t = useTranslations();
+  const schema = useMemo(() => forgotPasswordSchema(t), [t]);
+  const [isSent, setIsSent] = useState(false);
 
   const {
     control,
     handleSubmit,
-    formState: { isSubmitting },
-  } = useForm<ForgotPasswordFormValues>({
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<ForgotPasswordValues>({
+    resolver: zodResolver(schema),
     defaultValues: { email: "" },
-    resolver: zodResolver(forgotPasswordSchema(t)),
   });
 
-  const onSubmit: SubmitHandler<ForgotPasswordFormValues> = async (data) => {
-    console.log(data);
+  const onSubmit = async (values: ForgotPasswordValues) => {
+    try {
+      await requestPasswordReset(values);
+      setIsSent(true);
+    } catch (error) {
+      setError("root", {
+        message: getErrorMessage(error, t("Auth.Common.genericError")),
+      });
+    }
   };
 
+  if (isSent) {
+    return (
+      <p role="status" className="text-[15px] leading-relaxed text-foreground-2">
+        {t("Auth.ForgotPassword.success")}
+      </p>
+    );
+  }
+
   return (
-    <form className="flex flex-col gap-4.5" onSubmit={handleSubmit(onSubmit)}>
+    <form
+      noValidate
+      className="flex flex-col gap-4.5"
+      onSubmit={handleSubmit(onSubmit)}
+    >
       <FormInput
         control={control}
         name="email"
-        label="Email Address"
-        placeholder="you@example.com"
         type="email"
+        autoComplete="email"
+        label={t("Auth.Fields.email.label")}
+        placeholder={t("Auth.Fields.email.placeholder")}
         required
       />
 
-      <SubmitBtn label="Send Reset Link" loading={isSubmitting} />
+      <FieldError className="text-center" errors={[errors.root]} />
+
+      <SubmitBtn
+        label={t("Auth.ForgotPassword.submit")}
+        loading={isSubmitting}
+      />
     </form>
   );
 }

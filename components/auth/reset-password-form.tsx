@@ -1,65 +1,81 @@
 "use client";
 
-import z from "zod";
-import { T } from "@/types/common";
+import { useMemo } from "react";
+import { useForm } from "react-hook-form";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import FormInput from "../reusable/form-input";
-import SubmitBtn from "../reusable/submit-btn";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, SubmitHandler } from "react-hook-form";
+import { resetPassword } from "@/lib/api/auth";
+import { getErrorMessage } from "@/lib/utils";
+import { useRouter } from "@/i18n/navigation";
+import { FieldError } from "@/components/ui/field";
+import FormInput from "@/components/reusable/form-input";
+import SubmitBtn from "@/components/reusable/submit-btn";
+import {
+  resetPasswordSchema,
+  type ResetPasswordValues,
+} from "@/lib/validations/auth";
 
-const resetPasswordSchema = (t: T) =>
-  z
-    .object({
-      password: z.string().min(8, "Password must be at least 8 characters"),
-      password_confirmation: z.string(),
-    })
-    .refine((d) => d.password === d.password_confirmation, {
-      message: "Passwords do not match",
-      path: ["password_confirmation"],
-    });
-
-export type ResetPasswordFormValues = z.infer<
-  ReturnType<typeof resetPasswordSchema>
->;
-
+// Reads `?token=` from the reset link, so render it inside <Suspense>.
 export default function ResetPasswordForm() {
   const t = useTranslations();
+  const router = useRouter();
+  const token = useSearchParams().get("token") ?? "";
+  const schema = useMemo(() => resetPasswordSchema(t), [t]);
 
   const {
     control,
     handleSubmit,
-    formState: { isSubmitting },
-  } = useForm<ResetPasswordFormValues>({
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<ResetPasswordValues>({
+    resolver: zodResolver(schema),
     defaultValues: { password: "", password_confirmation: "" },
-    resolver: zodResolver(resetPasswordSchema(t)),
   });
 
-  const onSubmit: SubmitHandler<ResetPasswordFormValues> = async (data) => {
-    console.log(data);
+  const onSubmit = async (values: ResetPasswordValues) => {
+    try {
+      await resetPassword({ ...values, token });
+      router.replace("/sign-in");
+    } catch (error) {
+      setError("root", {
+        message: getErrorMessage(error, t("Auth.Common.genericError")),
+      });
+    }
   };
 
   return (
-    <form className="flex flex-col gap-4.5" onSubmit={handleSubmit(onSubmit)}>
+    <form
+      noValidate
+      className="flex flex-col gap-4.5"
+      onSubmit={handleSubmit(onSubmit)}
+    >
       <FormInput
         control={control}
         name="password"
-        label="Password"
-        placeholder="********"
         type="password"
+        autoComplete="new-password"
+        label={t("Auth.Fields.password.label")}
+        placeholder={t("Auth.Fields.password.placeholder")}
         required
       />
 
       <FormInput
         control={control}
         name="password_confirmation"
-        label="Confirm Password"
-        placeholder="********"
         type="password"
+        autoComplete="new-password"
+        label={t("Auth.Fields.passwordConfirmation.label")}
+        placeholder={t("Auth.Fields.passwordConfirmation.placeholder")}
         required
       />
 
-      <SubmitBtn label="Reset Password" loading={isSubmitting} />
+      <FieldError className="text-center" errors={[errors.root]} />
+
+      <SubmitBtn
+        label={t("Auth.ResetPassword.submit")}
+        loading={isSubmitting}
+      />
     </form>
   );
 }

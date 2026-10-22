@@ -1,23 +1,28 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import AuthCard from "@/components/auth/auth-card";
 import ResetPasswordForm from "@/components/auth/reset-password-form";
 
-export async function generateMetadata() {
-  return {
-    title: "Reset Password",
-    description: "Reset your account password",
-  };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Auth.ResetPassword");
+
+  return { title: t("metaTitle"), description: t("metaDescription") };
 }
 
-export default function ResetPasswordPage() {
+export default async function ResetPasswordPage() {
+  const t = await getTranslations("Auth.ResetPassword");
+
   return (
     <AuthCard
-      title="Set a new password"
-      subtitle="Account Recovery"
-      description="Choose a new password for your Falcon account."
+      eyebrow={t("eyebrow")}
+      title={t("title")}
+      description={t("description")}
     >
-      <div>
+      {/* The form reads `?token=` from the URL, which is request-time data. */}
+      <Suspense>
         <ResetPasswordForm />
-      </div>
+      </Suspense>
     </AuthCard>
   );
 }

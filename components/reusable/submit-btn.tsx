@@ -26,7 +26,7 @@ export default function SubmitBtn({
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        "h-14 w-full gap-2 rounded-full text-base font-bold text-background cursor-pointer",
+        "text-primary-foreground h-14 w-full gap-2 rounded-full text-base font-bold cursor-pointer",
         className,
       )}
       {...props}

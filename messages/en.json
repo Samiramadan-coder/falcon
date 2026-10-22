@@ -5,5 +5,88 @@
   },
   "HomePage": {
     "title": "Home Page"
+  },
+  "Auth": {
+    "Hero": {
+      "title": "The sky is calling. Answer it.",
+      "description": "Emirates Falcons Aviation — private flights, pilot training, and trial flights over Al Ain."
+    },
+    "Common": {
+      "back": "Go back",
+      "genericError": "Something went wrong. Please try again."
+    },
+    "Switcher": {
+      "signIn": "Sign In",
+      "register": "Register"
+    },
+    "Fields": {
+      "name": {
+        "label": "Full Name",
+        "placeholder": "Ahmed Al Mansoori"
+      },
+      "email": {
+        "label": "Email Address",
+        "placeholder": "you@example.com"
+      },
+      "phone": {
+        "label": "Phone Number",
+        "placeholder": "+971 54 326 2721"
+      },
+      "password": {
+        "label": "Password",
+        "placeholder": "********"
+      },
+      "passwordConfirmation": {
+        "label": "Confirm Password",
+        "placeholder": "********"
+      }
+    },
+    "Validation": {
+      "nameMin": "Name must be at least {min} characters",
+      "emailInvalid": "Enter a valid email address",
+      "phoneInvalid": "Enter a valid UAE mobile number",
+      "passwordMin": "Password must be at least {min} characters",
+      "passwordsMismatch": "Passwords do not match"
+    },
+    "SignIn": {
+      "metaTitle": "Sign In",
+      "metaDescription": "Sign in to your account",
+      "eyebrow": "Welcome Back",
+      "title": "Welcome Back",
+      "description": "Enter your details to continue to your Falcon dashboard.",
+      "submit": "Sign In",
+      "forgotPassword": "Forgot Password?",
+      "noAccount": "Don't have an account?",
+      "register": "Register",
+      "gift": "Received a gift?",
+      "redeemGift": "Redeem a gift"
+    },
+    "SignUp": {
+      "metaTitle": "Sign Up",
+      "metaDescription": "Create a new account",
+      "eyebrow": "Join the Club",
+      "title": "Create Account",
+      "description": "Sign up to book flights, track training, and manage your membership.",
+      "submit": "Register",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign In"
+    },
+    "ForgotPassword": {
+      "metaTitle": "Forgot Password",
+      "metaDescription": "Recover your account password",
+      "eyebrow": "Account Recovery",
+      "title": "Reset your password",
+      "description": "Enter your email and we'll send you a reset link.",
+      "submit": "Send Reset Link",
+      "success": "If an account exists for that email, a reset link is on its way."
+    },
+    "ResetPassword": {
+      "metaTitle": "Reset Password",
+      "metaDescription": "Reset your account password",
+      "eyebrow": "Account Recovery",
+      "title": "Set a new password",
+      "description": "Choose a new password for your Falcon account.",
+      "submit": "Reset Password"
+    }
   }
 }
