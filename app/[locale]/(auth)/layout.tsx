@@ -14,7 +14,7 @@ export default function AuthLayout({
     <main className="min-h-screen flex relative text-[#f3efe4]">
       <div className="hidden lg:block flex-1 border-e border-[#2c4270] relative">
         <Image
-          src="/auth-bg.png"
+          src="/auth-bg.webp"
           alt="Auth Background"
           fill
           className="object-cover"
