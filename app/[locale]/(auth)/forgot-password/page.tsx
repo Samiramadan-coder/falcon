@@ -1,3 +1,5 @@
+import AuthCard from "@/components/auth/auth-card";
+
 export async function generateMetadata() {
   return {
     title: "Forgot Password",
@@ -6,5 +8,13 @@ export async function generateMetadata() {
 }
 
 export default function ForgotPasswordPage() {
-  return <div>Forgot Password Page</div>;
+  return (
+    <AuthCard
+      title="Reset your password"
+      subtitle="Account Recovery"
+      description="Enter your email and we'll send you a demo reset link."
+    >
+      Sign In Page
+    </AuthCard>
+  );
 }

@@ -1,3 +1,5 @@
+import AuthCard from "@/components/auth/auth-card";
+
 export async function generateMetadata() {
   return {
     title: "Sign In",
@@ -6,5 +8,13 @@ export async function generateMetadata() {
 }
 
 export default function SignInPage() {
-  return <div>Sign In Page</div>;
+  return (
+    <AuthCard
+      title="Welcome Back"
+      subtitle="Welcome Back"
+      description="Enter your details to continue to your Falcon dashboard."
+    >
+      Sign In Page
+    </AuthCard>
+  );
 }
