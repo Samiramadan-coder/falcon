@@ -20,6 +20,8 @@ export default function AuthLayout({
           alt="Auth Background"
           fill
           className="object-cover"
+          loading="eager"
+          fetchPriority="high"
         />
 
         <div className="absolute inset-0 bg-linear-to-b from-background/45 via-background/0 to-background/90" />
@@ -33,6 +35,7 @@ export default function AuthLayout({
               alt="Auth Plane"
               className="w-full h-auto max-w-3xl"
               sizes="(max-width: 768px) 100vw, 50vw"
+              loading="eager"
             />
           </div>
 

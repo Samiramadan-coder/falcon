@@ -10,12 +10,16 @@ const bigShoulders = Big_Shoulders({
   variable: "--font-big-shoulders",
   subsets: ["latin"],
   display: "swap",
+  adjustFontFallback: false,
+  fallback: ["sans-serif"],
 });
 
 const hankenGrotex = Hanken_Grotesk({
   variable: "--font-hanken-grotesk",
   subsets: ["latin"],
   display: "swap",
+  adjustFontFallback: false,
+  fallback: ["sans-serif"],
 });
 
 export function generateStaticParams() {
