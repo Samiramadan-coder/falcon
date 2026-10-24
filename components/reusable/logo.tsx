@@ -5,7 +5,7 @@ export default function Logo({ size = 100 }: { size?: number }) {
   return (
     <Link href="/">
       <Image
-        src="/logo.png"
+        src="/logo.svg"
         alt="Falcon"
         width={size}
         height={size}

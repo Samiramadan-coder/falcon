@@ -1,11 +1,45 @@
-// Placeholder top section for pages whose content hasn't been built yet.
-// The top padding clears the fixed header (h-19).
-export default function PageHeading({ title }: { title: string }) {
+import { cn } from "cn";
+
+export default function PageHeading({
+  title,
+  subtitle,
+  description,
+  subtitleClassName,
+  titleClassName,
+  descriptionClassName,
+}: {
+  title: string;
+  subtitle: string;
+  description: string;
+  subtitleClassName?: string;
+  titleClassName?: string;
+  descriptionClassName?: string;
+}) {
   return (
-    <section className="mx-auto max-w-332 px-5 pt-[calc(--spacing(19)+4rem)] pb-24">
-      <h1 className="font-big-shoulders text-5xl leading-none font-extrabold sm:text-7xl rtl:leading-[1.2]">
+    <div className="flex flex-col gap-5">
+      <p
+        className={cn("text-[15px] text-primary font-bold", subtitleClassName)}
+      >
+        {subtitle}
+      </p>
+
+      <h1
+        className={cn(
+          "font-big-shoulders text-balance text-[56px] font-extrabold leading-[0.9] md:text-[104px] rtl:leading-[1.15] rtl:md:text-[84px]",
+          titleClassName,
+        )}
+      >
         {title}
       </h1>
-    </section>
+
+      <p
+        className={cn(
+          "max-w-140 text-pretty text-[19px] leading-relaxed text-foreground-2",
+          descriptionClassName,
+        )}
+      >
+        {description}
+      </p>
+    </div>
   );
 }

@@ -17,10 +17,10 @@ import { Button } from "@/components/ui/button";
 import { getTranslations } from "next-intl/server";
 
 const barClassName =
-  "mx-auto flex h-19 w-full max-w-480 shrink-0 items-center justify-between gap-6 px-5 lg:px-10 2xl:px-11";
+  "mx-auto flex h-[85px] w-full max-w-480 shrink-0 items-center justify-between gap-6 px-5 md:px-14";
 
 const outlinePillClassName =
-  "cursor-pointer rounded-full border-foreground/25 bg-transparent font-semibold hover:border-primary hover:bg-transparent hover:text-primary";
+  "cursor-pointer rounded-full border-foreground/35 bg-transparent font-semibold hover:bg-white/20";
 
 export default async function Header() {
   const t = await getTranslations("Header");
@@ -28,7 +28,7 @@ export default async function Header() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 bg-background">
       <div className={barClassName}>
-        <div className="w-26 shrink-0">
+        <div className="w-26.5 shrink-0">
           <Logo size={104} />
         </div>
 
@@ -48,7 +48,7 @@ export default async function Header() {
           <Button
             asChild
             variant="outline"
-            className={cn(outlinePillClassName, "h-11 px-5 text-[15px]")}
+            className={cn(outlinePillClassName, "h-11 px-4.5 py-2.5 text-sm")}
           >
             <Link href="/sign-in">{t("signIn")}</Link>
           </Button>

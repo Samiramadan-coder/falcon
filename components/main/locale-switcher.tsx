@@ -15,7 +15,7 @@ export default function LocaleSwitcher() {
       href={pathname}
       locale={isArabic ? "en" : "ar"}
       lang={isArabic ? "en" : "ar"}
-      className="text-[15px] font-medium transition-colors hover:text-primary"
+      className="text-[15px] transition-colors hover:text-primary"
     >
       {isArabic ? "English" : "عربي"}
     </Link>
