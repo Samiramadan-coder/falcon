@@ -38,6 +38,34 @@
     "refundPolicy": "Cancellation and Refund Policy",
     "liabilityWaiver": "Liability Waiver"
   },
+  "Pages": {
+    "Fleet": {
+      "subtitle": "Our fleet",
+      "title": "Choose Your Aircraft",
+      "description": "Three extraordinary ways to experience the skies of the UAE — every aircraft is available for instant booking, priced by the hour."
+    },
+    "TrialFlights": {
+      "subtitle": "Trial flights",
+      "title": "Book by the seat — no license required",
+      "description": "Ready-made routes flown by a Falcons pilot — reserve a seat and take to the sky, no pilot license needed."
+    },
+    "Membership": {
+      "subtitle": "Membership",
+      "description": "Club membership is required by the GCAA and by the club for a pilot to rent club aircraft and fly Self-Fly. It is an annual subscription, renewed every year."
+    },
+    "Events": {
+      "subtitle": "Calendar",
+      "description": "Join our aviation events, open days, and flying exhibitions across the UAE."
+    },
+    "GiftAFlight": {
+      "subtitle": "Gift a flight",
+      "description": "Choose wallet credit or a ready-made trial flight, write your message and we send the voucher when you choose. Valid for 12 months."
+    },
+    "Contact": {
+      "subtitle": "We are here to help",
+      "description": "Ask us about flights, courses or events. We usually reply within one working day."
+    }
+  },
   "Auth": {
     "Hero": {
       "title": "The sky is calling. Answer it.",

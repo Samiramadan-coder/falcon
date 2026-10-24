@@ -16,8 +16,8 @@ export default async function ContactPage() {
     <Container className="max-w-332 mt-19 py-10 md:py-15">
       <PageHeading
         title={t("Header.contact")}
-        description="Ask us about flights, courses or events. We usually reply within one working day."
-        subtitle="We are here to help"
+        description={t("Pages.Contact.description")}
+        subtitle={t("Pages.Contact.subtitle")}
       />
     </Container>
   );

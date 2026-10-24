@@ -18,14 +18,17 @@ export default function PageHeading({
   return (
     <div className="flex flex-col gap-5">
       <p
-        className={cn("text-[15px] text-primary font-bold", subtitleClassName)}
+        className={cn(
+          "text-[15px] text-primary font-semibold",
+          subtitleClassName,
+        )}
       >
         {subtitle}
       </p>
 
       <h1
         className={cn(
-          "font-big-shoulders text-balance text-[56px] font-extrabold leading-[0.9] md:text-[104px] rtl:leading-[1.15] rtl:md:text-[84px]",
+          "font-big-shoulders text-balance text-[44px] font-extrabold leading-[0.98] text-hz-sand md:text-[64px] rtl:leading-[1.2]",
           titleClassName,
         )}
       >
@@ -34,7 +37,7 @@ export default function PageHeading({
 
       <p
         className={cn(
-          "max-w-140 text-pretty text-[19px] leading-relaxed text-foreground-2",
+          "max-w-140 text-pretty text-[17px] leading-relaxed text-foreground-2",
           descriptionClassName,
         )}
       >
