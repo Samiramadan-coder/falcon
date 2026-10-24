@@ -22,6 +22,22 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu"
   },
+  "Footer": {
+    "description": "Private airfield, flying club and flight academy in Al Ain, approved by the UAE General Civil Aviation Authority.",
+    "explore": "Explore",
+    "more": "More",
+    "visit": "Visit",
+    "legal": "Legal",
+    "wallet": "Wallet and points",
+    "gallery": "Gallery",
+    "address": "Block 802, Al Shaqq, Nahil Road (E95, Exit 34), Al Ain",
+    "hours": "Saturday to Thursday, 06:00 to 19:00",
+    "copyright": "© {year} Emirates Falcons Aviation",
+    "terms": "Terms and Conditions",
+    "privacy": "Privacy Policy",
+    "refundPolicy": "Cancellation and Refund Policy",
+    "liabilityWaiver": "Liability Waiver"
+  },
   "Auth": {
     "Hero": {
       "title": "The sky is calling. Answer it.",

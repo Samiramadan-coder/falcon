@@ -1,4 +1,5 @@
 import Header from "@/components/main/header";
+import Footer from "@/components/main/footer";
 
 export default function MainLayout({
   children,
@@ -8,8 +9,8 @@ export default function MainLayout({
   return (
     <>
       <Header />
-      {/* Offsets the fixed header's height (h-19). */}
-      <main>{children}</main>
+      <main className="flex-1">{children}</main>
+      <Footer />
     </>
   );
 }
