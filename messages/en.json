@@ -6,6 +6,22 @@
   "HomePage": {
     "title": "Home Page"
   },
+  "Header": {
+    "mainNav": "Main navigation",
+    "home": "Home",
+    "fleet": "Fleet",
+    "trialFlights": "Trial flights",
+    "academy": "Academy",
+    "membership": "Membership",
+    "events": "Events",
+    "giftAFlight": "Gift a flight",
+    "forBusiness": "For business",
+    "about": "About",
+    "contact": "Contact us",
+    "signIn": "Sign in",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
   "Auth": {
     "Hero": {
       "title": "The sky is calling. Answer it.",

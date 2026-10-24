@@ -6,6 +6,22 @@
   "HomePage": {
     "title": "الصفحة الرئيسية"
   },
+  "Header": {
+    "mainNav": "القائمة الرئيسية",
+    "home": "الرئيسية",
+    "fleet": "الأسطول",
+    "trialFlights": "رحلات تجريبية",
+    "academy": "الأكاديمية",
+    "membership": "العضوية",
+    "events": "الفعاليات",
+    "giftAFlight": "أهدِ رحلة",
+    "forBusiness": "للأعمال",
+    "about": "من نحن",
+    "contact": "اتصل بنا",
+    "signIn": "تسجيل الدخول",
+    "openMenu": "فتح القائمة",
+    "closeMenu": "إغلاق القائمة"
+  },
   "Auth": {
     "Hero": {
       "title": "السماء تناديك. لبِّ النداء.",
