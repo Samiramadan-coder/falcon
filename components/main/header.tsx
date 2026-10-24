@@ -26,7 +26,7 @@ export default async function Header() {
   const t = await getTranslations("Header");
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 bg-background">
+    <header className="fixed inset-x-0 top-0 z-50 bg-background border-b">
       <div className={barClassName}>
         <div className="w-26.5 shrink-0">
           <Logo size={104} />
