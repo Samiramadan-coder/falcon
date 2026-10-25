@@ -23,7 +23,9 @@ export default async function AuthHero() {
       <div className="absolute inset-0 bg-linear-to-b from-background/45 via-background/0 to-background/90" />
 
       <div className="relative z-1 flex h-full flex-col justify-between p-14">
-        <Logo size={150} />
+        <div className="max-w-37.5">
+          <Logo size={150} />
+        </div>
 
         <div className="flex justify-end">
           <Image

@@ -6,13 +6,15 @@ import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { getErrorMessage } from "@/lib/utils";
 import { requestPasswordReset } from "@/lib/api/auth";
+import { Input } from "@/components/ui/input";
 import { FieldError } from "@/components/ui/field";
-import FormInput from "@/components/reusable/form-input";
 import SubmitBtn from "@/components/reusable/submit-btn";
+import LabeledField from "@/components/reusable/labeled-field";
 import {
   forgotPasswordSchema,
   type ForgotPasswordValues,
 } from "@/lib/validations/auth";
+import { authFieldProps, authInputClassName } from "./auth-field-styles";
 
 export default function ForgotPasswordForm() {
   const t = useTranslations();
@@ -20,7 +22,7 @@ export default function ForgotPasswordForm() {
   const [isSent, setIsSent] = useState(false);
 
   const {
-    control,
+    register,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
@@ -42,7 +44,10 @@ export default function ForgotPasswordForm() {
 
   if (isSent) {
     return (
-      <p role="status" className="text-[15px] leading-relaxed text-foreground-2">
+      <p
+        role="status"
+        className="text-[15px] leading-relaxed text-foreground-2"
+      >
         {t("Auth.ForgotPassword.success")}
       </p>
     );
@@ -54,15 +59,23 @@ export default function ForgotPasswordForm() {
       className="flex flex-col gap-4.5"
       onSubmit={handleSubmit(onSubmit)}
     >
-      <FormInput
-        control={control}
-        name="email"
-        type="email"
-        autoComplete="email"
+      <LabeledField
+        id="email"
         label={t("Auth.Fields.email.label")}
-        placeholder={t("Auth.Fields.email.placeholder")}
-        required
-      />
+        error={errors.email}
+        {...authFieldProps}
+      >
+        <Input
+          id="email"
+          type="email"
+          autoComplete="email"
+          placeholder={t("Auth.Fields.email.placeholder")}
+          aria-invalid={!!errors.email}
+          aria-required
+          className={authInputClassName}
+          {...register("email")}
+        />
+      </LabeledField>
 
       <FieldError className="text-center" errors={[errors.root]} />
 

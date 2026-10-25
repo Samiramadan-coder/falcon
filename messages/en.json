@@ -51,7 +51,105 @@
     },
     "Membership": {
       "subtitle": "Membership",
-      "description": "Club membership is required by the GCAA and by the club for a pilot to rent club aircraft and fly Self-Fly. It is an annual subscription, renewed every year."
+      "description": "Club membership is required by the GCAA and by the club for a pilot to rent club aircraft and fly Self-Fly. It is an annual subscription, renewed every year.",
+      "title": "Club Membership",
+      "apply": "Apply for membership",
+      "price": "{amount} AED",
+      "steps": {
+        "title": "How to become a member",
+        "items": {
+          "admin": {
+            "title": "Administrative approval",
+            "description": "Submit your ID and your pilot licence if you hold one. Administration reviews your application."
+          },
+          "medical": {
+            "title": "Medical exam",
+            "description": "Upload your medical certificate once your application is approved."
+          },
+          "pathway": {
+            "title": "Pathway",
+            "description": "Administration assigns the pathway that fits your experience."
+          },
+          "complete": {
+            "title": "Complete pathway",
+            "description": "Complete the assigned pathway in the Academy."
+          },
+          "activate": {
+            "title": "Activate",
+            "description": "Pay the membership fee and start flying Self-Fly."
+          }
+        }
+      },
+      "pathways": {
+        "title": "Pathways",
+        "intro": "Administration assigns your pathway based on your experience. The {fee} security clearance and administration fee is paid once when you submit your application. It is non-refundable and not charged again when you enroll in your pathway.",
+        "columns": {
+          "pathway": "Pathway",
+          "who": "Who it is for",
+          "price": "Price"
+        },
+        "items": {
+          "full": {
+            "name": "Full Course",
+            "who": "No previous flying experience"
+          },
+          "long": {
+            "name": "Long Conversion",
+            "who": "PPL, CPL or ATPL licence without LSA"
+          },
+          "short": {
+            "name": "Short Conversion",
+            "who": "Holds an LSA licence"
+          }
+        }
+      },
+      "fees": {
+        "title": "Membership fees",
+        "new": "New membership",
+        "renewal": "Renewal",
+        "note": "per year + {vat}% VAT at checkout"
+      },
+      "rules": {
+        "title": "Membership rules",
+        "items": {
+          "validity": "Membership is valid for one year from activation.",
+          "noGrace": "There is no grace period: Self-Fly stops as soon as membership expires.",
+          "suspension": "If your licence, medical certificate or ID expires, membership is suspended until the document is updated and approved."
+        }
+      },
+      "faq": {
+        "title": "Frequently asked questions",
+        "items": {
+          "trialFlight": {
+            "question": "Do I need membership for a trial flight or a flight with a Falcons pilot?",
+            "answer": "No. Membership is only required for Self-Fly and renting club aircraft."
+          },
+          "validity": {
+            "question": "How long is membership valid?",
+            "answer": "One year from the activation date."
+          },
+          "expiry": {
+            "question": "What happens when my membership expires?",
+            "answer": "Self-Fly stops as soon as it expires. There is no grace period. Renew to restore it."
+          },
+          "cost": {
+            "question": "How much does it cost?",
+            "answer": "New membership is {new} and renewal is {renewal} per year (+ {vat}% VAT), plus the pathway fee where one applies. The {fee} security clearance and administration fee (+ {vat}% VAT) is paid when you submit your application."
+          },
+          "refund": {
+            "question": "Is the {fee} fee refundable?",
+            "answer": "No. The {fee} fee is paid once when you submit your application. It is non-refundable, including if the application is not approved, and it is not charged again when you enroll in your pathway."
+          },
+          "pathway": {
+            "question": "How is my pathway decided?",
+            "answer": "Administration reviews your documents and previous experience and assigns the right pathway."
+          },
+          "documents": {
+            "question": "What if my medical certificate or licence expires?",
+            "answer": "Your membership is suspended until you update the document and it is approved."
+          }
+        }
+      }
     },
     "Events": {
       "subtitle": "Calendar",

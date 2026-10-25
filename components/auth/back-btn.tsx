@@ -7,7 +7,11 @@ import { Button } from "@/components/ui/button";
 
 // Goes back in history, or to `fallbackHref` when the page was opened
 // directly (e.g. from an email link) and there is nothing to go back to.
-export default function BackBtn({ fallbackHref = "/" }: { fallbackHref?: string }) {
+export default function BackBtn({
+  fallbackHref = "/",
+}: {
+  fallbackHref?: string;
+}) {
   const t = useTranslations("Auth.Common");
   const router = useRouter();
 

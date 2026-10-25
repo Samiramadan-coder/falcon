@@ -8,6 +8,7 @@ import { useWatch, type UseFormReturn } from "react-hook-form";
 import { cn, formatAmount } from "@/lib/utils";
 import { getScenicFlight, giftConfig, scenicFlights } from "@/constants/gift";
 import { todayIso, type GiftValues } from "@/lib/validations/gift";
+import { Input } from "@/components/ui/input";
 import { FieldError } from "@/components/ui/field";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import LabeledField, {
@@ -132,7 +133,7 @@ export default function GiftForm({
               <label htmlFor="gift-amount" className="sr-only">
                 {t("Pages.GiftAFlight.form.otherAmount")}
               </label>
-              <input
+              <Input
                 id="gift-amount"
                 type="number"
                 inputMode="numeric"
@@ -261,7 +262,7 @@ export default function GiftForm({
             label={t("Pages.GiftAFlight.form.recipientName")}
             error={errors.recipientName}
           >
-            <input
+            <Input
               id="gift-recipient-name"
               autoComplete="off"
               aria-invalid={!!errors.recipientName}
@@ -275,7 +276,7 @@ export default function GiftForm({
             label={t("Pages.GiftAFlight.form.recipientEmail")}
             error={errors.recipientEmail}
           >
-            <input
+            <Input
               id="gift-recipient-email"
               type="email"
               dir="ltr"
@@ -290,7 +291,7 @@ export default function GiftForm({
             id="gift-recipient-phone"
             label={t("Pages.GiftAFlight.form.recipientPhone")}
           >
-            <input
+            <Input
               id="gift-recipient-phone"
               type="tel"
               dir="ltr"
@@ -305,7 +306,7 @@ export default function GiftForm({
             label={t("Pages.GiftAFlight.form.senderName")}
             error={errors.senderName}
           >
-            <input
+            <Input
               id="gift-sender-name"
               autoComplete="name"
               aria-invalid={!!errors.senderName}
@@ -373,7 +374,7 @@ export default function GiftForm({
             label={t("Pages.GiftAFlight.form.deliverOn")}
             error={errors.deliverOn}
           >
-            <input
+            <Input
               id="gift-deliver-on"
               type="date"
               min={todayIso()}

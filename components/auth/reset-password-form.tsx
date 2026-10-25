@@ -8,13 +8,15 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { resetPassword } from "@/lib/api/auth";
 import { getErrorMessage } from "@/lib/utils";
 import { useRouter } from "@/i18n/navigation";
+import { Input } from "@/components/ui/input";
 import { FieldError } from "@/components/ui/field";
-import FormInput from "@/components/reusable/form-input";
 import SubmitBtn from "@/components/reusable/submit-btn";
+import LabeledField from "@/components/reusable/labeled-field";
 import {
   resetPasswordSchema,
   type ResetPasswordValues,
 } from "@/lib/validations/auth";
+import { authFieldProps, authInputClassName } from "./auth-field-styles";
 
 // Reads `?token=` from the reset link, so render it inside <Suspense>.
 export default function ResetPasswordForm() {
@@ -24,7 +26,7 @@ export default function ResetPasswordForm() {
   const schema = useMemo(() => resetPasswordSchema(t), [t]);
 
   const {
-    control,
+    register,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
@@ -50,25 +52,41 @@ export default function ResetPasswordForm() {
       className="flex flex-col gap-4.5"
       onSubmit={handleSubmit(onSubmit)}
     >
-      <FormInput
-        control={control}
-        name="password"
-        type="password"
-        autoComplete="new-password"
+      <LabeledField
+        id="password"
         label={t("Auth.Fields.password.label")}
-        placeholder={t("Auth.Fields.password.placeholder")}
-        required
-      />
+        error={errors.password}
+        {...authFieldProps}
+      >
+        <Input
+          id="password"
+          type="password"
+          autoComplete="new-password"
+          placeholder={t("Auth.Fields.password.placeholder")}
+          aria-invalid={!!errors.password}
+          aria-required
+          className={authInputClassName}
+          {...register("password")}
+        />
+      </LabeledField>
 
-      <FormInput
-        control={control}
-        name="password_confirmation"
-        type="password"
-        autoComplete="new-password"
+      <LabeledField
+        id="password_confirmation"
         label={t("Auth.Fields.passwordConfirmation.label")}
-        placeholder={t("Auth.Fields.passwordConfirmation.placeholder")}
-        required
-      />
+        error={errors.password_confirmation}
+        {...authFieldProps}
+      >
+        <Input
+          id="password_confirmation"
+          type="password"
+          autoComplete="new-password"
+          placeholder={t("Auth.Fields.passwordConfirmation.placeholder")}
+          aria-invalid={!!errors.password_confirmation}
+          aria-required
+          className={authInputClassName}
+          {...register("password_confirmation")}
+        />
+      </LabeledField>
 
       <FieldError className="text-center" errors={[errors.root]} />
 

@@ -8,6 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { cn } from "@/lib/utils";
 import { sendContactMessage } from "@/lib/api/contact";
 import { contactSubjects } from "@/constants/contact";
+import { Input } from "@/components/ui/input";
 import { FieldError } from "@/components/ui/field";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import { contactSchema, type ContactValues } from "@/lib/validations/contact";
@@ -75,7 +76,7 @@ export default function ContactForm() {
             label={t("Pages.Contact.form.fields.fullName")}
             error={errors.fullName}
           >
-            <input
+            <Input
               id="fullName"
               autoComplete="name"
               maxLength={120}
@@ -90,7 +91,7 @@ export default function ContactForm() {
             label={t("Pages.Contact.form.fields.email")}
             error={errors.email}
           >
-            <input
+            <Input
               id="email"
               type="email"
               dir="ltr"
@@ -109,7 +110,7 @@ export default function ContactForm() {
             label={t("Pages.Contact.form.fields.phone")}
             error={errors.phone}
           >
-            <input
+            <Input
               id="phone"
               type="tel"
               dir="ltr"
