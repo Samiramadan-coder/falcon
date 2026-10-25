@@ -63,17 +63,20 @@
         "slingTsi": {
           "name": "Sling TSi",
           "type": "Light sport aircraft",
-          "tagline": "Cruise at 250 km/h over the UAE's most breathtaking desert landscapes."
+          "tagline": "Cruise at 250 km/h over the UAE's most breathtaking desert landscapes.",
+          "highlight": "Glass cockpit avionics"
         },
         "autogyroCalidus": {
           "name": "AutoGyro Calidus",
           "type": "Gyrocopter",
-          "tagline": "Open cockpit, autorotating rotor, unmatched low-speed precision over Al Ain."
+          "tagline": "Open cockpit, autorotating rotor, unmatched low-speed precision over Al Ain.",
+          "highlight": "Open-air flying experience"
         },
         "paramotorTrike": {
           "name": "Paramotor Trike",
           "type": "Powered paramotor",
-          "tagline": "Freedom redefined — a motorized paraglider with the wing spread of an eagle."
+          "tagline": "Freedom redefined — a motorized paraglider with the wing spread of an eagle.",
+          "highlight": "Best for sunset flights"
         }
       }
     },
@@ -898,6 +901,175 @@
             "Flight test"
           ]
         }
+      }
+    },
+    "Home": {
+      "hero": {
+        "title": "THE UAE FROM ABOVE",
+        "description": "Take the controls of a light sport aircraft over the dunes, fly a sunrise route with our pilots, or train for your own licence at the Emirates Falcons airfield.",
+        "book": "Book a flight",
+        "trialFlights": "See trial flights",
+        "airfield": "Airfield OMEF, runway 15/33"
+      },
+      "booking": {
+        "label": "Quick booking",
+        "experience": "Experience",
+        "experiences": {
+          "pilot": "Hourly flight with a pilot",
+          "selffly": "Self-Fly",
+          "trial": "Trial route seat",
+          "academy": "Academy course"
+        },
+        "date": "Date",
+        "time": "Time",
+        "sunrise": "Sunrise, {time}",
+        "guests": "Guests",
+        "passengers": "{count, plural, one {# passenger} other {# passengers}}",
+        "submit": "Check availability"
+      },
+      "fleet": {
+        "title": "Book the aircraft.\nBy the hour.",
+        "description": "Choose an aircraft, a date and a slot. Fly with a Falcons pilot, or fly it yourself if you hold a licence and an active Club Membership.",
+        "withPilot": "With pilot",
+        "selfFly": "Self-Fly with membership",
+        "unavailable": " (not available)",
+        "price": "AED {amount}",
+        "notePilotFee": "per hour, pilot fee and 5% VAT added at checkout",
+        "note": "per hour, 5% VAT added at checkout",
+        "book": "Book"
+      },
+      "routes": {
+        "title": "{count, select, 1 {One route.} 2 {Two routes.} 3 {Three routes.} 4 {Four routes.} 5 {Five routes.} other {# routes.}}\nOne desert.",
+        "description": "Every trial flight is flown by a Falcons pilot on a fixed route. Pick a seat, bring a friend, no licence needed. One QR code covers your whole group.",
+        "perSeat": "per seat"
+      },
+      "runway": {
+        "title": "From booking to wheels up",
+        "imageAlt": "The Emirates Falcons desert runway at sunset",
+        "caption": "Four steps from booking to take-off.",
+        "steps": {
+          "pick": {
+            "title": "Pick a flight",
+            "description": "An aircraft by the hour or a seat on a trial route, with the price shown before you pay."
+          },
+          "slot": {
+            "title": "Choose a slot",
+            "description": "Each time shows wind and temperature. We recheck the forecast before you fly."
+          },
+          "pay": {
+            "title": "Pay your way",
+            "description": "Wallet, card or pay on arrival. Upload your ID once and sign the waiver online."
+          },
+          "qr": {
+            "title": "Show your QR",
+            "description": "Arrive 30 minutes early at the hangar. If weather cancels, rebook free or get your money back."
+          }
+        }
+      },
+      "academy": {
+        "title": "Earn your wings in Al Ain",
+        "description": "GCAA-approved courses with online video lessons, flying hours on our runway and a final checkride with your instructor.",
+        "imageAlt": "A trainee and instructor in the cockpit at sunset",
+        "meta": "{weeks} weeks · {hours} hours",
+        "installments": "Up to 4 installments",
+        "from": "From AED {amount}",
+        "journeyLabel": "Trainee journey",
+        "journey": {
+          "preApproval": "Pre-approval",
+          "medical": "Medical exam",
+          "enrolment": "Enrolment",
+          "lessons": "Lessons and quizzes",
+          "flying": "Flying hours",
+          "checkride": "Checkride",
+          "certificate": "Certificate"
+        },
+        "droneNote": "Drone courses skip the medical exam.",
+        "explore": "Explore courses",
+        "talk": "Talk to the academy"
+      },
+      "membership": {
+        "title": "Fly our aircraft yourself",
+        "description": "Club Membership is the annual GCAA and club approval you need to rent our aircraft and fly Self-Fly. We review your documents, assign the right pathway and activate your card.",
+        "pathways": {
+          "full": "No licence yet. 10 weeks, 45 flight hours.",
+          "long": "For PPL, CPL or ATPL holders.",
+          "short": "For LSA licence holders. 3 weeks."
+        },
+        "price": "AED {amount}",
+        "application": "Application <strong>{price}</strong>",
+        "membershipFee": "Membership <strong>{price}</strong> a year",
+        "renewal": "Renewal <strong>{price}</strong>",
+        "vatNote": "All prices before {vat}% VAT",
+        "apply": "Apply for membership",
+        "card": {
+          "title": "Emirates Falcons Club Membership",
+          "name": "Mariam Al Falasi",
+          "validUntil": "valid until {date}",
+          "validDate": "18 Oct 2027",
+          "approved": "Self-Fly approved"
+        }
+      },
+      "events": {
+        "title": "On the airfield this season",
+        "description": "Open days, fly-ins and airshows. Free events need one registration, paid events let you bring friends and family.",
+        "free": "Free",
+        "price": "AED {amount}",
+        "placesLeft": "{price}, {count} places left",
+        "soldOut": "{price}, sold out"
+      },
+      "gift": {
+        "title": "Give someone the sky",
+        "description": "Send a wallet credit or a ready-made trial flight. They pick the date, you pick the moment it arrives.",
+        "amount": "AED {amount}",
+        "sunrise": "Sunrise flight",
+        "send": "Send a gift"
+      },
+      "points": {
+        "title": "Every flight earns points",
+        "description": "Pay from your Falcons wallet, earn Falcon Points on flights, courses and events, and turn them into wallet credit.",
+        "progress": "{tier} member, {points} of {target} points to {next}",
+        "tiers": {
+          "silver": "Silver",
+          "gold": "Gold",
+          "platinum": "Platinum"
+        },
+        "wallet": "Open my wallet"
+      },
+      "proof": {
+        "stats": {
+          "runway": "Our own runway, no airport queues",
+          "types": "Aircraft types: LSA, gyrocopter, paramotor",
+          "gcaa": "Approved club and flight academy",
+          "firstTakeoff": "First take-off, Saturday to Thursday"
+        },
+        "testimonials": {
+          "hessa": {
+            "quote": "Worth the early wake-up call. The air was glass-still and the light on the dunes was unreal.",
+            "name": "Hessa A."
+          },
+          "noura": {
+            "quote": "Booked this for our anniversary — golden hour over the dunes was the perfect backdrop.",
+            "name": "Noura S."
+          },
+          "khalid": {
+            "quote": "Flying so close to the ridgelines gave a totally different perspective of the Hajar range.",
+            "name": "Khalid B."
+          }
+        },
+        "attribution": "{name}, {flight}",
+        "galleryLabel": "Photo gallery",
+        "gallery": {
+          "p1": "Golden hour on the flight line before an evening sortie.",
+          "p2": "Hand on the stick, dunes rolling out to the horizon.",
+          "p3": "Cadet class wrapping up ground school before their first solo.",
+          "p4": "Scouting dune patterns from above for the next aerial shoot.",
+          "p5": "Gyrocopter low pass over the dunes at first light."
+        }
+      },
+      "cta": {
+        "title": "See you at <time>6:00</time>",
+        "book": "Book a flight",
+        "call": "Call <ltr>{phone}</ltr>"
       }
     }
   },

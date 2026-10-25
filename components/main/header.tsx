@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import NavLink from "./nav-link";
+import HeaderShell from "./header-shell";
 import { Link } from "@/i18n/navigation";
 import { Menu, User, X } from "lucide-react";
 import Logo from "@/components/reusable/logo";
@@ -26,7 +27,7 @@ export default async function Header() {
   const t = await getTranslations("Header");
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 bg-background border-b">
+    <HeaderShell>
       <div className={barClassName}>
         <div className="w-26.5 shrink-0">
           <Logo size={104} />
@@ -133,6 +134,6 @@ export default async function Header() {
           </SheetContent>
         </Sheet>
       </div>
-    </header>
+    </HeaderShell>
   );
 }

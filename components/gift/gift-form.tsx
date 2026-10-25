@@ -8,6 +8,7 @@ import { useWatch, type UseFormReturn } from "react-hook-form";
 import { cn, formatAmount } from "@/lib/utils";
 import { giftConfig } from "@/constants/gift";
 import { getScenicFlight, scenicFlights } from "@/constants/flights";
+import { useToday } from "@/hooks/use-today";
 import { todayIso, type GiftValues } from "@/lib/validations/gift";
 import { Input } from "@/components/ui/input";
 import { FieldError } from "@/components/ui/field";
@@ -31,6 +32,7 @@ export default function GiftForm({
   onSubmit: (values: GiftValues) => void;
 }) {
   const t = useTranslations();
+  const today = useToday();
   const {
     control,
     register,
@@ -378,7 +380,7 @@ export default function GiftForm({
             <Input
               id="gift-deliver-on"
               type="date"
-              min={todayIso()}
+              min={today || undefined}
               aria-invalid={!!errors.deliverOn}
               className={cn(controlClassName, "sm:max-w-70")}
               {...register("deliverOn")}

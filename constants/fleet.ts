@@ -16,6 +16,8 @@ export type Aircraft = {
   seats: number;
   speedKmh: number;
   priceAedPerHour: number;
+  // Bookable as an hourly flight with a Falcons pilot (adds the pilot fee).
+  withPilot: boolean;
   image: StaticImageData;
 };
 
@@ -28,6 +30,7 @@ export const aircraft: Aircraft[] = [
     seats: 2,
     speedKmh: 250,
     priceAedPerHour: 450,
+    withPilot: true,
     image: lightSport,
   },
   {
@@ -37,6 +40,7 @@ export const aircraft: Aircraft[] = [
     seats: 2,
     speedKmh: 140,
     priceAedPerHour: 380,
+    withPilot: true,
     image: gyro,
   },
   {
@@ -46,6 +50,7 @@ export const aircraft: Aircraft[] = [
     seats: 1,
     speedKmh: 60,
     priceAedPerHour: 280,
+    withPilot: false,
     image: paramotor,
   },
 ];

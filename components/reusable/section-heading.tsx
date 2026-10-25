@@ -21,7 +21,7 @@ export default function SectionHeading({
         className,
       )}
     >
-      <h2 className="min-w-0 text-balance font-big-shoulders text-[52px] font-extrabold leading-[0.9] md:text-[96px] rtl:leading-[1.15] rtl:md:text-[80px]">
+      <h2 className="min-w-0 whitespace-pre-line text-balance font-big-shoulders text-[52px] font-extrabold leading-[0.9] md:text-[96px] rtl:leading-[1.15] rtl:md:text-[80px]">
         {title}
       </h2>
 
