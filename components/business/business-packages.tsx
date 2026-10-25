@@ -1,0 +1,85 @@
+import { getTranslations } from "next-intl/server";
+import {
+  corporateConfig,
+  corporatePackages,
+  salesEmailHref,
+  salesWhatsappHref,
+} from "@/constants/business";
+import { formatAmount } from "@/lib/utils";
+import PillLink from "@/components/reusable/pill-link";
+import * as motion from "motion/react-client";
+import { fadeUp } from "@/lib/motion";
+import SectionHeading from "@/components/reusable/section-heading";
+import PackageCard from "./package-card";
+
+export default async function BusinessPackages() {
+  const t = await getTranslations();
+
+  const tiers = corporateConfig.discountTiers
+    .map((tier) =>
+      t("Pages.ForBusiness.packages.tier", {
+        percent: tier.percent,
+        count: formatAmount(tier.minVouchers),
+      }),
+    )
+    .join(t("Pages.ForBusiness.packages.tierSeparator"));
+
+  return (
+    <section id="packages" className="scroll-mt-28">
+      <SectionHeading
+        title={t("Pages.ForBusiness.packages.title")}
+        description={t("Pages.ForBusiness.packages.description", {
+          tiers,
+          count: corporateConfig.minimumOrder,
+        })}
+      />
+
+      <ul className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        {corporatePackages.map((pkg) => (
+          <li key={pkg.key}>
+            <motion.div {...fadeUp()} className="h-full">
+              <PackageCard pkg={pkg} />
+            </motion.div>
+          </li>
+        ))}
+
+        <li>
+          <motion.div {...fadeUp()} className="h-full">
+            <div className="flex h-full flex-col rounded-[24px] border border-dashed border-foreground/35">
+              <div className="flex flex-1 flex-col gap-5 p-6">
+                <h3 className="font-big-shoulders text-[36px] font-extrabold leading-none rtl:leading-[1.25]">
+                  {t("Pages.ForBusiness.packages.custom.title")}
+                </h3>
+                <p className="text-pretty text-[16px] leading-relaxed text-foreground-2">
+                  {t("Pages.ForBusiness.packages.custom.description", {
+                    count: formatAmount(corporateConfig.customOrderThreshold),
+                  })}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-3 border-t border-dashed border-foreground/35 p-6">
+                <PillLink
+                  href={salesWhatsappHref(
+                    t("Pages.ForBusiness.sales.whatsappMessage"),
+                  )}
+                  external
+                >
+                  {t("Pages.ForBusiness.packages.custom.whatsapp")}
+                </PillLink>
+                <PillLink
+                  href={salesEmailHref(
+                    t("Pages.ForBusiness.sales.emailSubject"),
+                  )}
+                  variant="ghost"
+                  external
+                >
+                  {t("Pages.ForBusiness.packages.custom.email")}
+                </PillLink>
+              </div>
+            </div>
+          </motion.div>
+        </li>
+      </ul>
+    </section>
+  );
+}

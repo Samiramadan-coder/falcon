@@ -39,6 +39,11 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-card-2: var(--card-2);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ember: var(--ember);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -53,6 +58,12 @@
   --foreground: #f3e7d3;
   --foreground-2: #cfc2ad;
   --card: #13223a;
+  --card-2: #1a2d49;
+  /* Printed voucher card */
+  --paper: #f1e6d2;
+  --ink: #14243a;
+  --ink-2: #4d5a6a;
+  --ember: #9a6420;
   --card-foreground: #f3e7d3;
   --primary: #e3a55a;
 

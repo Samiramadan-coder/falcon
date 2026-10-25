@@ -2,6 +2,13 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Container from "@/components/reusable/container";
 import PageHeading from "@/components/main/page-heading";
+import * as motion from "motion/react-client";
+import { fadeUp } from "@/lib/motion";
+import ContactForm from "@/components/contact/contact-form";
+import ContactDetails from "@/components/contact/contact-details";
+import ContactMap from "@/components/contact/contact-map";
+import ContactFaq from "@/components/contact/contact-faq";
+import ContactFollow from "@/components/contact/contact-follow";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -13,12 +20,28 @@ export default async function ContactPage() {
   const t = await getTranslations();
 
   return (
-    <Container className="max-w-332 mt-19 py-10 md:py-15">
+    <Container className="max-w-332 mt-19 flex flex-col gap-20 py-10 md:gap-30 md:py-15">
       <PageHeading
         title={t("Header.contact")}
         description={t("Pages.Contact.description")}
         subtitle={t("Pages.Contact.subtitle")}
+        titleClassName="text-[56px] leading-[0.9] md:text-[104px] rtl:leading-[1.15] rtl:md:text-[84px]"
+        descriptionClassName="text-[19px]"
+        animated
       />
+
+      <section className="grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <motion.div {...fadeUp()}>
+          <ContactForm />
+        </motion.div>
+        <motion.div {...fadeUp(0.15)}>
+          <ContactDetails />
+        </motion.div>
+      </section>
+
+      <ContactMap />
+      <ContactFaq />
+      <ContactFollow />
     </Container>
   );
 }

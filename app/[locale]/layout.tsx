@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { getDirection, routing } from "@/i18n/routing";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { Big_Shoulders, Hanken_Grotesk } from "next/font/google";
+import MotionProvider from "@/components/reusable/motion-provider";
 
 const bigShoulders = Big_Shoulders({
   variable: "--font-big-shoulders",
@@ -51,7 +52,9 @@ export default async function RootLayout({
       className={`${bigShoulders.variable} ${hankenGrotex.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          <MotionProvider>{children}</MotionProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

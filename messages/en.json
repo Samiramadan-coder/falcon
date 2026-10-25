@@ -55,15 +55,545 @@
     },
     "Events": {
       "subtitle": "Calendar",
-      "description": "Join our aviation events, open days, and flying exhibitions across the UAE."
+      "description": "Join our aviation events, open days, and flying exhibitions across the UAE.",
+      "tabs": {
+        "upcoming": "Upcoming Events",
+        "past": "Past Events"
+      },
+      "filters": {
+        "label": "Price",
+        "all": "All",
+        "free": "Free",
+        "paid": "Paid"
+      },
+      "spotsRemaining": "{count, plural, one {# spot remaining} other {# spots remaining}}",
+      "noSpots": "No spots remaining",
+      "free": "Free",
+      "price": "{amount} AED",
+      "viewJoin": "View & Join",
+      "soldOut": "Sold Out",
+      "badges": {
+        "completed": "Completed",
+        "soldOut": "Sold Out"
+      },
+      "empty": "No events match this filter",
+      "followInstagram": "Follow us on Instagram for updates",
+      "items": {
+        "desertFlyIn": {
+          "name": "Desert Fly-In Day",
+          "location": "Falcon Desert Strip, Al Ain",
+          "description": "Gather with fellow aviation enthusiasts for a golden-hour meetup on the desert strip — fly-bys, static aircraft displays, and a sunset gathering with the fleet."
+        },
+        "openDay": {
+          "name": "Open Day Al Ain",
+          "location": "Emirates Falcons Hangar, Al Ain",
+          "description": "An open-hangar family day — meet our instructors, tour the fleet up close, and get a first look at our LSA, gyrocopter, and paramotor training programs."
+        },
+        "airshow": {
+          "name": "Airshow Exhibition",
+          "location": "Al Ain International Airfield",
+          "description": "A showcase of aerobatic passes, formation flying, and precision maneuvers over the desert — the biggest exhibition on the Falcon calendar this year."
+        }
+      },
+      "past": {
+        "springFlyIn": {
+          "name": "Spring Fly-In 2026",
+          "recap": "A full house of pilots and guests joined us for the spring gathering, with over 40 flights logged across the fleet in a single afternoon."
+        },
+        "graduation": {
+          "name": "Academy Graduation Night",
+          "recap": "We celebrated our largest graduating class of LSA and gyrocopter pilots with a formal dinner and certificate ceremony under the stars."
+        }
+      }
     },
     "GiftAFlight": {
       "subtitle": "Gift a flight",
-      "description": "Choose wallet credit or a ready-made trial flight, write your message and we send the voucher when you choose. Valid for 12 months."
+      "description": "Choose wallet credit or a ready-made trial flight, write your message and we send the voucher when you choose. Valid for 12 months.",
+      "title": "Give someone the sky",
+      "paymentTitle": "Payment",
+      "doneTitle": "Your gift is ready",
+      "price": "AED {amount}",
+      "seats": "{count, plural, one {# seat} other {# seats}}",
+      "form": {
+        "typeLegend": "1. Choose the gift",
+        "typeLabel": "Gift type",
+        "types": {
+          "value": {
+            "title": "Value voucher",
+            "description": "An amount added to the recipient’s wallet, to spend on any flight or booking."
+          },
+          "experience": {
+            "title": "Experience voucher",
+            "description": "A specific trial flight and number of seats. The recipient only picks the date and time."
+          }
+        },
+        "amountLegend": "2. Amount",
+        "otherAmount": "Other amount",
+        "amountNote": "Minimum AED {min}. Value vouchers carry no VAT.",
+        "routeLegend": "2. Route and seats",
+        "routeLabel": "Route",
+        "flightMeta": "{minutes} min · {price} per seat",
+        "seatsLabel": "Number of seats",
+        "beforeVat": "{price} before VAT",
+        "fewerSeats": "Fewer seats",
+        "moreSeats": "More seats",
+        "detailsLegend": "3. Details",
+        "recipientName": "Recipient name",
+        "recipientEmail": "Recipient email",
+        "recipientPhone": "Recipient phone (optional)",
+        "senderName": "Your name (sender)",
+        "message": "Personal message (optional)",
+        "deliveryLegend": "4. Delivery",
+        "delivery": {
+          "now": {
+            "title": "Send now",
+            "description": "Emailed as soon as you pay."
+          },
+          "date": {
+            "title": "Choose a date",
+            "description": "For example, their birthday."
+          }
+        },
+        "deliverOn": "Delivery date",
+        "submit": "Continue to payment"
+      },
+      "validation": {
+        "amount": "Enter an amount between AED {min} and {max}.",
+        "recipientName": "Enter the recipient name.",
+        "recipientEmail": "Enter a valid email address.",
+        "senderName": "Enter your name.",
+        "deliverOn": "Choose a delivery date from today onwards."
+      },
+      "preview": {
+        "label": "Gift card preview",
+        "brand": "Emirates Falcons",
+        "kickerValue": "Gift voucher",
+        "kickerExperience": "Experience voucher",
+        "trialFlight": "Trial flight",
+        "valueSubtitle": "Credit added to your wallet",
+        "experienceSubtitle": "{seats} · you pick the date and time",
+        "to": "To {name}",
+        "toPlaceholder": "To your recipient",
+        "from": "From {name}",
+        "fromPlaceholder": "From your name",
+        "messagePlaceholder": "Your personal message appears here.",
+        "codeLabel": "Voucher code",
+        "live": "Live preview. The card updates as you type."
+      },
+      "summary": {
+        "back": "Back to edit gift",
+        "title": "Gift summary",
+        "valueVoucher": "AED {amount} wallet voucher",
+        "for": "for {name}",
+        "seatLine": "{seats} × {price}",
+        "vat": "VAT ({rate}%)",
+        "valueNoVat": "Value voucher (no VAT)",
+        "total": "Total",
+        "deliveredOn": "Delivered on {date}.",
+        "sentNow": "Sent as soon as you pay.",
+        "pay": "Pay {amount}",
+        "processing": "Processing…",
+        "error": "We could not complete your payment. Please try again."
+      },
+      "done": {
+        "codeHeading": "Voucher code",
+        "validUntil": "{gift} · valid until {date}",
+        "copy": "Copy code",
+        "copied": "Copied",
+        "emailNote": "We email the voucher to {email} on {date}.",
+        "another": "Gift another flight"
+      }
     },
     "Contact": {
       "subtitle": "We are here to help",
-      "description": "Ask us about flights, courses or events. We usually reply within one working day."
+      "description": "Ask us about flights, courses or events. We usually reply within one working day.",
+      "opensInNewTab": " (opens in a new tab)",
+      "form": {
+        "title": "Send us a message",
+        "note": "All fields are required.",
+        "fields": {
+          "fullName": "Full name",
+          "email": "Email",
+          "phone": "Phone number",
+          "subject": "Subject",
+          "subjectPlaceholder": "Choose a subject",
+          "message": "Message"
+        },
+        "subjects": {
+          "general": "General Inquiry",
+          "flight": "Book a Flight",
+          "course": "Book a Course",
+          "events": "Events",
+          "other": "Other"
+        },
+        "validation": {
+          "fullName": "Please enter your full name.",
+          "email": "Please enter a valid email address.",
+          "phone": "Please enter your phone number.",
+          "subject": "Please choose a subject.",
+          "message": "Please write a message."
+        },
+        "submit": "Send message",
+        "submitting": "Sending",
+        "error": "We could not send your message. Please try again, or reach us by phone or WhatsApp.",
+        "success": {
+          "title": "Your message is on its way",
+          "description": "Thank you for getting in touch. Our team will reply soon by email or phone.",
+          "again": "Send another message"
+        }
+      },
+      "details": {
+        "title": "Reach us directly",
+        "phone": "Phone",
+        "whatsapp": "WhatsApp",
+        "whatsappCta": "Start a chat on WhatsApp",
+        "email": "Email",
+        "address": "Address",
+        "addressValue": "Block 802, Al Shaqq, Nahil Road E95 Exit 34, Al Ain City, Abu Dhabi, UAE",
+        "hours": "Opening hours",
+        "openingHours": {
+          "weekdays": {
+            "day": "Saturday to Thursday",
+            "time": "06:00 to 19:00"
+          },
+          "friday": {
+            "day": "Friday",
+            "time": "Closed"
+          }
+        }
+      },
+      "map": {
+        "title": "Visit us in Al Ain",
+        "directions": "Get directions",
+        "iframeTitle": "Emirates Falcons location on the map"
+      },
+      "faq": {
+        "title": "Common questions",
+        "items": {
+          "licence": {
+            "question": "Do I need a licence or any experience to fly?",
+            "answer": "No. Trial flights are flown with one of our instructors, so you do not need a licence or any experience. Flying on your own requires a valid pilot licence."
+          },
+          "bring": {
+            "question": "What should I bring on the day?",
+            "answer": "Bring your Emirates ID or passport, closed shoes and sunglasses. Please arrive 30 minutes before your flight for the safety briefing."
+          },
+          "weather": {
+            "question": "What happens if the weather is bad?",
+            "answer": "We only fly when it is safe. If we cancel for weather, you can move your booking to another date or get a full refund."
+          },
+          "booking": {
+            "question": "Can I cancel or change my booking?",
+            "answer": "Yes. You can cancel or reschedule free of charge up to 24 hours before your flight. Open your booking in the wallet to make the change."
+          },
+          "academy": {
+            "question": "How do I join the academy?",
+            "answer": "Choose a course on the Academy page, start your application and upload your documents. Once we approve it, you can enrol and pay your first instalment."
+          }
+        }
+      },
+      "follow": {
+        "title": "Follow us",
+        "description": "Photos from the air and news about events."
+      }
+    },
+    "About": {
+      "hero": {
+        "subtitle": "Al Ain, UAE",
+        "title": "About Emirates Falcons",
+        "description": "A light aviation club in Al Ain, offering flights, training and events over the Emirates desert.",
+        "planeAlt": "The A6-EFA light sport aircraft in flight"
+      },
+      "story": {
+        "title": "Born from a love of flying",
+        "paragraphs": {
+          "start": "Emirates Falcons started as a small group of flying enthusiasts in Al Ain, brought together by open sky and the sight of the Emirates desert from above.",
+          "today": "Today we offer trial flights, GCAA-recognised training and community events across our fleet of light sport aircraft, gyrocopters and paramotors.",
+          "aim": "Our aim is simple: everyone who visits should be able to fly safely and calmly, and anyone who wants to learn should have an instructor beside them until they earn their licence."
+        },
+        "imageAlt": "The Emirates Falcons team beside an aircraft at dawn"
+      },
+      "facts": {
+        "title": "Key facts",
+        "items": {
+          "airfield": {
+            "label": "Home airfield",
+            "note": "Al Ain, UAE"
+          },
+          "runway": {
+            "label": "Runway",
+            "note": "Desert strip, open sky"
+          },
+          "categories": {
+            "label": "Aircraft categories",
+            "note": "Light sport aircraft, gyrocopter, paramotor"
+          },
+          "experience": {
+            "label": "Years of experience",
+            "note": "Flying over Al Ain"
+          }
+        }
+      },
+      "offers": {
+        "title": "What we offer",
+        "description": "Four ways to join us in the sky.",
+        "items": {
+          "fleet": {
+            "title": "Fleet",
+            "description": "Hourly flights in light sport aircraft, gyrocopters and paramotors."
+          },
+          "trialFlights": {
+            "title": "Trial flights",
+            "description": "Fixed routes over the desert and the city, flown by one of our pilots."
+          },
+          "academy": {
+            "title": "Academy",
+            "description": "GCAA-recognised courses, from first lesson to your licence."
+          },
+          "membership": {
+            "title": "Membership",
+            "description": "Priority booking, club events and a community that flies together."
+          }
+        }
+      },
+      "team": {
+        "title": "Our team",
+        "description": "Licensed instructors who stay with you from your first flight to your licence.",
+        "experience": "{years} years of experience",
+        "members": {
+          "rashid": {
+            "name": "Capt. Rashid Al Mazrouei",
+            "role": "Chief Flight Instructor",
+            "credential": "GCAA flight instructor licence, light sport aircraft"
+          },
+          "maryam": {
+            "name": "Maryam Al Suwaidi",
+            "role": "Gyrocopter Instructor",
+            "credential": "GCAA gyrocopter instructor rating"
+          },
+          "omar": {
+            "name": "Omar Haddad",
+            "role": "Paramotor Instructor",
+            "credential": "GCAA paramotor instructor rating"
+          },
+          "fatima": {
+            "name": "Fatima Al Zaabi",
+            "role": "Drone Instructor",
+            "credential": "GCAA certified UAS instructor"
+          }
+        }
+      },
+      "values": {
+        "title": "What we stand for",
+        "items": {
+          "safety": {
+            "title": "Safety first",
+            "description": "Every flight starts with a briefing and a checklist, and we cancel when the weather says so."
+          },
+          "groups": {
+            "title": "Small groups",
+            "description": "Few seats per flight and one instructor per student, so you get real attention."
+          },
+          "standards": {
+            "title": "GCAA standards",
+            "description": "Courses and instructors follow GCAA requirements from the first lesson."
+          },
+          "passion": {
+            "title": "Passion for flying",
+            "description": "We fly because we love it, and we want you to feel the same the first time you leave the ground."
+          }
+        }
+      },
+      "cta": {
+        "title": "Come and fly with us",
+        "book": "Book a flight",
+        "contact": "Contact us"
+      }
+    },
+    "ForBusiness": {
+      "hero": {
+        "subtitle": "Emirates Falcons for business",
+        "title": "Give your customers the sky",
+        "description": "Flight vouchers in bulk for your teams and customers: scenic flights, powered parachute, gyrocopter and light sport aircraft.",
+        "build": "Build your package",
+        "seePackages": "See packages",
+        "perks": {
+          "licence": "No licence needed",
+          "minimum": "From {count} vouchers",
+          "discount": "Up to {percent}% off"
+        }
+      },
+      "voucher": {
+        "logo": "Your logo",
+        "label": "Flight voucher"
+      },
+      "logos": {
+        "title": "Teams across the UAE fly with us"
+      },
+      "steps": {
+        "title": "How it works",
+        "description": "Four steps from order to takeoff.",
+        "items": {
+          "choose": {
+            "title": "Choose a package or build your own",
+            "description": "Start from a ready package, or pick the experiences and quantities yourself."
+          },
+          "pay": {
+            "title": "Pay by card, bank transfer or invoice",
+            "description": "Use the payment method that suits your finance team."
+          },
+          "deliver": {
+            "title": "We deliver codes, emails or printed cards",
+            "description": "Digital codes to download, an email to each recipient, or premium cards at your office."
+          },
+          "track": {
+            "title": "Track who has flown",
+            "description": "See who has received a voucher, who has booked and who has flown."
+          }
+        }
+      },
+      "useCases": {
+        "title": "Made for rewarding people",
+        "description": "Whoever you want to thank, there is a voucher for it.",
+        "items": {
+          "customers": {
+            "title": "Customer rewards",
+            "description": "Thank loyal customers, or mark a milestone, with an experience they will talk about."
+          },
+          "employees": {
+            "title": "Employee rewards",
+            "description": "Recognise top performers and long service with a day in the sky."
+          },
+          "events": {
+            "title": "Launches and events",
+            "description": "Give every guest at a launch, roadshow or campaign a voucher to take home."
+          },
+          "vip": {
+            "title": "VIP gifts",
+            "description": "A premium printed card in a gift box, delivered to your most important clients."
+          }
+        }
+      },
+      "packages": {
+        "title": "Ready-made packages",
+        "tier": "{percent}% from {count}",
+        "tierSeparator": ", ",
+        "description": "Volume discounts apply automatically: {tiers}. Minimum order {count} vouchers.",
+        "featured": "Most popular",
+        "vouchers": "{count, plural, one {# voucher} other {# vouchers}}",
+        "discount": "{percent}% off",
+        "total": "Total including {vat}% VAT",
+        "perVoucher": "{price} per voucher",
+        "nextTier": "{count, plural, one {Add # more voucher} other {Add # more vouchers}} to reach {percent}% off",
+        "choose": "Choose",
+        "customise": "Customise",
+        "items": {
+          "starter": {
+            "name": "Starter",
+            "tagline": "A first batch of scenic flights."
+          },
+          "business": {
+            "name": "Business",
+            "tagline": "A mix of three experiences for a bigger team."
+          },
+          "enterprise": {
+            "name": "Enterprise",
+            "tagline": "Every flight we offer, at the best discount."
+          }
+        },
+        "custom": {
+          "title": "Custom",
+          "description": "{count} vouchers or more? Talk to our team and we will prepare a quote for you.",
+          "whatsapp": "WhatsApp",
+          "email": "Email"
+        }
+      },
+      "products": {
+        "scenic": {
+          "title": "Scenic flight voucher",
+          "shortTitle": "Scenic flight",
+          "description": "One seat. The recipient picks any scenic route."
+        },
+        "poweredParachute": {
+          "title": "Powered parachute flight",
+          "shortTitle": "Powered parachute",
+          "description": "Two-seat flight with a Falcons pilot. 20 minutes in the air."
+        },
+        "gyrocopter": {
+          "title": "Gyrocopter discovery flight",
+          "shortTitle": "Gyrocopter",
+          "description": "Fly with a Falcons pilot in an open-air gyrocopter. 30 minutes."
+        },
+        "lightSport": {
+          "title": "Light sport aircraft discovery flight",
+          "shortTitle": "Light sport aircraft",
+          "description": "Take the controls alongside a Falcons pilot. 30 minutes."
+        },
+        "walletCredit": {
+          "title": "Wallet credit voucher",
+          "shortTitle": "Wallet credit",
+          "description": "Credit for the Falcons wallet in AED 250, 500 or 1,000. Spend it on any flight."
+        }
+      },
+      "experiences": {
+        "title": "Pick the experience",
+        "description": "No licence and no flying experience needed.",
+        "from": "From",
+        "noLicence": "No licence needed"
+      },
+      "print": {
+        "title": "We print and deliver to your office",
+        "description": "Cards with your logo and a unique QR code on each, in a gift box. Printed and delivered by Emirates Falcons to your company office.",
+        "features": {
+          "logo": "Premium card stock with your company logo",
+          "qr": "A unique QR code on every card",
+          "box": "Delivered in a gift box"
+        },
+        "perCard": "{price} per card",
+        "leadTime": "Ready in {days} working days",
+        "logoFee": "Company logo {price} one-time",
+        "imageAlt": "A premium gift box for the voucher cards"
+      },
+      "faq": {
+        "title": "Questions from business teams",
+        "items": {
+          "validity": {
+            "question": "How long are vouchers valid?",
+            "answer": "Your company chooses {short} or {long} months when ordering. {long} months is the default."
+          },
+          "booking": {
+            "question": "How do recipients book?",
+            "answer": "They enter their voucher code on the Emirates Falcons website, pick the flight, date and time that suit them, and confirm."
+          },
+          "weather": {
+            "question": "What happens if the weather cancels a flight?",
+            "answer": "We only fly when it is safe. If we cancel for weather, the recipient moves the booking to another date at no cost."
+          },
+          "licence": {
+            "question": "Do recipients need a licence?",
+            "answer": "No. Every experience is flown with a Falcons pilot and needs no licence or previous flying experience."
+          },
+          "extension": {
+            "question": "Can unused vouchers be extended?",
+            "answer": "Contact our sales team before the vouchers expire and we will review your extension request."
+          },
+          "invoice": {
+            "question": "Do we get a VAT invoice?",
+            "answer": "Yes. Every corporate order comes with a tax invoice in your company name, showing {vat}% VAT."
+          }
+        }
+      },
+      "cta": {
+        "title": "Ready to give the sky?",
+        "description": "Build your package yourself, or talk to our sales team and we will prepare the right offer.",
+        "build": "Build your package",
+        "sales": "Talk to sales"
+      },
+      "sales": {
+        "whatsappMessage": "Hello, I would like to talk to your sales team about corporate flight vouchers.",
+        "emailSubject": "Corporate flight vouchers"
+      },
+      "price": "AED {amount}"
     }
   },
   "Auth": {
@@ -148,5 +678,12 @@
       "description": "Choose a new password for your Falcon account.",
       "submit": "Reset Password"
     }
+  },
+  "ScenicFlights": {
+    "sunriseDesert": "Sunrise Desert Flight",
+    "desertSunset": "Desert Sunset Flight",
+    "hajarMountains": "Hajar Mountain Tour",
+    "alainCity": "Al Ain City Aerial",
+    "nightLights": "Night Lights Flight"
   }
 }

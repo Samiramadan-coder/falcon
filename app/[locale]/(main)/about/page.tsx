@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import PageHeading from "@/components/main/page-heading";
 import Container from "@/components/reusable/container";
+import AboutHero from "@/components/about/about-hero";
+import AboutStory from "@/components/about/about-story";
+import AboutFacts from "@/components/about/about-facts";
+import AboutOffers from "@/components/about/about-offers";
+import AboutTeam from "@/components/about/about-team";
+import AboutValues from "@/components/about/about-values";
+import AboutCta from "@/components/about/about-cta";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -9,12 +15,16 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Header.about") };
 }
 
-export default async function AboutPage() {
-  const t = await getTranslations();
-
+export default function AboutPage() {
   return (
-    <Container className="max-w-340 mt-19 py-10 md:py-15">
-      <PageHeading title={t("Header.about")} description="" subtitle="" />
+    <Container className="max-w-332 mt-19 flex flex-col gap-20 py-10 md:gap-30 md:py-15">
+      <AboutHero />
+      <AboutStory />
+      <AboutFacts />
+      <AboutOffers />
+      <AboutTeam />
+      <AboutValues />
+      <AboutCta />
     </Container>
   );
 }

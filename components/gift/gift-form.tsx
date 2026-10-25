@@ -1,0 +1,394 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import { Minus, Plane, Plus, Wallet } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useWatch, type UseFormReturn } from "react-hook-form";
+import { cn, formatAmount } from "@/lib/utils";
+import { getScenicFlight, giftConfig, scenicFlights } from "@/constants/gift";
+import { todayIso, type GiftValues } from "@/lib/validations/gift";
+import { FieldError } from "@/components/ui/field";
+import SubmitBtn from "@/components/reusable/submit-btn";
+import LabeledField, {
+  controlClassName,
+} from "@/components/reusable/labeled-field";
+import OptionCard from "./option-card";
+
+const presets: readonly number[] = giftConfig.amountPresetsAed;
+
+const legendClassName = "mb-4 text-[15px] font-medium text-primary";
+const counterClassName =
+  "inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-border outline-none hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-primary/55 disabled:cursor-not-allowed disabled:opacity-40";
+
+export default function GiftForm({
+  form,
+  onSubmit,
+}: {
+  form: UseFormReturn<GiftValues>;
+  onSubmit: (values: GiftValues) => void;
+}) {
+  const t = useTranslations();
+  const {
+    control,
+    register,
+    setValue,
+    handleSubmit,
+    formState: { errors, isSubmitted },
+  } = form;
+  const [type, amountAed, flightKey, seats, message, deliveryMode, deliverOn] =
+    useWatch({
+      control,
+      name: [
+        "type",
+        "amountAed",
+        "flightKey",
+        "seats",
+        "message",
+        "deliveryMode",
+        "deliverOn",
+      ],
+    });
+  // The free-text amount, kept apart from the presets so picking a preset
+  // clears it.
+  const [otherAmount, setOtherAmount] = useState(() =>
+    presets.includes(amountAed) ? "" : String(amountAed),
+  );
+
+  // Re-check once the form has been submitted so errors clear as you fix them.
+  const set = <K extends keyof GiftValues>(name: K, value: GiftValues[K]) =>
+    setValue(name, value as never, { shouldValidate: isSubmitted });
+
+  const price = (amount: number) =>
+    t("Pages.GiftAFlight.price", { amount: formatAmount(amount) });
+  const flight = getScenicFlight(flightKey);
+
+  return (
+    <form
+      noValidate
+      className="flex min-w-0 flex-col gap-8"
+      onSubmit={handleSubmit(onSubmit, (invalid) => {
+        // The amount isn't a registered input, so focus it by hand.
+        if (invalid.amountAed) document.getElementById("gift-amount")?.focus();
+      })}
+    >
+      <fieldset className="flex flex-col gap-4">
+        <legend className={legendClassName}>
+          {t("Pages.GiftAFlight.form.typeLegend")}
+        </legend>
+        <div
+          role="radiogroup"
+          aria-label={t("Pages.GiftAFlight.form.typeLabel")}
+          className="grid grid-cols-1 gap-4 md:grid-cols-2"
+        >
+          {(["value", "experience"] as const).map((option) => {
+            const Icon = option === "value" ? Wallet : Plane;
+
+            return (
+              <OptionCard
+                key={option}
+                active={type === option}
+                onSelect={() => set("type", option)}
+                className="flex min-h-45 flex-col gap-3 rounded-[28px] p-6"
+              >
+                <Icon className="size-7 text-primary" aria-hidden="true" />
+                <span className="font-big-shoulders text-[24px] font-extrabold leading-tight rtl:leading-[1.3]">
+                  {t(`Pages.GiftAFlight.form.types.${option}.title`)}
+                </span>
+                <span className="text-pretty text-[15px] leading-relaxed text-foreground-2">
+                  {t(`Pages.GiftAFlight.form.types.${option}.description`)}
+                </span>
+              </OptionCard>
+            );
+          })}
+        </div>
+      </fieldset>
+
+      {type === "value" ? (
+        <fieldset className="flex flex-col gap-4">
+          <legend className={legendClassName}>
+            {t("Pages.GiftAFlight.form.amountLegend")}
+          </legend>
+          <div
+            role="radiogroup"
+            aria-label={t("Pages.GiftAFlight.form.amountLegend")}
+            className="grid grid-cols-2 gap-3 sm:grid-cols-4"
+          >
+            {presets.map((preset) => (
+              <OptionCard
+                key={preset}
+                active={amountAed === preset && otherAmount === ""}
+                onSelect={() => {
+                  setOtherAmount("");
+                  set("amountAed", preset);
+                }}
+                className="flex h-14 items-center justify-center rounded-2xl px-3"
+              >
+                <span className="text-[16px] font-bold">{price(preset)}</span>
+              </OptionCard>
+            ))}
+
+            <div className="flex flex-col">
+              <label htmlFor="gift-amount" className="sr-only">
+                {t("Pages.GiftAFlight.form.otherAmount")}
+              </label>
+              <input
+                id="gift-amount"
+                type="number"
+                inputMode="numeric"
+                min={giftConfig.minAmountAed}
+                max={giftConfig.maxAmountAed}
+                value={otherAmount}
+                placeholder={t("Pages.GiftAFlight.form.otherAmount")}
+                aria-invalid={!!errors.amountAed}
+                aria-describedby={
+                  errors.amountAed ? "gift-amount-error" : undefined
+                }
+                onChange={(event) => {
+                  setOtherAmount(event.target.value);
+                  set("amountAed", Math.floor(Number(event.target.value)) || 0);
+                }}
+                className={cn(controlClassName, "h-14 rounded-2xl")}
+              />
+            </div>
+          </div>
+          <p className="text-[14px] text-foreground-2/80">
+            {t("Pages.GiftAFlight.form.amountNote", {
+              min: formatAmount(giftConfig.minAmountAed),
+            })}
+          </p>
+          <FieldError
+            id="gift-amount-error"
+            className="text-[14px]"
+            errors={[errors.amountAed]}
+          />
+        </fieldset>
+      ) : (
+        <fieldset className="flex flex-col gap-4">
+          <legend className={legendClassName}>
+            {t("Pages.GiftAFlight.form.routeLegend")}
+          </legend>
+          <div
+            role="radiogroup"
+            aria-label={t("Pages.GiftAFlight.form.routeLabel")}
+            className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+          >
+            {scenicFlights.map((option) => (
+              <OptionCard
+                key={option.key}
+                active={flightKey === option.key}
+                onSelect={() => set("flightKey", option.key)}
+                className="flex items-center gap-3 rounded-[20px] p-3 pe-12"
+              >
+                <span className="relative size-16 shrink-0 overflow-hidden rounded-[14px] border border-border">
+                  <Image
+                    src={option.image}
+                    alt=""
+                    fill
+                    sizes="64px"
+                    className="object-cover"
+                  />
+                </span>
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <span className="truncate text-[15px] font-bold">
+                    {t(`ScenicFlights.${option.key}`)}
+                  </span>
+                  <span className="text-[13px] text-foreground-2">
+                    {t("Pages.GiftAFlight.form.flightMeta", {
+                      minutes: option.durationMin,
+                      price: price(option.pricePerSeatAed),
+                    })}
+                  </span>
+                </span>
+              </OptionCard>
+            ))}
+          </div>
+
+          <div className="flex items-center justify-between gap-4 rounded-[20px] border border-border bg-card p-4">
+            <div className="flex flex-col">
+              <span id="gift-seats-label" className="text-[15px] font-bold">
+                {t("Pages.GiftAFlight.form.seatsLabel")}
+              </span>
+              <span className="text-[13px] text-foreground-2">
+                {t("Pages.GiftAFlight.form.beforeVat", {
+                  price: price(flight.pricePerSeatAed * seats),
+                })}
+              </span>
+            </div>
+            <div
+              role="group"
+              aria-labelledby="gift-seats-label"
+              className="flex items-center gap-3"
+            >
+              <button
+                type="button"
+                aria-label={t("Pages.GiftAFlight.form.fewerSeats")}
+                disabled={seats <= 1}
+                onClick={() => set("seats", Math.max(1, seats - 1))}
+                className={counterClassName}
+              >
+                <Minus className="size-4.5" aria-hidden="true" />
+              </button>
+              <span
+                aria-live="polite"
+                className="min-w-8 text-center text-[20px] font-bold"
+              >
+                {seats}
+              </span>
+              <button
+                type="button"
+                aria-label={t("Pages.GiftAFlight.form.moreSeats")}
+                disabled={seats >= giftConfig.maxSeats}
+                onClick={() =>
+                  set("seats", Math.min(giftConfig.maxSeats, seats + 1))
+                }
+                className={counterClassName}
+              >
+                <Plus className="size-4.5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </fieldset>
+      )}
+
+      <fieldset className="flex flex-col gap-4">
+        <legend className={legendClassName}>
+          {t("Pages.GiftAFlight.form.detailsLegend")}
+        </legend>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <LabeledField
+            id="gift-recipient-name"
+            label={t("Pages.GiftAFlight.form.recipientName")}
+            error={errors.recipientName}
+          >
+            <input
+              id="gift-recipient-name"
+              autoComplete="off"
+              aria-invalid={!!errors.recipientName}
+              className={controlClassName}
+              {...register("recipientName")}
+            />
+          </LabeledField>
+
+          <LabeledField
+            id="gift-recipient-email"
+            label={t("Pages.GiftAFlight.form.recipientEmail")}
+            error={errors.recipientEmail}
+          >
+            <input
+              id="gift-recipient-email"
+              type="email"
+              dir="ltr"
+              autoComplete="off"
+              aria-invalid={!!errors.recipientEmail}
+              className={cn(controlClassName, "text-start")}
+              {...register("recipientEmail")}
+            />
+          </LabeledField>
+
+          <LabeledField
+            id="gift-recipient-phone"
+            label={t("Pages.GiftAFlight.form.recipientPhone")}
+          >
+            <input
+              id="gift-recipient-phone"
+              type="tel"
+              dir="ltr"
+              autoComplete="off"
+              className={cn(controlClassName, "text-start")}
+              {...register("recipientPhone")}
+            />
+          </LabeledField>
+
+          <LabeledField
+            id="gift-sender-name"
+            label={t("Pages.GiftAFlight.form.senderName")}
+            error={errors.senderName}
+          >
+            <input
+              id="gift-sender-name"
+              autoComplete="name"
+              aria-invalid={!!errors.senderName}
+              className={controlClassName}
+              {...register("senderName")}
+            />
+          </LabeledField>
+        </div>
+
+        <LabeledField
+          id="gift-message"
+          label={t("Pages.GiftAFlight.form.message")}
+        >
+          <textarea
+            id="gift-message"
+            rows={3}
+            maxLength={giftConfig.messageMax}
+            className={cn(
+              controlClassName,
+              "h-auto resize-none py-3 leading-relaxed",
+            )}
+            {...register("message")}
+          />
+          <span
+            aria-live="polite"
+            className="text-end text-[13px] text-foreground-2/80"
+          >
+            {message.length}/{giftConfig.messageMax}
+          </span>
+        </LabeledField>
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-4">
+        <legend className={legendClassName}>
+          {t("Pages.GiftAFlight.form.deliveryLegend")}
+        </legend>
+        <div
+          role="radiogroup"
+          aria-label={t("Pages.GiftAFlight.form.deliveryLegend")}
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+        >
+          {(["now", "date"] as const).map((mode) => (
+            <OptionCard
+              key={mode}
+              active={deliveryMode === mode}
+              onSelect={() => {
+                set("deliveryMode", mode);
+                set("deliverOn", mode === "now" ? "" : deliverOn || todayIso());
+              }}
+              className="flex min-h-18 flex-col justify-center gap-0.5 rounded-[20px] px-4 py-3"
+            >
+              <span className="text-[15px] font-bold">
+                {t(`Pages.GiftAFlight.form.delivery.${mode}.title`)}
+              </span>
+              <span className="text-[13px] text-foreground-2">
+                {t(`Pages.GiftAFlight.form.delivery.${mode}.description`)}
+              </span>
+            </OptionCard>
+          ))}
+        </div>
+
+        {deliveryMode === "date" && (
+          <LabeledField
+            id="gift-deliver-on"
+            label={t("Pages.GiftAFlight.form.deliverOn")}
+            error={errors.deliverOn}
+          >
+            <input
+              id="gift-deliver-on"
+              type="date"
+              min={todayIso()}
+              aria-invalid={!!errors.deliverOn}
+              className={cn(controlClassName, "sm:max-w-70")}
+              {...register("deliverOn")}
+            />
+          </LabeledField>
+        )}
+      </fieldset>
+
+      <SubmitBtn
+        label={t("Pages.GiftAFlight.form.submit")}
+        className="h-14 px-8 text-[16px] hover:brightness-110 sm:w-fit"
+      />
+    </form>
+  );
+}
