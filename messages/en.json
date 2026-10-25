@@ -42,12 +42,66 @@
     "Fleet": {
       "subtitle": "Our fleet",
       "title": "Choose Your Aircraft",
-      "description": "Three extraordinary ways to experience the skies of the UAE — every aircraft is available for instant booking, priced by the hour."
+      "description": "Three extraordinary ways to experience the skies of the UAE — every aircraft is available for instant booking, priced by the hour.",
+      "search": {
+        "label": "Search aircraft",
+        "placeholder": "Search aircraft..."
+      },
+      "filters": {
+        "label": "Filter by type",
+        "all": "All",
+        "lsa": "LSA aircraft",
+        "gyrocopter": "Gyrocopter",
+        "paramotor": "Paramotor"
+      },
+      "seats": "{count, plural, one {# seat} other {# seats}}",
+      "speed": "{speed} km/h",
+      "perHour": "AED / hour",
+      "viewBook": "View & book",
+      "empty": "No aircraft match your search.",
+      "aircraft": {
+        "slingTsi": {
+          "name": "Sling TSi",
+          "type": "Light sport aircraft",
+          "tagline": "Cruise at 250 km/h over the UAE's most breathtaking desert landscapes."
+        },
+        "autogyroCalidus": {
+          "name": "AutoGyro Calidus",
+          "type": "Gyrocopter",
+          "tagline": "Open cockpit, autorotating rotor, unmatched low-speed precision over Al Ain."
+        },
+        "paramotorTrike": {
+          "name": "Paramotor Trike",
+          "type": "Powered paramotor",
+          "tagline": "Freedom redefined — a motorized paraglider with the wing spread of an eagle."
+        }
+      }
     },
     "TrialFlights": {
       "subtitle": "Trial flights",
       "title": "Book by the seat — no license required",
-      "description": "Ready-made routes flown by a Falcons pilot — reserve a seat and take to the sky, no pilot license needed."
+      "description": "Ready-made routes flown by a Falcons pilot — reserve a seat and take to the sky, no pilot license needed.",
+      "backHome": "Back to home",
+      "perks": {
+        "licence": "No license required",
+        "pilot": "Professional pilot",
+        "daily": "Available 7 days a week"
+      },
+      "filters": {
+        "label": "Filter flights",
+        "all": "All Flights",
+        "desert": "Desert",
+        "mountain": "Mountain",
+        "city": "City",
+        "sunrise": "Sunrise",
+        "night": "Night"
+      },
+      "duration": "{minutes} min",
+      "availableDaily": "Available daily",
+      "from": "From",
+      "price": "AED {amount}",
+      "book": "Book now",
+      "empty": "No flights in this category right now."
     },
     "Membership": {
       "subtitle": "Membership",
@@ -931,10 +985,25 @@
     }
   },
   "ScenicFlights": {
-    "sunriseDesert": "Sunrise Desert Flight",
-    "desertSunset": "Desert Sunset Flight",
-    "hajarMountains": "Hajar Mountain Tour",
-    "alainCity": "Al Ain City Aerial",
-    "nightLights": "Night Lights Flight"
+    "sunriseDesert": {
+      "name": "Sunrise Desert Flight",
+      "description": "Watch the sun break over the dunes on a crisp, still morning flight — the calmest air of the day and a desert bathed in soft first light. No license required."
+    },
+    "desertSunset": {
+      "name": "Desert Sunset Flight",
+      "description": "Soar above the golden dunes of Al Ain as the sun sets over the desert horizon. A gentle, low-altitude cruise timed for golden hour — no license required, just the sky, the desert, and you."
+    },
+    "hajarMountains": {
+      "name": "Hajar Mountain Tour",
+      "description": "Fly through the dramatic passes and valleys of the UAE's highest mountain range. A close, low pass over the Hajar foothills with sweeping views of the ridgelines below."
+    },
+    "alainCity": {
+      "name": "Al Ain City Aerial",
+      "description": "See the Garden City's oases, zoo, and palace from above. A short loop over Al Ain's landmarks — perfect for a first taste of flight."
+    },
+    "nightLights": {
+      "name": "Night Lights Flight",
+      "description": "Trace the lit skyline and desert horizon after dark on a smooth night cruise — city lights below, stars above. A quieter, more intimate way to see Al Ain."
+    }
   }
 }

@@ -3,7 +3,8 @@
 import { ArrowLeft } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { cn, formatAmount } from "@/lib/utils";
-import { getScenicFlight, giftConfig } from "@/constants/gift";
+import { giftConfig } from "@/constants/gift";
+import { getScenicFlight } from "@/constants/flights";
 import { getGiftPricing } from "@/lib/gift-pricing";
 import type { GiftValues } from "@/lib/validations/gift";
 import { FieldError } from "@/components/ui/field";
@@ -65,7 +66,7 @@ export default function GiftSummary({
       ? t("Pages.GiftAFlight.summary.valueVoucher", {
           amount: formatAmount(values.amountAed),
         })
-      : `${t(`ScenicFlights.${getScenicFlight(values.flightKey).key}`)} · ${t(
+      : `${t(`ScenicFlights.${getScenicFlight(values.flightKey).key}.name`)} · ${t(
           "Pages.GiftAFlight.seats",
           { count: values.seats },
         )}`;

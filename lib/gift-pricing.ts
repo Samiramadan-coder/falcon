@@ -1,4 +1,5 @@
-import { getScenicFlight, giftConfig } from "@/constants/gift";
+import { giftConfig } from "@/constants/gift";
+import { getScenicFlight } from "@/constants/flights";
 import type { GiftValues } from "@/lib/validations/gift";
 
 const roundAed = (value: number) =>

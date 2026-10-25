@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Check, Copy, Info } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { formatAmount } from "@/lib/utils";
-import { getScenicFlight } from "@/constants/gift";
+import { getScenicFlight } from "@/constants/flights";
 import { todayIso, type GiftValues } from "@/lib/validations/gift";
 import type { CreatedGift } from "@/lib/api/gift";
 
@@ -30,7 +30,7 @@ export default function GiftDone({
       ? t("Pages.GiftAFlight.summary.valueVoucher", {
           amount: formatAmount(values.amountAed),
         })
-      : `${t(`ScenicFlights.${getScenicFlight(values.flightKey).key}`)} · ${t(
+      : `${t(`ScenicFlights.${getScenicFlight(values.flightKey).key}.name`)} · ${t(
           "Pages.GiftAFlight.seats",
           { count: values.seats },
         )}`;

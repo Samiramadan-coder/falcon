@@ -1,7 +1,8 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { cn, formatAmount } from "@/lib/utils";
-import { getScenicFlight, giftConfig } from "@/constants/gift";
+import { giftConfig } from "@/constants/gift";
+import { getScenicFlight } from "@/constants/flights";
 import type { GiftValues } from "@/lib/validations/gift";
 
 // The voucher as the recipient will see it; re-renders as the form changes.
@@ -56,7 +57,7 @@ export default function GiftCardPreview({
                   amount:
                     values.amountAed > 0 ? formatAmount(values.amountAed) : "—",
                 })
-              : t(`ScenicFlights.${flight.key}`)}
+              : t(`ScenicFlights.${flight.key}.name`)}
           </p>
           <p className="text-[14px] font-semibold text-primary">
             {isValue

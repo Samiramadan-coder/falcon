@@ -6,7 +6,8 @@ import { Minus, Plane, Plus, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useWatch, type UseFormReturn } from "react-hook-form";
 import { cn, formatAmount } from "@/lib/utils";
-import { getScenicFlight, giftConfig, scenicFlights } from "@/constants/gift";
+import { giftConfig } from "@/constants/gift";
+import { getScenicFlight, scenicFlights } from "@/constants/flights";
 import { todayIso, type GiftValues } from "@/lib/validations/gift";
 import { Input } from "@/components/ui/input";
 import { FieldError } from "@/components/ui/field";
@@ -192,7 +193,7 @@ export default function GiftForm({
                 </span>
                 <span className="flex min-w-0 flex-col gap-0.5">
                   <span className="truncate text-[15px] font-bold">
-                    {t(`ScenicFlights.${option.key}`)}
+                    {t(`ScenicFlights.${option.key}.name`)}
                   </span>
                   <span className="text-[13px] text-foreground-2">
                     {t("Pages.GiftAFlight.form.flightMeta", {
