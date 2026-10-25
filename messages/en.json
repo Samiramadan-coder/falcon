@@ -692,6 +692,159 @@
         "emailSubject": "Corporate flight vouchers"
       },
       "price": "AED {amount}"
+    },
+    "Academy": {
+      "subtitle": "The academy",
+      "title": "Where Pilots Are Made",
+      "description": "From your first pre-flight check to solo-ready confidence — refined theory and hands-on training aboard every aircraft in our fleet.",
+      "stats": {
+        "programs": "{count} Specialized Programs",
+        "hours": "{min}–{max}h of Training",
+        "instructors": "Certified Instructors",
+        "from": "From AED {price}"
+      },
+      "program": "PROGRAM {index} / {total}",
+      "theory": "Theory",
+      "practical": "Practical",
+      "hours": "{count} hrs",
+      "weeks": "{count, plural, one {# week} other {# weeks}}",
+      "totalHours": "{count} total hours",
+      "startingAt": "Starting at",
+      "currency": "AED",
+      "explore": "Explore Program",
+      "courses": {
+        "lsaPilot": {
+          "category": "LSA pilot training",
+          "name": "LSA Pilot Training",
+          "overview": "A complete path from first lesson to solo-ready pilot on a Light Sport Aircraft. Built for beginners and aviation enthusiasts alike — no prior flying experience required.",
+          "theory": [
+            "Aviation rules and regulations",
+            "Safety procedures and emergency protocols",
+            "Aircraft systems and pre-flight checks",
+            "Weather reading and airspace awareness",
+            "Navigation basics"
+          ],
+          "practical": [
+            "Ground handling and pre-flight inspection",
+            "Taxiing and takeoff procedures",
+            "Basic maneuvers in the air",
+            "Landing techniques",
+            "Solo flight (if applicable)"
+          ]
+        },
+        "gyrocopter": {
+          "category": "Gyrocopter course",
+          "name": "Gyrocopter Course",
+          "overview": "Learn to fly the most stable low-speed aircraft in the sky. Ideal for thrill-seekers and future gyrocopter owners who want an open-cockpit connection to the air.",
+          "theory": [
+            "Gyrocopter mechanics and rotor systems",
+            "Airspace classifications and regulations",
+            "Pre-flight inspection checks",
+            "Autorotation principles",
+            "Weather reading for open-cockpit flight"
+          ],
+          "practical": [
+            "Ground handling and pre-flight inspection",
+            "Taxiing and rotor pre-rotation",
+            "Basic maneuvers in the air",
+            "Landing techniques",
+            "Solo flight (if applicable)"
+          ]
+        },
+        "paramotor": {
+          "category": "Paramotor course",
+          "name": "Paramotor Course",
+          "overview": "The most accessible form of powered flight. A gentle introduction to foot-launch paramotoring — perfect for complete beginners chasing their first flight.",
+          "theory": [
+            "Paramotor systems overview",
+            "Safety protocols and emergency drills",
+            "Weather reading for foot-launch",
+            "Airspace awareness for low-altitude flight",
+            "Pre-flight equipment checks"
+          ],
+          "practical": [
+            "Ground handling and wing control",
+            "Foot-launch takeoff procedures",
+            "Basic maneuvers in the air",
+            "Landing techniques",
+            "Supervised solo circuits (if applicable)"
+          ]
+        },
+        "drone": {
+          "category": "Drone course",
+          "name": "Drone Course",
+          "overview": "A certification-focused course for aspiring drone operators — covering UAE regulations, safe flight planning, and hands-on camera-work practice.",
+          "theory": [
+            "UAE drone regulations",
+            "Airspace classes and no-fly zones",
+            "Flight planning and risk assessment",
+            "Weather reading for drone operations",
+            "Emergency procedures and lost-link protocols"
+          ],
+          "practical": [
+            "Pre-flight equipment and firmware checks",
+            "Manual flight control practice",
+            "Aerial photography and video composition",
+            "Emergency return-to-home drills",
+            "Final certification exam"
+          ]
+        },
+        "fullCourse": {
+          "category": "Membership pathway",
+          "name": "Full Course",
+          "overview": "The complete path from your first lesson to a licensed Light Sport Aircraft pilot. Designed for applicants with no flying experience who want to become Emirates Falcons members.",
+          "theory": [
+            "Aviation rules and regulations",
+            "Safety procedures and emergency protocols",
+            "Aircraft systems and pre-flight checks",
+            "Weather reading and airspace awareness",
+            "Navigation and radio communication"
+          ],
+          "practical": [
+            "Ground handling and pre-flight inspection",
+            "Taxiing and takeoff procedures",
+            "Basic maneuvers in the air",
+            "Landing techniques",
+            "Solo flight (if applicable)"
+          ]
+        },
+        "longConversion": {
+          "category": "Membership pathway",
+          "name": "Long Conversion",
+          "overview": "For pilots who hold a licence but no LSA rating. Convert your existing experience to the Light Sport Aircraft category and qualify for Emirates Falcons membership.",
+          "theory": [
+            "Differences between your licence category and LSA",
+            "UAE aviation rules and airspace",
+            "LSA aircraft systems and limitations",
+            "Weather and performance planning",
+            "Radio procedures at Al Ain"
+          ],
+          "practical": [
+            "Pre-flight inspection and aircraft familiarisation",
+            "Takeoff, circuits and landing technique on LSA",
+            "Handling at low speed and slow flight",
+            "Navigation and radio work",
+            "Flight test preparation"
+          ]
+        },
+        "shortConversion": {
+          "category": "Membership pathway",
+          "name": "Short Conversion",
+          "overview": "For pilots who already hold an LSA licence or an LSA rating. A short check-out on our aircraft and local procedures before you join Emirates Falcons as a member.",
+          "theory": [
+            "Club procedures and local airspace",
+            "Sling TSi systems and limitations",
+            "Weather minimums for club flights",
+            "Radio procedures at Al Ain"
+          ],
+          "practical": [
+            "Pre-flight inspection on club aircraft",
+            "Circuits and landings with an instructor",
+            "Local area familiarisation",
+            "Flight test"
+          ]
+        }
+      }
     }
   },
   "Auth": {

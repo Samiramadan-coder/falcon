@@ -1,20 +1,39 @@
 import type { Metadata } from "next";
+import * as motion from "motion/react-client";
 import { getTranslations } from "next-intl/server";
-import PageHeading from "@/components/main/page-heading";
+import { fadeUp } from "@/lib/motion";
+import { courses } from "@/constants/academy";
 import Container from "@/components/reusable/container";
+import AcademyHero from "@/components/academy/academy-hero";
+import CourseRow from "@/components/academy/course-row";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
 
-  return { title: t("Header.academy") };
+  return {
+    title: t("Header.academy"),
+    description: t("Pages.Academy.description"),
+  };
 }
 
-export default async function AcademyPage() {
-  const t = await getTranslations();
-
+export default function AcademyPage() {
   return (
-    <Container className="max-w-340 mt-19 py-10 md:py-15">
-      <PageHeading title={t("Header.academy")} description="" subtitle="" />
-    </Container>
+    <div className="mt-19">
+      <AcademyHero />
+
+      <Container className="max-w-300 py-20 md:py-24">
+        <ol className="flex flex-col divide-y divide-border">
+          {courses.map((course, index) => (
+            <motion.li
+              key={course.id}
+              {...fadeUp(0.05)}
+              className="py-18 first:pt-0 last:pb-0"
+            >
+              <CourseRow course={course} index={index} />
+            </motion.li>
+          ))}
+        </ol>
+      </Container>
+    </div>
   );
 }
