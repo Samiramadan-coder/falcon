@@ -1,8 +1,9 @@
 import "server-only";
 
 import { cookies } from "next/headers";
+import { AUTH_TOKEN_COOKIE } from "./auth-cookie";
 
-export const AUTH_TOKEN_COOKIE = "falcon_token";
+export { AUTH_TOKEN_COOKIE };
 
 export async function getAuthToken(): Promise<string | undefined> {
   return (await cookies()).get(AUTH_TOKEN_COOKIE)?.value || undefined;

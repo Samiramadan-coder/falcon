@@ -10,6 +10,7 @@ import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { unstable_rethrow } from "next/navigation";
+import { SESSION_EXPIRED_PARAM, SESSION_EXPIRED_VALUE } from "./auth-cookie";
 import { clearAuthToken, getAuthToken } from "./auth-token";
 
 export { toFormData } from "./form-data";
@@ -230,10 +231,16 @@ async function request<T, R extends ResponseType = "json">(
       try {
         await clearAuthToken();
       } catch {
-        // Not allowed while rendering a Server Component; the stale cookie
-        // is replaced or ignored once the user signs in again.
+        // Not allowed while rendering a Server Component; proxy.ts clears
+        // the cookie when it sees the session-expired flag below.
       }
-      redirect({ href: LOGIN_PATH, locale });
+      redirect({
+        href: {
+          pathname: LOGIN_PATH,
+          query: { [SESSION_EXPIRED_PARAM]: SESSION_EXPIRED_VALUE },
+        },
+        locale,
+      });
     }
 
     throw error;
