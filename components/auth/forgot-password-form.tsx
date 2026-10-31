@@ -1,28 +1,30 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useForm } from "react-hook-form";
-import { useTranslations } from "next-intl";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { getErrorMessage } from "@/lib/utils";
-import { requestPasswordReset } from "@/lib/api/auth";
-import { Input } from "@/components/ui/input";
-import { FieldError } from "@/components/ui/field";
-import SubmitBtn from "@/components/reusable/submit-btn";
-import LabeledField from "@/components/reusable/labeled-field";
 import {
   forgotPasswordSchema,
   type ForgotPasswordValues,
 } from "@/lib/validations/auth";
+
 import {
   authFieldProps,
   authInputClassName,
 } from "../../constants/auth-field-styles";
 
+import { useMemo, useState } from "react";
+import { useForm } from "react-hook-form";
+import { useTranslations } from "next-intl";
+import { getErrorMessage } from "@/lib/utils";
+import { Input } from "@/components/ui/input";
+import { FieldError } from "@/components/ui/field";
+import { requestPasswordReset } from "@/lib/api/auth";
+import { zodResolver } from "@hookform/resolvers/zod";
+import SubmitBtn from "@/components/reusable/submit-btn";
+import LabeledField from "@/components/reusable/labeled-field";
+
 export default function ForgotPasswordForm() {
   const t = useTranslations();
   const schema = useMemo(() => forgotPasswordSchema(t), [t]);
-  const [isSent, setIsSent] = useState(false);
+  const [isSent, setIsSent] = useState(true);
 
   const {
     register,
@@ -49,7 +51,7 @@ export default function ForgotPasswordForm() {
     return (
       <p
         role="status"
-        className="text-[15px] leading-relaxed text-foreground-2"
+        className="rounded-2xl border border-success/35 bg-success/8 p-5 text-center text-[14px] leading-relaxed"
       >
         {t("Auth.ForgotPassword.success")}
       </p>
