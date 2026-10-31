@@ -24,7 +24,7 @@ import LabeledField from "@/components/reusable/labeled-field";
 export default function ForgotPasswordForm() {
   const t = useTranslations();
   const schema = useMemo(() => forgotPasswordSchema(t), [t]);
-  const [isSent, setIsSent] = useState(true);
+  const [isSent, setIsSent] = useState(false);
 
   const {
     register,

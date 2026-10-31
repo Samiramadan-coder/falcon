@@ -1,25 +1,27 @@
 "use client";
 
-import { useMemo } from "react";
-import { useForm } from "react-hook-form";
-import { useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { resetPassword } from "@/lib/api/auth";
-import { getErrorMessage } from "@/lib/utils";
-import { useRouter } from "@/i18n/navigation";
-import { Input } from "@/components/ui/input";
-import { FieldError } from "@/components/ui/field";
-import SubmitBtn from "@/components/reusable/submit-btn";
-import LabeledField from "@/components/reusable/labeled-field";
 import {
   resetPasswordSchema,
   type ResetPasswordValues,
 } from "@/lib/validations/auth";
+
 import {
   authFieldProps,
   authInputClassName,
 } from "../../constants/auth-field-styles";
+
+import { useMemo } from "react";
+import { useForm } from "react-hook-form";
+import { useTranslations } from "next-intl";
+import { getErrorMessage } from "@/lib/utils";
+import { useRouter } from "@/i18n/navigation";
+import { Input } from "@/components/ui/input";
+import { resetPassword } from "@/lib/api/auth";
+import { useSearchParams } from "next/navigation";
+import { FieldError } from "@/components/ui/field";
+import { zodResolver } from "@hookform/resolvers/zod";
+import SubmitBtn from "@/components/reusable/submit-btn";
+import LabeledField from "@/components/reusable/labeled-field";
 
 // Reads `?token=` from the reset link, so render it inside <Suspense>.
 export default function ResetPasswordForm() {
