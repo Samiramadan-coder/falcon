@@ -1,25 +1,27 @@
 "use client";
 
-import { useMemo } from "react";
-import { useForm } from "react-hook-form";
-import { useTranslations } from "next-intl";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { signUp } from "@/lib/api/auth";
-import { cn, getErrorMessage } from "@/lib/utils";
-import { useRouter } from "@/i18n/navigation";
-import { Input } from "@/components/ui/input";
-import { FieldError } from "@/components/ui/field";
-import SubmitBtn from "@/components/reusable/submit-btn";
-import LabeledField from "@/components/reusable/labeled-field";
 import {
   signUpSchema,
   type SignUpInput,
   type SignUpValues,
 } from "@/lib/validations/auth";
+
 import {
   authFieldProps,
   authInputClassName,
 } from "../../constants/auth-field-styles";
+
+import { useMemo } from "react";
+import { signUp } from "@/lib/api/auth";
+import { useForm } from "react-hook-form";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
+import { Input } from "@/components/ui/input";
+import { cn, getErrorMessage } from "@/lib/utils";
+import { FieldError } from "@/components/ui/field";
+import { zodResolver } from "@hookform/resolvers/zod";
+import SubmitBtn from "@/components/reusable/submit-btn";
+import LabeledField from "@/components/reusable/labeled-field";
 
 export default function SignUpForm() {
   const t = useTranslations();

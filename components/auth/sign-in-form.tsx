@@ -1,21 +1,22 @@
 "use client";
 
-import { useMemo } from "react";
-import { useForm } from "react-hook-form";
-import { useTranslations } from "next-intl";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { signIn } from "@/lib/api/auth";
-import { getErrorMessage } from "@/lib/utils";
-import { Link, useRouter } from "@/i18n/navigation";
-import { Input } from "@/components/ui/input";
-import { FieldError } from "@/components/ui/field";
-import SubmitBtn from "@/components/reusable/submit-btn";
-import LabeledField from "@/components/reusable/labeled-field";
-import { signInSchema, type SignInValues } from "@/lib/validations/auth";
 import {
   authFieldProps,
   authInputClassName,
 } from "../../constants/auth-field-styles";
+
+import { useMemo } from "react";
+import { signIn } from "@/lib/api/auth";
+import { useForm } from "react-hook-form";
+import { useTranslations } from "next-intl";
+import { getErrorMessage } from "@/lib/utils";
+import { Input } from "@/components/ui/input";
+import { FieldError } from "@/components/ui/field";
+import { Link, useRouter } from "@/i18n/navigation";
+import { zodResolver } from "@hookform/resolvers/zod";
+import SubmitBtn from "@/components/reusable/submit-btn";
+import LabeledField from "@/components/reusable/labeled-field";
+import { signInSchema, type SignInValues } from "@/lib/validations/auth";
 
 export default function SignInForm() {
   const t = useTranslations();
@@ -77,7 +78,7 @@ export default function SignInForm() {
           <Input
             id="password"
             type="password"
-            autoComplete="current-password"
+            autoComplete="new-password"
             placeholder={t("Auth.Fields.password.placeholder")}
             aria-invalid={!!errors.password}
             aria-required

@@ -50,7 +50,7 @@ export default function LabeledField({
       {children}
 
       <FieldError
-        className={cn("text-[13px]", errorClassName)}
+        className={cn("text-[13px] text-destructive", errorClassName)}
         errors={[error]}
       />
     </Field>
