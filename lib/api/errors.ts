@@ -1,7 +1,9 @@
 import "server-only";
 
 import { unstable_rethrow } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import type { Messages } from "next-intl";
+import type { Locale } from "@/i18n/routing";
+import { resolveLocale } from "./locale";
 
 export type FieldErrors = Record<string, string>;
 
@@ -76,9 +78,14 @@ export class NetworkError extends ApiError {
   }
 }
 
-export async function getGenericErrorMessage() {
-  const t = await getTranslations("Auth.Common");
-  return t("genericError");
+// Read from the messages file directly: getTranslations() goes through
+// i18n/request.ts, which reads the `[locale]` root param and so throws in
+// Route Handlers.
+export async function getGenericErrorMessage(locale?: Locale) {
+  const resolved = locale ?? (await resolveLocale());
+  const messages: Messages = (await import(`@/messages/${resolved}.json`))
+    .default;
+  return messages.Auth.Common.genericError;
 }
 
 // Reads an error body that may be JSON, HTML, plain text or empty.
@@ -124,7 +131,7 @@ function firstFieldErrors(body: unknown): FieldErrors {
 // message. 401 redirects are handled by the client, not here.
 export async function toApiError(
   response: Response,
-  context: { method: string; url: string },
+  context: { method: string; url: string; locale?: Locale },
 ): Promise<ApiError> {
   const body = await readErrorBody(response);
   const { status } = response;
@@ -134,11 +141,11 @@ export async function toApiError(
       `[api] ${context.method} ${context.url} failed with ${status}`,
       body,
     );
-    return new ServerError(status, await getGenericErrorMessage(), body);
+    return new ServerError(status, await getGenericErrorMessage(context.locale), body);
   }
 
   // Backend messages are already localized through Accept-Language.
-  const message = backendMessage(body) ?? (await getGenericErrorMessage());
+  const message = backendMessage(body) ?? (await getGenericErrorMessage(context.locale));
 
   switch (status) {
     case 401:
@@ -174,4 +181,17 @@ export async function toActionResult(
 
   console.error("[api] Unexpected error in Server Action", error);
   return { ok: false, message: await getGenericErrorMessage() };
+}
+
+// Runs a Server Action body and returns a serializable result, so actions
+// don't need their own try/catch (which could swallow the 401 redirect).
+export async function runAction<T = void>(
+  action: () => Promise<T>,
+): Promise<ActionResult<T>> {
+  try {
+    const data = await action();
+    return { ok: true, data } as ActionResult<T>;
+  } catch (error) {
+    return toActionResult(error);
+  }
 }

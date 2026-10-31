@@ -6,16 +6,22 @@ import {
   getGenericErrorMessage,
   toApiError,
 } from "./errors";
-import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { unstable_rethrow } from "next/navigation";
+import { headers as requestHeaders } from "next/headers";
+import {
+  CALLBACK_URL_PARAM,
+  PATHNAME_HEADER,
+  SIGN_IN_PATH,
+  safeCallbackUrl,
+} from "@/lib/auth-routes";
 import { SESSION_EXPIRED_PARAM, SESSION_EXPIRED_VALUE } from "./auth-cookie";
 import { clearAuthToken, getAuthToken } from "./auth-token";
+import { resolveLocale } from "./locale";
 
 export { toFormData } from "./form-data";
 
-const LOGIN_PATH = "/sign-in";
 const DEFAULT_TIMEOUT_MS = 15_000;
 
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -123,7 +129,7 @@ function filenameFrom(disposition: string | null): string | null {
 async function parseSuccess(
   response: Response,
   responseType: ResponseType,
-  context: { method: string; url: string },
+  context: { method: string; url: string; locale: Locale },
 ): Promise<unknown> {
   const empty = response.status === 204 || response.status === 205;
 
@@ -158,7 +164,19 @@ async function parseSuccess(
       `[api] ${context.method} ${context.url} returned a non-JSON body`,
       text.slice(0, 500),
     );
-    throw new ApiError(response.status, await getGenericErrorMessage(), text);
+    throw new ApiError(response.status, await getGenericErrorMessage(context.locale), text);
+  }
+}
+
+// The page the request was made for, set by proxy.ts. Missing in Route
+// Handlers and "use cache" scopes, where it is simply left out.
+async function currentPageUrl(): Promise<string | undefined> {
+  try {
+    const url = (await requestHeaders()).get(PATHNAME_HEADER);
+    return safeCallbackUrl(url, "") || undefined;
+  } catch (error) {
+    unstable_rethrow(error);
+    return undefined;
   }
 }
 
@@ -181,8 +199,8 @@ async function request<T, R extends ResponseType = "json">(
   } = options;
 
   const url = buildUrl(path, query);
-  const context = { method, url: url.pathname };
-  const locale = localeOption ?? ((await getLocale()) as Locale);
+    const locale = localeOption ?? (await resolveLocale());
+  const context = { method, url: url.pathname, locale };
 
   const headers = new Headers({
     Accept: "application/json",
@@ -221,7 +239,7 @@ async function request<T, R extends ResponseType = "json">(
     if (signal?.aborted) throw error;
 
     console.error(`[api] ${method} ${context.url} did not respond`, error);
-    throw new NetworkError(await getGenericErrorMessage(), error);
+    throw new NetworkError(await getGenericErrorMessage(locale), error);
   }
 
   if (!response.ok) {
@@ -234,10 +252,14 @@ async function request<T, R extends ResponseType = "json">(
         // Not allowed while rendering a Server Component; proxy.ts clears
         // the cookie when it sees the session-expired flag below.
       }
+      const callbackUrl = await currentPageUrl();
       redirect({
         href: {
-          pathname: LOGIN_PATH,
-          query: { [SESSION_EXPIRED_PARAM]: SESSION_EXPIRED_VALUE },
+          pathname: SIGN_IN_PATH,
+          query: {
+            [SESSION_EXPIRED_PARAM]: SESSION_EXPIRED_VALUE,
+            ...(callbackUrl && { [CALLBACK_URL_PARAM]: callbackUrl }),
+          },
         },
         locale,
       });
