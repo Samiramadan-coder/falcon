@@ -12,7 +12,10 @@ import { FieldError } from "@/components/ui/field";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import LabeledField from "@/components/reusable/labeled-field";
 import { signInSchema, type SignInValues } from "@/lib/validations/auth";
-import { authFieldProps, authInputClassName } from "./auth-field-styles";
+import {
+  authFieldProps,
+  authInputClassName,
+} from "../../constants/auth-field-styles";
 
 export default function SignInForm() {
   const t = useTranslations();

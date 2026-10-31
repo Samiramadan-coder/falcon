@@ -16,7 +16,10 @@ import {
   resetPasswordSchema,
   type ResetPasswordValues,
 } from "@/lib/validations/auth";
-import { authFieldProps, authInputClassName } from "./auth-field-styles";
+import {
+  authFieldProps,
+  authInputClassName,
+} from "../../constants/auth-field-styles";
 
 // Reads `?token=` from the reset link, so render it inside <Suspense>.
 export default function ResetPasswordForm() {

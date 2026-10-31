@@ -14,7 +14,10 @@ import {
   forgotPasswordSchema,
   type ForgotPasswordValues,
 } from "@/lib/validations/auth";
-import { authFieldProps, authInputClassName } from "./auth-field-styles";
+import {
+  authFieldProps,
+  authInputClassName,
+} from "../../constants/auth-field-styles";
 
 export default function ForgotPasswordForm() {
   const t = useTranslations();

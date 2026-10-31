@@ -6,6 +6,7 @@ type AuthCardProps = {
   eyebrow: string;
   title: string;
   description: string;
+  showBackBtn?: boolean;
 };
 
 export default function AuthCard({
@@ -13,12 +14,13 @@ export default function AuthCard({
   eyebrow,
   title,
   description,
+  showBackBtn = true,
 }: AuthCardProps) {
   return (
     // `shrink-0` keeps the card at its content height so the layout column
     // scrolls instead of the card clipping (Card has overflow-hidden).
     <Card className="w-full max-w-130 shrink-0 gap-0 rounded-[28px] p-6 sm:p-10">
-      <BackBtn />
+      {showBackBtn && <BackBtn />}
 
       <header className="mb-8">
         <p className="mb-3 text-[15px] font-medium text-primary">{eyebrow}</p>

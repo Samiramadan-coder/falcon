@@ -1154,6 +1154,23 @@
       "title": "Set a new password",
       "description": "Choose a new password for your Falcon account.",
       "submit": "Reset Password"
+    },
+    "RoleSelect": {
+      "metaTitle": "Choose how to explore",
+      "metaDescription": "Continue as a guest or sign up as a member",
+      "eyebrow": "Welcome",
+      "title": "How would you like to explore?",
+      "description": "You can always sign up as a member later to unlock booking and training.",
+      "guest": {
+        "title": "Continue as Guest",
+        "description": "Browse the fleet, courses, and experiences. Sign up anytime to book."
+      },
+      "member": {
+        "title": "Sign Up as Member",
+        "description": "Full access — book flights, track training, earn certificates, and manage your wallet."
+      },
+      "alreadyMember": "Already a member?",
+      "signIn": "Sign in"
     }
   },
   "ScenicFlights": {

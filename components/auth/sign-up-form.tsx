@@ -16,7 +16,10 @@ import {
   type SignUpInput,
   type SignUpValues,
 } from "@/lib/validations/auth";
-import { authFieldProps, authInputClassName } from "./auth-field-styles";
+import {
+  authFieldProps,
+  authInputClassName,
+} from "../../constants/auth-field-styles";
 
 export default function SignUpForm() {
   const t = useTranslations();
