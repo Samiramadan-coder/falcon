@@ -16,7 +16,9 @@ const emailField = (t: T) => z.email(t("Auth.Validation.emailInvalid"));
 const passwordField = (t: T) =>
   z
     .string()
-    .min(PASSWORD_MIN, t("Auth.Validation.passwordMin", { min: PASSWORD_MIN }));
+    .min(PASSWORD_MIN, t("Auth.Validation.passwordMin", { min: PASSWORD_MIN }))
+    // Any script's letters count, so Arabic passwords pass too.
+    .regex(/\p{L}/u, t("Auth.Validation.passwordLetter"));
 
 // Accepts "+971 54 326 2721", "054-326-2721", etc. and submits it without
 // spaces or dashes.

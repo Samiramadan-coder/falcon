@@ -17,6 +17,7 @@ export const GUEST_ONLY_ROUTES: readonly string[] = [
   "/sign-up",
   "/forgot-password",
   "/reset-password",
+  "/verify-otp",
   "/role-select",
 ];
 

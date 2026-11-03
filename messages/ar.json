@@ -1113,6 +1113,7 @@
       "emailInvalid": "أدخل بريدًا إلكترونيًا صحيحًا",
       "phoneInvalid": "أدخل رقم هاتف إماراتي صحيحًا",
       "passwordMin": "يجب أن تتكون كلمة المرور من {min} أحرف على الأقل",
+      "passwordLetter": "يجب أن تحتوي كلمة المرور على حرف واحد على الأقل",
       "passwordsMismatch": "كلمتا المرور غير متطابقتين",
       "codeInvalid": "أدخل الرمز المكوّن من {length} أرقام"
     },
@@ -1140,13 +1141,16 @@
       "signIn": "سجّل الدخول"
     },
     "Verification": {
-      "title": "تحقّق من رقم هاتفك",
-      "description": "أرسلنا رمز التحقق إلى {destination}.",
+      "metaTitle": "تأكيد الرمز",
+      "metaDescription": "أدخل رمز التحقق الذي أرسلناه إليك",
+      "eyebrow": "تأكيد الهوية",
+      "title": "أدخل رمز التحقق",
+      "description": "أرسلنا رمزًا مكوّنًا من {length} أرقام إلى {destination}.",
       "label": "رمز التحقق",
       "placeholder": "000000",
-      "submit": "تحقّق",
+      "submit": "تحقّق وتابِع",
       "noCode": "لم يصلك الرمز؟",
-      "resend": "إعادة إرسال الرمز",
+      "resend": "إعادة الإرسال",
       "resendIn": "إعادة الإرسال خلال {seconds} ث"
     },
     "ForgotPassword": {

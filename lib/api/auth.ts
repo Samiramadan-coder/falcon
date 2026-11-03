@@ -7,8 +7,16 @@ import type {
   ResetPasswordValues,
   ForgotPasswordValues,
 } from "@/lib/validations/auth";
+import {
+  clearPendingVerification,
+  getPendingVerification,
+  setPendingVerification,
+} from "./pending-verification";
 import { api } from "./client";
+import { resolveLocale } from "./locale";
 import { setAuthToken } from "./auth-token";
+import { redirect } from "@/i18n/navigation";
+import { SIGN_IN_PATH } from "@/lib/auth-routes";
 import { runAction, type ActionResult } from "./errors";
 import { User } from "@/types/common";
 
@@ -62,7 +70,27 @@ type SignUpResponse = {
 export async function signUp(
   values: SignUpValues,
 ): Promise<ActionResult<SignUpResponse>> {
-  return runAction(() => api.post<SignUpResponse>("/v1/auth/register", values));
+  return runAction(async () => {
+    const response = await api.post<SignUpResponse>(
+      "/v1/auth/register",
+      values,
+    );
+    // Not signed in yet: /verify-otp picks the token up from here.
+    await setPendingVerification(
+      response.data.token,
+      response.data.verification,
+    );
+    return response;
+  });
+}
+
+// The token of the user waiting on /verify-otp. Without one (expired or
+// opened directly) there is nothing to verify, so start over at sign in.
+async function requirePendingVerification() {
+  const pending = await getPendingVerification();
+  if (pending) return pending;
+
+  return redirect({ href: SIGN_IN_PATH, locale: await resolveLocale() });
 }
 
 // Verify Otp
@@ -74,21 +102,24 @@ type VerifyResponse = {
 };
 
 export async function verify(
-  values: VerificationValues & { token: string },
+  values: VerificationValues,
 ): Promise<ActionResult<VerifyResponse>> {
-  const { token, ...body } = values;
-
   return runAction(async () => {
+    const { token } = await requirePendingVerification();
+
     const response = await api.post<VerifyResponse>(
       "/v1/auth/otp/verify",
-      body,
+      values,
       {
         auth: false,
         skipAuthRedirect: true,
         headers: { Authorization: `Bearer ${token}` },
       },
     );
+
+    // Verified: the pending token becomes the session.
     await setAuthToken(token);
+    await clearPendingVerification();
     return response;
   });
 }
@@ -99,19 +130,30 @@ type SendOtpResponse = {
   data: Verification;
 };
 
+// Pass `token` when starting verification from sign in; resends from
+// /verify-otp leave it out and use the pending one.
 export async function sendOtp(values: {
   channel: Verification["channel"];
-  token: string;
+  token?: string;
 }): Promise<ActionResult<SendOtpResponse>> {
-  const { token, ...body } = values;
+  const { token: tokenOption, ...body } = values;
 
-  return runAction(() =>
-    api.post<SendOtpResponse>("/v1/auth/otp/send", body, {
-      auth: false,
-      skipAuthRedirect: true,
-      headers: { Authorization: `Bearer ${token}` },
-    }),
-  );
+  return runAction(async () => {
+    const token = tokenOption ?? (await requirePendingVerification()).token;
+
+    const response = await api.post<SendOtpResponse>(
+      "/v1/auth/otp/send",
+      body,
+      {
+        auth: false,
+        skipAuthRedirect: true,
+        headers: { Authorization: `Bearer ${token}` },
+      },
+    );
+
+    await setPendingVerification(token, response.data);
+    return response;
+  });
 }
 
 // Forgot Password

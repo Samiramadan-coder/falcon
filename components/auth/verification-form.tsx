@@ -6,61 +6,34 @@ import {
   type VerificationValues,
 } from "@/lib/validations/auth";
 
-import {
-  authFieldProps,
-  authInputClassName,
-} from "../../constants/auth-field-styles";
-
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "../ui/dialog";
-
 import { toast } from "sonner";
-import { useForm } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import { Input } from "@/components/ui/input";
+import { getErrorMessage } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { cn, getErrorMessage } from "@/lib/utils";
 import { FieldError } from "@/components/ui/field";
+import { Controller, useForm } from "react-hook-form";
 import { useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
+import OtpInput from "@/components/reusable/otp-input";
 import SubmitBtn from "@/components/reusable/submit-btn";
-import LabeledField from "@/components/reusable/labeled-field";
 import { sendOtp, verify, type Verification } from "@/lib/api/auth";
 
 type Props = {
-  open: boolean;
-  setOpen: (value: boolean) => void;
-  token: string;
-  verification: Verification;
+  channel: Verification["channel"];
+  // Seconds left before another code can be requested, worked out on the
+  // server so a reload doesn't restart the countdown.
+  resendIn: number;
 };
 
-export default function VerificationForm({
-  open,
-  setOpen,
-  token,
-  verification,
-}: Props) {
+// The token lives in an httpOnly cookie set by sign up / sign in; the
+// actions read it there, so this form never sees it.
+export default function VerificationForm({ channel, resendIn: initial }: Props) {
   const t = useTranslations();
   const router = useRouter();
   const schema = useMemo(() => verificationSchema(t), [t]);
-  // Seconds left before another code can be requested.
-  const [resendIn, setResendIn] = useState(Number(verification.resend_in) || 0);
+  const [resendIn, setResendIn] = useState(initial);
   const [isResending, setIsResending] = useState(false);
-
-  // useState only reads its initial value on mount, and this component stays
-  // mounted while the dialog is closed. Restart the countdown for every new
-  // code the parent passes in.
-  const [prevVerification, setPrevVerification] = useState(verification);
-  if (verification !== prevVerification) {
-    setPrevVerification(verification);
-    setResendIn(Number(verification.resend_in) || 0);
-  }
 
   useEffect(() => {
     if (resendIn <= 0) return;
@@ -69,19 +42,19 @@ export default function VerificationForm({
   }, [resendIn]);
 
   const {
-    register,
+    control,
     handleSubmit,
     setError,
     clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<VerificationValues>({
     resolver: zodResolver(schema),
-    defaultValues: { channel: verification.channel, code: "" },
+    defaultValues: { channel, code: "" },
   });
 
   const onSubmit = async (values: VerificationValues) => {
     try {
-      const result = await verify({ ...values, token });
+      const result = await verify(values);
 
       if (!result.ok) {
         setError(
@@ -93,7 +66,6 @@ export default function VerificationForm({
       }
 
       toast.success(result.data.message);
-      setOpen(false);
       router.replace("/");
     } catch (error) {
       setError("root", {
@@ -106,7 +78,7 @@ export default function VerificationForm({
     setIsResending(true);
     clearErrors();
     try {
-      const result = await sendOtp({ channel: verification.channel, token });
+      const result = await sendOtp({ channel });
 
       if (!result.ok) {
         setError("root", { message: result.message });
@@ -114,10 +86,7 @@ export default function VerificationForm({
       }
 
       toast.success(result.data.message);
-
-      setResendIn(
-        Number(result.data.data?.resend_in ?? verification.resend_in) || 0,
-      );
+      setResendIn(Number(result.data.data?.resend_in) || 0);
     } catch (error) {
       setError("root", {
         message: getErrorMessage(error, t("Auth.Common.genericError")),
@@ -128,76 +97,52 @@ export default function VerificationForm({
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{t("Auth.Verification.title")}</DialogTitle>
-          <DialogDescription>
-            {t("Auth.Verification.description", {
-              destination: verification.destination,
-            })}
-          </DialogDescription>
-        </DialogHeader>
-
-        <form
-          noValidate
-          className="flex flex-col gap-4.5"
-          onSubmit={handleSubmit(onSubmit)}
-        >
-          <input type="hidden" {...register("channel")} />
-
-          <LabeledField
-            id="code"
-            label={t("Auth.Verification.label")}
-            error={errors.code}
-            {...authFieldProps}
-            labelClassName="text-primary"
-          >
-            <Input
+    <form
+      noValidate
+      className="flex flex-col gap-6"
+      onSubmit={handleSubmit(onSubmit)}
+    >
+      <div className="flex flex-col gap-2.5">
+        <Controller
+          control={control}
+          name="code"
+          render={({ field }) => (
+            <OtpInput
+              {...field}
               id="code"
-              dir="ltr"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={VERIFICATION_CODE_LENGTH}
-              placeholder={t("Auth.Verification.placeholder")}
+              length={VERIFICATION_CODE_LENGTH}
+              aria-label={t("Auth.Verification.label")}
               aria-invalid={!!errors.code}
               aria-required
               autoFocus
-              className={cn(
-                authInputClassName,
-                "text-center text-white tracking-[0.5em]",
-              )}
-              {...register("code")}
             />
-          </LabeledField>
+          )}
+        />
+        <FieldError className="text-center text-sm" errors={[errors.code]} />
+      </div>
 
-          <FieldError className="text-center" errors={[errors.root]} />
+      <FieldError className="text-center" errors={[errors.root]} />
 
-          <SubmitBtn
-            label={t("Auth.Verification.submit")}
-            loading={isSubmitting}
-          />
+      <SubmitBtn label={t("Auth.Verification.submit")} loading={isSubmitting} />
 
-          <p className="text-center text-[14px] text-muted-foreground">
-            {t("Auth.Verification.noCode")}{" "}
-            {resendIn > 0 ? (
-              <span aria-live="polite">
-                {t("Auth.Verification.resendIn", { seconds: resendIn })}
-              </span>
-            ) : (
-              <Button
-                type="button"
-                variant="link"
-                className="h-auto cursor-pointer p-0"
-                disabled={isResending || isSubmitting}
-                onClick={onResend}
-              >
-                {t("Auth.Verification.resend")}
-              </Button>
-            )}
-          </p>
-        </form>
-      </DialogContent>
-    </Dialog>
+      <p className="text-center text-[14px] text-foreground-2">
+        {t("Auth.Verification.noCode")}{" "}
+        {resendIn > 0 ? (
+          <span aria-live="polite">
+            {t("Auth.Verification.resendIn", { seconds: resendIn })}
+          </span>
+        ) : (
+          <Button
+            type="button"
+            variant="link"
+            className="h-auto cursor-pointer p-0 text-[14px]"
+            disabled={isResending || isSubmitting}
+            onClick={onResend}
+          >
+            {t("Auth.Verification.resend")}
+          </Button>
+        )}
+      </p>
+    </form>
   );
 }
