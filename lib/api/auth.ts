@@ -43,7 +43,7 @@ export async function signIn(
 
 // Sign Up
 export type Verification = {
-  channel: "sms";
+  channel: "sms" | "email";
   destination: string;
   expires_in: null | string;
   resend_in: number;
@@ -114,12 +114,20 @@ export async function sendOtp(values: {
   );
 }
 
+// Forgot Password
+type ForgotPasswordResponse = {
+  message: string;
+  data: Verification;
+};
+
 export async function requestPasswordReset(
   values: ForgotPasswordValues,
-): Promise<void> {
-  // TODO: call the forgot-password endpoint.
-  void values;
-  // await simulateRequest();
+): Promise<ActionResult<ForgotPasswordResponse>> {
+  return runAction(() =>
+    api.post<ForgotPasswordResponse>("/v1/auth/forgot", values, {
+      auth: false,
+    }),
+  );
 }
 
 export async function resetPassword(

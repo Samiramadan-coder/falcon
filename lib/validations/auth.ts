@@ -61,7 +61,7 @@ export const signUpSchema = (t: T) =>
 // Forgot Password
 export const forgotPasswordSchema = (t: T) =>
   z.object({
-    email: emailField(t),
+    login: emailField(t),
   });
 
 // Reset Password

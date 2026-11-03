@@ -10,6 +10,7 @@ import {
   authInputClassName,
 } from "../../constants/auth-field-styles";
 
+import { toast } from "sonner";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslations } from "next-intl";
@@ -33,12 +34,24 @@ export default function ForgotPasswordForm() {
     formState: { errors, isSubmitting },
   } = useForm<ForgotPasswordValues>({
     resolver: zodResolver(schema),
-    defaultValues: { email: "" },
+    defaultValues: { login: "" },
   });
 
   const onSubmit = async (values: ForgotPasswordValues) => {
     try {
-      await requestPasswordReset(values);
+      const result = await requestPasswordReset(values);
+
+      if (!result.ok) {
+        const message = result.fieldErrors?.login;
+        if (message) {
+          setError("login", { message }, { shouldFocus: true });
+        } else {
+          setError("root", { message: result.message });
+        }
+        return;
+      }
+
+      toast.success(result.data.message);
       setIsSent(true);
     } catch (error) {
       setError("root", {
@@ -67,7 +80,7 @@ export default function ForgotPasswordForm() {
       <LabeledField
         id="email"
         label={t("Auth.Fields.email.label")}
-        error={errors.email}
+        error={errors.login}
         {...authFieldProps}
       >
         <Input
@@ -75,10 +88,10 @@ export default function ForgotPasswordForm() {
           type="email"
           autoComplete="email"
           placeholder={t("Auth.Fields.email.placeholder")}
-          aria-invalid={!!errors.email}
+          aria-invalid={!!errors.login}
           aria-required
           className={authInputClassName}
-          {...register("email")}
+          {...register("login")}
         />
       </LabeledField>
 
