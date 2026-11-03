@@ -14,9 +14,9 @@ import {
 } from "./pending-verification";
 import { api } from "./client";
 import { resolveLocale } from "./locale";
-import { setAuthToken } from "./auth-token";
+import { clearAuthToken, setAuthToken } from "./auth-token";
 import { redirect } from "@/i18n/navigation";
-import { SIGN_IN_PATH } from "@/lib/auth-routes";
+import { HOME_PATH, SIGN_IN_PATH } from "@/lib/auth-routes";
 import { runAction, type ActionResult } from "./errors";
 import { User } from "@/types/common";
 
@@ -200,4 +200,18 @@ export async function resetPassword(
 
     return response;
   });
+}
+
+// Sign Out
+export async function signOut() {
+  try {
+    // A 401 means the token is already dead, which is the goal anyway.
+    await api.post("/v1/auth/logout", undefined, { skipAuthRedirect: true });
+  } catch (error) {
+    console.error("[auth] Logout request failed", error);
+  }
+
+  // Sign out locally even if the API call failed.
+  await clearAuthToken();
+  redirect({ href: HOME_PATH, locale: await resolveLocale() });
 }

@@ -20,7 +20,8 @@
     "contact": "اتصل بنا",
     "signIn": "تسجيل الدخول",
     "openMenu": "فتح القائمة",
-    "closeMenu": "إغلاق القائمة"
+    "closeMenu": "إغلاق القائمة",
+    "account": "حسابي"
   },
   "Footer": {
     "description": "مطار خاص ونادي طيران وأكاديمية طيران في العين، معتمدة من الهيئة العامة للطيران المدني في الإمارات.",
@@ -1070,6 +1071,65 @@
         "title": "نراك الساعة <time>6:00</time>",
         "book": "احجز رحلة",
         "call": "اتصل <ltr>{phone}</ltr>"
+      }
+    },
+    "Profile": {
+      "metaTitle": "حسابي",
+      "member": "عضو",
+      "memberSince": "عضو منذ {date}",
+      "signOut": "تسجيل الخروج",
+      "signingOut": "جارٍ تسجيل الخروج…",
+      "stats": {
+        "wallet": "رصيد المحفظة",
+        "walletValue": "{amount} د.إ",
+        "points": "رصيد النقاط",
+        "pointsValue": "{count} نقطة",
+        "upcoming": "الحجوزات القادمة",
+        "license": "حالة رخصة الطيار",
+        "notSubmitted": "لم يتم الإرسال"
+      },
+      "language": "اللغة",
+      "items": {
+        "bookings": {
+          "title": "حجوزاتي",
+          "description": "الرحلات، التجريبية، الدورات، الفعاليات"
+        },
+        "wallet": {
+          "title": "المحفظة والنقاط",
+          "description": "الرصيد، الشحن، النقاط، المعاملات"
+        },
+        "certificates": {
+          "title": "شهاداتي",
+          "description": "شهادات رسمية صادرة عن فالكون"
+        },
+        "documents": {
+          "title": "الوثائق والرخصة",
+          "description": "الهوية، رخصة الطيار، الوثائق الطبية"
+        },
+        "notifications": {
+          "title": "الإشعارات",
+          "description": "جميع إشعاراتك"
+        },
+        "invoices": {
+          "title": "الفواتير",
+          "description": "جميع فواتيرك الضريبية"
+        },
+        "gallery": {
+          "title": "المعرض والنادي",
+          "description": "الصور والفيديوهات"
+        },
+        "help": {
+          "title": "المساعدة والتواصل",
+          "description": "اتصال، واتساب، بريد إلكتروني، الأسئلة الشائعة"
+        },
+        "about": {
+          "title": "عن فالكونز الإمارات للطيران",
+          "description": "قصتنا وموقعنا"
+        },
+        "terms": {
+          "title": "الشروط وسياسة الخصوصية",
+          "description": "الشروط القانونية وسياسة الخصوصية"
+        }
       }
     }
   },

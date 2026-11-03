@@ -1,0 +1,45 @@
+import type { User } from "@/types/common";
+import SignOutButton from "./sign-out-button";
+import { getFormatter, getTranslations } from "next-intl/server";
+
+export const summaryCardClassName =
+  "mb-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-linear-135 from-card to-background p-6";
+
+export default async function ProfileSummary({ user }: { user: User }) {
+  const t = await getTranslations("Pages.Profile");
+  const format = await getFormatter();
+
+  return (
+    <div className={summaryCardClassName}>
+      <div className="flex items-center gap-4">
+        <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-primary/30 bg-primary/10 font-big-shoulders text-[22px] font-extrabold text-primary">
+          {(user.name || "F")[0].toUpperCase()}
+        </div>
+
+        <div>
+          <div className="font-big-shoulders text-xl font-extrabold">
+            {user.name}
+          </div>
+          <div className="mt-1 flex flex-wrap items-center gap-2.5">
+            <span className="rounded-2xl bg-primary/12 px-2 py-0.75 text-sm text-primary">
+              {t("member")}
+            </span>
+            <span className="text-sm text-muted" dir="ltr">
+              {user.email}
+            </span>
+          </div>
+          <div className="mt-1 text-sm text-muted">
+            {t("memberSince", {
+              date: format.dateTime(new Date(user.created_at), {
+                month: "long",
+                year: "numeric",
+              }),
+            })}
+          </div>
+        </div>
+      </div>
+
+      <SignOutButton />
+    </div>
+  );
+}

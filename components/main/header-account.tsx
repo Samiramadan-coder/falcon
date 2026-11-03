@@ -45,14 +45,19 @@ export default async function HeaderAccount(props: Props) {
 
   if (!user) return <SignInButton {...props} />;
 
+  const t = await getTranslations("Header");
+
   return withSheetClose(
     props.closesSheet,
     <Button
+      asChild
       variant="outline"
       size="icon"
       className="rounded-full bg-transparent size-10 cursor-pointer hover:bg-white/10"
     >
-      <User className="size-4" />
+      <Link href="/profile" aria-label={t("account")} title={user.name}>
+        <User className="size-4" />
+      </Link>
     </Button>,
   );
 }

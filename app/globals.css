@@ -27,6 +27,7 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-danger: var(--danger);
   --color-success: var(--success);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
@@ -82,6 +83,7 @@
   --destructive: oklch(0.577 0.245 27.325);
 
   --success: #7bc59a;
+  --danger: #e0786a;
 
   --border: #f3e7d324;
   --input: #f3e7d324;

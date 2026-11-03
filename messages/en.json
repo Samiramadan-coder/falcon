@@ -20,7 +20,8 @@
     "contact": "Contact us",
     "signIn": "Sign in",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "account": "My account"
   },
   "Footer": {
     "description": "Private airfield, flying club and flight academy in Al Ain, approved by the UAE General Civil Aviation Authority.",
@@ -1070,6 +1071,65 @@
         "title": "See you at <time>6:00</time>",
         "book": "Book a flight",
         "call": "Call <ltr>{phone}</ltr>"
+      }
+    },
+    "Profile": {
+      "metaTitle": "My account",
+      "member": "Member",
+      "memberSince": "Member since {date}",
+      "signOut": "Sign Out",
+      "signingOut": "Signing out…",
+      "stats": {
+        "wallet": "Wallet Balance",
+        "walletValue": "{amount} AED",
+        "points": "Points Balance",
+        "pointsValue": "{count} pts",
+        "upcoming": "Upcoming Bookings",
+        "license": "Pilot License",
+        "notSubmitted": "Not submitted"
+      },
+      "language": "Language",
+      "items": {
+        "bookings": {
+          "title": "My Bookings",
+          "description": "Flights, trial flights, courses, events"
+        },
+        "wallet": {
+          "title": "Wallet & Points",
+          "description": "Balance, top up, points, transactions"
+        },
+        "certificates": {
+          "title": "My Certificates",
+          "description": "Official certificates issued by Falcon"
+        },
+        "documents": {
+          "title": "Documents & License",
+          "description": "ID, pilot license, medical documents"
+        },
+        "notifications": {
+          "title": "Notifications",
+          "description": "All your notifications"
+        },
+        "invoices": {
+          "title": "Invoices",
+          "description": "All your tax invoices"
+        },
+        "gallery": {
+          "title": "Gallery & Club",
+          "description": "Photos and videos"
+        },
+        "help": {
+          "title": "Help & Contact",
+          "description": "Call, WhatsApp, email, FAQ"
+        },
+        "about": {
+          "title": "About Emirates Falcons Aviation",
+          "description": "Our story and location"
+        },
+        "terms": {
+          "title": "Terms & Privacy Policy",
+          "description": "Legal terms and privacy policy"
+        }
       }
     }
   },
