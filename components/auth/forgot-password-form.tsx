@@ -11,9 +11,10 @@ import {
 } from "../../constants/auth-field-styles";
 
 import { toast } from "sonner";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { getErrorMessage } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { FieldError } from "@/components/ui/field";
@@ -22,10 +23,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import LabeledField from "@/components/reusable/labeled-field";
 
+const REDIRECT_DELAY_MS = 1000;
+
 export default function ForgotPasswordForm() {
   const t = useTranslations();
+  const router = useRouter();
   const schema = useMemo(() => forgotPasswordSchema(t), [t]);
-  const [isSent, setIsSent] = useState(false);
 
   const {
     register,
@@ -52,24 +55,19 @@ export default function ForgotPasswordForm() {
       }
 
       toast.success(result.data.message);
-      setIsSent(true);
+      // Give the toast a moment, keeping the button in its loading state so
+      // the form can't be sent twice.
+      await new Promise((resolve) => setTimeout(resolve, REDIRECT_DELAY_MS));
+      router.push({
+        pathname: "/reset-password",
+        query: { login: values.login },
+      });
     } catch (error) {
       setError("root", {
         message: getErrorMessage(error, t("Auth.Common.genericError")),
       });
     }
   };
-
-  if (isSent) {
-    return (
-      <p
-        role="status"
-        className="rounded-2xl border border-success/35 bg-success/8 p-5 text-center text-[14px] leading-relaxed"
-      >
-        {t("Auth.ForgotPassword.success")}
-      </p>
-    );
-  }
 
   return (
     <form

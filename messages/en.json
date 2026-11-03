@@ -1154,16 +1154,15 @@
       "metaDescription": "Recover your account password",
       "eyebrow": "Account Recovery",
       "title": "Reset your password",
-      "description": "Enter your email and we'll send you a reset link.",
-      "submit": "Send Reset Link",
-      "success": "If an account exists for that email, a reset link is on its way."
+      "description": "Enter your email and we’ll send you a reset code.",
+      "submit": "Send Reset Code"
     },
     "ResetPassword": {
       "metaTitle": "Reset Password",
       "metaDescription": "Reset your account password",
       "eyebrow": "Account Recovery",
       "title": "Set a new password",
-      "description": "Choose a new password for your Falcon account.",
+      "description": "Enter the code we sent you and choose a new password.",
       "submit": "Reset Password"
     },
     "RoleSelect": {

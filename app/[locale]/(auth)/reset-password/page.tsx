@@ -19,7 +19,7 @@ export default async function ResetPasswordPage() {
       title={t("title")}
       description={t("description")}
     >
-      {/* The form reads `?token=` from the URL, which is request-time data. */}
+      {/* The form reads `?login=` from the URL, which is request-time data. */}
       <Suspense>
         <ResetPasswordForm />
       </Suspense>

@@ -130,10 +130,32 @@ export async function requestPasswordReset(
   );
 }
 
+// Reset Password
+type ResetPasswordResponse = {
+  message: string;
+  data: {
+    user: User;
+    token: string;
+    token_type: "Bearer";
+  };
+};
+
 export async function resetPassword(
-  values: ResetPasswordValues & { token: string },
-): Promise<void> {
-  // TODO: call the reset-password endpoint.
-  void values;
-  // await simulateRequest();
+  values: ResetPasswordValues & { login: string },
+): Promise<ActionResult<ResetPasswordResponse>> {
+  return runAction(async () => {
+    const response = await api.post<ResetPasswordResponse>(
+      "/v1/auth/reset",
+      values,
+      { auth: false },
+    );
+
+    const token = response?.data.token;
+
+    if (token) {
+      await setAuthToken(token);
+    }
+
+    return response;
+  });
 }

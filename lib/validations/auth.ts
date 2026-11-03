@@ -26,7 +26,21 @@ const uaePhoneField = (t: T) =>
     .transform((value) => value.replace(/[\s-]/g, ""))
     .pipe(z.string().regex(uaePhoneRegex, t("Auth.Validation.phoneInvalid")));
 
-const passwordsMatch = (t: T) => ({
+// One-time code sent by SMS or email
+const codeField = (t: T) =>
+  z
+    .string()
+    .trim()
+    .length(
+      VERIFICATION_CODE_LENGTH,
+      t("Auth.Validation.codeInvalid", { length: VERIFICATION_CODE_LENGTH }),
+    )
+    .regex(
+      /^\d+$/,
+      t("Auth.Validation.codeInvalid", { length: VERIFICATION_CODE_LENGTH }),
+    );
+
+const passwordsMatch =(t: T) => ({
   message: t("Auth.Validation.passwordsMismatch"),
   path: ["password_confirmation"],
 });
@@ -68,6 +82,7 @@ export const forgotPasswordSchema = (t: T) =>
 export const resetPasswordSchema = (t: T) =>
   z
     .object({
+      code: codeField(t),
       password: passwordField(t),
       password_confirmation: z.string(),
     })
@@ -76,18 +91,8 @@ export const resetPasswordSchema = (t: T) =>
 // Verification (code sent after sign up)
 export const verificationSchema = (t: T) =>
   z.object({
-    channel: z.literal("sms"),
-    code: z
-      .string()
-      .trim()
-      .length(
-        VERIFICATION_CODE_LENGTH,
-        t("Auth.Validation.codeInvalid", { length: VERIFICATION_CODE_LENGTH }),
-      )
-      .regex(
-        /^\d+$/,
-        t("Auth.Validation.codeInvalid", { length: VERIFICATION_CODE_LENGTH }),
-      ),
+    channel: z.enum(["sms", "email"]),
+    code: codeField(t),
   });
 
 // `Input` is what the form holds, `Values` is what reaches onSubmit after
