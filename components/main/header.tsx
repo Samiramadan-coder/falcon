@@ -6,22 +6,33 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { Suspense } from "react";
 import NavLink from "./nav-link";
 import HeaderShell from "./header-shell";
-import { Link } from "@/i18n/navigation";
-import { Menu, User, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import Logo from "@/components/reusable/logo";
 import { navLinks } from "@/constants/layout";
 import MobileNavLink from "./mobile-nav-link";
 import LocaleSwitcher from "./locale-switcher";
 import { Button } from "@/components/ui/button";
 import { getTranslations } from "next-intl/server";
+import HeaderAccount, { SignInButton } from "./header-account";
 
 const barClassName =
   "mx-auto flex h-[85px] w-full max-w-480 shrink-0 items-center justify-between gap-6 px-5 md:px-14";
 
 const outlinePillClassName =
   "cursor-pointer rounded-full border-foreground/35 bg-transparent font-semibold hover:bg-white/20";
+
+const desktopAccountClassName = cn(
+  outlinePillClassName,
+  "h-11 px-4.5 py-2.5 text-sm",
+);
+
+const mobileAccountClassName = cn(
+  outlinePillClassName,
+  "h-10 gap-2 px-4 text-sm",
+);
 
 export default async function Header() {
   const t = await getTranslations("Header");
@@ -46,13 +57,11 @@ export default async function Header() {
         <div className="hidden shrink-0 items-center gap-5 xl:flex">
           <LocaleSwitcher />
 
-          <Button
-            asChild
-            variant="outline"
-            className={cn(outlinePillClassName, "h-11 px-4.5 py-2.5 text-sm")}
+          <Suspense
+            fallback={<SignInButton className={desktopAccountClassName} />}
           >
-            <Link href="/sign-in">{t("signIn")}</Link>
-          </Button>
+            <HeaderAccount className={desktopAccountClassName} />
+          </Suspense>
         </div>
 
         <Sheet>
@@ -112,21 +121,17 @@ export default async function Header() {
               </nav>
 
               <div className="mx-auto mt-auto flex w-full max-w-120 items-center justify-around py-8">
-                <SheetClose asChild>
-                  <Button
-                    asChild
-                    variant="outline"
-                    className={cn(
-                      outlinePillClassName,
-                      "h-10 gap-2 px-4 text-sm",
-                    )}
-                  >
-                    <Link href="/sign-in">
-                      <User className="size-4" />
-                      {t("signIn")}
-                    </Link>
-                  </Button>
-                </SheetClose>
+                <Suspense
+                  fallback={
+                    <SignInButton
+                      showIcon
+                      closesSheet
+                      className={mobileAccountClassName}
+                    />
+                  }
+                >
+                  <HeaderAccount showIcon closesSheet className={""} />
+                </Suspense>
 
                 <LocaleSwitcher />
               </div>
