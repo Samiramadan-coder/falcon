@@ -141,11 +141,16 @@ export async function toApiError(
       `[api] ${context.method} ${context.url} failed with ${status}`,
       body,
     );
-    return new ServerError(status, await getGenericErrorMessage(context.locale), body);
+    return new ServerError(
+      status,
+      await getGenericErrorMessage(context.locale),
+      body,
+    );
   }
 
   // Backend messages are already localized through Accept-Language.
-  const message = backendMessage(body) ?? (await getGenericErrorMessage(context.locale));
+  const message =
+    backendMessage(body) ?? (await getGenericErrorMessage(context.locale));
 
   switch (status) {
     case 401:
@@ -163,9 +168,7 @@ export async function toApiError(
 
 // Turns any error thrown in a Server Action into a serializable result for
 // the form. Next's redirect/notFound errors are rethrown so they still work.
-export async function toActionResult(
-  error: unknown,
-): Promise<ActionFailure> {
+export async function toActionResult(error: unknown): Promise<ActionFailure> {
   unstable_rethrow(error);
 
   if (error instanceof ValidationError) {
@@ -190,6 +193,7 @@ export async function runAction<T = void>(
 ): Promise<ActionResult<T>> {
   try {
     const data = await action();
+    console.log(data);
     return { ok: true, data } as ActionResult<T>;
   } catch (error) {
     return toActionResult(error);

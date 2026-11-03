@@ -5,3 +5,22 @@ import type { useTranslations } from "next-intl";
 // `<never>` picks the root namespace, so full keys like "Auth.Fields.email.label"
 // are accepted.
 export type T = ReturnType<typeof useTranslations<never>>;
+
+// The User Type
+export type User = {
+  id: number;
+  name: string;
+  email: string;
+  mobile: string;
+  language: "en" | "ar";
+  email_verified: boolean;
+  mobile_verified: boolean;
+  email_verified_at: null | string;
+  mobile_verified_at: null | string;
+  avatar_url: null | string;
+  date_of_birth: null | string;
+  nationality: null | string;
+  emergency_contact: null | string;
+  // notification_preferences: [Object],
+  created_at: string;
+};

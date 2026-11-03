@@ -1113,7 +1113,8 @@
       "emailInvalid": "Enter a valid email address",
       "phoneInvalid": "Enter a valid UAE mobile number",
       "passwordMin": "Password must be at least {min} characters",
-      "passwordsMismatch": "Passwords do not match"
+      "passwordsMismatch": "Passwords do not match",
+      "codeInvalid": "Enter the {length}-digit code"
     },
     "SignIn": {
       "metaTitle": "Sign In",
@@ -1137,6 +1138,16 @@
       "submit": "Register",
       "haveAccount": "Already have an account?",
       "signIn": "Sign In"
+    },
+    "Verification": {
+      "title": "Verify your phone number",
+      "description": "We sent a verification code to {destination}.",
+      "label": "Verification Code",
+      "placeholder": "000000",
+      "submit": "Verify",
+      "noCode": "Didn’t get the code?",
+      "resend": "Resend code",
+      "resendIn": "Resend in {seconds}s"
     },
     "ForgotPassword": {
       "metaTitle": "Forgot Password",

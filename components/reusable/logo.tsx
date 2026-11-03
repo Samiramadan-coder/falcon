@@ -1,6 +1,11 @@
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 
+// The viewBox of public/logo.svg; the logo is wider than it is tall.
+const LOGO_WIDTH = 686;
+const LOGO_HEIGHT = 365;
+
+// `size` is the logo's width; the height keeps its proportions.
 export default function Logo({ size = 100 }: { size?: number }) {
   return (
     <Link href="/">
@@ -8,7 +13,7 @@ export default function Logo({ size = 100 }: { size?: number }) {
         src="/logo.svg"
         alt="Falcon"
         width={size}
-        height={size}
+        height={Math.round((size * LOGO_HEIGHT) / LOGO_WIDTH)}
         preload
         className="h-auto w-auto"
       />

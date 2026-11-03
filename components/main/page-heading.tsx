@@ -12,8 +12,8 @@ export default function PageHeading({
   animated = false,
 }: {
   title: string;
-  subtitle: string;
-  description: string;
+  subtitle?: string;
+  description?: string;
   subtitleClassName?: string;
   titleClassName?: string;
   descriptionClassName?: string;
@@ -24,15 +24,17 @@ export default function PageHeading({
 
   return (
     <div className="flex flex-col gap-5">
-      <motion.p
-        {...entrance(0)}
-        className={cn(
-          "text-[15px] text-primary font-semibold",
-          subtitleClassName,
-        )}
-      >
-        {subtitle}
-      </motion.p>
+      {subtitle && (
+        <motion.p
+          {...entrance(0)}
+          className={cn(
+            "text-[15px] text-primary font-semibold",
+            subtitleClassName,
+          )}
+        >
+          {subtitle}
+        </motion.p>
+      )}
 
       <motion.h1
         {...entrance(0.12)}
