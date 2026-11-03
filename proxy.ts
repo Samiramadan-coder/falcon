@@ -3,20 +3,21 @@ import {
   SESSION_EXPIRED_PARAM,
   SESSION_EXPIRED_VALUE,
 } from "./lib/api/auth-cookie";
+
 import {
-  CALLBACK_URL_PARAM,
   HOME_PATH,
-  PATHNAME_HEADER,
+  splitLocale,
   SIGN_IN_PATH,
+  safeCallbackUrl,
+  PATHNAME_HEADER,
   isGuestOnlyRoute,
   isProtectedRoute,
-  safeCallbackUrl,
-  splitLocale,
+  CALLBACK_URL_PARAM,
 } from "./lib/auth-routes";
 
+import createMiddleware from "next-intl/middleware";
 import { routing, type Locale } from "./i18n/routing";
 import { NextResponse, type NextRequest } from "next/server";
-import createMiddleware from "next-intl/middleware";
 
 const handleI18nRouting = createMiddleware(routing);
 
