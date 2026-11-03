@@ -19,18 +19,18 @@ import {
   DialogTitle,
 } from "../ui/dialog";
 
-import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { cn, getErrorMessage } from "@/lib/utils";
 import { FieldError } from "@/components/ui/field";
+import { useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import LabeledField from "@/components/reusable/labeled-field";
-import { Button } from "@/components/ui/button";
 import { sendOtp, verify, type Verification } from "@/lib/api/auth";
 
 type Props = {
@@ -50,8 +50,17 @@ export default function VerificationForm({
   const router = useRouter();
   const schema = useMemo(() => verificationSchema(t), [t]);
   // Seconds left before another code can be requested.
-  const [resendIn, setResendIn] = useState(verification.resend_in);
+  const [resendIn, setResendIn] = useState(Number(verification.resend_in) || 0);
   const [isResending, setIsResending] = useState(false);
+
+  // useState only reads its initial value on mount, and this component stays
+  // mounted while the dialog is closed. Restart the countdown for every new
+  // code the parent passes in.
+  const [prevVerification, setPrevVerification] = useState(verification);
+  if (verification !== prevVerification) {
+    setPrevVerification(verification);
+    setResendIn(Number(verification.resend_in) || 0);
+  }
 
   useEffect(() => {
     if (resendIn <= 0) return;
@@ -107,7 +116,7 @@ export default function VerificationForm({
       toast.success(result.data.message);
 
       setResendIn(
-        result.data.verification?.resend_in ?? verification.resend_in,
+        Number(result.data.data?.resend_in ?? verification.resend_in) || 0,
       );
     } catch (error) {
       setError("root", {

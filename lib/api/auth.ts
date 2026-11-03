@@ -1,32 +1,47 @@
 "use server";
 
 import type {
-  ForgotPasswordValues,
-  ResetPasswordValues,
   SignInValues,
   SignUpValues,
   VerificationValues,
+  ResetPasswordValues,
+  ForgotPasswordValues,
 } from "@/lib/validations/auth";
 import { api } from "./client";
 import { setAuthToken } from "./auth-token";
 import { runAction, type ActionResult } from "./errors";
 import { User } from "@/types/common";
 
-// Placeholders until the backend endpoints are ready. Each one resolves after
-// a short delay so loading states can be seen; throw an Error from here to
-// show its message as the form's error.
+// Sign In
+type SignInResponse = {
+  message: string;
+  data: {
+    user: User;
+    token: string;
+    token_type: "Bearer";
+  };
+};
 
-const simulateRequest = () =>
-  new Promise<void>((resolve) => setTimeout(resolve, 800));
+export async function signIn(
+  values: SignInValues,
+): Promise<ActionResult<SignInResponse>> {
+  return runAction(async () => {
+    const response = await api.post<SignInResponse>("/v1/auth/login", values);
 
-export async function signIn(values: SignInValues): Promise<void> {
-  // TODO: call the sign-in endpoint and store the session.
-  void values;
-  await simulateRequest();
+    // Save token if the user is already verified
+    const user = response?.data?.user;
+    if (user) {
+      const isUserVerified = user.email_verified || user.mobile_verified;
+      if (isUserVerified) {
+        await setAuthToken(response.data.token);
+      }
+    }
+
+    return response;
+  });
 }
 
-// A 422 comes back as `fieldErrors` (first message per field, already in the
-// user's language); any other failure only has `message`.
+// Sign Up
 export type Verification = {
   channel: "sms";
   destination: string;
@@ -50,8 +65,7 @@ export async function signUp(
   return runAction(() => api.post<SignUpResponse>("/v1/auth/register", values));
 }
 
-// The user has no session cookie yet, so the token from sign up is sent
-// explicitly. Once verified it becomes the session.
+// Verify Otp
 type VerifyResponse = {
   message: string;
   data?: {
@@ -79,12 +93,12 @@ export async function verify(
   });
 }
 
+// Resend Otp
 type SendOtpResponse = {
   message: string;
-  verification?: Verification;
+  data: Verification;
 };
 
-// Same token handling as `verify`: the user isn't signed in yet.
 export async function sendOtp(values: {
   channel: Verification["channel"];
   token: string;
@@ -105,7 +119,7 @@ export async function requestPasswordReset(
 ): Promise<void> {
   // TODO: call the forgot-password endpoint.
   void values;
-  await simulateRequest();
+  // await simulateRequest();
 }
 
 export async function resetPassword(
@@ -113,5 +127,5 @@ export async function resetPassword(
 ): Promise<void> {
   // TODO: call the reset-password endpoint.
   void values;
-  await simulateRequest();
+  // await simulateRequest();
 }

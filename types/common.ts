@@ -21,6 +21,13 @@ export type User = {
   date_of_birth: null | string;
   nationality: null | string;
   emergency_contact: null | string;
-  // notification_preferences: [Object],
+  notification_preferences: {
+    booking: { push: boolean; sms: boolean };
+    courses: { push: boolean; sms: boolean };
+    events: { push: boolean; sms: boolean };
+    offers: { push: boolean; sms: boolean };
+    payments: { push: boolean; sms: boolean };
+    weather: { push: boolean; sms: boolean };
+  };
   created_at: string;
 };

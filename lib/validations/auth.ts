@@ -39,7 +39,7 @@ const isPasswordConfirmed = (data: {
 // Sign In
 export const signInSchema = (t: T) =>
   z.object({
-    email: emailField(t),
+    login: emailField(t),
     password: passwordField(t),
   });
 

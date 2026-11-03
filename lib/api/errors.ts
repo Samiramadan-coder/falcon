@@ -196,6 +196,7 @@ export async function runAction<T = void>(
     console.log(data);
     return { ok: true, data } as ActionResult<T>;
   } catch (error) {
+    console.log(error);
     return toActionResult(error);
   }
 }
