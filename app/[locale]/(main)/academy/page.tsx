@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function AcademyPage() {
   return (
-    <div className="mt-19">
+    <div className="mt-21.25">
       <AcademyHero />
 
       <Container className="max-w-300 py-20 md:py-24">

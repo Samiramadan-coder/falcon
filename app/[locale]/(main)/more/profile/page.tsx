@@ -1,3 +1,3 @@
 export default function Page() {
-  return <div>Page</div>;
+  return <div className="mt-21.25">Page</div>;
 }

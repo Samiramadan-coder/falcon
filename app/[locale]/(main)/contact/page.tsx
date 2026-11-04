@@ -20,7 +20,7 @@ export default async function ContactPage() {
   const t = await getTranslations();
 
   return (
-    <Container className="max-w-332 mt-19 flex flex-col gap-20 py-10 md:gap-30 md:py-15">
+    <Container className="max-w-332 mt-21.25 flex flex-col gap-20 py-10 md:gap-30 md:py-15">
       <PageHeading
         title={t("Header.contact")}
         description={t("Pages.Contact.description")}

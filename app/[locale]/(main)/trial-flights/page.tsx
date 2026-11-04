@@ -24,7 +24,7 @@ export default async function TrialFlightsPage() {
   const t = await getTranslations();
 
   return (
-    <Container className="max-w-340 mt-19 flex flex-col gap-8 py-10 md:py-15">
+    <Container className="max-w-340 mt-21.25 flex flex-col gap-8 py-10 md:py-15">
       <Link
         href="/"
         className="inline-flex w-fit items-center gap-2 text-[15px] font-medium text-foreground-2 hover:text-foreground"

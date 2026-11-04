@@ -24,7 +24,7 @@ export default async function MembershipPage() {
   const t = await getTranslations();
 
   return (
-    <Container className="max-w-240 mt-19 flex flex-col gap-14 py-10 md:py-15">
+    <Container className="max-w-240 mt-21.25 flex flex-col gap-14 py-10 md:py-15">
       <header className="flex flex-col gap-5">
         <PageHeading
           title={t("Pages.Membership.title")}

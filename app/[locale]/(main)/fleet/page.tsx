@@ -21,7 +21,7 @@ export default async function FleetPage() {
   const t = await getTranslations();
 
   return (
-    <Container className="max-w-340 mt-19 flex flex-col gap-10 py-10 md:py-15">
+    <Container className="max-w-340 mt-21.25 flex flex-col gap-10 py-10 md:py-15">
       <PageHeading
         title={t("Pages.Fleet.title")}
         description={t("Pages.Fleet.description")}

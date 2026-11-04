@@ -23,7 +23,7 @@ export default async function EventsPage() {
   const t = await getTranslations();
 
   return (
-    <Container className="max-w-275 mt-19 flex flex-col gap-7 py-10 md:py-15">
+    <Container className="max-w-275 mt-21.25 flex flex-col gap-7 py-10 md:py-15">
       <PageHeading
         title={t("Header.events")}
         description={t("Pages.Events.description")}
