@@ -1193,6 +1193,22 @@
           "friend": "Friend",
           "other": "Other"
         }
+      },
+      "Notifications": {
+        "eyebrow": "Alerts",
+        "title": "Notification Preferences",
+        "push": "Push",
+        "sms": "SMS",
+        "save": "Save Preferences",
+        "saving": "Saving…",
+        "categories": {
+          "booking": "Booking updates",
+          "payments": "Payment reminders",
+          "events": "Event announcements",
+          "offers": "Offers & news",
+          "courses": "Course updates",
+          "weather": "Weather alerts"
+        }
       }
     }
   },

@@ -12,6 +12,7 @@ import type {
   ProfileDetailsValues,
   EmergencyContactValues,
 } from "@/lib/validations/auth";
+import type { User } from "@/types/common";
 
 type MessageResponse = {
   message: string;
@@ -80,6 +81,26 @@ export async function updateEmergencyContact(
   return runAction(async () => {
     const response = await api.patch<MessageResponse>("/v1/me", {
       emergency_contact: values,
+    });
+    refresh();
+    return response;
+  });
+}
+
+// Only the changed channels; the backend merges them into the saved ones.
+export type NotificationPreferencesUpdate = {
+  [Category in keyof User["notification_preferences"]]?: Partial<
+    User["notification_preferences"][Category]
+  >;
+};
+
+// Update Notification Preferences (same endpoint as the profile details)
+export async function updateNotificationPreferences(
+  values: NotificationPreferencesUpdate,
+): Promise<ActionResult<MessageResponse>> {
+  return runAction(async () => {
+    const response = await api.patch<MessageResponse>("/v1/me", {
+      notification_preferences: values,
     });
     refresh();
     return response;

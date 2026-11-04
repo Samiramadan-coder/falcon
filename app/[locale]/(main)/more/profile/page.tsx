@@ -7,17 +7,18 @@ import ProfilePhoto from "@/components/more/profile/profile-photo";
 import ChangePassword from "@/components/more/profile/change-password";
 import ProfileDetails from "@/components/more/profile/profile-details";
 import EmergencyContact from "@/components/more/profile/emergency-contact";
+import NotificationPreferences from "@/components/more/profile/notification_preferences";
 
 export default function Page() {
   return (
     <Container className="mt-21.25 container max-w-3xl py-18">
-      {/* Page Header */}
       <PageHeading
         title="My Profile"
         subtitle="Account"
         titleClassName="text-[clamp(26px,5vw,32px)]!"
         subtitleClassName="text-sm font-normal flex items-center gap-3 before:block before:h-px before:w-6 before:bg-current"
       />
+
       <Suspense fallback={<div className="mt-7">Loading....</div>}>
         <ProfileContent />
       </Suspense>
@@ -41,6 +42,11 @@ async function ProfileContent() {
 
       {/* Emergency Contact */}
       <EmergencyContact emergencyContact={user.emergency_contact} />
+
+      {/* Notification Preference */}
+      <NotificationPreferences
+        notificationPreference={user.notification_preferences}
+      />
 
       {/* Change Password */}
       <ChangePassword />
