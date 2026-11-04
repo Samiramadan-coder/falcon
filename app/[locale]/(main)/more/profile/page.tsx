@@ -5,6 +5,7 @@ import PageHeading from "@/components/main/page-heading";
 import ProfileSummary from "@/components/more/profile-summary";
 import ProfilePhoto from "@/components/more/profile/profile-photo";
 import ChangePassword from "@/components/more/profile/change-password";
+import ProfileDetails from "@/components/more/profile/profile-details";
 
 export default function Page() {
   return (
@@ -33,6 +34,9 @@ async function ProfileContent() {
 
       {/* Profile Photo */}
       <ProfilePhoto avatarUrl={user.avatar_url} name={user.name} />
+
+      {/* Profile Details */}
+      <ProfileDetails user={user} />
 
       {/* Change Password */}
       <ChangePassword />

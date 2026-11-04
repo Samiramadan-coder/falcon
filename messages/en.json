@@ -1160,6 +1160,19 @@
         "save": "Save",
         "saving": "Saving…",
         "currentRequired": "Enter your current password"
+      },
+      "Details": {
+        "eyebrow": "Details",
+        "title": "Personal Information",
+        "name": "Full Name",
+        "mobile": "Phone Number",
+        "dateOfBirth": "Date of Birth",
+        "email": "Email Address",
+        "nationality": "Nationality",
+        "nationalityPlaceholder": "Select nationality",
+        "dateOfBirthFuture": "Date of birth can’t be in the future",
+        "save": "Save Changes",
+        "saving": "Saving…"
       }
     }
   },

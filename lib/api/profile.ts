@@ -7,7 +7,10 @@ import {
   AVATAR_MAX_BYTES,
   AVATAR_MIME_TYPES,
 } from "@/lib/validations/avatar";
-import type { ChangePasswordValues } from "@/lib/validations/auth";
+import type {
+  ChangePasswordValues,
+  ProfileDetailsValues,
+} from "@/lib/validations/auth";
 
 type MessageResponse = {
   message: string;
@@ -55,4 +58,16 @@ export async function changePassword(
   return runAction(() =>
     api.put<MessageResponse>("/v1/me/password", values),
   );
+}
+
+// Update Profile Details
+export async function updateProfile(
+  values: ProfileDetailsValues,
+): Promise<ActionResult<MessageResponse>> {
+  return runAction(async () => {
+    const response = await api.patch<MessageResponse>("/v1/me", values);
+    // The summary card and other sections read the user from the server.
+    refresh();
+    return response;
+  });
 }

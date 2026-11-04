@@ -59,14 +59,17 @@ export const signInSchema = (t: T) =>
     password: passwordField(t),
   });
 
+const nameField = (t: T) =>
+  z
+    .string()
+    .trim()
+    .min(NAME_MIN, t("Auth.Validation.nameMin", { min: NAME_MIN }));
+
 // Sign Up
 export const signUpSchema = (t: T) =>
   z
     .object({
-      name: z
-        .string()
-        .trim()
-        .min(NAME_MIN, t("Auth.Validation.nameMin", { min: NAME_MIN })),
+      name: nameField(t),
       email: emailField(t),
       mobile: uaePhoneField(t),
       password: passwordField(t),
@@ -131,4 +134,31 @@ export const changePasswordSchema = (t: T) =>
 
 export type ChangePasswordValues = z.output<
   ReturnType<typeof changePasswordSchema>
+>;
+
+// Profile Details. Empty optional fields are sent as null to clear them.
+const emptyToNull = (value: string) => value || null;
+
+export const profileDetailsSchema = (t: T) =>
+  z.object({
+    name: nameField(t),
+    mobile: uaePhoneField(t),
+    email: emailField(t),
+    date_of_birth: z
+      .string()
+      .refine(
+        // yyyy-mm-dd compares correctly as a string.
+        (value) => !value || value <= new Date().toISOString().slice(0, 10),
+        t("Pages.Profile.Details.dateOfBirthFuture"),
+      )
+      .transform(emptyToNull),
+    nationality: z.string().transform(emptyToNull),
+  });
+
+export type ProfileDetailsInput = z.input<
+  ReturnType<typeof profileDetailsSchema>
+>;
+
+export type ProfileDetailsValues = z.output<
+  ReturnType<typeof profileDetailsSchema>
 >;
