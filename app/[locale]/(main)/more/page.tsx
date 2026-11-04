@@ -15,7 +15,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { CALLBACK_URL_PARAM, SIGN_IN_PATH } from "@/lib/auth-routes";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("Pages.Profile");
+  const t = await getTranslations("Pages.More");
 
   return { title: t("metaTitle") };
 }

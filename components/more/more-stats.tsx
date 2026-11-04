@@ -7,7 +7,7 @@ const statClassName =
 
 // Static until the wallet, bookings and documents APIs are wired up.
 export default async function ProfileStats() {
-  const t = await getTranslations("Pages.Profile.stats");
+  const t = await getTranslations("Pages.More.stats");
 
   const stats: {
     label: string;
@@ -15,10 +15,25 @@ export default async function ProfileStats() {
     href?: string;
     muted?: boolean;
   }[] = [
-    { label: t("wallet"), value: t("walletValue", { amount: 0 }), href: "/wallet" },
-    { label: t("points"), value: t("pointsValue", { count: 0 }), href: "/wallet" },
-    { label: t("upcoming"), value: "0" },
-    { label: t("license"), value: t("notSubmitted"), muted: true },
+    {
+      label: t("wallet"),
+      value: t("walletValue", { amount: 0 }),
+      href: "/wallet",
+    },
+    {
+      label: t("points"),
+      value: t("pointsValue", { count: 0 }),
+      href: "/wallet",
+    },
+    {
+      label: t("upcoming"),
+      value: "0",
+    },
+    {
+      label: t("license"),
+      value: t("notSubmitted"),
+      muted: true,
+    },
   ];
 
   return (

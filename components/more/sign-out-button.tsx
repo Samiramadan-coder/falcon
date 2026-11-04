@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { signOut } from "@/lib/api/auth";
 
 function SignOutSubmit() {
-  const t = useTranslations("Pages.Profile");
+  const t = useTranslations("Pages.More");
   const { pending } = useFormStatus();
 
   return (

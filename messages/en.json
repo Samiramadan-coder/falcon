@@ -1073,7 +1073,7 @@
         "call": "Call <ltr>{phone}</ltr>"
       }
     },
-    "Profile": {
+    "More": {
       "metaTitle": "My account",
       "member": "Member",
       "memberSince": "Member since {date}",
@@ -1113,6 +1113,10 @@
         "invoices": {
           "title": "Invoices",
           "description": "All your tax invoices"
+        },
+        "profile": {
+          "title": "Profile",
+          "description": "Personal details and password"
         },
         "gallery": {
           "title": "Gallery & Club",

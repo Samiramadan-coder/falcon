@@ -11,7 +11,7 @@ const iconClassName =
   "flex size-10.5 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary";
 
 async function MenuCard({ item }: { item: AccountMenuItem }) {
-  const t = await getTranslations("Pages.Profile.items");
+  const t = await getTranslations("Pages.More.items");
   const Icon = item.icon;
 
   const content = (
@@ -46,7 +46,7 @@ async function MenuCard({ item }: { item: AccountMenuItem }) {
 }
 
 async function LanguageCard() {
-  const t = await getTranslations("Pages.Profile");
+  const t = await getTranslations("Pages.More");
   const locale = await getLocale();
 
   return (

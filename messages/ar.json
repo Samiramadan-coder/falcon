@@ -1073,7 +1073,7 @@
         "call": "اتصل <ltr>{phone}</ltr>"
       }
     },
-    "Profile": {
+    "More": {
       "metaTitle": "حسابي",
       "member": "عضو",
       "memberSince": "عضو منذ {date}",
@@ -1113,6 +1113,10 @@
         "invoices": {
           "title": "الفواتير",
           "description": "جميع فواتيرك الضريبية"
+        },
+        "profile": {
+          "title": "الملف الشخصي",
+          "description": "البيانات الشخصية وكلمة المرور"
         },
         "gallery": {
           "title": "المعرض والنادي",
