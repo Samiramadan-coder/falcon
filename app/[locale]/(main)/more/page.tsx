@@ -1,18 +1,11 @@
-import {
-  SESSION_EXPIRED_PARAM,
-  SESSION_EXPIRED_VALUE,
-} from "@/lib/api/auth-cookie";
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { redirect } from "@/i18n/navigation";
-import type { Locale } from "@/i18n/routing";
-import { getCurrentUser } from "@/lib/api/sessions";
+import { getTranslations } from "next-intl/server";
+import { requireCurrentUser } from "@/lib/api/sessions";
 import ProfileStats from "@/components/more/more-stats";
 import AccountMenu from "@/components/more/account-menu";
 import ProfileSummary from "@/components/more/more-summary";
 import ProfileSkeleton from "@/components/more/more-skeleton";
-import { getLocale, getTranslations } from "next-intl/server";
-import { CALLBACK_URL_PARAM, SIGN_IN_PATH } from "@/lib/auth-routes";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Pages.More");
@@ -22,23 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // Reads the auth cookie and calls the API, which is request-time data.
 async function ProfileSummarySection() {
-  const user = await getCurrentUser();
-
-  // proxy.ts only checks that the cookie exists. Here the token itself was
-  // rejected, so sign in again; the proxy clears the cookie on the way.
-  if (!user) {
-    redirect({
-      href: {
-        pathname: SIGN_IN_PATH,
-        query: {
-          [SESSION_EXPIRED_PARAM]: SESSION_EXPIRED_VALUE,
-          [CALLBACK_URL_PARAM]: "/profile",
-        },
-      },
-      locale: (await getLocale()) as Locale,
-    });
-    return null;
-  }
+  const user = await requireCurrentUser();
 
   return <ProfileSummary user={user} />;
 }

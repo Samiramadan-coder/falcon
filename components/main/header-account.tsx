@@ -55,7 +55,7 @@ export default async function HeaderAccount(props: Props) {
       size="icon"
       className="rounded-full bg-transparent size-10 cursor-pointer hover:bg-white/10"
     >
-      <Link href="/profile" aria-label={t("account")} title={user.name}>
+      <Link href="/more" aria-label={t("account")} title={user.name}>
         <User className="size-4" />
       </Link>
     </Button>,

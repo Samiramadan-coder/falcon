@@ -180,6 +180,22 @@ async function currentPageUrl(): Promise<string | undefined> {
   }
 }
 
+// Sends a visitor whose token was rejected to sign in, then back to the page
+// they were on. The session-expired flag tells proxy.ts to clear the cookie.
+export async function redirectToSignIn(locale?: Locale): Promise<never> {
+  const callbackUrl = await currentPageUrl();
+  return redirect({
+    href: {
+      pathname: SIGN_IN_PATH,
+      query: {
+        [SESSION_EXPIRED_PARAM]: SESSION_EXPIRED_VALUE,
+        ...(callbackUrl && { [CALLBACK_URL_PARAM]: callbackUrl }),
+      },
+    },
+    locale: locale ?? (await resolveLocale()),
+  });
+}
+
 async function request<T, R extends ResponseType = "json">(
   method: HttpMethod,
   path: string,
@@ -252,17 +268,7 @@ async function request<T, R extends ResponseType = "json">(
         // Not allowed while rendering a Server Component; proxy.ts clears
         // the cookie when it sees the session-expired flag below.
       }
-      const callbackUrl = await currentPageUrl();
-      redirect({
-        href: {
-          pathname: SIGN_IN_PATH,
-          query: {
-            [SESSION_EXPIRED_PARAM]: SESSION_EXPIRED_VALUE,
-            ...(callbackUrl && { [CALLBACK_URL_PARAM]: callbackUrl }),
-          },
-        },
-        locale,
-      });
+      await redirectToSignIn(locale);
     }
 
     throw error;

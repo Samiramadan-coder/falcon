@@ -65,7 +65,7 @@ async function LanguageCard() {
           ).map(([code, label]) => (
             <Link
               key={code}
-              href="/profile"
+              href="/more"
               locale={code}
               lang={code}
               aria-current={code === locale ? "true" : undefined}

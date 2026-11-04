@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cache } from "react";
-import { api } from "./client";
+import { api, redirectToSignIn } from "./client";
 import { ApiError } from "./errors";
 import { getAuthToken } from "./auth-token";
 import type { User } from "@/types/common";
@@ -21,3 +21,9 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
     throw error;
   }
 });
+
+// للصفحات المحمية: proxy.ts بيتأكد إن الـ cookie موجود بس، فلو الـ token
+// نفسه اترفض بنحوّله على sign-in ونرجعه لنفس الصفحة بعدها.
+export async function requireCurrentUser(): Promise<User> {
+  return (await getCurrentUser()) ?? redirectToSignIn();
+}
