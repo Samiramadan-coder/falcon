@@ -8,6 +8,7 @@ import ChangePassword from "@/components/more/profile/change-password";
 import ProfileDetails from "@/components/more/profile/profile-details";
 import EmergencyContact from "@/components/more/profile/emergency-contact";
 import NotificationPreferences from "@/components/more/profile/notification_preferences";
+import SignOutButton from "@/components/more/sign-out-button";
 
 export default function Page() {
   return (
@@ -50,6 +51,8 @@ async function ProfileContent() {
 
       {/* Change Password */}
       <ChangePassword />
+
+      <SignOutButton className="w-full h-13" />
     </div>
   );
 }
