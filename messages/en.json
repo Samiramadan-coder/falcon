@@ -1173,6 +1173,26 @@
         "dateOfBirthFuture": "Date of birth can’t be in the future",
         "save": "Save Changes",
         "saving": "Saving…"
+      },
+      "Emergency": {
+        "eyebrow": "Safety",
+        "title": "Emergency Contact",
+        "name": "Full Name",
+        "relationship": "Relationship",
+        "relationshipPlaceholder": "Select relationship",
+        "relationshipRequired": "Select a relationship",
+        "phone": "Phone Number",
+        "phonePlaceholder": "+971 5X XXX XXXX",
+        "save": "Save",
+        "saving": "Saving…",
+        "relationships": {
+          "spouse": "Spouse",
+          "parent": "Parent",
+          "sibling": "Sibling",
+          "child": "Child",
+          "friend": "Friend",
+          "other": "Other"
+        }
       }
     }
   },

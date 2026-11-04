@@ -1173,6 +1173,26 @@
         "dateOfBirthFuture": "لا يمكن أن يكون تاريخ الميلاد في المستقبل",
         "save": "حفظ التغييرات",
         "saving": "جارٍ الحفظ…"
+      },
+      "Emergency": {
+        "eyebrow": "السلامة",
+        "title": "جهة اتصال الطوارئ",
+        "name": "الاسم الكامل",
+        "relationship": "صلة القرابة",
+        "relationshipPlaceholder": "اختر صلة القرابة",
+        "relationshipRequired": "اختر صلة القرابة",
+        "phone": "رقم الهاتف",
+        "phonePlaceholder": "+971 5X XXX XXXX",
+        "save": "حفظ",
+        "saving": "جارٍ الحفظ…",
+        "relationships": {
+          "spouse": "الزوج/الزوجة",
+          "parent": "أحد الوالدين",
+          "sibling": "أخ/أخت",
+          "child": "ابن/ابنة",
+          "friend": "صديق",
+          "other": "أخرى"
+        }
       }
     }
   },

@@ -20,7 +20,11 @@ export type User = {
   avatar_url: null | string;
   date_of_birth: null | string;
   nationality: null | string;
-  emergency_contact: null | string;
+  emergency_contact: null | {
+    name: string;
+    relationship: string;
+    phone: string;
+  };
   notification_preferences: {
     booking: { push: boolean; sms: boolean };
     courses: { push: boolean; sms: boolean };

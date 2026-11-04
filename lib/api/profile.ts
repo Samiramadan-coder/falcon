@@ -10,6 +10,7 @@ import {
 import type {
   ChangePasswordValues,
   ProfileDetailsValues,
+  EmergencyContactValues,
 } from "@/lib/validations/auth";
 
 type MessageResponse = {
@@ -67,6 +68,19 @@ export async function updateProfile(
   return runAction(async () => {
     const response = await api.patch<MessageResponse>("/v1/me", values);
     // The summary card and other sections read the user from the server.
+    refresh();
+    return response;
+  });
+}
+
+// Update Emergency Contact (same endpoint as the profile details)
+export async function updateEmergencyContact(
+  values: EmergencyContactValues,
+): Promise<ActionResult<MessageResponse>> {
+  return runAction(async () => {
+    const response = await api.patch<MessageResponse>("/v1/me", {
+      emergency_contact: values,
+    });
     refresh();
     return response;
   });

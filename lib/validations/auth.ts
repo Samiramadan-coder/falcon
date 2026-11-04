@@ -162,3 +162,33 @@ export type ProfileDetailsInput = z.input<
 export type ProfileDetailsValues = z.output<
   ReturnType<typeof profileDetailsSchema>
 >;
+
+// Emergency Contact
+export const EMERGENCY_RELATIONSHIPS = [
+  "spouse",
+  "parent",
+  "sibling",
+  "child",
+  "friend",
+  "other",
+] as const;
+
+export const emergencyContactSchema = (t: T) =>
+  z.object({
+    name: nameField(t),
+    // Starts as "" (nothing picked), so the form holds a plain string.
+    relationship: z.string().pipe(
+      z.enum(EMERGENCY_RELATIONSHIPS, {
+        error: t("Pages.Profile.Emergency.relationshipRequired"),
+      }),
+    ),
+    phone: uaePhoneField(t),
+  });
+
+export type EmergencyContactInput = z.input<
+  ReturnType<typeof emergencyContactSchema>
+>;
+
+export type EmergencyContactValues = z.output<
+  ReturnType<typeof emergencyContactSchema>
+>;

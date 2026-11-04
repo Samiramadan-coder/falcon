@@ -6,6 +6,7 @@ import ProfileSummary from "@/components/more/profile-summary";
 import ProfilePhoto from "@/components/more/profile/profile-photo";
 import ChangePassword from "@/components/more/profile/change-password";
 import ProfileDetails from "@/components/more/profile/profile-details";
+import EmergencyContact from "@/components/more/profile/emergency-contact";
 
 export default function Page() {
   return (
@@ -37,6 +38,9 @@ async function ProfileContent() {
 
       {/* Profile Details */}
       <ProfileDetails user={user} />
+
+      {/* Emergency Contact */}
+      <EmergencyContact emergencyContact={user.emergency_contact} />
 
       {/* Change Password */}
       <ChangePassword />
