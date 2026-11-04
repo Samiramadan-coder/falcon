@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { requireCurrentUser } from "@/lib/api/sessions";
 import ProfileStats from "@/components/more/more-stats";
 import AccountMenu from "@/components/more/account-menu";
-import ProfileSummary from "@/components/more/more-summary";
+import ProfileSummary from "@/components/more/profile-summary";
 import ProfileSkeleton from "@/components/more/more-skeleton";
 
 export async function generateMetadata(): Promise<Metadata> {

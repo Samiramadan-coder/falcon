@@ -5,7 +5,13 @@ import { getFormatter, getTranslations } from "next-intl/server";
 export const summaryCardClassName =
   "mb-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-linear-135 from-card to-background p-6";
 
-export default async function ProfileSummary({ user }: { user: User }) {
+export default async function ProfileSummary({
+  user,
+  showSignOut = true,
+}: {
+  user: User;
+  showSignOut?: boolean;
+}) {
   const t = await getTranslations("Pages.More");
   const format = await getFormatter();
 
@@ -39,7 +45,7 @@ export default async function ProfileSummary({ user }: { user: User }) {
         </div>
       </div>
 
-      <SignOutButton />
+      {showSignOut && <SignOutButton />}
     </div>
   );
 }
