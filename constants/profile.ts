@@ -1,15 +1,15 @@
 import {
-  AboutIcon,
-  BookingsIcon,
-  CertificatesIcon,
-  DocumentsIcon,
-  GalleryIcon,
   HelpIcon,
-  InvoicesIcon,
-  NotificationsIcon,
+  AboutIcon,
   TermsIcon,
   WalletIcon,
-} from "@/components/profile/account-icons";
+  GalleryIcon,
+  BookingsIcon,
+  InvoicesIcon,
+  DocumentsIcon,
+  CertificatesIcon,
+  NotificationsIcon,
+} from "@/components/more/account-icons";
 
 export type AccountMenuItem = {
   key:
@@ -24,8 +24,6 @@ export type AccountMenuItem = {
     | "about"
     | "terms";
   icon: () => React.ReactNode;
-  // Left out for sections that aren't built yet; the card is shown but
-  // doesn't link anywhere.
   href?: string;
 };
 

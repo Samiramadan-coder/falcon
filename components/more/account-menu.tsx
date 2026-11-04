@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
 import { ChevronIcon, LanguageIcon } from "./account-icons";
+import { getLocale, getTranslations } from "next-intl/server";
 import { accountMenu, type AccountMenuItem } from "@/constants/profile";
 
 const cardClassName =

@@ -7,11 +7,11 @@ import type { Metadata } from "next";
 import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/api/sessions";
-import AccountMenu from "@/components/profile/account-menu";
+import ProfileStats from "@/components/more/more-stats";
+import AccountMenu from "@/components/more/account-menu";
+import ProfileSummary from "@/components/more/more-summary";
+import ProfileSkeleton from "@/components/more/more-skeleton";
 import { getLocale, getTranslations } from "next-intl/server";
-import ProfileStats from "@/components/profile/profile-stats";
-import ProfileSummary from "@/components/profile/profile-summary";
-import ProfileSkeleton from "@/components/profile/profile-skeleton";
 import { CALLBACK_URL_PARAM, SIGN_IN_PATH } from "@/lib/auth-routes";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -51,6 +51,7 @@ export default function ProfilePage() {
       </Suspense>
 
       <ProfileStats />
+
       <AccountMenu />
     </div>
   );

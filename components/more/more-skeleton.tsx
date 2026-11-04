@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { summaryCardClassName } from "./profile-summary";
+import { summaryCardClassName } from "./more-summary";
 
 const blockClassName = "animate-pulse rounded-lg bg-foreground/8";
 
