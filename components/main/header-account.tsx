@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { SheetClose } from "@/components/ui/sheet";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/api/sessions";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 
 type Props = {
   className?: string;
@@ -45,19 +46,17 @@ export default async function HeaderAccount(props: Props) {
 
   if (!user) return <SignInButton {...props} />;
 
-  const t = await getTranslations("Header");
-
   return withSheetClose(
     props.closesSheet,
-    <Button
-      asChild
-      variant="outline"
-      size="icon"
-      className="rounded-full bg-transparent size-10 cursor-pointer hover:bg-white/10"
-    >
-      <Link href="/more" aria-label={t("account")} title={user.name}>
+    <Avatar className="size-10 border border-foreground/35">
+      <AvatarImage
+        src={user.avatar_url ?? ""}
+        alt={user.name}
+        className="object-cover"
+      />
+      <AvatarFallback className="bg-white/10 font-big-shoulders text-xl font-extrabold text-white">
         <User className="size-4" />
-      </Link>
-    </Button>,
+      </AvatarFallback>
+    </Avatar>,
   );
 }

@@ -1,6 +1,7 @@
 import type { User } from "@/types/common";
 import SignOutButton from "./sign-out-button";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 
 export const summaryCardClassName =
   "mb-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-linear-135 from-card to-background p-6";
@@ -18,9 +19,16 @@ export default async function ProfileSummary({
   return (
     <div className={summaryCardClassName}>
       <div className="flex items-center gap-4">
-        <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-primary/30 bg-primary/10 font-big-shoulders text-[22px] font-extrabold text-primary">
-          {(user.name || "F")[0].toUpperCase()}
-        </div>
+        <Avatar className="size-14 rounded-2xl border border-primary/30">
+          <AvatarImage
+            src={user.avatar_url ?? ""}
+            alt={user.name}
+            className="rounded-2xl object-cover"
+          />
+          <AvatarFallback className="rounded-2xl bg-primary/10 font-big-shoulders text-xl font-extrabold text-primary">
+            {(user.name || "F")[0].toUpperCase()}
+          </AvatarFallback>
+        </Avatar>
 
         <div>
           <div className="font-big-shoulders text-xl font-extrabold">

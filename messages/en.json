@@ -1135,6 +1135,20 @@
           "description": "Legal terms and privacy policy"
         }
       }
+    },
+    "Profile": {
+      "Photo": {
+        "eyebrow": "Photo",
+        "title": "Profile Photo",
+        "upload": "Upload Photo",
+        "change": "Change Photo",
+        "uploading": "Uploading…",
+        "remove": "Remove",
+        "removing": "Removing…",
+        "hint": "JPG or PNG, up to 4MB.",
+        "invalidType": "Please choose a JPG or PNG image.",
+        "tooLarge": "The photo must be 4MB or smaller."
+      }
     }
   },
   "Auth": {
