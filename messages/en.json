@@ -1148,6 +1148,18 @@
         "hint": "JPG or PNG, up to 4MB.",
         "invalidType": "Please choose a JPG or PNG image.",
         "tooLarge": "The photo must be 4MB or smaller."
+      },
+      "Password": {
+        "eyebrow": "Protection",
+        "title": "Password",
+        "current": "Current Password",
+        "new": "New Password",
+        "confirm": "Confirm Password",
+        "placeholder": "••••••••",
+        "hint": "At least 8 characters, including a letter.",
+        "save": "Save",
+        "saving": "Saving…",
+        "currentRequired": "Enter your current password"
       }
     }
   },

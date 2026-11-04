@@ -7,15 +7,16 @@ import {
   AVATAR_MAX_BYTES,
   AVATAR_MIME_TYPES,
 } from "@/lib/validations/avatar";
+import type { ChangePasswordValues } from "@/lib/validations/auth";
 
-type AvatarResponse = {
+type MessageResponse = {
   message: string;
 };
 
 // Upload Avatar
 export async function uploadAvatar(
   formData: FormData,
-): Promise<ActionResult<AvatarResponse>> {
+): Promise<ActionResult<MessageResponse>> {
   return runAction(async () => {
     const photo = formData.get("photo");
 
@@ -28,7 +29,7 @@ export async function uploadAvatar(
       throw new Error("Invalid photo");
     }
 
-    const response = await api.post<AvatarResponse>(
+    const response = await api.post<MessageResponse>(
       "/v1/me/avatar",
       toFormData({ photo }),
     );
@@ -39,10 +40,19 @@ export async function uploadAvatar(
 }
 
 // Remove Avatar
-export async function deleteAvatar(): Promise<ActionResult<AvatarResponse>> {
+export async function deleteAvatar(): Promise<ActionResult<MessageResponse>> {
   return runAction(async () => {
-    const response = await api.delete<AvatarResponse>("/v1/me/avatar");
+    const response = await api.delete<MessageResponse>("/v1/me/avatar");
     refresh();
     return response;
   });
+}
+
+// Change Password
+export async function changePassword(
+  values: ChangePasswordValues,
+): Promise<ActionResult<MessageResponse>> {
+  return runAction(() =>
+    api.put<MessageResponse>("/v1/me/password", values),
+  );
 }

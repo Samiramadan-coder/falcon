@@ -42,7 +42,7 @@ const codeField = (t: T) =>
       t("Auth.Validation.codeInvalid", { length: VERIFICATION_CODE_LENGTH }),
     );
 
-const passwordsMatch =(t: T) => ({
+const passwordsMatch = (t: T) => ({
   message: t("Auth.Validation.passwordsMismatch"),
   path: ["password_confirmation"],
 });
@@ -115,4 +115,20 @@ export type ResetPasswordValues = z.output<
 
 export type VerificationValues = z.output<
   ReturnType<typeof verificationSchema>
+>;
+
+// Change Password (signed in, from the profile page)
+export const changePasswordSchema = (t: T) =>
+  z
+    .object({
+      current_password: z
+        .string()
+        .min(1, t("Pages.Profile.Password.currentRequired")),
+      password: passwordField(t),
+      password_confirmation: z.string(),
+    })
+    .refine(isPasswordConfirmed, passwordsMatch(t));
+
+export type ChangePasswordValues = z.output<
+  ReturnType<typeof changePasswordSchema>
 >;
