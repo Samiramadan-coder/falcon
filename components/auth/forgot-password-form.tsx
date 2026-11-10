@@ -2,6 +2,7 @@
 
 import {
   forgotPasswordSchema,
+  type ForgotPasswordInput,
   type ForgotPasswordValues,
 } from "@/lib/validations/auth";
 
@@ -15,7 +16,7 @@ import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import { getErrorMessage } from "@/lib/utils";
+import { cn, getErrorMessage } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { FieldError } from "@/components/ui/field";
 import { requestPasswordReset } from "@/lib/api/auth";
@@ -40,7 +41,7 @@ export default function ForgotPasswordForm({
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm<ForgotPasswordValues>({
+  } = useForm<ForgotPasswordInput, unknown, ForgotPasswordValues>({
     resolver: zodResolver(schema),
     defaultValues: { login: "" },
   });
@@ -81,19 +82,23 @@ export default function ForgotPasswordForm({
       onSubmit={handleSubmit(onSubmit)}
     >
       <LabeledField
-        id="email"
-        label={t("Auth.Fields.email.label")}
+        id="login"
+        label={t("Auth.Fields.login.label")}
         error={errors.login}
         {...authFieldProps}
       >
+        {/* Email or mobile. Kept LTR so "+971..." reads right in Arabic. */}
         <Input
-          id="email"
-          type="email"
-          autoComplete="email"
-          placeholder={t("Auth.Fields.email.placeholder")}
+          id="login"
+          type="text"
+          dir="ltr"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder={t("Auth.Fields.login.placeholder")}
           aria-invalid={!!errors.login}
           aria-required
-          className={authInputClassName}
+          className={cn(authInputClassName, "rtl:text-end")}
           {...register("login")}
         />
       </LabeledField>

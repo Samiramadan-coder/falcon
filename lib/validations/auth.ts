@@ -28,6 +28,32 @@ const uaePhoneField = (t: T) =>
     .transform((value) => value.replace(/[\s-]/g, ""))
     .pipe(z.string().regex(uaePhoneRegex, t("Auth.Validation.phoneInvalid")));
 
+// Email or UAE mobile, sent as `login` (sign in, forgot password). A value
+// with "@" is checked as an email; anything else as a mobile, normalized the
+// same way as the sign-up phone field.
+const loginField = (t: T) =>
+  z
+    .string()
+    .trim()
+    .transform((value, ctx) => {
+      if (value.includes("@")) {
+        if (z.email().safeParse(value).success) return value;
+        ctx.addIssue({
+          code: "custom",
+          message: t("Auth.Validation.emailInvalid"),
+        });
+        return z.NEVER;
+      }
+
+      const mobile = uaePhoneField(t).safeParse(value);
+      if (mobile.success) return mobile.data;
+      ctx.addIssue({
+        code: "custom",
+        message: t("Auth.Validation.loginInvalid"),
+      });
+      return z.NEVER;
+    });
+
 // One-time code sent by SMS or email
 const codeField = (t: T) =>
   z
@@ -55,7 +81,7 @@ const isPasswordConfirmed = (data: {
 // Sign In
 export const signInSchema = (t: T) =>
   z.object({
-    login: emailField(t),
+    login: loginField(t),
     password: passwordField(t),
   });
 
@@ -80,7 +106,7 @@ export const signUpSchema = (t: T) =>
 // Forgot Password
 export const forgotPasswordSchema = (t: T) =>
   z.object({
-    login: emailField(t),
+    login: loginField(t),
   });
 
 // Reset Password
@@ -102,11 +128,17 @@ export const verificationSchema = (t: T) =>
 
 // `Input` is what the form holds, `Values` is what reaches onSubmit after
 // zod's transforms (e.g. the normalized phone number).
+export type SignInInput = z.input<ReturnType<typeof signInSchema>>;
+
 export type SignInValues = z.output<ReturnType<typeof signInSchema>>;
 
 export type SignUpInput = z.input<ReturnType<typeof signUpSchema>>;
 
 export type SignUpValues = z.output<ReturnType<typeof signUpSchema>>;
+
+export type ForgotPasswordInput = z.input<
+  ReturnType<typeof forgotPasswordSchema>
+>;
 
 export type ForgotPasswordValues = z.output<
   ReturnType<typeof forgotPasswordSchema>

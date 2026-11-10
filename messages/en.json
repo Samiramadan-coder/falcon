@@ -1238,6 +1238,10 @@
         "label": "Phone Number",
         "placeholder": "+971 54 326 2721"
       },
+      "login": {
+        "label": "Email or Mobile Number",
+        "placeholder": "you@example.com or 054 326 2721"
+      },
       "password": {
         "label": "Password",
         "placeholder": "********"
@@ -1251,6 +1255,7 @@
       "nameMin": "Name must be at least {min} characters",
       "emailInvalid": "Enter a valid email address",
       "phoneInvalid": "Enter a valid UAE mobile number",
+      "loginInvalid": "Enter a valid email address or UAE mobile number",
       "passwordMin": "Password must be at least {min} characters",
       "passwordLetter": "Password must contain at least one letter",
       "passwordsMismatch": "Passwords do not match",

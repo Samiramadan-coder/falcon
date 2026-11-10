@@ -34,7 +34,7 @@ const RESET_PASSWORD_FIELDS = [
 type ResetPasswordField = (typeof RESET_PASSWORD_FIELDS)[number];
 
 type Props = {
-  // The email from `?login=`, set by the forgot-password form.
+  // The email or mobile from `?login=`, set by the forgot-password form.
   login: string;
   callbackUrl?: string;
 };

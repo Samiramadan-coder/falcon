@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslations } from "next-intl";
-import { getErrorMessage } from "@/lib/utils";
+import { cn, getErrorMessage } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { FieldError } from "@/components/ui/field";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -18,7 +18,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import LabeledField from "@/components/reusable/labeled-field";
 import { callbackQuery, callbackTarget } from "@/lib/auth-routes";
-import { signInSchema, type SignInValues } from "@/lib/validations/auth";
+import {
+  signInSchema,
+  type SignInInput,
+  type SignInValues,
+} from "@/lib/validations/auth";
 
 const SIGN_IN_FIELDS = ["login", "password"] as const;
 
@@ -34,7 +38,7 @@ export default function SignInForm({ callbackUrl }: { callbackUrl?: string }) {
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm<SignInValues>({
+  } = useForm<SignInInput, unknown, SignInValues>({
     resolver: zodResolver(schema),
     defaultValues: { login: "", password: "" },
   });
@@ -87,19 +91,23 @@ export default function SignInForm({ callbackUrl }: { callbackUrl?: string }) {
       onSubmit={handleSubmit(onSubmit)}
     >
       <LabeledField
-        id="email"
-        label={t("Auth.Fields.email.label")}
+        id="login"
+        label={t("Auth.Fields.login.label")}
         error={errors.login}
         {...authFieldProps}
       >
+        {/* Email or mobile. Kept LTR so "+971..." reads right in Arabic. */}
         <Input
-          id="email"
-          type="email"
-          autoComplete="email"
-          placeholder={t("Auth.Fields.email.placeholder")}
+          id="login"
+          type="text"
+          dir="ltr"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder={t("Auth.Fields.login.placeholder")}
           aria-invalid={!!errors.login}
           aria-required
-          className={authInputClassName}
+          className={cn(authInputClassName, "rtl:text-end")}
           {...register("login")}
         />
       </LabeledField>
