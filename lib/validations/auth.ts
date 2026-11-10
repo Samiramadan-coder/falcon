@@ -100,6 +100,8 @@ export const signUpSchema = (t: T) =>
       mobile: uaePhoneField(t),
       password: passwordField(t),
       password_confirmation: z.string(),
+      // Must be ticked; the Terms and Privacy policy checkbox.
+      terms: z.boolean().refine(Boolean, t("Auth.Validation.termsRequired")),
     })
     .refine(isPasswordConfirmed, passwordsMatch(t));
 

@@ -1259,7 +1259,8 @@
       "passwordMin": "Password must be at least {min} characters",
       "passwordLetter": "Password must contain at least one letter",
       "passwordsMismatch": "Passwords do not match",
-      "codeInvalid": "Enter the {length}-digit code"
+      "codeInvalid": "Enter the {length}-digit code",
+      "termsRequired": "Please accept the Terms and Privacy Policy to continue"
     },
     "SignIn": {
       "metaTitle": "Sign In",
@@ -1281,6 +1282,7 @@
       "title": "Create Account",
       "description": "Sign up to book flights, track training, and manage your membership.",
       "submit": "Register",
+      "terms": "I agree to the <terms>Terms & Conditions</terms> and <privacy>Privacy Policy</privacy>",
       "haveAccount": "Already have an account?",
       "signIn": "Sign In"
     },

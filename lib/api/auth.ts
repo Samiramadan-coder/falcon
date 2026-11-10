@@ -17,7 +17,8 @@ import { resolveLocale } from "./locale";
 import { clearAuthToken, setAuthToken } from "./auth-token";
 import { redirect } from "@/i18n/navigation";
 import { HOME_PATH, SIGN_IN_PATH } from "@/lib/auth-routes";
-import { runAction, type ActionResult } from "./errors";
+import { getTranslations } from "next-intl/server";
+import { runAction, ValidationError, type ActionResult } from "./errors";
 import { User } from "@/types/common";
 
 // The bearer token never leaves the server: actions keep it in an httpOnly
@@ -85,9 +86,21 @@ export async function signUp(
   values: SignUpValues,
 ): Promise<ActionResult<{ message: string }>> {
   return runAction(async () => {
+    // Checked here too, since a Server Action can be called without the form.
+    // The API doesn't take the flag, so it isn't sent.
+    const { terms, ...body } = values;
+    if (terms !== true) {
+      const t = await getTranslations({
+        locale: await resolveLocale(),
+        namespace: "Auth.Validation",
+      });
+      const message = t("termsRequired");
+      throw new ValidationError(message, { terms: message });
+    }
+
     const response = await api.post<SignUpApiResponse>(
       "/v1/auth/register",
-      values,
+      body,
     );
     // Not signed in yet: /verify-otp picks the token up from here.
     await setPendingVerification(

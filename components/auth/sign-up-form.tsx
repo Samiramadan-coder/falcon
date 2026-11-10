@@ -16,7 +16,7 @@ import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { signUp } from "@/lib/api/auth";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { Input } from "@/components/ui/input";
 import { cn, getErrorMessage } from "@/lib/utils";
 import { FieldError } from "@/components/ui/field";
@@ -31,6 +31,7 @@ const SIGN_UP_FIELDS = [
   "mobile",
   "password",
   "password_confirmation",
+  "terms",
 ] as const;
 
 type SignUpField = (typeof SIGN_UP_FIELDS)[number];
@@ -54,6 +55,7 @@ export default function SignUpForm({ callbackUrl }: { callbackUrl?: string }) {
       mobile: "",
       password: "",
       password_confirmation: "",
+      terms: false,
     },
   });
 
@@ -186,6 +188,53 @@ export default function SignUpForm({ callbackUrl }: { callbackUrl?: string }) {
           {...register("password_confirmation")}
         />
       </LabeledField>
+
+      <div className="flex flex-col gap-2">
+        <label
+          htmlFor="terms"
+          className="flex cursor-pointer items-start gap-3 px-2 text-[15px] text-foreground"
+        >
+          <input
+            id="terms"
+            type="checkbox"
+            aria-invalid={!!errors.terms}
+            aria-required
+            aria-describedby={errors.terms ? "terms-error" : undefined}
+            className="mt-0.5 size-5 shrink-0 cursor-pointer accent-primary"
+            {...register("terms")}
+          />
+          <span>
+            {/* New tab, so reading them doesn't lose what's been typed. */}
+            {t.rich("Auth.SignUp.terms", {
+              terms: (chunks) => (
+                <Link
+                  href="/terms"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline"
+                >
+                  {chunks}
+                </Link>
+              ),
+              privacy: (chunks) => (
+                <Link
+                  href="/privacy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline"
+                >
+                  {chunks}
+                </Link>
+              ),
+            })}
+          </span>
+        </label>
+        <FieldError
+          id="terms-error"
+          className="px-6 text-sm"
+          errors={[errors.terms]}
+        />
+      </div>
 
       <FieldError className="text-center" errors={[errors.root]} />
 
