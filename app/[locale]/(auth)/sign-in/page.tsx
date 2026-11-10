@@ -35,8 +35,7 @@ export default async function SignInPage({
       <SignInSignUpSwitcher callbackUrl={callbackUrl} />
       <SignInForm callbackUrl={callbackUrl} />
       <AuthPrompt text={t("noAccount")} linkLabel={t("register")} href={signUpHref} />
-      {/* TODO: point to the gift redemption page once it exists. */}
-      <AuthPrompt text={t("gift")} linkLabel={t("redeemGift")} href={signUpHref} />
+      <AuthPrompt text={t("gift")} linkLabel={t("redeemGift")} href="/gift/redeem" />
     </AuthCard>
   );
 }

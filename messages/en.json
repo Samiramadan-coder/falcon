@@ -262,6 +262,14 @@
         }
       }
     },
+    "GiftRedeem": {
+      "eyebrow": "Redeem a gift",
+      "title": "You have a gift",
+      "description": "Enter your gift code (EFA-GV-XXXXXX) or a company voucher code (EFA-B-XXXX-XXXX). Wallet credit is added right away, and a flight voucher opens the booking.",
+      "codeLabel": "Gift code",
+      "submit": "Redeem gift",
+      "emptyPreview": "Your gift card appears here once you enter a valid code. Gifts are valid for 12 months from purchase."
+    },
     "GiftAFlight": {
       "subtitle": "Gift a flight",
       "description": "Choose wallet credit or a ready-made trial flight, write your message and we send the voucher when you choose. Valid for 12 months.",
