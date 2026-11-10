@@ -13,7 +13,7 @@ import { getErrorMessage } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { FieldError } from "@/components/ui/field";
 import { Link, useRouter } from "@/i18n/navigation";
-import { sendOtp, signIn } from "@/lib/api/auth";
+import { signIn } from "@/lib/api/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import LabeledField from "@/components/reusable/labeled-field";
@@ -44,24 +44,15 @@ export default function SignInForm({ callbackUrl }: { callbackUrl?: string }) {
       const result = await signIn(values);
 
       if (result.ok) {
-        const { user, token } = result.data.data;
+        toast.success(result.data.message);
 
-        // In Case of user not verified
-        // Send Verification Code to user to complete register cycle
-        if (!user.email_verified && !user.mobile_verified) {
-          const sendOtpResult = await sendOtp({ channel: "sms", token: token });
-
-          if (!sendOtpResult.ok) {
-            setError("root", { message: sendOtpResult.message });
-            return;
-          }
-
-          toast.success(sendOtpResult.data.message);
+        // Not verified yet: the server already sent a code, so finish
+        // signing up on /verify-otp.
+        if (result.data.verificationRequired) {
           router.push({ pathname: "/verify-otp", query: callbackQuery(callbackUrl) });
           return;
         }
 
-        toast.success(result.data.message);
         router.replace(callbackTarget(callbackUrl));
         return;
       }

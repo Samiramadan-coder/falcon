@@ -193,7 +193,6 @@ export async function runAction<T = void>(
 ): Promise<ActionResult<T>> {
   try {
     const data = await action();
-    console.log(data);
     return { ok: true, data } as ActionResult<T>;
   } catch (error) {
     console.log(error);

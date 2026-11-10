@@ -20,8 +20,12 @@ import { HOME_PATH, SIGN_IN_PATH } from "@/lib/auth-routes";
 import { runAction, type ActionResult } from "./errors";
 import { User } from "@/types/common";
 
+// The bearer token never leaves the server: actions keep it in an httpOnly
+// cookie and return only what the forms need. Anything an action returns is
+// sent to the browser, where page scripts could read it.
+
 // Sign In
-type SignInResponse = {
+type SignInApiResponse = {
   message: string;
   data: {
     user: User;
@@ -30,22 +34,32 @@ type SignInResponse = {
   };
 };
 
+export type SignInResult = {
+  message: string;
+  // True when the account isn't verified yet: a code was sent and the user
+  // should continue on /verify-otp.
+  verificationRequired: boolean;
+};
+
 export async function signIn(
   values: SignInValues,
-): Promise<ActionResult<SignInResponse>> {
+): Promise<ActionResult<SignInResult>> {
   return runAction(async () => {
-    const response = await api.post<SignInResponse>("/v1/auth/login", values);
+    const response = await api.post<SignInApiResponse>(
+      "/v1/auth/login",
+      values,
+    );
+    const { user, token } = response.data;
 
-    // Save token if the user is already verified
-    const user = response?.data?.user;
-    if (user) {
-      const isUserVerified = user.email_verified || user.mobile_verified;
-      if (isUserVerified) {
-        await setAuthToken(response.data.token);
-      }
+    if (user.email_verified || user.mobile_verified) {
+      await setAuthToken(token);
+      return { message: response.message, verificationRequired: false };
     }
 
-    return response;
+    // Not verified: send a code now, on the server, and park the token in
+    // the pending cookie for /verify-otp.
+    const otp = await requestOtp(token, "sms");
+    return { message: otp.message, verificationRequired: true };
   });
 }
 
@@ -57,7 +71,7 @@ export type Verification = {
   resend_in: number;
 };
 
-type SignUpResponse = {
+type SignUpApiResponse = {
   message: string;
   data: {
     user: User;
@@ -69,9 +83,9 @@ type SignUpResponse = {
 
 export async function signUp(
   values: SignUpValues,
-): Promise<ActionResult<SignUpResponse>> {
+): Promise<ActionResult<{ message: string }>> {
   return runAction(async () => {
-    const response = await api.post<SignUpResponse>(
+    const response = await api.post<SignUpApiResponse>(
       "/v1/auth/register",
       values,
     );
@@ -80,7 +94,7 @@ export async function signUp(
       response.data.token,
       response.data.verification,
     );
-    return response;
+    return { message: response.message };
   });
 }
 
@@ -130,29 +144,30 @@ type SendOtpResponse = {
   data: Verification;
 };
 
-// Pass `token` when starting verification from sign in; resends from
-// /verify-otp leave it out and use the pending one.
+// Sends a code for `token` and stores it as the pending verification. Not
+// exported, so it can't be called from the browser with an arbitrary token.
+async function requestOtp(token: string, channel: Verification["channel"]) {
+  const response = await api.post<SendOtpResponse>(
+    "/v1/auth/otp/send",
+    { channel },
+    {
+      auth: false,
+      skipAuthRedirect: true,
+      headers: { Authorization: `Bearer ${token}` },
+    },
+  );
+
+  await setPendingVerification(token, response.data);
+  return response;
+}
+
+// Resend from /verify-otp. The token only ever comes from the pending cookie.
 export async function sendOtp(values: {
   channel: Verification["channel"];
-  token?: string;
 }): Promise<ActionResult<SendOtpResponse>> {
-  const { token: tokenOption, ...body } = values;
-
   return runAction(async () => {
-    const token = tokenOption ?? (await requirePendingVerification()).token;
-
-    const response = await api.post<SendOtpResponse>(
-      "/v1/auth/otp/send",
-      body,
-      {
-        auth: false,
-        skipAuthRedirect: true,
-        headers: { Authorization: `Bearer ${token}` },
-      },
-    );
-
-    await setPendingVerification(token, response.data);
-    return response;
+    const { token } = await requirePendingVerification();
+    return requestOtp(token, values.channel);
   });
 }
 
@@ -173,32 +188,29 @@ export async function requestPasswordReset(
 }
 
 // Reset Password
-type ResetPasswordResponse = {
+type ResetPasswordApiResponse = {
   message: string;
-  data: {
+  data?: {
     user: User;
-    token: string;
+    token?: string;
     token_type: "Bearer";
   };
 };
 
 export async function resetPassword(
   values: ResetPasswordValues & { login: string },
-): Promise<ActionResult<ResetPasswordResponse>> {
+): Promise<ActionResult<{ message: string }>> {
   return runAction(async () => {
-    const response = await api.post<ResetPasswordResponse>(
+    const response = await api.post<ResetPasswordApiResponse>(
       "/v1/auth/reset",
       values,
       { auth: false },
     );
 
-    const token = response?.data.token;
+    const token = response.data?.token;
+    if (token) await setAuthToken(token);
 
-    if (token) {
-      await setAuthToken(token);
-    }
-
-    return response;
+    return { message: response.message };
   });
 }
 
