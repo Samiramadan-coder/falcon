@@ -4,13 +4,6 @@ import Logo from "@/components/reusable/logo";
 import { getTranslations } from "next-intl/server";
 import { contactInfo, footerLinks, socialLinks } from "@/constants/layout";
 
-// With cacheComponents on, `new Date()` must run inside a cache scope or the
-// prerender fails.
-async function getCurrentYear() {
-  "use cache";
-  return new Date().getFullYear();
-}
-
 const headingClassName =
   "mb-6 font-big-shoulders text-[26px] leading-none font-bold";
 
@@ -18,7 +11,7 @@ const linkClassName = "transition-colors hover:text-primary";
 
 export default async function Footer() {
   const t = await getTranslations();
-  const year = await getCurrentYear();
+  const year = new Date().getFullYear();
 
   return (
     <footer className="border-t border-border bg-background">

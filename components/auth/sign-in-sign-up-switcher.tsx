@@ -3,13 +3,19 @@
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
+import { callbackQuery } from "@/lib/auth-routes";
 
 const tabs = [
   { href: "/sign-in", labelKey: "signIn" },
   { href: "/sign-up", labelKey: "register" },
 ] as const;
 
-export default function SignInSignUpSwitcher() {
+// Tabs keep `?callbackUrl=` so it survives switching between the two.
+export default function SignInSignUpSwitcher({
+  callbackUrl,
+}: {
+  callbackUrl?: string;
+}) {
   const t = useTranslations("Auth.Switcher");
   const pathname = usePathname();
 
@@ -21,7 +27,7 @@ export default function SignInSignUpSwitcher() {
         return (
           <Link
             key={tab.href}
-            href={tab.href}
+            href={{ pathname: tab.href, query: callbackQuery(callbackUrl) }}
             aria-current={isActive ? "page" : undefined}
             className={cn(
               "flex items-center justify-center rounded-full px-4 text-[15px] font-semibold transition-colors",

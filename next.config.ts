@@ -8,8 +8,6 @@ const nextConfig: NextConfig = {
     // Profile photos go up to 4MB; the default limit is 1MB.
     serverActions: { bodySizeLimit: "5mb" },
   },
-  cacheComponents: true,
-  partialPrefetching: true,
   turbopack: {
     rules: {
       "*.css": {

@@ -44,6 +44,37 @@ export function splitLocale(pathname: string): {
   return { locale, pathname: `/${rest.join("/")}` };
 }
 
+// "/ar/more?tab=1" → "/more?tab=1". For the next-intl router, which adds the
+// current locale itself.
+export function stripLocale(url: string): string {
+  const end = url.search(/[?#]/);
+  const pathname = end === -1 ? url : url.slice(0, end);
+  const rest = end === -1 ? "" : url.slice(end);
+  return `${splitLocale(pathname).pathname}${rest}`;
+}
+
+// `?callbackUrl=` from a page's searchParams, or undefined if missing or unsafe.
+export function readCallbackUrl(
+  value: string | string[] | undefined,
+): string | undefined {
+  return safeCallbackUrl(typeof value === "string" ? value : null, "") || undefined;
+}
+
+// Where to go once signed in. The locale is left off because the next-intl
+// router adds the current one.
+export const callbackTarget = (callbackUrl?: string) =>
+  callbackUrl ? stripLocale(callbackUrl) : HOME_PATH;
+
+// Spread into a link's query so the callback survives moving between auth
+// pages (sign in → sign up → verify, sign in → reset password).
+export const callbackQuery = (callbackUrl?: string): Record<string, string> =>
+  callbackUrl ? { [CALLBACK_URL_PARAM]: callbackUrl } : {};
+
+// Props for auth pages that pass `?callbackUrl=` on to their forms.
+export type CallbackSearchParams = Promise<{
+  [CALLBACK_URL_PARAM]?: string | string[];
+}>;
+
 export const isProtectedRoute = (pathname: string) =>
   matches(pathname, PROTECTED_ROUTES);
 

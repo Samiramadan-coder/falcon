@@ -17,6 +17,7 @@ import { useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import OtpInput from "@/components/reusable/otp-input";
 import SubmitBtn from "@/components/reusable/submit-btn";
+import { callbackTarget } from "@/lib/auth-routes";
 import { sendOtp, verify, type Verification } from "@/lib/api/auth";
 
 type Props = {
@@ -24,11 +25,16 @@ type Props = {
   // Seconds left before another code can be requested, worked out on the
   // server so a reload doesn't restart the countdown.
   resendIn: number;
+  callbackUrl?: string;
 };
 
 // The token lives in an httpOnly cookie set by sign up / sign in; the
 // actions read it there, so this form never sees it.
-export default function VerificationForm({ channel, resendIn: initial }: Props) {
+export default function VerificationForm({
+  channel,
+  resendIn: initial,
+  callbackUrl,
+}: Props) {
   const t = useTranslations();
   const router = useRouter();
   const schema = useMemo(() => verificationSchema(t), [t]);
@@ -66,7 +72,7 @@ export default function VerificationForm({ channel, resendIn: initial }: Props) 
       }
 
       toast.success(result.data.message);
-      router.replace("/");
+      router.replace(callbackTarget(callbackUrl));
     } catch (error) {
       setError("root", {
         message: getErrorMessage(error, t("Auth.Common.genericError")),

@@ -23,6 +23,7 @@ import { FieldError } from "@/components/ui/field";
 import { zodResolver } from "@hookform/resolvers/zod";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import LabeledField from "@/components/reusable/labeled-field";
+import { callbackQuery } from "@/lib/auth-routes";
 
 const SIGN_UP_FIELDS = [
   "name",
@@ -34,7 +35,7 @@ const SIGN_UP_FIELDS = [
 
 type SignUpField = (typeof SIGN_UP_FIELDS)[number];
 
-export default function SignUpForm() {
+export default function SignUpForm({ callbackUrl }: { callbackUrl?: string }) {
   const t = useTranslations();
   const router = useRouter();
   const schema = useMemo(() => signUpSchema(t), [t]);
@@ -63,7 +64,7 @@ export default function SignUpForm() {
       if (result.ok) {
         // The account stays unverified until the code is entered.
         toast.success(result.data.message);
-        router.push("/verify-otp");
+        router.push({ pathname: "/verify-otp", query: callbackQuery(callbackUrl) });
         return;
       }
 

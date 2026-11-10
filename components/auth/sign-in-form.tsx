@@ -17,13 +17,14 @@ import { sendOtp, signIn } from "@/lib/api/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import LabeledField from "@/components/reusable/labeled-field";
+import { callbackQuery, callbackTarget } from "@/lib/auth-routes";
 import { signInSchema, type SignInValues } from "@/lib/validations/auth";
 
 const SIGN_IN_FIELDS = ["login", "password"] as const;
 
 type SignInField = (typeof SIGN_IN_FIELDS)[number];
 
-export default function SignInForm() {
+export default function SignInForm({ callbackUrl }: { callbackUrl?: string }) {
   const router = useRouter();
   const t = useTranslations();
   const schema = useMemo(() => signInSchema(t), [t]);
@@ -56,12 +57,12 @@ export default function SignInForm() {
           }
 
           toast.success(sendOtpResult.data.message);
-          router.push("/verify-otp");
+          router.push({ pathname: "/verify-otp", query: callbackQuery(callbackUrl) });
           return;
         }
 
         toast.success(result.data.message);
-        router.replace("/");
+        router.replace(callbackTarget(callbackUrl));
         return;
       }
 
@@ -132,7 +133,7 @@ export default function SignInForm() {
         </LabeledField>
 
         <Link
-          href="/forgot-password"
+          href={{ pathname: "/forgot-password", query: callbackQuery(callbackUrl) }}
           className="self-end text-[15px] text-primary hover:underline"
         >
           {t("Auth.SignIn.forgotPassword")}

@@ -12,18 +12,18 @@ import {
 } from "../../constants/auth-field-styles";
 
 import { toast } from "sonner";
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { Input } from "@/components/ui/input";
 import { resetPassword } from "@/lib/api/auth";
-import { useSearchParams } from "next/navigation";
 import { cn, getErrorMessage } from "@/lib/utils";
 import { FieldError } from "@/components/ui/field";
 import { zodResolver } from "@hookform/resolvers/zod";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import LabeledField from "@/components/reusable/labeled-field";
+import { callbackTarget } from "@/lib/auth-routes";
 
 const RESET_PASSWORD_FIELDS = [
   "code",
@@ -33,18 +33,16 @@ const RESET_PASSWORD_FIELDS = [
 
 type ResetPasswordField = (typeof RESET_PASSWORD_FIELDS)[number];
 
-// Reads `?login=` set by the forgot-password form, so render it inside
-// <Suspense>.
-export default function ResetPasswordForm() {
+type Props = {
+  // The email from `?login=`, set by the forgot-password form.
+  login: string;
+  callbackUrl?: string;
+};
+
+export default function ResetPasswordForm({ login, callbackUrl }: Props) {
   const t = useTranslations();
   const router = useRouter();
-  const login = useSearchParams().get("login") ?? "";
   const schema = useMemo(() => resetPasswordSchema(t), [t]);
-
-  // Without the email there is nothing to reset; start over.
-  useEffect(() => {
-    if (!login) router.replace("/forgot-password");
-  }, [login, router]);
 
   const {
     register,
@@ -81,7 +79,7 @@ export default function ResetPasswordForm() {
       }
 
       toast.success(result.data.message);
-      router.replace("/");
+      router.replace(callbackTarget(callbackUrl));
     } catch (error) {
       setError("root", {
         message: getErrorMessage(error, t("Auth.Common.genericError")),

@@ -1,3 +1,9 @@
+import {
+  callbackQuery,
+  readCallbackUrl,
+  type CallbackSearchParams,
+} from "@/lib/auth-routes";
+
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import AuthCard from "@/components/auth/auth-card";
@@ -11,8 +17,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("metaTitle"), description: t("metaDescription") };
 }
 
-export default async function SignUpPage() {
+export default async function SignUpPage({
+  searchParams,
+}: {
+  searchParams: CallbackSearchParams;
+}) {
   const t = await getTranslations("Auth.SignUp");
+  const callbackUrl = readCallbackUrl((await searchParams).callbackUrl);
 
   return (
     <AuthCard
@@ -20,9 +31,13 @@ export default async function SignUpPage() {
       title={t("title")}
       description={t("description")}
     >
-      <SignInSignUpSwitcher />
-      <SignUpForm />
-      <AuthPrompt text={t("haveAccount")} linkLabel={t("signIn")} href="/sign-in" />
+      <SignInSignUpSwitcher callbackUrl={callbackUrl} />
+      <SignUpForm callbackUrl={callbackUrl} />
+      <AuthPrompt
+        text={t("haveAccount")}
+        linkLabel={t("signIn")}
+        href={{ pathname: "/sign-in", query: callbackQuery(callbackUrl) }}
+      />
     </AuthCard>
   );
 }

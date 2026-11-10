@@ -3,12 +3,16 @@ import {
   secondsUntilResend,
 } from "@/lib/api/pending-verification";
 
-import { Suspense } from "react";
+import {
+  SIGN_IN_PATH,
+  callbackQuery,
+  readCallbackUrl,
+  type CallbackSearchParams,
+} from "@/lib/auth-routes";
+
 import type { Metadata } from "next";
-import { connection } from "next/server";
 import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { SIGN_IN_PATH } from "@/lib/auth-routes";
 import AuthCard from "@/components/auth/auth-card";
 import { getLocale, getTranslations } from "next-intl/server";
 import { VERIFICATION_CODE_LENGTH } from "@/lib/validations/auth";
@@ -20,18 +24,21 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("metaTitle"), description: t("metaDescription") };
 }
 
-// Reads the pending-verification cookie, which is request-time data.
-async function VerifyOtpCard() {
-  // The resend countdown uses the current time, so opt this part out of
-  // prerendering explicitly; Next won't infer that from Date.now().
-  await connection();
+export default async function VerifyOtpPage({
+  searchParams,
+}: {
+  searchParams: CallbackSearchParams;
+}) {
   const t = await getTranslations("Auth.Verification");
+  const callbackUrl = readCallbackUrl((await searchParams).callbackUrl);
   const pending = await getPendingVerification();
 
   // Opened directly or the cookie expired: nothing to verify.
   if (!pending) {
-    redirect({ href: SIGN_IN_PATH, locale: (await getLocale()) as Locale });
-    return null;
+    return redirect({
+      href: { pathname: SIGN_IN_PATH, query: callbackQuery(callbackUrl) },
+      locale: (await getLocale()) as Locale,
+    });
   }
 
   return (
@@ -46,15 +53,8 @@ async function VerifyOtpCard() {
       <VerificationForm
         channel={pending.channel}
         resendIn={secondsUntilResend(pending)}
+        callbackUrl={callbackUrl}
       />
     </AuthCard>
-  );
-}
-
-export default function VerifyOtpPage() {
-  return (
-    <Suspense>
-      <VerifyOtpCard />
-    </Suspense>
   );
 }

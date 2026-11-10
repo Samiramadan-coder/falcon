@@ -22,10 +22,15 @@ import { requestPasswordReset } from "@/lib/api/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import LabeledField from "@/components/reusable/labeled-field";
+import { callbackQuery } from "@/lib/auth-routes";
 
 const REDIRECT_DELAY_MS = 1000;
 
-export default function ForgotPasswordForm() {
+export default function ForgotPasswordForm({
+  callbackUrl,
+}: {
+  callbackUrl?: string;
+}) {
   const t = useTranslations();
   const router = useRouter();
   const schema = useMemo(() => forgotPasswordSchema(t), [t]);
@@ -60,7 +65,7 @@ export default function ForgotPasswordForm() {
       await new Promise((resolve) => setTimeout(resolve, REDIRECT_DELAY_MS));
       router.push({
         pathname: "/reset-password",
-        query: { login: values.login },
+        query: { ...callbackQuery(callbackUrl), login: values.login },
       });
     } catch (error) {
       setError("root", {
