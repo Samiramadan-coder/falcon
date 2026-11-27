@@ -12,6 +12,7 @@ import { useTranslations } from "next-intl";
 import { cn, getErrorMessage } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { FieldError } from "@/components/ui/field";
+import { savedLocale } from "@/i18n/routing";
 import { Link, useRouter } from "@/i18n/navigation";
 import { signIn } from "@/lib/api/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -57,7 +58,10 @@ export default function SignInForm({ callbackUrl }: { callbackUrl?: string }) {
           return;
         }
 
-        router.replace(callbackTarget(callbackUrl));
+        // Open the site in the language saved on the account.
+        router.replace(callbackTarget(callbackUrl), {
+          locale: savedLocale(result.data.language),
+        });
         return;
       }
 

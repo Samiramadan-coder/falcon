@@ -17,6 +17,7 @@ import { useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import OtpInput from "@/components/reusable/otp-input";
 import SubmitBtn from "@/components/reusable/submit-btn";
+import { savedLocale } from "@/i18n/routing";
 import { callbackTarget } from "@/lib/auth-routes";
 import { sendOtp, verify, type Verification } from "@/lib/api/auth";
 
@@ -72,7 +73,10 @@ export default function VerificationForm({
       }
 
       toast.success(result.data.message);
-      router.replace(callbackTarget(callbackUrl));
+      // Open the site in the language saved on the account.
+      router.replace(callbackTarget(callbackUrl), {
+        locale: savedLocale(result.data.data?.user.language),
+      });
     } catch (error) {
       setError("root", {
         message: getErrorMessage(error, t("Auth.Common.genericError")),

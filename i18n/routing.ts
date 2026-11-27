@@ -1,3 +1,4 @@
+import { hasLocale } from "next-intl";
 import { defineRouting } from "next-intl/routing";
 
 export const routing = defineRouting({
@@ -9,6 +10,12 @@ export const routing = defineRouting({
 export type Locale = (typeof routing.locales)[number];
 
 const rtlLocales: readonly Locale[] = ["ar"];
+
+// A locale saved on the account (User.language), or undefined if unsupported.
+export const savedLocale = (value: unknown): Locale | undefined =>
+  typeof value === "string" && hasLocale(routing.locales, value)
+    ? value
+    : undefined;
 
 export function getDirection(locale: Locale) {
   return rtlLocales.includes(locale) ? "rtl" : "ltr";

@@ -40,6 +40,8 @@ export type SignInResult = {
   // True when the account isn't verified yet: a code was sent and the user
   // should continue on /verify-otp.
   verificationRequired: boolean;
+  // The account's saved language, to open the site in it after sign in.
+  language: User["language"];
 };
 
 export async function signIn(
@@ -54,13 +56,21 @@ export async function signIn(
 
     if (user.email_verified || user.mobile_verified) {
       await setAuthToken(token);
-      return { message: response.message, verificationRequired: false };
+      return {
+        message: response.message,
+        verificationRequired: false,
+        language: user.language,
+      };
     }
 
     // Not verified: send a code now, on the server, and park the token in
     // the pending cookie for /verify-otp.
     const otp = await requestOtp(token, "sms");
-    return { message: otp.message, verificationRequired: true };
+    return {
+      message: otp.message,
+      verificationRequired: true,
+      language: user.language,
+    };
   });
 }
 
