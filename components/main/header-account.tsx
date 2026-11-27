@@ -46,17 +46,26 @@ export default async function HeaderAccount(props: Props) {
 
   if (!user) return <SignInButton {...props} />;
 
+  const t = await getTranslations("Pages.More");
+
+  // The avatar opens the account page.
   return withSheetClose(
     props.closesSheet,
-    <Avatar className="size-10 border border-foreground/35">
-      <AvatarImage
-        src={user.avatar_url ?? ""}
-        alt={user.name}
-        className="object-cover"
-      />
-      <AvatarFallback className="bg-white/10 font-big-shoulders text-xl font-extrabold text-white">
-        <User className="size-4" />
-      </AvatarFallback>
-    </Avatar>,
+    <Link
+      href="/more"
+      aria-label={t("metaTitle")}
+      className="shrink-0 rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
+      <Avatar className="size-10 border border-foreground/35">
+        <AvatarImage
+          src={user.avatar_url ?? ""}
+          alt=""
+          className="object-cover"
+        />
+        <AvatarFallback className="bg-white/10 font-big-shoulders text-xl font-extrabold text-white">
+          <User className="size-4" />
+        </AvatarFallback>
+      </Avatar>
+    </Link>,
   );
 }
