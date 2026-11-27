@@ -9,6 +9,17 @@ const nextConfig: NextConfig = {
     // Profile photos go up to 4MB; the default limit is 1MB.
     serverActions: { bodySizeLimit: "5mb" },
   },
+  // The profile page used to live under /more.
+  async redirects() {
+    return [
+      { source: "/more/profile", destination: "/profile", permanent: true },
+      {
+        source: "/:locale(ar)/more/profile",
+        destination: "/:locale/profile",
+        permanent: true,
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

@@ -20,7 +20,7 @@ export default function ProfileSkeleton() {
   );
 }
 
-// Placeholder for the /more/profile sections while the user loads.
+// Placeholder for the /profile sections while the user loads.
 export function ProfilePageSkeleton() {
   return (
     <div className="mt-7 flex flex-col gap-5" aria-hidden="true">

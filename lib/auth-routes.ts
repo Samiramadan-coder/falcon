@@ -9,7 +9,7 @@ export const HOME_PATH = "/";
 
 // Signed-out visitors are sent to sign in first.
 // TODO: add member-only pages here as they are built, e.g. "/bookings".
-export const PROTECTED_ROUTES: readonly string[] = ["/more"];
+export const PROTECTED_ROUTES: readonly string[] = ["/more", "/profile"];
 
 // Signed-in visitors are sent to the home page (or back to callbackUrl).
 export const GUEST_ONLY_ROUTES: readonly string[] = [
