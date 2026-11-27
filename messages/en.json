@@ -1145,6 +1145,9 @@
       }
     },
     "Profile": {
+      "metaTitle": "My Profile",
+      "title": "My Profile",
+      "subtitle": "Account",
       "Photo": {
         "eyebrow": "Photo",
         "title": "Profile Photo",
@@ -1217,6 +1220,11 @@
           "courses": "Course updates",
           "weather": "Weather alerts"
         }
+      },
+      "Language": {
+        "eyebrow": "Preferences",
+        "title": "Language",
+        "hint": "The site and our messages to you use this language."
       }
     }
   },
@@ -1362,5 +1370,13 @@
       "name": "Night Lights Flight",
       "description": "Trace the lit skyline and desert horizon after dark on a smooth night cruise — city lights below, stars above. A quieter, more intimate way to see Al Ain."
     }
+  },
+  "Errors": {
+    "title": "Something went wrong",
+    "description": "We couldn’t load this page. Please try again.",
+    "offlineTitle": "You’re offline",
+    "offlineDescription": "Check your internet connection, then try again.",
+    "retry": "Try again",
+    "offlineBanner": "You’re offline. Changes won’t be saved until you reconnect."
   }
 }

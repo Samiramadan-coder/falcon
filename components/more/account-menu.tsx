@@ -1,7 +1,8 @@
 import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
+import LanguageSwitcher from "./language-switcher";
 import { ChevronIcon, LanguageIcon } from "./account-icons";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { accountMenu, type AccountMenuItem } from "@/constants/profile";
 
 const cardClassName =
@@ -47,7 +48,6 @@ async function MenuCard({ item }: { item: AccountMenuItem }) {
 
 async function LanguageCard() {
   const t = await getTranslations("Pages.More");
-  const locale = await getLocale();
 
   return (
     <div className={cardClassName}>
@@ -56,30 +56,7 @@ async function LanguageCard() {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold">{t("language")}</span>
-        <span className="mt-2 flex gap-2">
-          {(
-            [
-              ["en", "English"],
-              ["ar", "العربية"],
-            ] as const
-          ).map(([code, label]) => (
-            <Link
-              key={code}
-              href="/more"
-              locale={code}
-              lang={code}
-              aria-current={code === locale ? "true" : undefined}
-              className={cn(
-                "rounded-2xl border px-3.5 py-1.5 text-sm font-semibold",
-                code === locale
-                  ? "border-primary/50 bg-primary/12 text-primary"
-                  : "border-border text-muted",
-              )}
-            >
-              {label}
-            </Link>
-          ))}
-        </span>
+        <LanguageSwitcher className="mt-2" />
       </span>
     </div>
   );

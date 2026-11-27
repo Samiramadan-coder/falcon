@@ -13,6 +13,8 @@ import type {
   EmergencyContactValues,
 } from "@/lib/validations/auth";
 import type { User } from "@/types/common";
+import { hasLocale } from "next-intl";
+import { routing, type Locale } from "@/i18n/routing";
 
 type MessageResponse = {
   message: string;
@@ -84,6 +86,20 @@ export async function updateEmergencyContact(
     });
     refresh();
     return response;
+  });
+}
+
+// Update Language (same endpoint as the profile details). No refresh: the
+// caller navigates to the new locale, which re-renders the page anyway.
+export async function updateLanguage(
+  language: Locale,
+): Promise<ActionResult<MessageResponse>> {
+  return runAction(() => {
+    // Guards direct calls to the action with an unsupported value.
+    if (!hasLocale(routing.locales, language)) {
+      throw new Error("Invalid language");
+    }
+    return api.patch<MessageResponse>("/v1/me", { language });
   });
 }
 

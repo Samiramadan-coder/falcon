@@ -19,3 +19,25 @@ export default function ProfileSkeleton() {
     </div>
   );
 }
+
+// Placeholder for the /more/profile sections while the user loads.
+export function ProfilePageSkeleton() {
+  return (
+    <div className="mt-7 flex flex-col gap-5" aria-hidden="true">
+      <ProfileSkeleton />
+      {[48, 72, 56, 64].map((height, index) => (
+        <div
+          key={index}
+          className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-6"
+        >
+          <div className={cn(blockClassName, "h-4 w-20")} />
+          <div className={cn(blockClassName, "h-6 w-48")} />
+          <div
+            className={cn(blockClassName, "w-full rounded-xl")}
+            style={{ height: height * 2 }}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}

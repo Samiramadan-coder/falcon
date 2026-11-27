@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { getDirection, routing } from "@/i18n/routing";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { Big_Shoulders, Hanken_Grotesk } from "next/font/google";
+import OfflineBanner from "@/components/reusable/offline-banner";
 import MotionProvider from "@/components/reusable/motion-provider";
 
 const bigShoulders = Big_Shoulders({
@@ -56,6 +57,7 @@ export default async function RootLayout({
         <NextIntlClientProvider>
           <MotionProvider>{children}</MotionProvider>
           <Toaster />
+          <OfflineBanner />
         </NextIntlClientProvider>
       </body>
     </html>
