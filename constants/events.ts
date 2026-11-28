@@ -1,18 +1,10 @@
 import desertFlyIn from "@/public/images/event-desert-flyin.png";
 import openDay from "@/public/images/event-open-day.png";
 import airshow from "@/public/images/event-airshow.png";
-import desertSunset from "@/public/images/exp-desert-sunset.png";
-import hajar from "@/public/images/exp-hajar.png";
-import gallery1 from "@/public/images/gallery-1.png";
-import gallery2 from "@/public/images/gallery-2.png";
-import gallery3 from "@/public/images/gallery-3.png";
-import gallery4 from "@/public/images/gallery-4.png";
-import gallery5 from "@/public/images/gallery-5.png";
-import gallery6 from "@/public/images/gallery-6.png";
 
-// Each key maps to `Pages.Events.items.<key>`. Times stay as written in both
-// locales, like the rest of the club's schedule.
-// TODO: remaining spots should come from the bookings API.
+// The home page teaser; the Events page reads them from the API instead.
+// Each key maps to `Pages.Events.items.<key>`; `id` is the URL slug. Times
+// stay as written in both locales, like the rest of the club's schedule.
 export const upcomingEvents = [
   {
     key: "desertFlyIn",
@@ -45,27 +37,8 @@ export const upcomingEvents = [
 
 export type UpcomingEvent = (typeof upcomingEvents)[number];
 
-// Each key maps to `Pages.Events.past.<key>`.
-export const pastEvents = [
-  {
-    key: "springFlyIn",
-    id: "spring-fly-in-2026",
-    date: "2026-03-14",
-    image: desertSunset,
-    gallery: [gallery1, gallery2, gallery3],
-    badge: "completed",
-  },
-  {
-    key: "graduation",
-    id: "academy-graduation-2025",
-    date: "2025-12-05",
-    image: hajar,
-    gallery: [gallery4, gallery5, gallery6],
-    badge: "soldOut",
-  },
-] as const;
+// Event times are shown on the club's clock, wherever the server runs.
+export const EVENT_TIME_ZONE = "Asia/Dubai";
 
-export type PastEvent = (typeof pastEvents)[number];
-
-// TODO: the event detail page is not built yet.
-export const eventHref = (id: string) => `/events/${id}`;
+// The event detail page; the API also takes the numeric id.
+export const eventHref = (slug: string) => `/events/${slug}`;

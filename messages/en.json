@@ -264,8 +264,10 @@
       "subtitle": "Calendar",
       "description": "Join our aviation events, open days, and flying exhibitions across the UAE.",
       "tabs": {
+        "label": "When",
         "upcoming": "Upcoming Events",
-        "past": "Past Events"
+        "past": "Past Events",
+        "all": "All Events"
       },
       "filters": {
         "label": "Price",
@@ -302,15 +304,26 @@
           "description": "A showcase of aerobatic passes, formation flying, and precision maneuvers over the desert — the biggest exhibition on the Falcon calendar this year."
         }
       },
-      "past": {
-        "springFlyIn": {
-          "name": "Spring Fly-In 2026",
-          "recap": "A full house of pilots and guests joined us for the spring gathering, with over 40 flights logged across the fleet in a single afternoon."
-        },
-        "graduation": {
-          "name": "Academy Graduation Night",
-          "recap": "We celebrated our largest graduating class of LSA and gyrocopter pilots with a formal dinner and certificate ceremony under the stars."
+      "status": {
+        "ended": "Event ended"
+      },
+      "detail": {
+        "backToEvents": "Back to Events",
+        "agenda": "Agenda",
+        "included": "What's Included",
+        "audience": "Who Can Attend",
+        "spotsOf": "{left} of {capacity} spots remaining",
+        "ticketsPerMember": "{count, plural, one {# ticket per member.} other {Up to # tickets per member.}}",
+        "join": "Join Event",
+        "joinDialog": {
+          "description": "Ticket registration opens here soon. You'll pick your tickets and confirm your place in this step.",
+          "close": "Got it"
         }
+      },
+      "notFound": {
+        "title": "Event not found",
+        "description": "This event isn't on our calendar, or it's no longer listed.",
+        "browse": "Browse events"
       }
     },
     "GiftRedeem": {

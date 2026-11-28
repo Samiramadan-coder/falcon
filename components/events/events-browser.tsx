@@ -1,44 +1,59 @@
 "use client";
 
-import { useState } from "react";
+import { useTransition } from "react";
 import { cn } from "@/lib/utils";
-import { useLocale, useTranslations } from "next-intl";
+import { useQueryStates } from "nuqs";
 import { getDirection } from "@/i18n/routing";
+import { useLocale, useTranslations } from "next-intl";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  eventTypes,
+  eventWhens,
+  eventsSearchParams,
+} from "@/lib/events-search-params";
 
-type Tab = "upcoming" | "past";
-type PriceFilter = "all" | "free" | "paid";
+type Item = { id: number; card: React.ReactNode };
 
-// The cards are rendered on the server and passed in; this island only
-// switches tabs and filters which of them are shown.
+// The cards are rendered on the server, already filtered by the API to the
+// tab and price in the URL. Picking either updates ?when= / ?type= and the
+// page reloads on the server. The page splits the results: events still to
+// come go in `upcoming`, the ones that ended in `past`.
 export default function EventsBrowser({
   upcoming,
   past,
   empty,
 }: {
-  upcoming: { id: string; free: boolean; card: React.ReactNode }[];
-  past: React.ReactNode;
+  upcoming: Item[];
+  past: Item[];
   empty: React.ReactNode;
 }) {
   const t = useTranslations();
   const locale = useLocale();
-  const [tab, setTab] = useState<Tab>("upcoming");
-  const [filter, setFilter] = useState<PriceFilter>("all");
-
-  const visible = upcoming.filter(
-    (event) => filter === "all" || event.free === (filter === "free"),
-  );
+  const [isPending, startTransition] = useTransition();
+  const [{ when, type }, setFilters] = useQueryStates(eventsSearchParams, {
+    shallow: false,
+    startTransition,
+  });
+  const filter = type ?? "all";
 
   return (
     <Tabs
-      value={tab}
-      onValueChange={(value) => setTab(value as Tab)}
+      value={when}
+      onValueChange={(value) =>
+        setFilters({
+          // The default tab, upcoming, stays out of the URL.
+          when: eventWhens.find((item) => item === value) ?? null,
+        })
+      }
       dir={getDirection(locale)}
       className="gap-7"
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <TabsList className="gap-1 rounded-2xl border border-border bg-transparent p-1 group-data-horizontal/tabs:h-auto">
-          {(["upcoming", "past"] as const).map((value) => (
+        <TabsList
+          aria-label={t("Pages.Events.tabs.label")}
+          className="gap-1 rounded-2xl border border-border bg-transparent p-1 group-data-horizontal/tabs:h-auto"
+        >
+          {eventWhens.map((value) => (
             <TabsTrigger
               key={value}
               value={value}
@@ -49,46 +64,57 @@ export default function EventsBrowser({
           ))}
         </TabsList>
 
-        {tab === "upcoming" && (
-          <div
-            role="group"
-            aria-label={t("Pages.Events.filters.label")}
-            className="flex gap-2"
-          >
-            {(["all", "free", "paid"] as const).map((value) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={filter === value}
-                onClick={() => setFilter(value)}
-                className={cn(
-                  "cursor-pointer rounded-full border px-4 py-2 text-[14px] font-semibold transition-colors",
-                  filter === value
-                    ? "border-primary bg-primary/12 text-primary"
-                    : "border-border text-foreground-2 hover:text-foreground",
-                )}
-              >
-                {t(`Pages.Events.filters.${value}`)}
-              </button>
-            ))}
-          </div>
-        )}
+        <div
+          role="group"
+          aria-label={t("Pages.Events.filters.label")}
+          className="flex gap-2"
+        >
+          {(["all", ...eventTypes] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={filter === value}
+              onClick={() =>
+                setFilters({ type: value === "all" ? null : value })
+              }
+              className={cn(
+                "cursor-pointer rounded-full border px-4 py-2 text-[14px] font-semibold transition-colors",
+                filter === value
+                  ? "border-primary bg-primary/12 text-primary"
+                  : "border-border text-foreground-2 hover:text-foreground",
+              )}
+            >
+              {t(`Pages.Events.filters.${value}`)}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <TabsContent value="upcoming" className="text-base">
-        {visible.length > 0 ? (
+      <TabsContent
+        value={when}
+        aria-busy={isPending}
+        className={cn(
+          "flex flex-col gap-5 text-base transition-opacity",
+          isPending && "pointer-events-none opacity-50",
+        )}
+      >
+        {upcoming.length === 0 && past.length === 0 && empty}
+
+        {upcoming.length > 0 && (
           <ul className="flex flex-col gap-5">
-            {visible.map((event) => (
+            {upcoming.map((event) => (
               <li key={event.id}>{event.card}</li>
             ))}
           </ul>
-        ) : (
-          empty
         )}
-      </TabsContent>
 
-      <TabsContent value="past" className="text-base">
-        {past}
+        {past.length > 0 && (
+          <ul className="grid gap-5 md:grid-cols-2">
+            {past.map((event) => (
+              <li key={event.id}>{event.card}</li>
+            ))}
+          </ul>
+        )}
       </TabsContent>
     </Tabs>
   );
