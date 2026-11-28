@@ -1,7 +1,14 @@
-// Address text lives in the messages; these are the locale-independent links.
+// Used only while the site config API is down; the live values come from
+// GET /v1/site-config (see lib/contact.ts).
+export const fallbackContact = {
+  phone: "+971543262721",
+  whatsapp: "+971543262721",
+  email: "info@emiratesfalcons.ae",
+} as const;
+
+// The map isn't in the site config yet (its map_url is null), so the embed
+// and default directions stay here.
 export const contactLinks = {
-  phone: "tel:+971543262721",
-  whatsapp: "https://wa.me/971543262721",
   mapEmbed:
     "https://www.google.com/maps?q=Block+802,+Al+Shaqq,+Nahil+Road,+Al+Ain,+UAE&output=embed",
   directions:

@@ -4,6 +4,7 @@ import Logo from "@/components/reusable/logo";
 import type { Locale } from "@/i18n/routing";
 import { socialLinks } from "@/constants/layout";
 import { getLocale, getTranslations } from "next-intl/server";
+import { getContact } from "@/lib/contact";
 import { getSiteConfig, visibleLinks } from "@/lib/site-config";
 
 const headingClassName =
@@ -12,14 +13,14 @@ const headingClassName =
 const linkClassName = "transition-colors hover:text-primary";
 
 export default async function Footer() {
-  const [t, locale, config] = await Promise.all([
+  const locale = (await getLocale()) as Locale;
+  const [t, config, contact] = await Promise.all([
     getTranslations(),
-    getLocale() as Promise<Locale>,
     getSiteConfig(),
+    getContact(locale),
   ]);
 
   const footer = config?.footer;
-  const contact = config?.contact;
   const columns = (footer?.columns ?? [])
     .map((column) => ({
       title: column.title[locale],
@@ -76,22 +77,14 @@ export default async function Footer() {
           <div>
             <h2 className={headingClassName}>{t("Footer.visit")}</h2>
             <address className="flex flex-col items-start gap-4 text-[15px] not-italic">
-              <p>{contact?.address[locale] ?? t("Footer.address")}</p>
-              <p>{contact?.hours[locale] ?? t("Footer.hours")}</p>
-              {contact?.phone && (
-                <a
-                  href={`tel:${contact.phone}`}
-                  dir="ltr"
-                  className={linkClassName}
-                >
-                  {contact.phone}
-                </a>
-              )}
-              {contact?.email && (
-                <a href={`mailto:${contact.email}`} className={linkClassName}>
-                  {contact.email}
-                </a>
-              )}
+              <p>{contact.address ?? t("Footer.address")}</p>
+              <p>{contact.hours ?? t("Footer.hours")}</p>
+              <a href={contact.links.phone} dir="ltr" className={linkClassName}>
+                {contact.phone}
+              </a>
+              <a href={contact.links.email} className={linkClassName}>
+                {contact.email}
+              </a>
             </address>
           </div>
         </div>

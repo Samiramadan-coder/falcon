@@ -1,7 +1,8 @@
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
-import { getTranslations } from "next-intl/server";
-import { contactInfo } from "@/constants/layout";
-import { contactLinks, openingHours } from "@/constants/contact";
+import { getLocale, getTranslations } from "next-intl/server";
+import type { Locale } from "@/i18n/routing";
+import { getContact } from "@/lib/contact";
+import { openingHours } from "@/constants/contact";
 import PanelCard from "@/components/reusable/panel-card";
 
 const linkClassName =
@@ -39,7 +40,11 @@ function DetailItem({
 }
 
 export default async function ContactDetails() {
-  const t = await getTranslations();
+  const locale = (await getLocale()) as Locale;
+  const [t, contact] = await Promise.all([
+    getTranslations(),
+    getContact(locale),
+  ]);
 
   return (
     <PanelCard className="flex flex-col gap-6">
@@ -49,33 +54,37 @@ export default async function ContactDetails() {
 
       <ul className="flex flex-col gap-6">
         <DetailItem icon={<Phone />} label={t("Pages.Contact.details.phone")}>
-          <a href={contactLinks.phone} dir="ltr" className={linkClassName}>
-            {contactInfo.phone}
+          <a href={contact.links.phone} dir="ltr" className={linkClassName}>
+            {contact.phone}
           </a>
         </DetailItem>
 
-        <DetailItem
-          icon={<WhatsAppIcon />}
-          label={t("Pages.Contact.details.whatsapp")}
-        >
-          <a
-            href={contactLinks.whatsapp}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={linkClassName}
+        {contact.links.whatsapp && (
+          <DetailItem
+            icon={<WhatsAppIcon />}
+            label={t("Pages.Contact.details.whatsapp")}
           >
-            {t("Pages.Contact.details.whatsappCta")}
-            <span className="sr-only">{t("Pages.Contact.opensInNewTab")}</span>
-          </a>
-        </DetailItem>
+            <a
+              href={contact.links.whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={linkClassName}
+            >
+              {t("Pages.Contact.details.whatsappCta")}
+              <span className="sr-only">
+                {t("Pages.Contact.opensInNewTab")}
+              </span>
+            </a>
+          </DetailItem>
+        )}
 
         <DetailItem icon={<Mail />} label={t("Pages.Contact.details.email")}>
           <a
-            href={`mailto:${contactInfo.email}`}
+            href={contact.links.email}
             dir="ltr"
             className={`${linkClassName} break-all`}
           >
-            {contactInfo.email}
+            {contact.email}
           </a>
         </DetailItem>
 
@@ -84,24 +93,28 @@ export default async function ContactDetails() {
           label={t("Pages.Contact.details.address")}
         >
           <address className="text-pretty text-[17px] not-italic leading-relaxed">
-            {t("Pages.Contact.details.addressValue")}
+            {contact.address ?? t("Pages.Contact.details.addressValue")}
           </address>
         </DetailItem>
 
         <DetailItem icon={<Clock />} label={t("Pages.Contact.details.hours")}>
-          <dl className="flex flex-col gap-1">
-            {openingHours.map((key) => (
-              <div
-                key={key}
-                className="flex flex-wrap justify-between gap-x-6 gap-y-0.5 text-[17px]"
-              >
-                <dt>{t(`Pages.Contact.details.openingHours.${key}.day`)}</dt>
-                <dd className="text-foreground-2">
-                  {t(`Pages.Contact.details.openingHours.${key}.time`)}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          {contact.hours ? (
+            <p className="text-[17px]">{contact.hours}</p>
+          ) : (
+            <dl className="flex flex-col gap-1">
+              {openingHours.map((key) => (
+                <div
+                  key={key}
+                  className="flex flex-wrap justify-between gap-x-6 gap-y-0.5 text-[17px]"
+                >
+                  <dt>{t(`Pages.Contact.details.openingHours.${key}.day`)}</dt>
+                  <dd className="text-foreground-2">
+                    {t(`Pages.Contact.details.openingHours.${key}.time`)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </DetailItem>
       </ul>
     </PanelCard>

@@ -1,11 +1,21 @@
 import Image from "next/image";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import type { Locale } from "@/i18n/routing";
+import { getContact } from "@/lib/contact";
 import desertSunset from "@/public/images/exp-desert-sunset.png";
 import { businessRoutes, salesWhatsappHref } from "@/constants/business";
 import PillLink from "@/components/reusable/pill-link";
 
 export default async function BusinessCta() {
-  const t = await getTranslations();
+  const locale = (await getLocale()) as Locale;
+  const [t, contact] = await Promise.all([
+    getTranslations(),
+    getContact(locale),
+  ]);
+  const whatsappHref = salesWhatsappHref(
+    contact,
+    t("Pages.ForBusiness.sales.whatsappMessage"),
+  );
 
   return (
     <section className="relative flex min-h-95 overflow-hidden rounded-[36px] border border-border md:min-h-105">
@@ -35,15 +45,11 @@ export default async function BusinessCta() {
           <PillLink href={businessRoutes.build}>
             {t("Pages.ForBusiness.cta.build")}
           </PillLink>
-          <PillLink
-            href={salesWhatsappHref(
-              t("Pages.ForBusiness.sales.whatsappMessage"),
-            )}
-            variant="ghost"
-            external
-          >
-            {t("Pages.ForBusiness.cta.sales")}
-          </PillLink>
+          {whatsappHref && (
+            <PillLink href={whatsappHref} variant="ghost" external>
+              {t("Pages.ForBusiness.cta.sales")}
+            </PillLink>
+          )}
         </div>
       </div>
     </section>

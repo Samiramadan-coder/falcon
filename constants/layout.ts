@@ -1,8 +1,3 @@
-export const contactInfo = {
-  phone: "+971 54 326 2721",
-  email: "info@emiratesfalcons.ae",
-} as const;
-
 // TODO: replace the Threads placeholder with the real profile URL.
 export const socialLinks = [
   {

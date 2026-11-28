@@ -1,4 +1,6 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import type { Locale } from "@/i18n/routing";
+import { getContact } from "@/lib/contact";
 import {
   corporateConfig,
   corporatePackages,
@@ -13,7 +15,15 @@ import SectionHeading from "@/components/reusable/section-heading";
 import PackageCard from "./package-card";
 
 export default async function BusinessPackages() {
-  const t = await getTranslations();
+  const locale = (await getLocale()) as Locale;
+  const [t, contact] = await Promise.all([
+    getTranslations(),
+    getContact(locale),
+  ]);
+  const whatsappHref = salesWhatsappHref(
+    contact,
+    t("Pages.ForBusiness.sales.whatsappMessage"),
+  );
 
   const tiers = corporateConfig.discountTiers
     .map((tier) =>
@@ -58,16 +68,14 @@ export default async function BusinessPackages() {
               </div>
 
               <div className="flex flex-wrap gap-3 border-t border-dashed border-foreground/35 p-6">
-                <PillLink
-                  href={salesWhatsappHref(
-                    t("Pages.ForBusiness.sales.whatsappMessage"),
-                  )}
-                  external
-                >
-                  {t("Pages.ForBusiness.packages.custom.whatsapp")}
-                </PillLink>
+                {whatsappHref && (
+                  <PillLink href={whatsappHref} external>
+                    {t("Pages.ForBusiness.packages.custom.whatsapp")}
+                  </PillLink>
+                )}
                 <PillLink
                   href={salesEmailHref(
+                    contact,
                     t("Pages.ForBusiness.sales.emailSubject"),
                   )}
                   variant="ghost"

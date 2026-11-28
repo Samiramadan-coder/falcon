@@ -4,8 +4,7 @@ import paramotor from "@/public/images/fleet-paramotor.png";
 import gyro from "@/public/images/fleet-gyro.png";
 import lightSport from "@/public/images/fleet-lsa.png";
 import desertSunset from "@/public/images/exp-desert-sunset.png";
-import { contactInfo } from "./layout";
-import { contactLinks } from "./contact";
+import type { Contact } from "@/lib/contact";
 
 export const corporateConfig = {
   vatRate: 0.05,
@@ -108,8 +107,10 @@ export const businessRoutes = {
   checkout: "/business/checkout",
 } as const;
 
-export const salesWhatsappHref = (message: string) =>
-  `${contactLinks.whatsapp}?text=${encodeURIComponent(message)}`;
+// null when the dashboard has no WhatsApp number.
+export const salesWhatsappHref = (contact: Contact, message: string) =>
+  contact.links.whatsapp &&
+  `${contact.links.whatsapp}?text=${encodeURIComponent(message)}`;
 
-export const salesEmailHref = (subject: string) =>
-  `mailto:${contactInfo.email}?subject=${encodeURIComponent(subject)}`;
+export const salesEmailHref = (contact: Contact, subject: string) =>
+  `${contact.links.email}?subject=${encodeURIComponent(subject)}`;
