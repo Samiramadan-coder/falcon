@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
-import * as motion from "motion/react-client";
-import { getTranslations } from "next-intl/server";
+import { api } from "@/lib/api/client";
 import { fadeUp, rise } from "@/lib/motion";
-import { aircraft } from "@/constants/fleet";
+import type { Locale } from "@/i18n/routing";
+import * as motion from "motion/react-client";
 import Container from "@/components/reusable/container";
 import PageHeading from "@/components/main/page-heading";
+import type { AircraftListResponse } from "@/types/fleet";
+import { loadFleetSearchParams } from "@/lib/fleet-search-params";
 import AircraftCard from "@/components/fleet/aircraft-card";
 import FleetBrowser from "@/components/fleet/fleet-browser";
+import { getLocale, getTranslations } from "next-intl/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -17,8 +20,21 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function FleetPage() {
+export default async function FleetPage({
+  searchParams,
+}: PageProps<"/[locale]/fleet">) {
   const t = await getTranslations();
+  const locale = (await getLocale()) as Locale;
+  const { category } = await loadFleetSearchParams(searchParams);
+
+  // No category (null) is left out of the query, so the API returns all.
+  const {
+    data: { aircraft: fleet },
+  } = await api.get<AircraftListResponse>("/v1/aircraft", {
+    query: { category },
+  });
+
+  console.log(fleet);
 
   return (
     <Container className="max-w-340 mt-21.25 flex flex-col gap-10 py-10 md:py-15">
@@ -32,12 +48,11 @@ export default async function FleetPage() {
 
       <motion.div {...rise(0.38)}>
         <FleetBrowser
-          aircraft={aircraft.map((item, index) => ({
+          aircraft={fleet.map((item, index) => ({
             id: item.id,
-            type: item.type,
             searchText: [
-              t(`Pages.Fleet.aircraft.${item.key}.name`),
-              t(`Pages.Fleet.aircraft.${item.key}.type`),
+              item.name[locale],
+              t(`Pages.Fleet.filters.${item.category}`),
             ].join(" "),
             card: (
               <motion.div {...fadeUp(index * 0.08)} className="h-full">

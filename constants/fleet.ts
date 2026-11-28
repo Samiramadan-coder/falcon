@@ -3,15 +3,10 @@ import lightSport from "@/public/images/fleet-lsa.png";
 import gyro from "@/public/images/fleet-gyro.png";
 import paramotor from "@/public/images/fleet-paramotor.png";
 
-// Each type maps to `Pages.Fleet.filters.<type>`.
-export const aircraftTypes = ["lsa", "gyrocopter", "paramotor"] as const;
-
-export type AircraftType = (typeof aircraftTypes)[number];
-
 export type Aircraft = {
   key: "slingTsi" | "autogyroCalidus" | "paramotorTrike";
   id: string;
-  type: AircraftType;
+  type: "lsa" | "gyrocopter" | "paramotor";
   // The most people on board, with or without a Falcons pilot.
   seats: number;
   speedKmh: number;

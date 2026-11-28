@@ -53,7 +53,9 @@
         "all": "الكل",
         "lsa": "طائرة رياضية خفيفة",
         "gyrocopter": "جيروكوبتر",
-        "paramotor": "باراموتور"
+        "paramotor": "باراموتور",
+        "powered_parachute": "مظلة بمحرك",
+        "drone": "درون"
       },
       "seats": "{count, plural, one {مقعد واحد} two {مقعدان} few {# مقاعد} other {# مقعدًا}}",
       "speed": "{speed} كم/س",

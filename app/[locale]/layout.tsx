@@ -2,6 +2,7 @@ import "@/app/globals.css";
 import { Toaster } from "sonner";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { getTranslations } from "next-intl/server";
 import { getDirection, routing } from "@/i18n/routing";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
@@ -55,7 +56,9 @@ export default async function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider>
-          <MotionProvider>{children}</MotionProvider>
+          <NuqsAdapter>
+            <MotionProvider>{children}</MotionProvider>
+          </NuqsAdapter>
           <Toaster />
           <OfflineBanner />
         </NextIntlClientProvider>

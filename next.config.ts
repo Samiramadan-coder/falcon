@@ -1,8 +1,14 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
+const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+
 const nextConfig: NextConfig = {
   /* config options here */
+  images: {
+    // Aircraft photos (and other uploads) are served from the API's storage.
+    remotePatterns: apiUrl ? [new URL("/storage/**", apiUrl)] : [],
+  },
   experimental: {
     agentFeedback: true,
     agentUpgrade: "security",

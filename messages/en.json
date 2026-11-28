@@ -53,7 +53,9 @@
         "all": "All",
         "lsa": "LSA aircraft",
         "gyrocopter": "Gyrocopter",
-        "paramotor": "Paramotor"
+        "paramotor": "Paramotor",
+        "powered_parachute": "Powered parachute",
+        "drone": "Drone"
       },
       "seats": "{count, plural, one {# seat} other {# seats}}",
       "speed": "{speed} km/h",
