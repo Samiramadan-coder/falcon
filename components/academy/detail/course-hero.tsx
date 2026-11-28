@@ -44,7 +44,7 @@ export default function CourseHero({
         <span className="mb-3.5 inline-block rounded-2xl border border-primary/40 bg-primary/14 px-3.5 py-1.25 text-[14px] font-semibold text-primary">
           {category}
         </span>
-        <h1 className="font-big-shoulders text-[clamp(40px,8vw,56px)] font-extrabold leading-[1.05] text-foreground rtl:leading-[1.25]">
+        <h1 className="font-big-shoulders text-[clamp(40px,8vw,56px)] font-extrabold leading-[1.05] text-foreground rtl:leading-tight">
           {title}
         </h1>
       </motion.div>
