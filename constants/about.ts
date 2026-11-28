@@ -16,12 +16,23 @@ export const aboutFacts = [
   { key: "experience", value: "10+" },
 ] as const;
 
-// Each key maps to `Pages.About.offers.items.<key>`.
+// Each key maps to `Pages.About.offers.items.<key>`. Hidden while its
+// feature is switched off in the dashboard.
 export const aboutOffers = [
-  { key: "fleet", href: "/fleet", image: fleetLsa },
-  { key: "trialFlights", href: "/trial-flights", image: desertSunset },
-  { key: "academy", href: "/academy", image: academyHero },
-  { key: "membership", href: "/membership", image: whyFalcon },
+  { key: "fleet", href: "/fleet", image: fleetLsa, feature: "hourlyFlights" },
+  {
+    key: "trialFlights",
+    href: "/trial-flights",
+    image: desertSunset,
+    feature: "trialFlights",
+  },
+  { key: "academy", href: "/academy", image: academyHero, feature: "academy" },
+  {
+    key: "membership",
+    href: "/membership",
+    image: whyFalcon,
+    feature: "membership",
+  },
 ] as const;
 
 // Each key maps to `Pages.About.team.members.<key>`.

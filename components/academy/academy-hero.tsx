@@ -1,8 +1,8 @@
-import Image from "next/image";
 import * as motion from "motion/react-client";
 import { useTranslations } from "next-intl";
 import { drift } from "@/lib/motion";
 import DashboardPageHeading from "@/components/main/dashboard-page-heading";
+import PageHeaderImage from "@/components/main/page-header-image";
 import Container from "@/components/reusable/container";
 import academyHero from "@/public/images/academy-hero.png";
 
@@ -21,12 +21,12 @@ export default function AcademyHero({
     // Full-bleed: the photo spans the viewport, the content stays on the grid.
     <section className="relative isolate flex h-[64vh] min-h-120 items-center overflow-hidden">
       <motion.div {...drift} className="absolute inset-0 -z-10">
-        <Image
-          src={academyHero}
+        <PageHeaderImage
+          pageKey="academy"
+          fallback={academyHero}
           alt=""
           fill
           sizes="100vw"
-          placeholder="blur"
           className="object-cover object-[50%_42%]"
           preload
         />

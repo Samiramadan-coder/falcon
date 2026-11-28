@@ -3,6 +3,7 @@ import { Link } from "@/i18n/navigation";
 import LanguageSwitcher from "./language-switcher";
 import { ChevronIcon, LanguageIcon } from "./account-icons";
 import { getTranslations } from "next-intl/server";
+import { getFeatureCheck } from "@/lib/site-config";
 import { accountMenu, type AccountMenuItem } from "@/constants/profile";
 
 const cardClassName =
@@ -62,12 +63,16 @@ async function LanguageCard() {
   );
 }
 
-export default function AccountMenu() {
+export default async function AccountMenu() {
+  const enabled = await getFeatureCheck();
+
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-3.5">
-      {accountMenu.map((item) => (
-        <MenuCard key={item.key} item={item} />
-      ))}
+      {accountMenu
+        .filter((item) => enabled(item.feature ?? null))
+        .map((item) => (
+          <MenuCard key={item.key} item={item} />
+        ))}
       <LanguageCard />
     </div>
   );

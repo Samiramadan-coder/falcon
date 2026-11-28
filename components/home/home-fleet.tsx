@@ -1,23 +1,61 @@
 import Image from "next/image";
+import { Plane } from "lucide-react";
 import * as motion from "motion/react-client";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { fadeUp } from "@/lib/motion";
+import { getFleet } from "@/lib/fleet";
 import { cn, formatAmount } from "@/lib/utils";
-import { aircraft, aircraftHref } from "@/constants/fleet";
+import type { Locale } from "@/i18n/routing";
+import { aircraftHref } from "@/constants/fleet";
 import PillLink from "@/components/reusable/pill-link";
 import SectionHeading from "@/components/reusable/section-heading";
-import { pickBySlug, type HomeSectionContent } from "@/lib/home-sections";
+import {
+  loadForSection,
+  pickBySlug,
+  type HomeSectionContent,
+} from "@/lib/home-sections";
 
 const badgeClassName = "rounded-full border px-3.5 py-1.5 text-[13px]";
 
-// The dashboard picks which aircraft show, and in what order.
+// A badge for a way to fly: struck through when the aircraft doesn't offer it.
+function ModeBadge({
+  available,
+  label,
+  unavailableLabel,
+}: {
+  available: boolean;
+  label: string;
+  unavailableLabel: string;
+}) {
+  return (
+    <li
+      className={cn(
+        badgeClassName,
+        available
+          ? "border-border text-foreground-2"
+          : "border-border/50 text-foreground-2/50 line-through",
+      )}
+    >
+      {label}
+      {!available && <span className="sr-only">{unavailableLabel}</span>}
+    </li>
+  );
+}
+
+// The aircraft from GET /v1/aircraft; the dashboard picks which show, and in
+// what order. Left out if the API fails or none are left.
 export default async function HomeFleet({
   section,
 }: {
   section?: HomeSectionContent;
 }) {
-  const t = await getTranslations();
-  const shown = pickBySlug(aircraft, section?.items.aircraft);
+  const [t, locale, fleet] = await Promise.all([
+    getTranslations(),
+    getLocale() as Promise<Locale>,
+    loadForSection("fleet", () => getFleet()),
+  ]);
+  const shown = pickBySlug(fleet ?? [], section?.items.aircraft);
+  if (shown.length === 0) return null;
 
   return (
     <section id="our-fleet" className="scroll-mt-24">
@@ -28,7 +66,13 @@ export default async function HomeFleet({
 
       <ul className="mt-10 grid grid-cols-1 gap-6 md:mt-14 md:grid-cols-2 lg:grid-cols-3">
         {shown.map((item, index) => {
-          const prefix = `Pages.Fleet.aircraft.${item.key}` as const;
+          const name = item.name[locale];
+          const seats = Math.max(item.seats_with_pilot, item.seats_self_fly);
+          const highlight = item.highlights[0]?.[locale];
+          // The cover is the image with the lowest sort_order.
+          const cover = item.images.toSorted(
+            (a, b) => a.sort_order - b.sort_order,
+          )[0];
 
           return (
             <motion.li
@@ -36,72 +80,66 @@ export default async function HomeFleet({
               {...fadeUp(index * 0.1)}
               className="flex flex-col overflow-hidden rounded-[26px] border border-border bg-card"
             >
-              <div className="relative h-75 w-full">
-                <Image
-                  src={item.image}
-                  alt={t(`${prefix}.name`)}
-                  fill
-                  sizes="(min-width: 1024px) 430px, (min-width: 768px) 50vw, 100vw"
-                  placeholder="blur"
-                  className="object-cover"
-                />
+              <div className="relative flex h-75 w-full items-center justify-center bg-foreground/5">
+                {cover ? (
+                  <Image
+                    src={cover.url}
+                    alt={name}
+                    fill
+                    sizes="(min-width: 1024px) 430px, (min-width: 768px) 50vw, 100vw"
+                    className="object-cover"
+                  />
+                ) : (
+                  <Plane
+                    className="size-14 text-foreground-2/30"
+                    strokeWidth={1}
+                    aria-hidden="true"
+                  />
+                )}
               </div>
 
               <div className="flex flex-1 flex-col gap-4 p-7">
                 <p className="text-[14px] text-foreground-2/80">
-                  {t(`${prefix}.type`)}
+                  {t(`Pages.Fleet.filters.${item.category}`)}
                 </p>
                 <h3 className="font-big-shoulders text-[44px] font-semibold leading-none rtl:leading-[1.25]">
-                  {t(`${prefix}.name`)}
+                  {name}
                 </h3>
                 <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[15px] text-foreground-2">
-                  <li>{t("Pages.Fleet.seats", { count: item.seats })}</li>
+                  <li>{t("Pages.Fleet.seats", { count: seats })}</li>
                   <li dir="ltr">
-                    {t("Pages.Fleet.speed", { speed: item.speedKmh })}
+                    {t("Pages.Fleet.speed", { speed: item.cruise_speed_kmh })}
                   </li>
-                  <li>{t(`${prefix}.highlight`)}</li>
+                  {highlight && <li>{highlight}</li>}
                 </ul>
                 <ul className="flex flex-wrap gap-2">
-                  <li
-                    className={cn(
-                      badgeClassName,
-                      item.withPilot
-                        ? "border-border text-foreground-2"
-                        : "border-border/50 text-foreground-2/50 line-through",
-                    )}
-                  >
-                    {t("Pages.Home.fleet.withPilot")}
-                    {!item.withPilot && (
-                      <span className="sr-only">
-                        {t("Pages.Home.fleet.unavailable")}
-                      </span>
-                    )}
-                  </li>
-                  <li
-                    className={cn(
-                      badgeClassName,
-                      "border-border text-foreground-2",
-                    )}
-                  >
-                    {t("Pages.Home.fleet.selfFly")}
-                  </li>
+                  <ModeBadge
+                    available={item.pilot_allowed}
+                    label={t("Pages.Home.fleet.withPilot")}
+                    unavailableLabel={t("Pages.Home.fleet.unavailable")}
+                  />
+                  <ModeBadge
+                    available={item.self_fly_allowed}
+                    label={t("Pages.Home.fleet.selfFly")}
+                    unavailableLabel={t("Pages.Home.fleet.unavailable")}
+                  />
                 </ul>
 
                 <div className="mt-auto flex items-end justify-between gap-4 border-t border-border pt-5">
                   <div className="min-w-0">
                     <p className="font-big-shoulders text-[40px] font-extrabold leading-none text-primary">
                       {t("Pages.Home.fleet.price", {
-                        amount: formatAmount(item.priceAedPerHour),
+                        amount: formatAmount(item.hourly_price.amount / 100),
                       })}
                     </p>
                     <p className="mt-2 text-[13px] leading-snug text-foreground-2/80">
-                      {item.withPilot
+                      {item.pilot_allowed
                         ? t("Pages.Home.fleet.notePilotFee")
                         : t("Pages.Home.fleet.note")}
                     </p>
                   </div>
                   <PillLink
-                    href={aircraftHref(item.id)}
+                    href={aircraftHref(item.slug)}
                     className="px-4.5 py-2.5 text-sm"
                   >
                     {t("Pages.Home.fleet.book")}

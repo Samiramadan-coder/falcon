@@ -5,6 +5,7 @@ import plane from "@/public/images/efa-a32-flight.png";
 import * as motion from "motion/react-client";
 import { drift, float, rise } from "@/lib/motion";
 import DashboardPageHeading from "@/components/main/dashboard-page-heading";
+import PageHeaderImage from "@/components/main/page-header-image";
 
 export default async function AboutHero() {
   const t = await getTranslations();
@@ -12,12 +13,12 @@ export default async function AboutHero() {
   return (
     <section className="relative flex min-h-130 flex-col overflow-hidden rounded-[36px] border border-border md:min-h-140">
       <motion.div {...drift} className="absolute inset-0">
-        <Image
-          src={heroSky}
+        <PageHeaderImage
+          pageKey="about"
+          fallback={heroSky}
           alt=""
           fill
           sizes="(min-width: 1328px) 1328px, 100vw"
-          placeholder="blur"
           className="object-cover object-[50%_40%]"
           preload
         />

@@ -48,5 +48,6 @@ export function usePageHeader(key: PageHeaderKey) {
     eyebrow: header?.eyebrow?.[locale] || undefined,
     title: header?.title?.[locale] || undefined,
     subtitle: header?.subtitle?.[locale] || undefined,
+    image: header?.image || undefined,
   };
 }

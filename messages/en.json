@@ -78,26 +78,6 @@
         "title": "Aircraft not found",
         "description": "This aircraft isn’t in our fleet, or it’s no longer available.",
         "browse": "Browse the fleet"
-      },
-      "aircraft": {
-        "slingTsi": {
-          "name": "Sling TSi",
-          "type": "Light sport aircraft",
-          "tagline": "Cruise at 250 km/h over the UAE's most breathtaking desert landscapes.",
-          "highlight": "Glass cockpit avionics"
-        },
-        "autogyroCalidus": {
-          "name": "AutoGyro Calidus",
-          "type": "Gyrocopter",
-          "tagline": "Open cockpit, autorotating rotor, unmatched low-speed precision over Al Ain.",
-          "highlight": "Open-air flying experience"
-        },
-        "paramotorTrike": {
-          "name": "Paramotor Trike",
-          "type": "Powered paramotor",
-          "tagline": "Freedom redefined — a motorized paraglider with the wing spread of an eagle.",
-          "highlight": "Best for sunset flights"
-        }
       }
     },
     "TrialFlights": {
@@ -279,23 +259,6 @@
       },
       "empty": "No events match this filter",
       "followInstagram": "Follow us on Instagram for updates",
-      "items": {
-        "desertFlyIn": {
-          "name": "Desert Fly-In Day",
-          "location": "Falcon Desert Strip, Al Ain",
-          "description": "Gather with fellow aviation enthusiasts for a golden-hour meetup on the desert strip — fly-bys, static aircraft displays, and a sunset gathering with the fleet."
-        },
-        "openDay": {
-          "name": "Open Day Al Ain",
-          "location": "Emirates Falcons Hangar, Al Ain",
-          "description": "An open-hangar family day — meet our instructors, tour the fleet up close, and get a first look at our LSA, gyrocopter, and paramotor training programs."
-        },
-        "airshow": {
-          "name": "Airshow Exhibition",
-          "location": "Al Ain International Airfield",
-          "description": "A showcase of aerobatic passes, formation flying, and precision maneuvers over the desert — the biggest exhibition on the Falcon calendar this year."
-        }
-      },
       "status": {
         "ended": "Event ended"
       },
@@ -842,29 +805,6 @@
         "powered_parachute": "Powered parachute course",
         "drone": "Drone course",
         "membership_pathway": "Membership pathway"
-      },
-      "courses": {
-        "lsaPilot": {
-          "name": "LSA Pilot Training"
-        },
-        "gyrocopter": {
-          "name": "Gyrocopter Course"
-        },
-        "paramotor": {
-          "name": "Paramotor Course"
-        },
-        "drone": {
-          "name": "Drone Course"
-        },
-        "fullCourse": {
-          "name": "Full Course"
-        },
-        "longConversion": {
-          "name": "Long Conversion"
-        },
-        "shortConversion": {
-          "name": "Short Conversion"
-        }
       },
       "detail": {
         "duration": "Duration",

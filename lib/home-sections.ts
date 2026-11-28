@@ -1,5 +1,6 @@
 import "server-only";
 
+import { unstable_rethrow } from "next/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getSiteConfig, visibleLinks } from "@/lib/site-config";
 import { isFeatureEnabled } from "@/lib/site-features";
@@ -18,6 +19,8 @@ export type HomeSectionContent = {
   title?: string;
   subtitle?: string;
   buttons?: HomeButton[];
+  // The dashboard's photo for the section, replacing ours.
+  image?: string;
   items: NonNullable<HomeSection["items"]>;
 };
 
@@ -64,16 +67,32 @@ export async function getHomeSections(
             style: button.style,
           }))
         : undefined,
+      image: section.image || undefined,
       items: section.items ?? {},
     }));
 }
 
 // `all` narrowed to the dashboard's slugs, in its order; all of them when it
-// doesn't pick. Unknown slugs are skipped.
-export function pickBySlug<T extends { id: string }>(
+// doesn't pick. Slugs the API doesn't have (retired aircraft...) are skipped.
+export function pickBySlug<T extends { slug: string }>(
   all: readonly T[],
   slugs: string[] | undefined,
 ): T[] {
   if (!slugs?.length) return [...all];
-  return slugs.flatMap((slug) => all.filter((item) => item.id === slug));
+  return slugs.flatMap((slug) => all.filter((item) => item.slug === slug));
+}
+
+// Loads a section's cards. If the API fails, only that section drops out
+// (null) instead of taking the whole home page down.
+export async function loadForSection<T>(
+  name: string,
+  load: () => Promise<T[]>,
+): Promise<T[] | null> {
+  try {
+    return await load();
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error(`[home] ${name} failed to load`, error);
+    return null;
+  }
 }

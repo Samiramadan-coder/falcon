@@ -1,13 +1,16 @@
 import Image from "next/image";
 import * as motion from "motion/react-client";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { fadeUp } from "@/lib/motion";
 import { formatAmount } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
-import { courseHref, courses } from "@/constants/academy";
+import { getCourses } from "@/lib/academy";
+import type { Locale } from "@/i18n/routing";
+import { courseHref } from "@/constants/academy";
 import { HOME_COURSE_COUNT, traineeJourney } from "@/constants/home";
 import HomeButtons from "./home-buttons";
-import type { HomeSectionContent } from "@/lib/home-sections";
+import { loadForSection, type HomeSectionContent } from "@/lib/home-sections";
+import { dashboardImage } from "@/lib/images";
 import academyHero from "@/public/images/academy-hero.png";
 
 // Sits on the light "paper" band of the home page.
@@ -16,7 +19,13 @@ export default async function HomeAcademy({
 }: {
   section?: HomeSectionContent;
 }) {
-  const t = await getTranslations();
+  const [t, locale, courses] = await Promise.all([
+    getTranslations(),
+    getLocale() as Promise<Locale>,
+    // The list drops out if the API fails; the rest of the section stays.
+    loadForSection("courses", getCourses),
+  ]);
+  const shownCourses = (courses ?? []).slice(0, HOME_COURSE_COUNT);
   const buttons = section?.buttons ?? [
     {
       href: "/academy",
@@ -40,11 +49,10 @@ export default async function HomeAcademy({
         className="relative h-105 w-full overflow-hidden rounded-[28px] md:h-160"
       >
         <Image
-          src={academyHero}
+          {...dashboardImage(section?.image, academyHero)}
           alt={t("Pages.Home.academy.imageAlt")}
           fill
           sizes="(min-width: 1024px) 640px, 100vw"
-          placeholder="blur"
           className="object-cover"
         />
       </motion.div>
@@ -59,41 +67,45 @@ export default async function HomeAcademy({
           </p>
         </div>
 
-        <ul>
-          {courses.slice(0, HOME_COURSE_COUNT).map((course) => (
-            <li
-              key={course.id}
-              className="border-b border-ink/15 first:border-t"
-            >
-              <Link
-                href={courseHref(course.id)}
-                className="group flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-5"
+        {shownCourses.length > 0 && (
+          <ul>
+            {shownCourses.map((course) => (
+              <li
+                key={course.id}
+                className="border-b border-ink/15 first:border-t"
               >
-                <div className="min-w-0">
-                  <h3 className="font-big-shoulders text-[28px] font-semibold leading-tight transition-opacity group-hover:opacity-70 md:text-[34px] rtl:leading-[1.25]">
-                    {t(`Pages.Academy.courses.${course.key}.name`)}
-                  </h3>
-                  <p className="mt-1 text-[14px] text-ink-2">
-                    {t("Pages.Home.academy.meta", {
-                      weeks: course.durationWeeks,
-                      hours: course.totalHours,
-                    })}
-                  </p>
-                </div>
-                <div className="flex items-center gap-6">
-                  <span className="hidden text-[14px] text-ink-2 sm:block">
-                    {t("Pages.Home.academy.installments")}
-                  </span>
-                  <span className="font-big-shoulders text-[24px] font-semibold text-ember md:text-[28px]">
-                    {t("Pages.Home.academy.from", {
-                      amount: formatAmount(course.priceAed),
-                    })}
-                  </span>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
+                <Link
+                  href={courseHref(course.slug)}
+                  className="group flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-5"
+                >
+                  <div className="min-w-0">
+                    <h3 className="font-big-shoulders text-[28px] font-semibold leading-tight transition-opacity group-hover:opacity-70 md:text-[34px] rtl:leading-[1.25]">
+                      {course.name[locale]}
+                    </h3>
+                    <p className="mt-1 text-[14px] text-ink-2">
+                      {t("Pages.Home.academy.meta", {
+                        weeks: course.duration_weeks,
+                        hours: course.total_hours,
+                      })}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-6">
+                    {course.installments_allowed && (
+                      <span className="hidden text-[14px] text-ink-2 sm:block">
+                        {t("Pages.Home.academy.installments")}
+                      </span>
+                    )}
+                    <span className="font-big-shoulders text-[24px] font-semibold text-ember md:text-[28px]">
+                      {t("Pages.Home.academy.from", {
+                        amount: formatAmount(course.price.amount / 100),
+                      })}
+                    </span>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
 
         <div className="flex flex-col gap-3">
           <ol

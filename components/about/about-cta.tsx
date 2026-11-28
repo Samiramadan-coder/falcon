@@ -1,12 +1,16 @@
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
+import { getFeatureCheck } from "@/lib/site-config";
 import PillLink from "@/components/reusable/pill-link";
 import * as motion from "motion/react-client";
 import { fadeUp } from "@/lib/motion";
 import runway from "@/public/images/hz-runway.jpg";
 
 export default async function AboutCta() {
-  const t = await getTranslations();
+  const [t, enabled] = await Promise.all([
+    getTranslations(),
+    getFeatureCheck(),
+  ]);
 
   return (
     <section className="relative flex min-h-100 items-end overflow-hidden rounded-[36px] border border-border">
@@ -33,7 +37,9 @@ export default async function AboutCta() {
         </h2>
 
         <div className="flex flex-wrap gap-3 md:shrink-0">
-          <PillLink href="/fleet">{t("Pages.About.cta.book")}</PillLink>
+          {enabled("hourlyFlights") && (
+            <PillLink href="/fleet">{t("Pages.About.cta.book")}</PillLink>
+          )}
           <PillLink href="/contact" variant="ghost">
             {t("Pages.About.cta.contact")}
           </PillLink>

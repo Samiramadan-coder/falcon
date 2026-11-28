@@ -68,8 +68,12 @@ export const traineeJourney = [
   "certificate",
 ] as const;
 
-// How many academy courses the home page lists.
+// How many academy courses the home page lists (the first ones in the API's
+// sort_order).
 export const HOME_COURSE_COUNT = 4;
+
+// How many upcoming events the home page shows.
+export const HOME_EVENT_COUNT = 3;
 
 // TODO: replace the sample with the signed-in member's wallet once it exists.
 export const samplePoints = {

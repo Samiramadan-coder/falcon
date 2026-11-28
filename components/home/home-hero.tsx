@@ -2,6 +2,7 @@ import Image from "next/image";
 import * as motion from "motion/react-client";
 import { getTranslations } from "next-intl/server";
 import type { HomeSectionContent } from "@/lib/home-sections";
+import { dashboardImage } from "@/lib/images";
 import { drift, rise } from "@/lib/motion";
 import HomeButtons from "./home-buttons";
 import heroSky from "@/public/images/hz-hero-sky.jpg";
@@ -43,11 +44,10 @@ export default async function HomeHero({
     >
       <motion.div {...drift} className="absolute inset-0 -z-10">
         <Image
-          src={heroSky}
+          {...dashboardImage(section?.image, heroSky)}
           alt=""
           fill
           sizes="100vw"
-          placeholder="blur"
           className="object-cover"
           preload
         />

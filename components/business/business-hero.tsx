@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { Check } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import heroSky from "@/public/images/hz-hero-sky.jpg";
@@ -13,6 +12,7 @@ import { drift, float, rise } from "@/lib/motion";
 import PillLink from "@/components/reusable/pill-link";
 import VoucherCard from "./voucher-card";
 import DashboardPageHeading from "@/components/main/dashboard-page-heading";
+import PageHeaderImage from "@/components/main/page-header-image";
 
 // Position, tilt and entrance delay (s) for each card in the stack.
 const stackLayout = [
@@ -44,12 +44,12 @@ export default async function BusinessHero() {
   return (
     <section className="relative isolate overflow-hidden rounded-[36px] border border-border">
       <motion.div {...drift} className="absolute inset-0">
-        <Image
-          src={heroSky}
+        <PageHeaderImage
+          pageKey="business"
+          fallback={heroSky}
           alt=""
           fill
           sizes="(min-width: 1328px) 1328px, 100vw"
-          placeholder="blur"
           className="object-cover object-[50%_45%]"
           preload
         />

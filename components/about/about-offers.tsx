@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
+import { getFeatureCheck } from "@/lib/site-config";
 import { Link } from "@/i18n/navigation";
 import { aboutOffers } from "@/constants/about";
 import * as motion from "motion/react-client";
@@ -7,7 +8,12 @@ import { fadeUp } from "@/lib/motion";
 import SectionHeading from "@/components/reusable/section-heading";
 
 export default async function AboutOffers() {
-  const t = await getTranslations();
+  const [t, enabled] = await Promise.all([
+    getTranslations(),
+    getFeatureCheck(),
+  ]);
+  const offers = aboutOffers.filter(({ feature }) => enabled(feature));
+  if (offers.length === 0) return null;
 
   return (
     <section>
@@ -17,7 +23,7 @@ export default async function AboutOffers() {
       />
 
       <ul className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 md:mt-14 lg:grid-cols-4">
-        {aboutOffers.map(({ key, href, image }, index) => (
+        {offers.map(({ key, href, image }, index) => (
           <li key={key}>
             <motion.div {...fadeUp(index * 0.1)} className="h-full">
               <Link
