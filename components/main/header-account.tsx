@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { User } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
@@ -6,41 +7,103 @@ import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/api/sessions";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 
-type Props = {
-  className?: string;
-  showIcon?: boolean;
-  // Close the mobile menu on click.
-  closesSheet?: boolean;
+export type HeaderButtonSize = "desktop" | "mobile";
+
+export const outlinePillClassName =
+  "cursor-pointer rounded-full border-foreground/35 bg-transparent font-semibold hover:bg-white/20";
+
+const sizeClassNames: Record<HeaderButtonSize, string> = {
+  desktop: "h-11 px-4.5 py-2.5 text-sm",
+  mobile: "h-10 gap-2 px-4 text-sm",
 };
 
-function withSheetClose(
+// A header_buttons style from the dashboard: "primary" is filled, anything
+// else gets the outlined pill.
+export function headerButtonClassName(
+  style: string | undefined,
+  size: HeaderButtonSize,
+) {
+  return style === "primary"
+    ? cn("cursor-pointer rounded-full font-semibold", sizeClassNames[size])
+    : cn(outlinePillClassName, sizeClassNames[size]);
+}
+
+export function withSheetClose(
   closesSheet: boolean | undefined,
   node: React.ReactNode,
 ) {
   return closesSheet ? <SheetClose asChild>{node}</SheetClose> : node;
 }
 
-// Shown while the user loads and for signed-out visitors.
-export async function SignInButton({
-  className,
-  showIcon,
+// A header button set in the dashboard.
+export function HeaderButton({
+  href,
+  label,
+  style,
+  size,
   closesSheet,
-}: Props) {
-  const t = await getTranslations("Header");
-
+  icon,
+}: {
+  href: string;
+  label: string;
+  style?: string;
+  size: HeaderButtonSize;
+  closesSheet?: boolean;
+  icon?: React.ReactNode;
+}) {
   return withSheetClose(
     closesSheet,
-    <Button asChild variant="outline" className={className}>
-      <Link href="/sign-in">
-        {showIcon && <User className="size-4" />}
-        {t("signIn")}
+    <Button
+      asChild
+      variant={style === "primary" ? "default" : "outline"}
+      className={headerButtonClassName(style, size)}
+    >
+      <Link href={href}>
+        {icon}
+        {label}
       </Link>
     </Button>,
   );
 }
 
+// The dashboard's /sign-in button. Without one (null) signed-out visitors
+// see nothing there; undefined (the API is down) falls back to ours.
+export type SignInSlot = { label: string; style: string } | null | undefined;
+
+type Props = {
+  signIn: SignInSlot;
+  size: HeaderButtonSize;
+  showIcon?: boolean;
+  // Close the mobile menu on click.
+  closesSheet?: boolean;
+};
+
+// Shown while the user loads and for signed-out visitors.
+export async function SignInButton({
+  signIn,
+  size,
+  showIcon,
+  closesSheet,
+}: Props) {
+  if (signIn === null) return null;
+
+  const t = await getTranslations("Header");
+
+  return (
+    <HeaderButton
+      href="/sign-in"
+      label={signIn?.label ?? t("signIn")}
+      style={signIn?.style ?? "secondary"}
+      size={size}
+      closesSheet={closesSheet}
+      icon={showIcon && <User className="size-4" />}
+    />
+  );
+}
+
 // Reads the auth cookie and calls the API, so render it inside <Suspense>
-// to keep the rest of the page prerendered.
+// to keep the rest of the page prerendered. Signed-in users get their avatar
+// in place of the sign-in button.
 export default async function HeaderAccount(props: Props) {
   const user = await getCurrentUser();
 

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import * as motion from "motion/react-client";
 import { getTranslations } from "next-intl/server";
+import { getFeatureCheck } from "@/lib/site-config";
 import { fadeUp } from "@/lib/motion";
 import { contactInfo } from "@/constants/layout";
 import { contactLinks } from "@/constants/contact";
@@ -8,7 +9,10 @@ import PillLink from "@/components/reusable/pill-link";
 import runway from "@/public/images/hz-runway.jpg";
 
 export default async function HomeCta() {
-  const t = await getTranslations();
+  const [t, enabled] = await Promise.all([
+    getTranslations(),
+    getFeatureCheck(),
+  ]);
   const ltr = (chunks: React.ReactNode) => (
     <span dir="ltr" className="inline-block">
       {chunks}
@@ -41,7 +45,9 @@ export default async function HomeCta() {
           {t.rich("Pages.Home.cta.title", { time: ltr })}
         </h2>
         <div className="flex flex-wrap gap-3 md:shrink-0">
-          <PillLink href="/fleet">{t("Pages.Home.cta.book")}</PillLink>
+          {enabled("hourlyFlights") && (
+            <PillLink href="/fleet">{t("Pages.Home.cta.book")}</PillLink>
+          )}
           <a
             href={contactLinks.phone}
             className="inline-flex items-center justify-center whitespace-nowrap rounded-full border border-foreground/35 px-6 py-3.25 text-[15px] font-bold transition-colors hover:bg-foreground/10"

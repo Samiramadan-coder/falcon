@@ -5,35 +5,30 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+
+import HeaderAccount, {
+  HeaderButton,
+  SignInButton,
+  outlinePillClassName,
+  type HeaderButtonSize,
+  type SignInSlot,
+} from "./header-account";
+
 import { cn } from "@/lib/utils";
 import { Suspense } from "react";
 import NavLink from "./nav-link";
 import HeaderShell from "./header-shell";
 import { Menu, X } from "lucide-react";
+import type { Locale } from "@/i18n/routing";
 import Logo from "@/components/reusable/logo";
 import MobileNavLink from "./mobile-nav-link";
 import LocaleSwitcher from "./locale-switcher";
 import { Button } from "@/components/ui/button";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getSiteConfig, visibleLinks } from "@/lib/site-config";
-import type { Locale } from "@/i18n/routing";
-import HeaderAccount, { SignInButton } from "./header-account";
 
 const barClassName =
   "mx-auto flex h-[85px] w-full max-w-480 shrink-0 items-center justify-between gap-6 px-5 md:px-14";
-
-const outlinePillClassName =
-  "cursor-pointer rounded-full border-foreground/35 bg-transparent font-semibold hover:bg-white/20";
-
-const desktopAccountClassName = cn(
-  outlinePillClassName,
-  "h-11 px-4.5 py-2.5 text-sm",
-);
-
-const mobileAccountClassName = cn(
-  outlinePillClassName,
-  "h-10 gap-2 px-4 text-sm",
-);
 
 export default async function Header() {
   const [t, locale, config] = await Promise.all([
@@ -46,6 +41,49 @@ export default async function Header() {
     config,
     config?.navigation.header_links ?? [],
   ).map((link) => ({ href: link.href, label: link.label[locale] }));
+
+  // The dashboard's /sign-in button becomes the account slot (the avatar
+  // once signed in); the rest render as they come.
+  const buttons = visibleLinks(config, config?.navigation.header_buttons ?? []);
+  const signInButton = buttons.find((button) => button.href === "/sign-in");
+  const signIn: SignInSlot = !config
+    ? undefined
+    : signInButton
+      ? { label: signInButton.label[locale], style: signInButton.style }
+      : null;
+  const otherButtons = buttons.filter((button) => button !== signInButton);
+
+  const renderButtons = (size: HeaderButtonSize, closesSheet?: boolean) => (
+    <>
+      {otherButtons.map((button) => (
+        <HeaderButton
+          key={button.href}
+          href={button.href}
+          label={button.label[locale]}
+          style={button.style}
+          size={size}
+          closesSheet={closesSheet}
+        />
+      ))}
+      <Suspense
+        fallback={
+          <SignInButton
+            signIn={signIn}
+            size={size}
+            showIcon={closesSheet}
+            closesSheet={closesSheet}
+          />
+        }
+      >
+        <HeaderAccount
+          signIn={signIn}
+          size={size}
+          showIcon={closesSheet}
+          closesSheet={closesSheet}
+        />
+      </Suspense>
+    </>
+  );
 
   return (
     <HeaderShell>
@@ -66,12 +104,7 @@ export default async function Header() {
 
         <div className="hidden shrink-0 items-center gap-5 xl:flex">
           <LocaleSwitcher />
-
-          <Suspense
-            fallback={<SignInButton className={desktopAccountClassName} />}
-          >
-            <HeaderAccount className={desktopAccountClassName} />
-          </Suspense>
+          {renderButtons("desktop")}
         </div>
 
         <Sheet>
@@ -127,19 +160,8 @@ export default async function Header() {
                 </ul>
               </nav>
 
-              <div className="mx-auto mt-auto flex w-full max-w-120 items-center justify-around py-8">
-                <Suspense
-                  fallback={
-                    <SignInButton
-                      showIcon
-                      closesSheet
-                      className={mobileAccountClassName}
-                    />
-                  }
-                >
-                  <HeaderAccount showIcon closesSheet className={""} />
-                </Suspense>
-
+              <div className="mx-auto mt-auto flex w-full max-w-120 flex-wrap items-center justify-around gap-3 py-8">
+                {renderButtons("mobile", true)}
                 <LocaleSwitcher />
               </div>
             </div>

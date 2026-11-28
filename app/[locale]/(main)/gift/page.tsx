@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Container from "@/components/reusable/container";
 import GiftBuilder from "@/components/gift/gift-builder";
+import FeatureGate from "@/components/reusable/feature-gate";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -9,10 +10,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Header.giftAFlight") };
 }
 
-export default function GiftAFlightPage() {
+// Gated here, not in a layout, so /gift/redeem keeps its own flag.
+export default function GiftPage() {
   return (
-    <Container className="max-w-332 mt-21.25 py-10 md:py-15">
-      <GiftBuilder />
-    </Container>
+    <FeatureGate feature="gifts">
+      <Container className="max-w-332 mt-21.25 py-10 md:py-15">
+        <GiftBuilder />
+      </Container>
+    </FeatureGate>
   );
 }

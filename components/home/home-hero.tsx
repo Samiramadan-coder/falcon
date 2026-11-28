@@ -1,6 +1,7 @@
 import Image from "next/image";
 import * as motion from "motion/react-client";
 import { getTranslations } from "next-intl/server";
+import { getFeatureCheck } from "@/lib/site-config";
 import { drift, rise } from "@/lib/motion";
 import PillLink from "@/components/reusable/pill-link";
 import heroSky from "@/public/images/hz-hero-sky.jpg";
@@ -16,7 +17,10 @@ const fadeLate = {
 } as const;
 
 export default async function HomeHero() {
-  const t = await getTranslations();
+  const [t, enabled] = await Promise.all([
+    getTranslations(),
+    getFeatureCheck(),
+  ]);
 
   return (
     <section
@@ -59,10 +63,14 @@ export default async function HomeHero() {
                 {t("Pages.Home.hero.description")}
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
-                <PillLink href="/fleet">{t("Pages.Home.hero.book")}</PillLink>
-                <PillLink href="/trial-flights" variant="ghost">
-                  {t("Pages.Home.hero.trialFlights")}
-                </PillLink>
+                {enabled("hourlyFlights") && (
+                  <PillLink href="/fleet">{t("Pages.Home.hero.book")}</PillLink>
+                )}
+                {enabled("trialFlights") && (
+                  <PillLink href="/trial-flights" variant="ghost">
+                    {t("Pages.Home.hero.trialFlights")}
+                  </PillLink>
+                )}
               </div>
             </motion.div>
           </div>
@@ -79,9 +87,11 @@ export default async function HomeHero() {
           <CompassStrip />
         </motion.div>
 
-        <motion.div {...fadeLate} className="mt-8 md:mt-0">
-          <QuickBooking />
-        </motion.div>
+        {enabled("quickBooking") && (
+          <motion.div {...fadeLate} className="mt-8 md:mt-0">
+            <QuickBooking />
+          </motion.div>
+        )}
       </div>
     </section>
   );

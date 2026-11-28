@@ -57,7 +57,7 @@ export default async function HomeGift() {
             {giftConfig.amountPresetsAed.map((amount) => (
               <li key={amount}>
                 <Link
-                  href="/gift-a-flight"
+                  href="/gift"
                   className={`${chipClassName} border-foreground/35 hover:bg-foreground/10`}
                 >
                   {t("Pages.Home.gift.amount", {
@@ -75,7 +75,7 @@ export default async function HomeGift() {
               </Link>
             </li>
           </ul>
-          <PillLink href="/gift-a-flight" className="mt-2">
+          <PillLink href="/gift" className="mt-2">
             {t("Pages.Home.gift.send")}
           </PillLink>
         </div>

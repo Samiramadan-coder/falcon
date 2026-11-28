@@ -104,8 +104,8 @@ export const businessFaq = [
 
 // TODO: these routes are not built yet.
 export const businessRoutes = {
-  build: "/for-business/build",
-  checkout: "/for-business/checkout",
+  build: "/business/build",
+  checkout: "/business/checkout",
 } as const;
 
 export const salesWhatsappHref = (message: string) =>

@@ -5,6 +5,7 @@ import { unstable_rethrow } from "next/navigation";
 import { api } from "@/lib/api/client";
 import { isFeatureEnabled } from "@/lib/site-features";
 import type {
+  FeatureKey,
   SiteConfig,
   SiteConfigResponse,
   SiteLink,
@@ -14,13 +15,6 @@ export const SITE_CONFIG_TAG = "site-config";
 
 // Dashboard edits show up within this many seconds.
 const REVALIDATE_SECONDS = 300;
-
-// The dashboard still uses older paths for a few pages; point them at the
-// routes this app actually has. Drop entries once the API is updated.
-const hrefAliases: Record<string, string> = {
-  "/gift": "/gift-a-flight",
-  "/business": "/for-business",
-};
 
 // The site-wide config (nav, footer, contact, feature flags). Public and the
 // same in every language (texts come as { en, ar }), so the request skips the
@@ -44,9 +38,20 @@ export const getSiteConfig = cache(async (): Promise<SiteConfig | null> => {
   }
 });
 
-// The links whose feature is on, with their hrefs mapped to this app's routes.
-export function visibleLinks(config: SiteConfig | null, links: SiteLink[]) {
-  return links
-    .filter((link) => isFeatureEnabled(config?.features, link.feature))
-    .map((link) => ({ ...link, href: hrefAliases[link.href] ?? link.href }));
+// A checker for server components that show or hide parts by feature:
+// `const enabled = await getFeatureCheck(); enabled("events")`.
+export async function getFeatureCheck() {
+  const config = await getSiteConfig();
+  return (feature: FeatureKey | null) =>
+    isFeatureEnabled(config?.features, feature);
+}
+
+// The links whose feature is on.
+export function visibleLinks<T extends SiteLink>(
+  config: SiteConfig | null,
+  links: T[],
+): T[] {
+  return links.filter((link) =>
+    isFeatureEnabled(config?.features, link.feature),
+  );
 }
