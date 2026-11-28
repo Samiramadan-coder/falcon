@@ -1227,6 +1227,29 @@
         "title": "Language",
         "hint": "The site and our messages to you use this language."
       }
+    },
+    "Gallery": {
+      "title": "Gallery & Club",
+      "description": "A community of aviation enthusiasts — explore our flights, events, and unforgettable moments.",
+      "categories": {
+        "label": "Category",
+        "all": "All",
+        "flight": "Flight",
+        "course": "Course",
+        "event": "Event",
+        "behind_the_scenes": "Behind the Scenes"
+      },
+      "openAlbum": "{title}, {count, plural, one {# photo} other {# photos}}",
+      "empty": "No albums in this category yet",
+      "cta": {
+        "text": "Ready to fly? Create an account to book flights, courses, and events.",
+        "action": "Sign Up"
+      },
+      "viewer": {
+        "previous": "Previous photo",
+        "next": "Next photo",
+        "close": "Close"
+      }
     }
   },
   "Auth": {
