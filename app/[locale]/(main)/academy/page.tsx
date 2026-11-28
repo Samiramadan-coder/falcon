@@ -20,8 +20,6 @@ export default async function AcademyPage() {
   const t = await getTranslations("Pages.Academy");
   const courses = await getCourses();
 
-  console.log(courses);
-
   return (
     <AcademyContainer
       stats={courses.length > 0 && <AcademyStats courses={courses} />}

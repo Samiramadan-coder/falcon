@@ -2,14 +2,20 @@ import { routing, type Locale } from "@/i18n/routing";
 
 // Shared by proxy.ts and the API client, so it must stay free of server-only
 // imports. Paths are written without the locale prefix and match sub-paths
-// too ("/bookings" also covers "/bookings/12").
+// too ("/bookings" also covers "/bookings/12"). A trailing "/*" matches only
+// the sub-paths ("/academy/*" covers "/academy/lsa-pilot", not "/academy").
 
 export const SIGN_IN_PATH = "/sign-in";
 export const HOME_PATH = "/";
 
 // Signed-out visitors are sent to sign in first.
 // TODO: add member-only pages here as they are built, e.g. "/bookings".
-export const PROTECTED_ROUTES: readonly string[] = ["/more", "/profile"];
+export const PROTECTED_ROUTES: readonly string[] = [
+  "/more",
+  "/profile",
+  // The course pages; the course list stays public.
+  "/academy/*",
+];
 
 // Signed-in visitors are sent to the home page (or back to callbackUrl).
 export const GUEST_ONLY_ROUTES: readonly string[] = [
@@ -28,8 +34,10 @@ export const CALLBACK_URL_PARAM = "callbackUrl";
 export const PATHNAME_HEADER = "x-pathname";
 
 function matches(pathname: string, routes: readonly string[]) {
-  return routes.some(
-    (route) => pathname === route || pathname.startsWith(`${route}/`),
+  return routes.some((route) =>
+    route.endsWith("/*")
+      ? pathname.startsWith(route.slice(0, -1))
+      : pathname === route || pathname.startsWith(`${route}/`),
   );
 }
 
