@@ -4,11 +4,23 @@ import { getTranslations } from "next-intl/server";
 import { fadeUp } from "@/lib/motion";
 import { formatAmount } from "@/lib/utils";
 import { membershipConfig, membershipPathways } from "@/constants/membership";
-import PillLink from "@/components/reusable/pill-link";
+import HomeButtons from "./home-buttons";
+import type { HomeSectionContent } from "@/lib/home-sections";
 
 // Sits on the light "paper" band of the home page, after the academy.
-export default async function HomeMembership() {
+export default async function HomeMembership({
+  section,
+}: {
+  section?: HomeSectionContent;
+}) {
   const t = await getTranslations();
+  const buttons = section?.buttons ?? [
+    {
+      href: "/membership",
+      label: t("Pages.Home.membership.apply"),
+      style: "primary",
+    },
+  ];
   const price = (amount: number) =>
     t("Pages.Home.membership.price", { amount: formatAmount(amount) });
   const strong = (chunks: React.ReactNode) => (
@@ -23,10 +35,10 @@ export default async function HomeMembership() {
       <motion.div {...fadeUp()} className="flex flex-col gap-8">
         <div className="flex flex-col gap-5">
           <h2 className="text-balance font-big-shoulders text-[52px] font-extrabold leading-[0.9] md:text-[88px] rtl:leading-[1.15] rtl:md:text-[72px]">
-            {t("Pages.Home.membership.title")}
+            {section?.title ?? t("Pages.Home.membership.title")}
           </h2>
           <p className="max-w-140 text-pretty text-[19px] leading-relaxed text-ink-2">
-            {t("Pages.Home.membership.description")}
+            {section?.subtitle ?? t("Pages.Home.membership.description")}
           </p>
         </div>
 
@@ -75,9 +87,14 @@ export default async function HomeMembership() {
           </span>
         </p>
 
-        <PillLink href="/membership" className="w-fit">
-          {t("Pages.Home.membership.apply")}
-        </PillLink>
+        {buttons.length > 0 && (
+          <div className="flex flex-wrap gap-3">
+            <HomeButtons
+              buttons={buttons}
+              ghostClassName="border-ink/35 hover:bg-ink/5"
+            />
+          </div>
+        )}
       </motion.div>
 
       {/* A sample membership card, so visitors see what they get. */}

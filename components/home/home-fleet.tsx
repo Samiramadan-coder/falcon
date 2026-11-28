@@ -6,21 +6,28 @@ import { cn, formatAmount } from "@/lib/utils";
 import { aircraft, aircraftHref } from "@/constants/fleet";
 import PillLink from "@/components/reusable/pill-link";
 import SectionHeading from "@/components/reusable/section-heading";
+import { pickBySlug, type HomeSectionContent } from "@/lib/home-sections";
 
 const badgeClassName = "rounded-full border px-3.5 py-1.5 text-[13px]";
 
-export default async function HomeFleet() {
+// The dashboard picks which aircraft show, and in what order.
+export default async function HomeFleet({
+  section,
+}: {
+  section?: HomeSectionContent;
+}) {
   const t = await getTranslations();
+  const shown = pickBySlug(aircraft, section?.items.aircraft);
 
   return (
     <section id="our-fleet" className="scroll-mt-24">
       <SectionHeading
-        title={t("Pages.Home.fleet.title")}
-        description={t("Pages.Home.fleet.description")}
+        title={section?.title ?? t("Pages.Home.fleet.title")}
+        description={section?.subtitle ?? t("Pages.Home.fleet.description")}
       />
 
       <ul className="mt-10 grid grid-cols-1 gap-6 md:mt-14 md:grid-cols-2 lg:grid-cols-3">
-        {aircraft.map((item, index) => {
+        {shown.map((item, index) => {
           const prefix = `Pages.Fleet.aircraft.${item.key}` as const;
 
           return (

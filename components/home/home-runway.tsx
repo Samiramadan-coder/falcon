@@ -16,15 +16,43 @@ import runway from "@/public/images/hz-runway.jpg";
 import sidePlane from "@/public/images/efa-a32-side.png";
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
-// Where each sign stands along the runway, as a share of the panel width.
-const signPositions = runwaySteps.map(({ left }) => parseFloat(left) / 100);
+
+export type RunwayStep = { title: string; body: string };
+
+// Where each sign stands along the runway, as a share of the panel width:
+// our hand-placed spots for four steps, otherwise spread evenly between them.
+function signPositions(count: number) {
+  if (count === runwaySteps.length) {
+    return runwaySteps.map(({ left }) => parseFloat(left) / 100);
+  }
+  const first = 0.14;
+  const last = 0.86;
+  return Array.from({ length: count }, (_, i) =>
+    count === 1 ? 0.5 : first + ((last - first) * i) / (count - 1),
+  );
+}
 
 // The four booking steps as signs along a runway. While the tall section
 // scrolls past, the panel stays pinned and the aircraft taxis across with the
 // scroll, lighting each sign as it passes and lifting off after the halfway
 // point. Visitors who prefer reduced motion get a static panel.
-export default function HomeRunway() {
+// `title` and `steps` come from the dashboard's how_it_works section;
+// without them it shows ours.
+export default function HomeRunway({
+  title,
+  steps: dashboardSteps,
+}: {
+  title?: string;
+  steps?: RunwayStep[];
+}) {
   const t = useTranslations();
+  const steps: RunwayStep[] = dashboardSteps?.length
+    ? dashboardSteps
+    : runwaySteps.map(({ key }) => ({
+        title: t(`Pages.Home.runway.steps.${key}.title`),
+        body: t(`Pages.Home.runway.steps.${key}.description`),
+      }));
+  const positions = signPositions(steps.length);
   const reduceMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -68,16 +96,14 @@ export default function HomeRunway() {
   useMotionValueEvent(scrollYProgress, "change", (p) => {
     const { panelWidth, planeWidth } = size();
     const noseAt = travel(p) + planeWidth / 2;
-    const count = signPositions.filter(
-      (at) => noseAt >= at * panelWidth,
-    ).length;
+    const count = positions.filter((at) => noseAt >= at * panelWidth).length;
     setPassed((current) => (current === count ? current : count));
   });
 
-  const lit = reduceMotion ? runwaySteps.length : passed;
+  const lit = reduceMotion ? steps.length : passed;
   const captionIndex = reduceMotion
     ? 0
-    : Math.min(runwaySteps.length - 1, Math.max(0, passed - 1));
+    : Math.min(steps.length - 1, Math.max(0, passed - 1));
   const parked = { left: "50%", translateX: "-50%" };
 
   return (
@@ -97,8 +123,8 @@ export default function HomeRunway() {
         <div className="flex w-full flex-col gap-5 [--panel-width:min(100%,calc((100svh-132px)*2.356))]">
           {/* Phones get the steps as a list above a shorter panel. */}
           <ol className="flex flex-col gap-2.5 px-5 md:hidden">
-            {runwaySteps.map(({ key }, index) => (
-              <li key={key} className="flex items-start gap-3">
+            {steps.map((step, index) => (
+              <li key={index} className="flex items-start gap-3">
                 <span
                   aria-hidden="true"
                   className={cn(
@@ -113,10 +139,10 @@ export default function HomeRunway() {
                 <div className="min-w-0">
                   <h3 className="font-big-shoulders text-[20px] font-semibold leading-tight">
                     <span className="sr-only">{index + 1}. </span>
-                    {t(`Pages.Home.runway.steps.${key}.title`)}
+                    {step.title}
                   </h3>
                   <p className="text-pretty text-[14px] leading-snug text-foreground-2">
-                    {t(`Pages.Home.runway.steps.${key}.description`)}
+                    {step.body}
                   </p>
                 </div>
               </li>
@@ -145,7 +171,7 @@ export default function HomeRunway() {
                 id="home-runway-title"
                 className="text-balance font-big-shoulders text-[30px] font-extrabold leading-[0.9] [text-shadow:0_1px_8px_rgba(8,14,24,0.85)] md:text-[clamp(28px,3.6cqw,64px)] rtl:leading-[1.15] rtl:md:text-[clamp(26px,3.2cqw,56px)]"
               >
-                {t("Pages.Home.runway.title")}
+                {title ?? t("Pages.Home.runway.title")}
               </h2>
               {/* The current step's description, stacked in one grid cell so
                   the box keeps its size as the text changes. */}
@@ -153,12 +179,12 @@ export default function HomeRunway() {
                 aria-live="polite"
                 className="hidden w-fit max-w-[34cqw] rounded-xl bg-[rgba(10,18,32,0.55)] px-3 py-2 backdrop-blur-sm md:grid"
               >
-                {runwaySteps.map(({ key }, index) => {
+                {steps.map((step, index) => {
                   const current = index === captionIndex;
 
                   return (
                     <p
-                      key={key}
+                      key={index}
                       aria-hidden={!current}
                       className={cn(
                         "col-start-1 row-start-1 text-pretty text-[clamp(12px,1.2cqw,17px)] leading-[1.35] text-foreground-2 transition-[opacity,translate] duration-250 ease-out motion-reduce:transition-none",
@@ -167,7 +193,7 @@ export default function HomeRunway() {
                           : "translate-y-2 opacity-0",
                       )}
                     >
-                      {t(`Pages.Home.runway.steps.${key}.description`)}
+                      {step.body}
                     </p>
                   );
                 })}
@@ -175,14 +201,14 @@ export default function HomeRunway() {
             </div>
 
             {/* Signs read left to right with the photo in both languages. */}
-            {runwaySteps.map(({ key, left }, index) => {
+            {steps.map((step, index) => {
               const on = index < lit;
 
               return (
                 <div
-                  key={key}
+                  key={index}
                   className="absolute bottom-[41%] hidden w-[21cqw] -translate-x-1/2 flex-col items-center md:flex"
-                  style={{ left }}
+                  style={{ left: `${(positions[index] * 100).toFixed(2)}%` }}
                 >
                   <div
                     className={cn(
@@ -200,7 +226,7 @@ export default function HomeRunway() {
                     </span>
                     <h3 className="whitespace-nowrap font-big-shoulders text-[clamp(13px,1.6cqw,22px)] font-bold leading-none">
                       <span className="sr-only">{index + 1}. </span>
-                      {t(`Pages.Home.runway.steps.${key}.title`)}
+                      {step.title}
                     </h3>
                   </div>
                   <span

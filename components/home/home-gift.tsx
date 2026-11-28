@@ -7,13 +7,18 @@ import { Link } from "@/i18n/navigation";
 import { giftConfig } from "@/constants/gift";
 import { samplePoints } from "@/constants/home";
 import PillLink from "@/components/reusable/pill-link";
+import type { HomeSectionContent } from "@/lib/home-sections";
 import desertSunset from "@/public/images/exp-desert-sunset.png";
 
 const chipClassName =
   "inline-flex rounded-full border px-4 py-2 text-[15px] font-bold transition-colors";
 
 // Gift vouchers on the left, the Falcon Points wallet teaser on the right.
-export default async function HomeGift() {
+export default async function HomeGift({
+  section,
+}: {
+  section?: HomeSectionContent;
+}) {
   const t = await getTranslations();
   const progress = Math.round(
     (samplePoints.points / samplePoints.target) * 100,
@@ -48,10 +53,10 @@ export default async function HomeGift() {
         />
         <div className="relative flex w-full max-w-140 flex-col items-start gap-6 p-6 md:p-12">
           <h2 className="text-balance font-big-shoulders text-[48px] font-extrabold leading-[0.9] md:text-[72px] rtl:leading-[1.15] rtl:md:text-[60px]">
-            {t("Pages.Home.gift.title")}
+            {section?.title ?? t("Pages.Home.gift.title")}
           </h2>
           <p className="max-w-115 text-pretty text-[18px] leading-relaxed text-foreground-2">
-            {t("Pages.Home.gift.description")}
+            {section?.subtitle ?? t("Pages.Home.gift.description")}
           </p>
           <ul className="flex flex-wrap gap-2.5">
             {giftConfig.amountPresetsAed.map((amount) => (

@@ -49,8 +49,90 @@ export type SiteContact = {
   social: unknown[];
 };
 
-// GET /v1/site-config. Only the parts the site reads so far are typed;
-// home_sections, page_headers, seo and announcement come later.
+// The bar above the header.
+export type Announcement = {
+  enabled: boolean;
+  text: Translated;
+  // Always null so far; a plain href or a labelled link are both handled.
+  link: string | { href: string; label?: Translated | null } | null;
+  tone: "info" | "success" | "warning" | "danger" | (string & {});
+  // ISO 8601, or null for no limit.
+  starts_at: string | null;
+  ends_at: string | null;
+  dismissible: boolean;
+  // enabled and inside the dates, as of generated_at.
+  active: boolean;
+};
+
+// Keys of SiteConfig["page_headers"].
+export type PageHeaderKey =
+  | "fleet"
+  | "trial-flights"
+  | "academy"
+  | "events"
+  | "gallery"
+  | "membership"
+  | "gift"
+  | "business"
+  | "about"
+  | "contact";
+
+// A page heading set in the dashboard. Null fields fall back to ours.
+export type PageHeader = {
+  eyebrow: Translated | null;
+  title: Translated | null;
+  subtitle: Translated | null;
+  // Always null so far.
+  image: string | null;
+};
+
+// A page's metadata set in the dashboard. Only "home" so far.
+export type PageSeo = {
+  // Already includes the brand, so it replaces the layout's title template.
+  title: Translated | null;
+  description: Translated | null;
+  // Always null so far.
+  image: string | null;
+};
+
+// A home page section. The API sends them in display order; `type` picks
+// the component and the rest is its content. Fields a type doesn't use are
+// left out, and null ones fall back to ours.
+export type HomeSection = {
+  key: string;
+  type:
+    | "hero"
+    | "quick_booking"
+    | "weather"
+    | "fleet"
+    | "trial_routes"
+    | "how_it_works"
+    | "academy"
+    | "membership"
+    | "events"
+    | "gift_wallet"
+    | "proof"
+    | "final_call"
+    | (string & {});
+  visible: boolean;
+  feature: FeatureKey | null;
+  eyebrow?: Translated | null;
+  title?: Translated | null;
+  subtitle?: Translated | null;
+  buttons?: SiteButton[] | null;
+  items?: {
+    // Slugs, in display order.
+    aircraft?: string[];
+    routes?: string[];
+    steps?: { title: Translated; body: Translated }[];
+    stats?: { value: string; label: Translated }[];
+  } | null;
+  // Always null so far.
+  image: string | null;
+  background: string | null;
+};
+
+// GET /v1/site-config.
 export type SiteConfig = {
   channel: string;
   features: Record<FeatureKey, Feature>;
@@ -67,6 +149,10 @@ export type SiteConfig = {
     legal_links: SiteLink[];
     copyright: Translated;
   };
+  announcement: Announcement;
+  page_headers: Partial<Record<PageHeaderKey, PageHeader>>;
+  seo: Partial<Record<string, PageSeo>>;
+  home_sections: HomeSection[];
   generated_at: string;
 };
 

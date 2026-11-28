@@ -4,7 +4,7 @@ import heroSky from "@/public/images/hz-hero-sky.jpg";
 import plane from "@/public/images/efa-a32-flight.png";
 import * as motion from "motion/react-client";
 import { drift, float, rise } from "@/lib/motion";
-import PageHeading from "../main/page-heading";
+import DashboardPageHeading from "@/components/main/dashboard-page-heading";
 
 export default async function AboutHero() {
   const t = await getTranslations();
@@ -46,7 +46,8 @@ export default async function AboutHero() {
       </motion.div>
 
       <div className="relative flex max-w-160 flex-col gap-5 p-6 md:p-14">
-        <PageHeading
+        <DashboardPageHeading
+          pageKey="about"
           title={t("Pages.About.hero.title")}
           description={t("Pages.About.hero.description")}
           subtitle={t("Pages.About.hero.subtitle")}

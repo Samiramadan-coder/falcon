@@ -12,7 +12,7 @@ import * as motion from "motion/react-client";
 import { drift, float, rise } from "@/lib/motion";
 import PillLink from "@/components/reusable/pill-link";
 import VoucherCard from "./voucher-card";
-import PageHeading from "../main/page-heading";
+import DashboardPageHeading from "@/components/main/dashboard-page-heading";
 
 // Position, tilt and entrance delay (s) for each card in the stack.
 const stackLayout = [
@@ -62,7 +62,8 @@ export default async function BusinessHero() {
 
       <div className="relative grid items-center gap-12 p-6 pb-10 md:p-14 lg:min-h-160 lg:grid-cols-[1.05fr_1fr] lg:gap-8">
         <div className="flex max-w-155 flex-col items-start gap-6">
-          <PageHeading
+          <DashboardPageHeading
+            pageKey="business"
             title={t("Pages.ForBusiness.hero.title")}
             description={t("Pages.ForBusiness.hero.description")}
             subtitle={t("Pages.ForBusiness.hero.subtitle")}

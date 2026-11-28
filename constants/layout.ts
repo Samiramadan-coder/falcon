@@ -1,3 +1,6 @@
+// localStorage key holding the id of the announcement the visitor closed.
+export const ANNOUNCEMENT_STORAGE_KEY = "dismissed-announcement";
+
 // TODO: replace the Threads placeholder with the real profile URL.
 export const socialLinks = [
   {

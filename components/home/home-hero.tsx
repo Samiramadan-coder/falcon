@@ -1,9 +1,9 @@
 import Image from "next/image";
 import * as motion from "motion/react-client";
 import { getTranslations } from "next-intl/server";
-import { getFeatureCheck } from "@/lib/site-config";
+import type { HomeSectionContent } from "@/lib/home-sections";
 import { drift, rise } from "@/lib/motion";
-import PillLink from "@/components/reusable/pill-link";
+import HomeButtons from "./home-buttons";
 import heroSky from "@/public/images/hz-hero-sky.jpg";
 import HeroPlane from "./hero-plane";
 import CompassStrip from "./compass-strip";
@@ -16,11 +16,24 @@ const fadeLate = {
   transition: { duration: 0.7, ease: "easeOut", delay: 1 },
 } as const;
 
-export default async function HomeHero() {
-  const [t, enabled] = await Promise.all([
-    getTranslations(),
-    getFeatureCheck(),
-  ]);
+// The dashboard's hero section; quick booking sits inside it when its own
+// section is on.
+export default async function HomeHero({
+  section,
+  showQuickBooking,
+}: {
+  section?: HomeSectionContent;
+  showQuickBooking: boolean;
+}) {
+  const t = await getTranslations();
+  const buttons = section?.buttons ?? [
+    { href: "/fleet", label: t("Pages.Home.hero.book"), style: "primary" },
+    {
+      href: "/trial-flights",
+      label: t("Pages.Home.hero.trialFlights"),
+      style: "secondary",
+    },
+  ];
 
   return (
     <section
@@ -51,27 +64,30 @@ export default async function HomeHero() {
       <div className="relative z-2 mt-auto flex w-full flex-col px-5 pt-4 pb-6 md:px-14 md:pb-14">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="max-w-130">
+            {section?.eyebrow && (
+              <motion.p
+                {...rise()}
+                className="mb-3 text-[15px] font-semibold text-primary"
+              >
+                {section.eyebrow}
+              </motion.p>
+            )}
             <motion.h1
               id="home-hero-title"
               {...rise()}
               className="mb-5 text-balance font-big-shoulders text-[40px] font-extrabold leading-[0.95] md:mb-6 md:text-[56px] lg:text-[72px] rtl:leading-[1.2]"
             >
-              {t("Pages.Home.hero.title")}
+              {section?.title ?? t("Pages.Home.hero.title")}
             </motion.h1>
             <motion.div {...fadeLate}>
               <p className="text-pretty text-[18px] leading-[1.55] md:text-[20px]">
-                {t("Pages.Home.hero.description")}
+                {section?.subtitle ?? t("Pages.Home.hero.description")}
               </p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                {enabled("hourlyFlights") && (
-                  <PillLink href="/fleet">{t("Pages.Home.hero.book")}</PillLink>
-                )}
-                {enabled("trialFlights") && (
-                  <PillLink href="/trial-flights" variant="ghost">
-                    {t("Pages.Home.hero.trialFlights")}
-                  </PillLink>
-                )}
-              </div>
+              {buttons.length > 0 && (
+                <div className="mt-7 flex flex-wrap gap-3">
+                  <HomeButtons buttons={buttons} />
+                </div>
+              )}
             </motion.div>
           </div>
 
@@ -87,7 +103,7 @@ export default async function HomeHero() {
           <CompassStrip />
         </motion.div>
 
-        {enabled("quickBooking") && (
+        {showQuickBooking && (
           <motion.div {...fadeLate} className="mt-8 md:mt-0">
             <QuickBooking />
           </motion.div>

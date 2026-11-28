@@ -1,7 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import PageHeading from "@/components/main/page-heading";
+import DashboardPageHeading from "@/components/main/dashboard-page-heading";
 import TrialPerks from "./trial-perks";
 
 // The back link, heading and perks. Shared by the page, loading.tsx and
@@ -25,7 +25,8 @@ export default function TrialFlightsHeading() {
         {t("backHome")}
       </Link>
 
-      <PageHeading
+      <DashboardPageHeading
+        pageKey="trial-flights"
         title={t("title")}
         description={t("description")}
         subtitle={t("subtitle")}

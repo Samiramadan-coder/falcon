@@ -6,21 +6,31 @@ import { cn, formatAmount } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import { scenicFlights, scenicFlightHref } from "@/constants/flights";
 import SectionHeading from "@/components/reusable/section-heading";
+import { pickBySlug, type HomeSectionContent } from "@/lib/home-sections";
 
 // The first route is featured: a tall tile spanning two rows on desktop.
 // On phones the tiles become a horizontal swipe strip.
-export default async function HomeRoutes() {
+// The dashboard picks which routes show, and in what order.
+export default async function HomeRoutes({
+  section,
+}: {
+  section?: HomeSectionContent;
+}) {
   const t = await getTranslations();
+  const flights = pickBySlug(scenicFlights, section?.items.routes);
 
   return (
     <section id="experiences" className="scroll-mt-24">
       <SectionHeading
-        title={t("Pages.Home.routes.title", { count: scenicFlights.length })}
-        description={t("Pages.Home.routes.description")}
+        title={
+          section?.title ??
+          t("Pages.Home.routes.title", { count: flights.length })
+        }
+        description={section?.subtitle ?? t("Pages.Home.routes.description")}
       />
 
       <ul className="-mx-4 mt-10 flex snap-x gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:mt-14 md:grid md:auto-rows-[300px] md:grid-cols-2 md:gap-4.5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-[1.25fr_1fr_1fr] [&::-webkit-scrollbar]:hidden">
-        {scenicFlights.map((flight, index) => {
+        {flights.map((flight, index) => {
           const featured = index === 0;
 
           return (

@@ -1,26 +1,52 @@
 import Image from "next/image";
 import * as motion from "motion/react-client";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { fadeUp } from "@/lib/motion";
 import { Link } from "@/i18n/navigation";
 import { homeGallery, proofStats, testimonials } from "@/constants/home";
+import type { Locale } from "@/i18n/routing";
+import type { HomeSectionContent } from "@/lib/home-sections";
 
 // Key facts, three short reviews and a strip of photos.
-export default async function HomeProof() {
-  const t = await getTranslations();
+export default async function HomeProof({
+  section,
+}: {
+  section?: HomeSectionContent;
+}) {
+  const [t, locale] = await Promise.all([
+    getTranslations(),
+    getLocale() as Promise<Locale>,
+  ]);
+  // The dashboard's stats replace ours when it sends any.
+  const stats = section?.items.stats?.length
+    ? section.items.stats.map(({ value, label }) => ({
+        value,
+        label: label[locale],
+      }))
+    : proofStats.map(({ key, value }) => ({
+        value,
+        label: t(`Pages.Home.proof.stats.${key}`),
+      }));
 
   return (
     <section id="proof" className="flex scroll-mt-24 flex-col gap-14 md:gap-20">
-      <dl className="grid grid-cols-2 border-t border-border md:grid-cols-4">
-        {proofStats.map(({ key, value }, index) => (
+      <dl
+        className="grid grid-cols-2 border-t border-border md:grid-cols-(--stats)"
+        style={
+          {
+            "--stats": `repeat(${stats.length}, minmax(0, 1fr))`,
+          } as React.CSSProperties
+        }
+      >
+        {stats.map(({ value, label }, index) => (
           <motion.div
-            key={key}
+            key={value + label}
             {...fadeUp(index * 0.1)}
             className="flex flex-col gap-2 py-6 pe-4 md:border-s md:border-border md:ps-6 md:first:border-s-0 md:first:ps-0"
           >
             {/* Value first visually, label first for screen readers. */}
             <dt className="order-2 text-pretty text-[14px] leading-relaxed text-foreground-2">
-              {t(`Pages.Home.proof.stats.${key}`)}
+              {label}
             </dt>
             <dd
               dir="ltr"

@@ -6,16 +6,21 @@ import { formatAmount } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import { eventHref, upcomingEvents } from "@/constants/events";
 import SectionHeading from "@/components/reusable/section-heading";
+import type { HomeSectionContent } from "@/lib/home-sections";
 
-export default async function HomeEvents() {
+export default async function HomeEvents({
+  section,
+}: {
+  section?: HomeSectionContent;
+}) {
   const t = await getTranslations();
   const format = await getFormatter();
 
   return (
     <section id="events" className="scroll-mt-24">
       <SectionHeading
-        title={t("Pages.Home.events.title")}
-        description={t("Pages.Home.events.description")}
+        title={section?.title ?? t("Pages.Home.events.title")}
+        description={section?.subtitle ?? t("Pages.Home.events.description")}
       />
 
       <ul className="mt-10 grid grid-cols-1 gap-5 md:mt-14 md:grid-cols-2 lg:grid-cols-3">

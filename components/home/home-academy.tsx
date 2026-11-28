@@ -6,12 +6,29 @@ import { formatAmount } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import { courseHref, courses } from "@/constants/academy";
 import { HOME_COURSE_COUNT, traineeJourney } from "@/constants/home";
-import PillLink from "@/components/reusable/pill-link";
+import HomeButtons from "./home-buttons";
+import type { HomeSectionContent } from "@/lib/home-sections";
 import academyHero from "@/public/images/academy-hero.png";
 
 // Sits on the light "paper" band of the home page.
-export default async function HomeAcademy() {
+export default async function HomeAcademy({
+  section,
+}: {
+  section?: HomeSectionContent;
+}) {
   const t = await getTranslations();
+  const buttons = section?.buttons ?? [
+    {
+      href: "/academy",
+      label: t("Pages.Home.academy.explore"),
+      style: "primary",
+    },
+    {
+      href: "/contact",
+      label: t("Pages.Home.academy.talk"),
+      style: "secondary",
+    },
+  ];
 
   return (
     <section
@@ -35,10 +52,10 @@ export default async function HomeAcademy() {
       <motion.div {...fadeUp(0.1)} className="flex flex-col gap-8">
         <div className="flex flex-col gap-5">
           <h2 className="text-balance font-big-shoulders text-[52px] font-extrabold leading-[0.9] md:text-[72px] xl:text-[96px] rtl:leading-[1.15] rtl:md:text-[64px] rtl:xl:text-[80px]">
-            {t("Pages.Home.academy.title")}
+            {section?.title ?? t("Pages.Home.academy.title")}
           </h2>
           <p className="max-w-140 text-pretty text-[19px] leading-relaxed text-ink-2">
-            {t("Pages.Home.academy.description")}
+            {section?.subtitle ?? t("Pages.Home.academy.description")}
           </p>
         </div>
 
@@ -97,15 +114,14 @@ export default async function HomeAcademy() {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-3">
-          <PillLink href="/academy">{t("Pages.Home.academy.explore")}</PillLink>
-          <Link
-            href="/contact"
-            className="inline-flex items-center rounded-full border border-ink/35 px-6 py-3 text-[15px] font-bold transition-colors hover:bg-ink/5"
-          >
-            {t("Pages.Home.academy.talk")}
-          </Link>
-        </div>
+        {buttons.length > 0 && (
+          <div className="flex flex-wrap gap-3">
+            <HomeButtons
+              buttons={buttons}
+              ghostClassName="border-ink/35 hover:bg-ink/5"
+            />
+          </div>
+        )}
       </motion.div>
     </section>
   );

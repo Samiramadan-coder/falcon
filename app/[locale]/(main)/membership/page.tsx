@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import * as motion from "motion/react-client";
 import { getTranslations } from "next-intl/server";
 import Container from "@/components/reusable/container";
-import PageHeading from "@/components/main/page-heading";
+import DashboardPageHeading from "@/components/main/dashboard-page-heading";
 import ApplyLink from "@/components/membership/apply-link";
 import MembershipFaq from "@/components/membership/membership-faq";
 import MembershipFees from "@/components/membership/membership-fees";
@@ -26,7 +26,8 @@ export default async function MembershipPage() {
   return (
     <Container className="max-w-240 mt-21.25 flex flex-col gap-14 py-10 md:py-15">
       <header className="flex flex-col gap-5">
-        <PageHeading
+        <DashboardPageHeading
+          pageKey="membership"
           title={t("Pages.Membership.title")}
           description={t("Pages.Membership.description")}
           subtitle={t("Pages.Membership.subtitle")}

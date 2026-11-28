@@ -10,6 +10,7 @@ import { scenicFlights } from "@/constants/flights";
 import { createGift, type CreatedGift } from "@/lib/api/gift";
 import { giftSchema, type GiftValues } from "@/lib/validations/gift";
 import PageHeading from "@/components/main/page-heading";
+import { usePageHeader } from "@/components/reusable/site-config-provider";
 import GiftCardPreview from "./gift-card-preview";
 import GiftDone from "./gift-done";
 import GiftForm from "./gift-form";
@@ -70,8 +71,10 @@ export default function GiftBuilder() {
     goTo("form");
   };
 
+  // The dashboard's heading is the form's; payment and done keep ours.
+  const header = usePageHeader("gift");
   const titles: Record<Step, string> = {
-    form: t("Pages.GiftAFlight.title"),
+    form: header.title ?? t("Pages.GiftAFlight.title"),
     payment: t("Pages.GiftAFlight.paymentTitle"),
     done: t("Pages.GiftAFlight.doneTitle"),
   };
@@ -80,9 +83,13 @@ export default function GiftBuilder() {
     <div className="flex flex-col gap-10">
       <PageHeading
         key={step}
-        subtitle={t("Header.giftAFlight")}
+        subtitle={header.eyebrow ?? t("Header.giftAFlight")}
         title={titles[step]}
-        description={step === "form" ? t("Pages.GiftAFlight.description") : ""}
+        description={
+          step === "form"
+            ? (header.subtitle ?? t("Pages.GiftAFlight.description"))
+            : ""
+        }
         descriptionClassName="max-w-[56ch]"
         animated
       />

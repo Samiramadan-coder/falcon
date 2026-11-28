@@ -1412,5 +1412,10 @@
     "title": "Temporarily unavailable",
     "description": "This service is paused for now. Please check back soon, or contact us for help.",
     "home": "Back to home"
+  },
+  "Announcement": {
+    "label": "Announcement",
+    "learnMore": "Learn more",
+    "dismiss": "Dismiss announcement"
   }
 }

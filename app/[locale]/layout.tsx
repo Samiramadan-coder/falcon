@@ -65,7 +65,11 @@ export default async function RootLayout({
         <NextIntlClientProvider>
           <SiteConfigProvider
             value={
-              config && { features: config.features, contact: config.contact }
+              config && {
+                features: config.features,
+                contact: config.contact,
+                page_headers: config.page_headers,
+              }
             }
           >
             <NuqsAdapter>

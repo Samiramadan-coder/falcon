@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import PageHeading from "@/components/main/page-heading";
+import DashboardPageHeading from "@/components/main/dashboard-page-heading";
 
 // Shared by the fleet page, loading.tsx and error.tsx, so the heading stays
 // put while the aircraft load or after a failure. It isn't animated for the
@@ -8,7 +8,8 @@ export default function FleetHeading() {
   const t = useTranslations("Pages.Fleet");
 
   return (
-    <PageHeading
+    <DashboardPageHeading
+      pageKey="fleet"
       title={t("title")}
       description={t("description")}
       subtitle={t("subtitle")}

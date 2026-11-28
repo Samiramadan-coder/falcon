@@ -6,6 +6,8 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
+import AnnouncementBar from "./announcement-bar";
+import type { ActiveAnnouncement } from "@/lib/announcement";
 import HeaderAccount, {
   HeaderButton,
   SignInButton,
@@ -30,7 +32,11 @@ import { getSiteConfig, visibleLinks } from "@/lib/site-config";
 const barClassName =
   "mx-auto flex h-[85px] w-full max-w-480 shrink-0 items-center justify-between gap-6 px-5 md:px-14";
 
-export default async function Header() {
+export default async function Header({
+  announcement,
+}: {
+  announcement: ActiveAnnouncement | null;
+}) {
   const [t, locale, config] = await Promise.all([
     getTranslations("Header"),
     getLocale() as Promise<Locale>,
@@ -87,6 +93,7 @@ export default async function Header() {
 
   return (
     <HeaderShell>
+      {announcement && <AnnouncementBar announcement={announcement} />}
       <div className={barClassName}>
         <div className="w-26.5 shrink-0">
           <Logo size={104} />

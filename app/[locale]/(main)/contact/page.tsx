@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Container from "@/components/reusable/container";
-import PageHeading from "@/components/main/page-heading";
+import DashboardPageHeading from "@/components/main/dashboard-page-heading";
 import * as motion from "motion/react-client";
 import { fadeUp } from "@/lib/motion";
 import { getFeatureCheck } from "@/lib/site-config";
@@ -27,7 +27,8 @@ export default async function ContactPage() {
 
   return (
     <Container className="max-w-332 mt-21.25 flex flex-col gap-20 py-10 md:gap-30 md:py-15">
-      <PageHeading
+      <DashboardPageHeading
+        pageKey="contact"
         title={t("Header.contact")}
         description={t("Pages.Contact.description")}
         subtitle={t("Pages.Contact.subtitle")}

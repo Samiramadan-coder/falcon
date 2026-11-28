@@ -2,7 +2,7 @@ import Image from "next/image";
 import * as motion from "motion/react-client";
 import { useTranslations } from "next-intl";
 import { drift } from "@/lib/motion";
-import PageHeading from "@/components/main/page-heading";
+import DashboardPageHeading from "@/components/main/dashboard-page-heading";
 import Container from "@/components/reusable/container";
 import academyHero from "@/public/images/academy-hero.png";
 
@@ -41,7 +41,8 @@ export default function AcademyHero({
       />
 
       <Container className="flex max-w-300 flex-col gap-10">
-        <PageHeading
+        <DashboardPageHeading
+          pageKey="academy"
           subtitle={t("subtitle")}
           title={t("title")}
           description={t("description")}

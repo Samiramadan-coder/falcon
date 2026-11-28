@@ -140,6 +140,18 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* The announcement bar's height, reserved under the fixed header by the main
+   layout. Dropped once the visitor closes it (see AnnouncementBar). */
+.has-announcement {
+  --announcement-h: 2.5rem;
+}
+html[data-announcement-dismissed] .has-announcement {
+  --announcement-h: 0px;
+}
+html[data-announcement-dismissed] [data-announcement] {
+  display: none;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
