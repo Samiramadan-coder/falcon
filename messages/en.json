@@ -860,6 +860,44 @@
         "shortConversion": {
           "name": "Short Conversion"
         }
+      },
+      "detail": {
+        "duration": "Duration",
+        "totalHours": "Total hours",
+        "hoursValue": "{count, plural, one {# hour} other {# hours}}",
+        "part": "Part {number}",
+        "theoryIntro": "Classroom sessions covering everything you must know before you take the controls.",
+        "theoryFormat": "Online video lessons + quiz",
+        "practicalIntro": "Real flying hours with a certified instructor.",
+        "practicalFormat": "{count, plural, one {# hour} other {# hours}} of one-on-one training with a certified instructor (in-person and online sessions)",
+        "checkride": "Final checkride — a separate session, not counted toward practical hours.",
+        "requirements": "Requirements to join",
+        "requirement": {
+          "age": "Minimum age: 18 years",
+          "beginner": "No prior experience needed (beginner friendly)",
+          "licence": "A valid LSA licence or LSA rating",
+          "medical": "Medical fitness (basic)",
+          "id": "Valid ID or passport"
+        },
+        "benefits": "What you get",
+        "benefit": {
+          "certificate": "Certificate upon completion",
+          "logbook": "Log book of flight hours",
+          "community": "Access to the Emirates Falcons Aviation alumni community"
+        },
+        "pathway": "This course is a membership pathway.",
+        "note": "A complete {weeks}-week course with {hours} total training hours.",
+        "noteInstallments": "Pay in up to {count} installments.",
+        "enroll": "Book this course",
+        "backToAcademy": "Back to courses",
+        "related": "You might also like",
+        "viewCourse": "View course",
+        "price": "Price"
+      },
+      "notFound": {
+        "title": "Course not found",
+        "description": "This course isn’t offered at the academy, or it’s no longer available.",
+        "browse": "Browse the courses"
       }
     },
     "Home": {

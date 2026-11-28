@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import * as motion from "motion/react-client";
-import { getTranslations } from "next-intl/server";
 import { fadeUp } from "@/lib/motion";
 import { getCourses } from "@/lib/academy";
-import AcademyContainer from "@/components/academy/academy-container";
-import AcademyStats from "@/components/academy/academy-stats";
+import * as motion from "motion/react-client";
+import { getTranslations } from "next-intl/server";
 import CourseRow from "@/components/academy/course-row";
+import AcademyStats from "@/components/academy/academy-stats";
+import AcademyContainer from "@/components/academy/academy-container";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -19,6 +19,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AcademyPage() {
   const t = await getTranslations("Pages.Academy");
   const courses = await getCourses();
+
+  console.log(courses);
 
   return (
     <AcademyContainer

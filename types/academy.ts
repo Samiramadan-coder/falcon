@@ -50,3 +50,11 @@ export type CourseListResponse = {
   message: string;
   data: { courses: Course[] };
 };
+
+// A course from GET /v1/courses/{key}, where key is the id or the slug. Same
+// shape as a list item.
+export type CourseResponse = {
+  success: boolean;
+  message: string;
+  data: { course: Course };
+};
