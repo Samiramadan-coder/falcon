@@ -2,35 +2,35 @@ import { cn } from "@/lib/utils";
 import { rise } from "@/lib/motion";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import type { Locale } from "@/i18n/routing";
 import * as motion from "motion/react-client";
 import { Badge } from "@/components/ui/badge";
-import type { AircraftDetail } from "@/types/fleet";
-import { getLocale, getTranslations } from "next-intl/server";
-import { GalleryDots, GalleryHeroImage } from "./aircraft-gallery";
+import { GalleryDots, GalleryHeroImage } from "./detail-gallery";
 
-// The full-width photo with the back button, status, category and name.
-export default async function AircraftHero({
-  aircraft,
+// The full-width photo with a back button, a status and a category badge,
+// and the title. Render it inside <DetailGallery>.
+export default function DetailHero({
+  title,
+  back,
+  status,
+  category,
 }: {
-  aircraft: AircraftDetail;
+  title: string;
+  back: { href: string; label: string };
+  // A positive status gets the green badge, e.g. "Available".
+  status: { label: string; positive: boolean };
+  category: string;
 }) {
-  const t = await getTranslations();
-  const locale = (await getLocale()) as Locale;
-  const name = aircraft.name[locale];
-  const available = aircraft.status === "available";
-
   return (
     <div className="relative h-105">
-      <GalleryHeroImage alt={name} />
+      <GalleryHeroImage alt={title} />
       <div
         aria-hidden="true"
         className="absolute inset-0 bg-linear-to-b from-transparent to-background"
       />
 
       <Link
-        href="/fleet"
-        aria-label={t("Pages.Fleet.detail.backToFleet")}
+        href={back.href}
+        aria-label={back.label}
         className="absolute inset-s-5 top-5 flex size-11 items-center justify-center rounded-full border border-border bg-background/60 backdrop-blur-sm transition-colors hover:border-foreground/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         <ArrowLeft
@@ -50,7 +50,7 @@ export default async function AircraftHero({
             variant="outline"
             className={cn(
               "h-auto gap-1.5 px-3 py-1.5 text-[13px] font-semibold",
-              available
+              status.positive
                 ? "border-success/40 bg-success/15 text-success"
                 : "border-border bg-background/70 text-foreground-2",
             )}
@@ -59,22 +59,20 @@ export default async function AircraftHero({
               aria-hidden="true"
               className={cn(
                 "size-1.5 rounded-full",
-                available ? "bg-success" : "bg-foreground-2",
+                status.positive ? "bg-success" : "bg-foreground-2",
               )}
             />
-            {available
-              ? t("Pages.Fleet.detail.available")
-              : t("Pages.Fleet.detail.unavailable")}
+            {status.label}
           </Badge>
           <Badge
             variant="outline"
             className="h-auto border-primary/40 bg-primary/15 px-3.5 py-1.5 text-[13px] font-semibold text-primary"
           >
-            {t(`Pages.Fleet.filters.${aircraft.category}`)}
+            {category}
           </Badge>
         </div>
         <h1 className="font-big-shoulders text-balance text-[44px] font-extrabold leading-[0.98] text-hz-sand md:text-[64px] rtl:leading-[1.2]">
-          {name}
+          {title}
         </h1>
       </motion.div>
     </div>

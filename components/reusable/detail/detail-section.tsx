@@ -1,8 +1,8 @@
 import { fadeUp } from "@/lib/motion";
 import * as motion from "motion/react-client";
 
-// A titled block in the aircraft page's main column.
-export default function AircraftSection({
+// A titled block in a detail page's main column.
+export default function DetailSection({
   title,
   children,
 }: {

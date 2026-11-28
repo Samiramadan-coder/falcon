@@ -2,8 +2,8 @@ import { cn } from "@/lib/utils";
 
 const blockClassName = "animate-pulse rounded-lg bg-foreground/8";
 
-// Placeholder for the aircraft page: hero, specs grid, lists, price card.
-export default function AircraftSkeleton() {
+// Placeholder for a detail page: hero, stats grid, lists and price card.
+export default function DetailSkeleton() {
   return (
     <div aria-hidden="true">
       <div className="relative h-105 bg-foreground/5">

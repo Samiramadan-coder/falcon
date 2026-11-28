@@ -1,0 +1,36 @@
+import "server-only";
+
+import { cache } from "react";
+import { notFound } from "next/navigation";
+import { api } from "@/lib/api/client";
+import { NotFoundError } from "@/lib/api/errors";
+import type {
+  TrialRouteCategory,
+  TrialRouteListResponse,
+  TrialRouteResponse,
+} from "@/types/trial-routes";
+
+// The trial routes, optionally narrowed to one category. A null category is
+// left out of the query, so the API returns every route.
+export async function getTrialRoutes(
+  category: TrialRouteCategory | null = null,
+) {
+  const { data } = await api.get<TrialRouteListResponse>("/v1/trial-routes", {
+    query: { category },
+  });
+  return data.trial_routes;
+}
+
+// One route by slug (the API also takes the id). Cached per request, so
+// generateMetadata and the page share a single call. Unknown slugs 404.
+export const getTrialRoute = cache(async (slug: string) => {
+  try {
+    const { data } = await api.get<TrialRouteResponse>(
+      `/v1/trial-routes/${encodeURIComponent(slug)}`,
+    );
+    return data.trial_route;
+  } catch (error) {
+    if (error instanceof NotFoundError) notFound();
+    throw error;
+  }
+});

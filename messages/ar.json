@@ -76,8 +76,6 @@
         "highlights": "مميزات الطائرة",
         "selfFlyRequirements": "متطلبات الطيران الذاتي",
         "gallery": "معرض الصور",
-        "image": "الصورة {number}",
-        "showImage": "عرض الصورة {number}",
         "nextStep": "ستختار التاريخ والمدة والإضافات في الخطوة التالية.",
         "startBooking": "ابدأ الحجز",
         "bookNow": "احجز الآن",
@@ -131,10 +129,34 @@
       },
       "duration": "{minutes} دقيقة",
       "availableDaily": "متاح يوميًا",
+      "daysAWeek": "{count, plural, one {يوم واحد أسبوعيًا} two {يومان أسبوعيًا} few {# أيام أسبوعيًا} other {# يومًا أسبوعيًا}}",
       "from": "من",
       "price": "{amount} د.إ",
       "book": "احجز الآن",
-      "empty": "لا توجد رحلات في هذا التصنيف حاليًا."
+      "empty": "لا توجد رحلات في هذا التصنيف حاليًا.",
+      "detail": {
+        "category": "مسار {category}",
+        "duration": "المدة",
+        "seats": "المقاعد",
+        "aircraft": "الطائرة",
+        "departures": "مواعيد الإقلاع",
+        "days": "أيام الطيران",
+        "everyDay": "كل يوم",
+        "exceptDays": "كل يوم ما عدا {days}",
+        "highlights": "مميزات الرحلة",
+        "gallery": "معرض الصور",
+        "nextStep": "يقودها طيار من صقور الإمارات، دون الحاجة إلى رخصة. ستختار التاريخ والمقاعد في الخطوة التالية.",
+        "startBooking": "ابدأ الحجز",
+        "bookNow": "احجز الآن",
+        "backToTrialFlights": "العودة إلى الرحلات التجريبية",
+        "perSeat": "درهم / مقعد",
+        "perSeatShort": "درهم/مقعد"
+      },
+      "notFound": {
+        "title": "الرحلة غير موجودة",
+        "description": "هذا المسار ليس ضمن جدولنا، أو لم يعد متاحًا.",
+        "browse": "تصفح الرحلات التجريبية"
+      }
     },
     "Membership": {
       "subtitle": "العضوية",
@@ -1407,5 +1429,10 @@
     "offlineDescription": "تحقّق من اتصالك بالإنترنت ثم حاول مرة أخرى.",
     "retry": "إعادة المحاولة",
     "offlineBanner": "أنت غير متصل بالإنترنت. لن تُحفظ التغييرات حتى يعود الاتصال."
+  },
+  "Detail": {
+    "gallery": "معرض الصور",
+    "image": "الصورة {number}",
+    "showImage": "عرض الصورة {number}"
   }
 }

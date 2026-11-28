@@ -1,21 +1,11 @@
-import { fadeUp } from "@/lib/motion";
 import { formatAmount } from "@/lib/utils";
 import type { Locale } from "@/i18n/routing";
-import * as motion from "motion/react-client";
 import type { AircraftDetail } from "@/types/fleet";
 import { getLocale, getTranslations } from "next-intl/server";
-import {
-  Fuel,
-  Gauge,
-  IdCard,
-  Mountain,
-  Plane,
-  User,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
-
-type Spec = { icon: LucideIcon; label: string; value: string };
+import { Fuel, Gauge, IdCard, Mountain, Plane, User, Users } from "lucide-react";
+import DetailStats, {
+  type DetailStat,
+} from "@/components/reusable/detail/detail-stats";
 
 // The grid of tiles: type, seats, speed, altitude, fuel and licence.
 export default async function AircraftSpecs({
@@ -26,7 +16,7 @@ export default async function AircraftSpecs({
   const t = await getTranslations("Pages.Fleet");
   const locale = (await getLocale()) as Locale;
 
-  const specs: Spec[] = [
+  const specs: DetailStat[] = [
     {
       icon: Plane,
       label: t("detail.type"),
@@ -71,28 +61,5 @@ export default async function AircraftSpecs({
     },
   ];
 
-  return (
-    <motion.dl
-      {...fadeUp()}
-      className="grid grid-cols-2 gap-3 min-[560px]:grid-cols-3"
-    >
-      {specs.map(({ icon: Icon, label, value }) => (
-        <div
-          key={label}
-          className="flex flex-col rounded-[20px] border border-border bg-card p-4"
-        >
-          <Icon
-            className="mb-3 size-5 text-primary"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
-          {/* The label comes first for screen readers, last on screen. */}
-          <dt className="order-last mt-1 text-[14px] text-foreground-2">
-            {label}
-          </dt>
-          <dd className="text-[16px] font-semibold">{value}</dd>
-        </div>
-      ))}
-    </motion.dl>
-  );
+  return <DetailStats stats={specs} />;
 }

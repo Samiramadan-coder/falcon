@@ -1,16 +1,21 @@
 import { cn } from "@/lib/utils";
 import { ArrowLeft } from "lucide-react";
-import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 
-// The quiet text link back to /fleet, used under the booking card and on the
-// aircraft error and not-found pages.
-export default function BackToFleet({ className }: { className?: string }) {
-  const t = useTranslations("Pages.Fleet.detail");
-
+// The quiet text link back to a list page, used under the booking card and
+// on the detail error and not-found pages.
+export default function BackLink({
+  href,
+  label,
+  className,
+}: {
+  href: string;
+  label: string;
+  className?: string;
+}) {
   return (
     <Link
-      href="/fleet"
+      href={href}
       className={cn(
         "flex items-center justify-center gap-1.5 text-[15px] text-foreground-2 underline-offset-4 hover:text-foreground hover:underline",
         className,
@@ -21,7 +26,7 @@ export default function BackToFleet({ className }: { className?: string }) {
         strokeWidth={1.75}
         aria-hidden="true"
       />
-      {t("backToFleet")}
+      {label}
     </Link>
   );
 }

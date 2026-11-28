@@ -2,7 +2,7 @@ import { ShieldCheck } from "lucide-react";
 import type { Locale } from "@/i18n/routing";
 import type { Translated } from "@/types/fleet";
 import { getLocale, getTranslations } from "next-intl/server";
-import AircraftSection from "./aircraft-section";
+import DetailSection from "@/components/reusable/detail/detail-section";
 
 // What a pilot needs to fly the aircraft themselves.
 export default async function AircraftRequirements({
@@ -16,7 +16,7 @@ export default async function AircraftRequirements({
   const locale = (await getLocale()) as Locale;
 
   return (
-    <AircraftSection title={t("selfFlyRequirements")}>
+    <DetailSection title={t("selfFlyRequirements")}>
       <ul className="overflow-hidden rounded-[20px] border border-border bg-card">
         {requirements.map((requirement) => (
           <li
@@ -34,6 +34,6 @@ export default async function AircraftRequirements({
           </li>
         ))}
       </ul>
-    </AircraftSection>
+    </DetailSection>
   );
 }

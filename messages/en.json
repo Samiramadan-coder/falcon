@@ -76,8 +76,6 @@
         "highlights": "Aircraft highlights",
         "selfFlyRequirements": "Self-fly requirements",
         "gallery": "Gallery",
-        "image": "Image {number}",
-        "showImage": "Show image {number}",
         "nextStep": "You'll choose your date, duration, and add-ons in the next step.",
         "startBooking": "Start booking",
         "bookNow": "Book now",
@@ -131,10 +129,34 @@
       },
       "duration": "{minutes} min",
       "availableDaily": "Available daily",
+      "daysAWeek": "{count, plural, one {# day a week} other {# days a week}}",
       "from": "From",
       "price": "AED {amount}",
       "book": "Book now",
-      "empty": "No flights in this category right now."
+      "empty": "No flights in this category right now.",
+      "detail": {
+        "category": "{category} route",
+        "duration": "Duration",
+        "seats": "Seats",
+        "aircraft": "Aircraft",
+        "departures": "Departures",
+        "days": "Flies",
+        "everyDay": "Every day",
+        "exceptDays": "Every day except {days}",
+        "highlights": "Flight highlights",
+        "gallery": "Gallery",
+        "nextStep": "Flown by a Falcons pilot — no license required. You’ll choose your date and seats in the next step.",
+        "startBooking": "Start booking",
+        "bookNow": "Book now",
+        "backToTrialFlights": "Back to trial flights",
+        "perSeat": "AED / seat",
+        "perSeatShort": "AED/seat"
+      },
+      "notFound": {
+        "title": "Flight not found",
+        "description": "This route isn’t on our schedule, or it’s no longer offered.",
+        "browse": "Browse trial flights"
+      }
     },
     "Membership": {
       "subtitle": "Membership",
@@ -1407,5 +1429,10 @@
     "offlineDescription": "Check your internet connection, then try again.",
     "retry": "Try again",
     "offlineBanner": "You’re offline. Changes won’t be saved until you reconnect."
+  },
+  "Detail": {
+    "gallery": "Image gallery",
+    "image": "Image {number}",
+    "showImage": "Show image {number}"
   }
 }

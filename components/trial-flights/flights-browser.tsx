@@ -1,63 +1,82 @@
 "use client";
 
-import { useState } from "react";
+import { useTransition } from "react";
 import { cn } from "@/lib/utils";
+import { useQueryState } from "nuqs";
 import { useTranslations } from "next-intl";
-import { scenicFlightTypes, type ScenicFlightType } from "@/constants/flights";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  trialRouteCategories,
+  trialRoutesSearchParams,
+} from "@/lib/trial-routes-search-params";
 
-type Filter = "all" | ScenicFlightType;
-
-// The cards are rendered on the server and passed in; this island only
-// filters which of them are shown.
+// The cards are rendered on the server, already filtered by the API to the
+// category in the URL. Picking a tab updates ?category= and the page reloads
+// on the server.
 export default function FlightsBrowser({
   flights,
 }: {
-  flights: { id: string; type: ScenicFlightType; card: React.ReactNode }[];
+  flights: { id: number; card: React.ReactNode }[];
 }) {
-  const t = useTranslations();
-  const [filter, setFilter] = useState<Filter>("all");
-
-  const visible =
-    filter === "all"
-      ? flights
-      : flights.filter((flight) => flight.type === filter);
+  const t = useTranslations("Pages.TrialFlights");
+  const [isPending, startTransition] = useTransition();
+  const [category, setCategory] = useQueryState(
+    "category",
+    trialRoutesSearchParams.category.withOptions({
+      shallow: false,
+      startTransition,
+    }),
+  );
+  const tab = category ?? "all";
 
   return (
-    <div className="flex flex-col gap-8">
-      <div
-        role="group"
-        aria-label={t("Pages.TrialFlights.filters.label")}
-        className="flex gap-2.5 overflow-x-auto pb-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {(["all", ...scenicFlightTypes] as const).map((value) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={filter === value}
-            onClick={() => setFilter(value)}
-            className={cn(
-              "inline-flex h-11 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full border px-5 text-[15px] font-semibold transition-colors",
-              filter === value
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border text-foreground-2 hover:border-foreground/30 hover:text-foreground",
-            )}
-          >
-            {t(`Pages.TrialFlights.filters.${value}`)}
-          </button>
-        ))}
+    <Tabs
+      value={tab}
+      onValueChange={(value) =>
+        setCategory(trialRouteCategories.find((item) => item === value) ?? null)
+      }
+      className="gap-8"
+    >
+      <div className="overflow-x-auto pb-1 scrollbar-none [&::-webkit-scrollbar]:hidden">
+        <TabsList
+          aria-label={t("filters.label")}
+          className="gap-2.5 bg-transparent p-0 group-data-horizontal/tabs:h-auto"
+        >
+          {(["all", ...trialRouteCategories] as const).map((value) => (
+            <TabsTrigger
+              key={value}
+              value={value}
+              className="h-11 flex-none cursor-pointer rounded-full border-border px-5 text-[15px] font-semibold text-foreground-2 hover:border-foreground/30 data-active:border-primary data-active:bg-primary data-active:text-primary-foreground data-active:shadow-none"
+            >
+              {t(`filters.${value}`)}
+            </TabsTrigger>
+          ))}
+        </TabsList>
       </div>
 
-      {visible.length > 0 ? (
-        <ul className="grid grid-cols-1 gap-6 min-[600px]:grid-cols-2 min-[900px]:grid-cols-3">
-          {visible.map((flight) => (
-            <li key={flight.id}>{flight.card}</li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-[15px] text-foreground-2">
-          {t("Pages.TrialFlights.empty")}
-        </p>
-      )}
-    </div>
+      <TabsContent
+        value={tab}
+        aria-busy={isPending}
+        className={cn(
+          "text-base transition-opacity",
+          isPending && "pointer-events-none opacity-50",
+        )}
+      >
+        {flights.length > 0 ? (
+          <ul className="grid grid-cols-1 gap-6 min-[600px]:grid-cols-2 min-[900px]:grid-cols-3">
+            {flights.map((flight) => (
+              <li key={flight.id}>{flight.card}</li>
+            ))}
+          </ul>
+        ) : (
+          <p
+            role="status"
+            className="rounded-[26px] border border-dashed border-border px-6 py-14 text-center text-[15px] text-foreground-2"
+          >
+            {t("empty")}
+          </p>
+        )}
+      </TabsContent>
+    </Tabs>
   );
 }

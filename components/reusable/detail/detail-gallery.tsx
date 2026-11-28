@@ -18,12 +18,12 @@ const GalleryContext = createContext<GalleryState | null>(null);
 
 function useGallery() {
   const gallery = use(GalleryContext);
-  if (!gallery) throw new Error("Wrap gallery parts in <AircraftGallery>");
+  if (!gallery) throw new Error("Wrap gallery parts in <DetailGallery>");
   return gallery;
 }
 
 // Shares the shown image between the hero, its dots and the thumbnail grid.
-export default function AircraftGallery({
+export default function DetailGallery({
   images,
   children,
 }: {
@@ -70,13 +70,13 @@ export function GalleryHeroImage({ alt }: { alt: string }) {
 }
 
 export function GalleryDots() {
-  const t = useTranslations("Pages.Fleet.detail");
+  const t = useTranslations("Detail");
   const { images, active, setActive } = useGallery();
 
   if (images.length < 2) return null;
 
   return (
-    <div className="mb-4 flex gap-1.5">
+    <div role="group" aria-label={t("gallery")} className="mb-4 flex gap-1.5">
       {images.map((image, index) => (
         <button
           key={image.id}
@@ -95,7 +95,7 @@ export function GalleryDots() {
 }
 
 export function GalleryThumbnails() {
-  const t = useTranslations("Pages.Fleet.detail");
+  const t = useTranslations("Detail");
   const { images, active, setActive } = useGallery();
 
   return (
@@ -109,7 +109,9 @@ export function GalleryThumbnails() {
           onClick={() => setActive(index)}
           className={cn(
             "relative h-27.5 overflow-hidden rounded-[14px] border-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-            index === active ? "border-primary" : "border-transparent",
+            index === active
+              ? "border-primary"
+              : "border-transparent hover:border-foreground/30",
           )}
         >
           <Image
