@@ -50,5 +50,8 @@ export const aircraft: Aircraft[] = [
   },
 ];
 
-// TODO: the aircraft detail and booking pages are not built yet.
-export const aircraftHref = (id: string) => `/fleet/${id}`;
+export const aircraftHref = (slug: string) => `/fleet/${slug}`;
+
+// TODO: the booking flow is not built yet, so this link 404s for now.
+export const aircraftBookingHref = (slug: string) =>
+  `/booking/${slug}/details`;

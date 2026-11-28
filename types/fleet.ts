@@ -61,3 +61,17 @@ export type AircraftListResponse = {
   message: string;
   data: { aircraft: Aircraft[] };
 };
+
+// An aircraft from GET /v1/aircraft/{key}, where key is the id or the slug.
+// Its images also carry a caption, null in each locale so far.
+export type AircraftDetail = Omit<Aircraft, "images"> & {
+  images: (Aircraft["images"][number] & {
+    caption: Record<Locale, string | null>;
+  })[];
+};
+
+export type AircraftResponse = {
+  success: boolean;
+  message: string;
+  data: { aircraft: AircraftDetail };
+};

@@ -21,8 +21,11 @@ const tagClassName =
 
 export default async function AircraftCard({
   aircraft,
+  eager = false,
 }: {
   aircraft: Aircraft;
+  // Load the cover right away; for cards in the first row, above the fold.
+  eager?: boolean;
 }) {
   const t = await getTranslations();
   const locale = (await getLocale()) as Locale;
@@ -42,6 +45,7 @@ export default async function AircraftCard({
                 src={cover.url}
                 alt=""
                 fill
+                loading={eager ? "eager" : "lazy"}
                 sizes="(min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw"
                 className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
               />

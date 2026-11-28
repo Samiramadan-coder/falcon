@@ -62,6 +62,33 @@
       "perHour": "درهم / ساعة",
       "viewBook": "التفاصيل والحجز",
       "empty": "لا توجد طائرات مطابقة لبحثك.",
+      "detail": {
+        "available": "متاحة",
+        "unavailable": "غير متاحة",
+        "type": "النوع",
+        "seatsWithPilot": "المقاعد مع طيار",
+        "seatsSelfFly": "المقاعد عند الطيران الذاتي",
+        "cruiseSpeed": "سرعة الطيران",
+        "maxAltitude": "أقصى ارتفاع",
+        "altitude": "{altitude} قدم",
+        "fuel": "الوقود",
+        "licence": "الرخصة",
+        "highlights": "مميزات الطائرة",
+        "selfFlyRequirements": "متطلبات الطيران الذاتي",
+        "gallery": "معرض الصور",
+        "image": "الصورة {number}",
+        "showImage": "عرض الصورة {number}",
+        "nextStep": "ستختار التاريخ والمدة والإضافات في الخطوة التالية.",
+        "startBooking": "ابدأ الحجز",
+        "bookNow": "احجز الآن",
+        "backToFleet": "العودة إلى الأسطول",
+        "perHourShort": "درهم/ساعة"
+      },
+      "notFound": {
+        "title": "الطائرة غير موجودة",
+        "description": "هذه الطائرة ليست ضمن أسطولنا، أو لم تعد متاحة.",
+        "browse": "تصفح الأسطول"
+      },
       "aircraft": {
         "slingTsi": {
           "name": "سلينج TSi",

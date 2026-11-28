@@ -62,6 +62,33 @@
       "perHour": "AED / hour",
       "viewBook": "View & book",
       "empty": "No aircraft match your search.",
+      "detail": {
+        "available": "Available",
+        "unavailable": "Unavailable",
+        "type": "Type",
+        "seatsWithPilot": "Seats with pilot",
+        "seatsSelfFly": "Seats when self-flying",
+        "cruiseSpeed": "Cruise speed",
+        "maxAltitude": "Max altitude",
+        "altitude": "{altitude} ft",
+        "fuel": "Fuel",
+        "licence": "Licence",
+        "highlights": "Aircraft highlights",
+        "selfFlyRequirements": "Self-fly requirements",
+        "gallery": "Gallery",
+        "image": "Image {number}",
+        "showImage": "Show image {number}",
+        "nextStep": "You'll choose your date, duration, and add-ons in the next step.",
+        "startBooking": "Start booking",
+        "bookNow": "Book now",
+        "backToFleet": "Back to fleet",
+        "perHourShort": "AED/hr"
+      },
+      "notFound": {
+        "title": "Aircraft not found",
+        "description": "This aircraft isn’t in our fleet, or it’s no longer available.",
+        "browse": "Browse the fleet"
+      },
       "aircraft": {
         "slingTsi": {
           "name": "Sling TSi",
