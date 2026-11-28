@@ -4,11 +4,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { getTranslations } from "next-intl/server";
+import { getSiteConfig } from "@/lib/site-config";
 import { getDirection, routing } from "@/i18n/routing";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { Big_Shoulders, Hanken_Grotesk } from "next/font/google";
 import OfflineBanner from "@/components/reusable/offline-banner";
 import MotionProvider from "@/components/reusable/motion-provider";
+import SiteConfigProvider from "@/components/reusable/site-config-provider";
 
 const bigShoulders = Big_Shoulders({
   variable: "--font-big-shoulders",
@@ -48,6 +50,11 @@ export default async function RootLayout({
     notFound();
   }
 
+  // Shares its fetch with the header and footer (React cache).
+  const config = await getSiteConfig();
+
+  console.log(config);
+
   return (
     <html
       lang={locale}
@@ -56,9 +63,15 @@ export default async function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider>
-          <NuqsAdapter>
-            <MotionProvider>{children}</MotionProvider>
-          </NuqsAdapter>
+          <SiteConfigProvider
+            value={
+              config && { features: config.features, contact: config.contact }
+            }
+          >
+            <NuqsAdapter>
+              <MotionProvider>{children}</MotionProvider>
+            </NuqsAdapter>
+          </SiteConfigProvider>
           <Toaster />
           <OfflineBanner />
         </NextIntlClientProvider>

@@ -1250,6 +1250,14 @@
         "next": "Next photo",
         "close": "Close"
       }
+    },
+    "Legal": {
+      "lastUpdated": "Last updated {date}",
+      "notFound": {
+        "title": "Page not found",
+        "description": "This page doesn't exist, or it has been removed.",
+        "home": "Back to home"
+      }
     }
   },
   "Auth": {

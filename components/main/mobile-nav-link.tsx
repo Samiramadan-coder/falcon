@@ -1,8 +1,7 @@
 "use client";
 
 import { cn } from "cn";
-import { useTranslations } from "next-intl";
-import type { NavLinkItem } from "@/constants/layout";
+import type { NavLinkItem } from "./nav-link";
 import { Link, usePathname } from "@/i18n/navigation";
 
 type MobileNavLinkProps = NavLinkItem &
@@ -12,11 +11,10 @@ type MobileNavLinkProps = NavLinkItem &
 // onClick (which closes the menu) and ref.
 export default function MobileNavLink({
   href,
-  labelKey,
+  label,
   className,
   ...props
 }: MobileNavLinkProps) {
-  const t = useTranslations("Header");
   const pathname = usePathname();
 
   const isActive =
@@ -35,7 +33,7 @@ export default function MobileNavLink({
         className,
       )}
     >
-      {t(labelKey)}
+      {label}
     </Link>
   );
 }

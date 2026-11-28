@@ -39,5 +39,5 @@ export const accountMenu: readonly AccountMenuItem[] = [
   { key: "gallery", icon: GalleryIcon, href: "/gallery" },
   { key: "help", icon: HelpIcon, href: "/contact" },
   { key: "about", icon: AboutIcon, href: "/about" },
-  { key: "terms", icon: TermsIcon, href: "/terms" },
+  { key: "terms", icon: TermsIcon, href: "/legal/terms" },
 ];

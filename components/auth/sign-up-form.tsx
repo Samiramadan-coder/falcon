@@ -208,7 +208,7 @@ export default function SignUpForm({ callbackUrl }: { callbackUrl?: string }) {
             {t.rich("Auth.SignUp.terms", {
               terms: (chunks) => (
                 <Link
-                  href="/terms"
+                  href="/legal/terms"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-primary hover:underline"
@@ -218,7 +218,7 @@ export default function SignUpForm({ callbackUrl }: { callbackUrl?: string }) {
               ),
               privacy: (chunks) => (
                 <Link
-                  href="/privacy"
+                  href="/legal/privacy"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-primary hover:underline"

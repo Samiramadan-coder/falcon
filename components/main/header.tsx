@@ -11,11 +11,12 @@ import NavLink from "./nav-link";
 import HeaderShell from "./header-shell";
 import { Menu, X } from "lucide-react";
 import Logo from "@/components/reusable/logo";
-import { navLinks } from "@/constants/layout";
 import MobileNavLink from "./mobile-nav-link";
 import LocaleSwitcher from "./locale-switcher";
 import { Button } from "@/components/ui/button";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { getSiteConfig, visibleLinks } from "@/lib/site-config";
+import type { Locale } from "@/i18n/routing";
 import HeaderAccount, { SignInButton } from "./header-account";
 
 const barClassName =
@@ -35,7 +36,16 @@ const mobileAccountClassName = cn(
 );
 
 export default async function Header() {
-  const t = await getTranslations("Header");
+  const [t, locale, config] = await Promise.all([
+    getTranslations("Header"),
+    getLocale() as Promise<Locale>,
+    getSiteConfig(),
+  ]);
+
+  const navLinks = visibleLinks(
+    config,
+    config?.navigation.header_links ?? [],
+  ).map((link) => ({ href: link.href, label: link.label[locale] }));
 
   return (
     <HeaderShell>
@@ -48,7 +58,7 @@ export default async function Header() {
           <ul className="flex items-center gap-7">
             {navLinks.map((link) => (
               <li key={link.href}>
-                <NavLink href={link.href} labelKey={link.labelKey} />
+                <NavLink href={link.href} label={link.label} />
               </li>
             ))}
           </ul>
@@ -110,10 +120,7 @@ export default async function Header() {
                   {navLinks.map((link) => (
                     <li key={link.href} className="border-b border-border">
                       <SheetClose asChild>
-                        <MobileNavLink
-                          href={link.href}
-                          labelKey={link.labelKey}
-                        />
+                        <MobileNavLink href={link.href} label={link.label} />
                       </SheetClose>
                     </li>
                   ))}

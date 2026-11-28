@@ -1,12 +1,11 @@
 "use client";
 
 import { cn } from "cn";
-import { useTranslations } from "next-intl";
-import type { NavLinkItem } from "@/constants/layout";
 import { Link, usePathname } from "@/i18n/navigation";
 
-export default function NavLink({ href, labelKey }: NavLinkItem) {
-  const t = useTranslations("Header");
+export type NavLinkItem = { href: string; label: string };
+
+export default function NavLink({ href, label }: NavLinkItem) {
   const pathname = usePathname();
 
   const isActive =
@@ -23,7 +22,7 @@ export default function NavLink({ href, labelKey }: NavLinkItem) {
         isActive ? "text-primary" : "text-foreground",
       )}
     >
-      {t(labelKey)}
+      {label}
     </Link>
   );
 }
