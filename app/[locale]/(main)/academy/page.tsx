@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import * as motion from "motion/react-client";
 import { getTranslations } from "next-intl/server";
 import { fadeUp } from "@/lib/motion";
-import { courses } from "@/constants/academy";
-import Container from "@/components/reusable/container";
-import AcademyHero from "@/components/academy/academy-hero";
+import { getCourses } from "@/lib/academy";
+import AcademyContainer from "@/components/academy/academy-container";
+import AcademyStats from "@/components/academy/academy-stats";
 import CourseRow from "@/components/academy/course-row";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,12 +16,15 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function AcademyPage() {
-  return (
-    <div className="mt-21.25">
-      <AcademyHero />
+export default async function AcademyPage() {
+  const t = await getTranslations("Pages.Academy");
+  const courses = await getCourses();
 
-      <Container className="max-w-300 py-20 md:py-24">
+  return (
+    <AcademyContainer
+      stats={courses.length > 0 && <AcademyStats courses={courses} />}
+    >
+      {courses.length > 0 ? (
         <ol className="flex flex-col divide-y divide-border">
           {courses.map((course, index) => (
             <motion.li
@@ -29,11 +32,23 @@ export default function AcademyPage() {
               {...fadeUp(0.05)}
               className="py-18 first:pt-0 last:pb-0"
             >
-              <CourseRow course={course} index={index} />
+              <CourseRow
+                course={course}
+                index={index}
+                total={courses.length}
+                eager={index === 0}
+              />
             </motion.li>
           ))}
         </ol>
-      </Container>
-    </div>
+      ) : (
+        <p
+          role="status"
+          className="rounded-[26px] border border-dashed border-border px-6 py-14 text-center text-[15px] text-foreground-2"
+        >
+          {t("empty")}
+        </p>
+      )}
+    </AcademyContainer>
   );
 }

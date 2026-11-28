@@ -1,39 +1,21 @@
 import Image from "next/image";
 import * as motion from "motion/react-client";
-import { getTranslations } from "next-intl/server";
-import { BookOpen, Compass, GraduationCap, ShieldCheck } from "lucide-react";
-import { drift, rise } from "@/lib/motion";
-import { formatAmount } from "@/lib/utils";
-import { courses } from "@/constants/academy";
+import { useTranslations } from "next-intl";
+import { drift } from "@/lib/motion";
 import PageHeading from "@/components/main/page-heading";
 import Container from "@/components/reusable/container";
 import academyHero from "@/public/images/academy-hero.png";
 
-const hours = courses.map((course) => course.totalHours);
-
-export default async function AcademyHero() {
-  const t = await getTranslations();
-
-  const stats = [
-    {
-      Icon: GraduationCap,
-      label: t("Pages.Academy.stats.programs", { count: courses.length }),
-    },
-    {
-      Icon: BookOpen,
-      label: t("Pages.Academy.stats.hours", {
-        min: Math.min(...hours),
-        max: Math.max(...hours),
-      }),
-    },
-    { Icon: ShieldCheck, label: t("Pages.Academy.stats.instructors") },
-    {
-      Icon: Compass,
-      label: t("Pages.Academy.stats.from", {
-        price: formatAmount(Math.min(...courses.map((c) => c.priceAed))),
-      }),
-    },
-  ];
+// Shared by the academy page, loading.tsx and error.tsx, so the hero stays
+// put while the courses load or after a failure. The heading isn't animated
+// for the same reason: the page would replay the entrance after the loading
+// state. `children` (the stats, which need the courses) goes under it.
+export default function AcademyHero({
+  children,
+}: {
+  children?: React.ReactNode;
+}) {
+  const t = useTranslations("Pages.Academy");
 
   return (
     // Full-bleed: the photo spans the viewport, the content stays on the grid.
@@ -60,31 +42,13 @@ export default async function AcademyHero() {
 
       <Container className="flex max-w-300 flex-col gap-10">
         <PageHeading
-          subtitle={t("Pages.Academy.subtitle")}
-          title={t("Pages.Academy.title")}
-          description={t("Pages.Academy.description")}
+          subtitle={t("subtitle")}
+          title={t("title")}
+          description={t("description")}
           subtitleClassName="flex items-center gap-3.5 before:h-px before:w-10 before:bg-primary"
           titleClassName="max-w-195 text-[44px] font-black md:text-[76px]"
-          animated
         />
-
-        <motion.ul
-          {...rise(0.4)}
-          className="flex max-w-205 flex-wrap gap-4.5 border-t border-primary/25 pt-7 sm:gap-7"
-        >
-          {stats.map(({ Icon, label }) => (
-            <li key={label} className="flex items-center gap-2.5">
-              <Icon
-                className="size-4.5 text-primary"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-              <span className="whitespace-nowrap text-[14px] font-medium text-foreground/80">
-                {label}
-              </span>
-            </li>
-          ))}
-        </motion.ul>
+        {children}
       </Container>
     </section>
   );

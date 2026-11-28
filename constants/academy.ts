@@ -3,6 +3,7 @@ import gyro from "@/public/images/fleet-gyro.png";
 import paramotor from "@/public/images/fleet-paramotor.png";
 import drone from "@/public/images/course-drone.png";
 
+// Still used by the home page; the academy page reads GET /v1/courses.
 // Each key maps to `Pages.Academy.courses.<key>`; `id` is the URL slug.
 export const courses = [
   {
