@@ -53,8 +53,6 @@ export default async function RootLayout({
   // Shares its fetch with the header and footer (React cache).
   const config = await getSiteConfig();
 
-  console.log(config);
-
   return (
     <html
       lang={locale}
