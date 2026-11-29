@@ -1266,7 +1266,6 @@
           "cancellation": "Cancellations within {hours, plural, one {# hour} other {# hours}} of departure are non-refundable.",
           "id": "Bring a valid Emirates ID or passport for every passenger on the day."
         },
-        "reviewSoon": "Details saved. The review step is coming soon.",
         "addOns": "Add-ons",
         "addOnPrice": "+{price}",
         "idPlaceholder": "ID number",
@@ -1284,7 +1283,12 @@
           "past": "This time has passed",
           "outside_hours": "Your flight would end after closing",
           "unavailable": "Not available"
-        }
+        },
+        "passenger": "Passenger {number}",
+        "dateOfBirth": "Date of birth",
+        "weight": "Weight (kg)",
+        "weightPlaceholder": "e.g. 75",
+        "weightHint": "Optional. Helps us balance the aircraft."
       },
       "summary": {
         "perHour": "{price} / hour",
@@ -1294,7 +1298,9 @@
         "vat": "VAT ({rate}%)",
         "total": "Total",
         "vatIncluded": "Incl. {rate}% VAT",
-        "continue": "Continue to review"
+        "continue": "Continue to review",
+        "toPayment": "Continue to payment",
+        "discount": "Discount"
       },
       "validation": {
         "date": "Pick a date.",
@@ -1304,7 +1310,83 @@
         "fullName": "Enter your full name as it appears on your ID.",
         "idNumber": "Enter your Emirates ID or passport number.",
         "phone": "Enter a valid phone number.",
-        "waiver": "Accept the liability waiver to continue."
+        "waiver": "Accept the liability waiver to continue.",
+        "dateOfBirth": "Enter a valid date of birth.",
+        "weight": "Enter a weight between {min} and {max} kg."
+      },
+      "review": {
+        "title": "Review your {name} booking",
+        "heading": "Review your booking",
+        "back": "Back to flight details",
+        "aircraft": "Aircraft",
+        "type": "Type",
+        "rate": "Rate",
+        "ratePerHour": "{price}/hr",
+        "pilot": "Pilot",
+        "flightDetails": "Flight details",
+        "date": "Date",
+        "time": "Time",
+        "duration": "Duration",
+        "passengers": "Passengers",
+        "notes": "Notes",
+        "missing": "We couldn't find your flight details. They may have expired, or were started in another tab.",
+        "startAgain": "Start again",
+        "quoteError": "We couldn't get the price for this booking.",
+        "dateOfBirth": "Date of birth",
+        "weight": "Weight",
+        "weightValue": "{weight} kg",
+        "contact": "Contact phone"
+      },
+      "payment": {
+        "title": "Pay for your {name} booking",
+        "heading": "Payment",
+        "back": "Back to review",
+        "summary": "Booking summary",
+        "departure": "Departure",
+        "pilotModes": {
+          "with_pilot": "Falcons pilot",
+          "self_fly": "Self-Fly"
+        },
+        "method": "Payment method",
+        "methods": {
+          "wallet": "Pay from wallet",
+          "card": "Pay by card",
+          "pay_on_arrival": "Pay on arrival"
+        },
+        "comingSoon": "Coming soon",
+        "atReception": "At the reception desk",
+        "payOnArrivalNote": "You'll pay {total} at the reception desk on the day of your flight.",
+        "haveCoupon": "Have a coupon code?",
+        "couponLabel": "Coupon code",
+        "applyCoupon": "Apply",
+        "couponApplied": "Coupon {code} applied.",
+        "removeCoupon": "Remove",
+        "couponNotFound": "This code isn't valid.",
+        "couponInvalid": "This code can't be used for this booking.",
+        "terms": "I agree to the <booking>booking</booking> and <cancellation>cancellation</cancellation> terms",
+        "acceptTerms": "Please accept the terms to continue.",
+        "confirm": "Confirm booking",
+        "confirmOnArrival": "Confirm · pay {total} on arrival",
+        "heldFor": "Your time slot is held for {time}.",
+        "expired": "Your hold on this time slot has run out. Go back to the review to hold it again.",
+        "noHold": "Your time slot isn't held any more. Go back to the review to hold it again.",
+        "backToReview": "Back to review"
+      },
+      "done": {
+        "title": "Booking confirmed",
+        "text": "Show this reference at the reception desk when you arrive.",
+        "reference": "Booking reference",
+        "aircraft": "Aircraft",
+        "when": "Flight",
+        "arriveBy": "Arrive by",
+        "payment": "Payment",
+        "methods": {
+          "pay_on_arrival": "Pay on arrival",
+          "other": "Paid"
+        },
+        "total": "Total",
+        "account": "Go to my account",
+        "bookAnother": "Book another flight"
       }
     }
   },

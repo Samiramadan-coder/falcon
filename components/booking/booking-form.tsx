@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo } from "react";
-import { toast } from "sonner";
 import {
   ArrowRight,
   PersonStanding,
@@ -12,11 +11,14 @@ import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Controller,
+  useFieldArray,
   useForm,
   useWatch,
   type FieldErrors,
 } from "react-hook-form";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
+import { aircraftBookingReviewHref } from "@/constants/booking";
+import { saveBookingDraft } from "@/lib/booking-draft";
 import { cn } from "@/lib/utils";
 import { useToday } from "@/hooks/use-today";
 import type { Money } from "@/types/fleet";
@@ -26,16 +28,17 @@ import { useBusinessSettings } from "@/components/reusable/business-settings-pro
 import {
   bookingSchema,
   type BookingLimits,
+  emptyTraveller,
   type BookingValues,
   type PilotMode,
 } from "@/lib/validations/booking";
-import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FieldError } from "@/components/ui/field";
 import LabeledField, {
   controlClassName,
 } from "@/components/reusable/labeled-field";
 import BookingCalendar from "./booking-calendar";
+import PassengerFields from "./passenger-fields";
 import CountStepper from "./count-stepper";
 import TimeSlots from "./time-slots";
 import { useMoney } from "./use-money";
@@ -54,6 +57,8 @@ export type BookingAddOn = {
 };
 
 export type BookingAircraft = {
+  // For the booking quote.
+  id: number;
   // For the availability lookup.
   slug: string;
   name: string;
@@ -73,8 +78,7 @@ const fieldOrder = [
   "time",
   "passengers",
   "notes",
-  "fullName",
-  "idNumber",
+  "travellers",
   "phone",
   "waiver",
 ] as const satisfies readonly (keyof BookingValues)[];
@@ -118,9 +122,10 @@ export default function BookingForm({
   // From GET /v1/add-ons; the card is left out when there are none.
   addOns: BookingAddOn[];
   // Prefilled from the signed-in user's profile.
-  lead: { fullName: string; phone: string };
+  lead: { fullName: string; phone: string; dateOfBirth: string | null };
 }) {
   const t = useTranslations();
+  const router = useRouter();
   const today = useToday();
   const money = useMoney();
   const { tax, booking, cancellation } = useBusinessSettings();
@@ -144,8 +149,13 @@ export default function BookingForm({
       passengers: 1,
       addOns: [],
       notes: "",
-      fullName: lead.fullName,
-      idNumber: "",
+      travellers: [
+        {
+          ...emptyTraveller(),
+          name: lead.fullName,
+          dateOfBirth: lead.dateOfBirth ?? "",
+        },
+      ],
       phone: lead.phone,
       waiver: false,
     },
@@ -157,6 +167,11 @@ export default function BookingForm({
     handleSubmit,
     formState: { errors, isSubmitted, isSubmitting },
   } = form;
+  const {
+    fields: travellers,
+    append,
+    remove,
+  } = useFieldArray({ control, name: "travellers" });
   const [date, hours, pilot, passengers, picked] = useWatch({
     control,
     name: ["date", "hours", "pilot", "passengers", "addOns"],
@@ -168,24 +183,53 @@ export default function BookingForm({
     value: BookingValues[K],
   ) => setValue(name, value as never, { shouldValidate: isSubmitted });
 
+  // One passenger box per seat taken; the lead's is never removed.
+  const setPassengers = (count: number) => {
+    set("passengers", count);
+    if (count > travellers.length) {
+      append(
+        Array.from({ length: count - travellers.length }, emptyTraveller),
+        { shouldFocus: false },
+      );
+    } else if (count < travellers.length) {
+      remove(
+        Array.from(
+          { length: travellers.length - count },
+          (_, offset) => count + offset,
+        ),
+      );
+    }
+  };
+
   const seatsFor = (mode: PilotMode) =>
     mode === "with_pilot" ? limits.seatsWithPilot : limits.seatsSelfFly;
   const seats = seatsFor(pilot);
-  const pricing = getBookingPricing({
+  const totals = getBookingPricing({
     hourlyPrice: aircraft.hourlyPrice,
     pilotFeePerHour: aircraft.pilotFeePerHour,
     hours,
     pilot,
     addOns: addOns.filter((addOn) => picked.includes(addOn.id)),
     tax,
+    labels: {
+      flight: t("Pages.Booking.summary.flight", { count: hours }),
+      pilot: t("Pages.Booking.summary.pilotFee"),
+    },
   });
+
+  // Submits this form; the summary sits outside it.
+  const continueAction = {
+    label: t("Pages.Booking.summary.continue"),
+    loading: isSubmitting,
+  };
 
   const toggleAddOn = (id: number, on: boolean) =>
     set("addOns", on ? [...picked, id] : picked.filter((item) => item !== id));
 
-  // TODO(EFA-33): save the draft and go on to the review step.
-  const onSubmit = () => {
-    toast.success(t("Pages.Booking.form.reviewSoon"));
+  // Hands the values to the review step, which asks the server for the quote.
+  const onSubmit = (values: BookingValues) => {
+    saveBookingDraft(aircraft.slug, { values });
+    router.push(aircraftBookingReviewHref(aircraft.slug));
   };
 
   // The date and time pickers have no single input to focus, so bring their
@@ -197,6 +241,16 @@ export default function BookingForm({
       document
         .getElementById(DATE_TIME_SECTION_ID)
         ?.scrollIntoView({ behavior: "smooth" });
+    } else if (first === "travellers") {
+      // The first passenger with a problem, at their first bad field.
+      const list = invalid.travellers ?? [];
+      const index = Array.from({ length: travellers.length }).findIndex(
+        (_, item) => list[item],
+      );
+      const key = (
+        ["name", "idNumber", "dateOfBirth", "weightKg"] as const
+      ).find((name) => list[index]?.[name]);
+      if (index >= 0 && key) form.setFocus(`travellers.${index}.${key}`);
     } else {
       form.setFocus(first, { shouldSelect: first !== "waiver" });
     }
@@ -295,7 +349,7 @@ export default function BookingForm({
                 value={passengers}
                 min={1}
                 max={Math.max(1, seats)}
-                onChange={(value) => set("passengers", value)}
+                onChange={setPassengers}
                 decreaseLabel={t("Pages.Booking.form.fewerPassengers")}
                 increaseLabel={t("Pages.Booking.form.morePassengers")}
               />
@@ -330,7 +384,7 @@ export default function BookingForm({
                   onClick={() => {
                     set("pilot", mode);
                     const max = seatsFor(mode);
-                    if (passengers > max) set("passengers", Math.max(1, max));
+                    if (passengers > max) setPassengers(Math.max(1, max));
                   }}
                   className={cn(
                     "flex cursor-pointer flex-col gap-1.5 rounded-[18px] border p-4 text-start outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/55",
@@ -460,121 +514,51 @@ export default function BookingForm({
         </Card>
 
         <Card title={t("Pages.Booking.form.passengerDetails")}>
-          <div className="flex flex-col gap-4 rounded-[18px] border border-border p-4 sm:p-5">
-            <h3 className="font-big-shoulders text-[20px] font-extrabold">
-              {t("Pages.Booking.form.leadPassenger")}
-            </h3>
-            <p className="text-[14px]">
-              {t("Pages.Booking.form.fromProfile")}{" "}
-              <Link href="/profile" className={linkClassName}>
-                {t("Pages.Booking.form.editProfile")}
-              </Link>
-            </p>
+          {travellers.map((traveller, index) => (
+            <PassengerFields key={traveller.id} form={form} index={index} />
+          ))}
 
-            <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-3">
-              <LabeledField
-                id="booking-full-name"
-                label={t("Pages.Booking.form.fullName")}
-                error={errors.fullName}
-              >
-                <Input
-                  id="booking-full-name"
-                  autoComplete="name"
-                  aria-invalid={!!errors.fullName}
-                  {...register("fullName")}
-                  className={cn(
-                    controlClassName,
-                    "h-12 bg-foreground/5 text-[15px] md:text-[15px]",
-                  )}
-                />
-              </LabeledField>
-              <LabeledField
-                id="booking-id-number"
-                label={t("Pages.Booking.form.idNumber")}
-                error={errors.idNumber}
-              >
-                <Input
-                  id="booking-id-number"
-                  autoComplete="off"
-                  placeholder={t("Pages.Booking.form.idPlaceholder")}
-                  aria-invalid={!!errors.idNumber}
-                  aria-describedby="booking-id-hint"
-                  {...register("idNumber")}
-                  className={cn(
-                    controlClassName,
-                    "h-12 bg-foreground/5 text-[15px] md:text-[15px]",
-                  )}
-                />
-                <p
-                  id="booking-id-hint"
-                  className="text-[12px] leading-relaxed text-foreground-2"
-                >
-                  {t("Pages.Booking.form.idHint")}
-                </p>
-              </LabeledField>
-              <LabeledField
-                id="booking-phone"
-                label={t("Pages.Booking.form.phone")}
-                error={errors.phone}
-              >
-                <Input
-                  id="booking-phone"
-                  type="tel"
-                  dir="ltr"
-                  autoComplete="tel"
-                  placeholder="+971 5X XXX XXXX"
-                  aria-invalid={!!errors.phone}
-                  {...register("phone")}
-                  className={cn(
-                    controlClassName,
-                    "h-12 bg-foreground/5 text-[15px] md:text-[15px] rtl:text-end",
-                  )}
-                />
-              </LabeledField>
-            </div>
-
-            <Controller
-              control={control}
-              name="waiver"
-              render={({ field, fieldState }) => (
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-start gap-3 text-[14px] leading-relaxed">
-                    <Checkbox
-                      id="booking-waiver"
-                      ref={field.ref}
-                      checked={field.value}
-                      onCheckedChange={(checked) =>
-                        field.onChange(checked === true)
-                      }
-                      aria-invalid={!!fieldState.error}
-                      aria-describedby={
-                        fieldState.error ? "booking-waiver-error" : undefined
-                      }
-                      className="mt-0.5 size-5"
-                    />
-                    <label htmlFor="booking-waiver" className="cursor-pointer">
-                      {t.rich("Pages.Booking.form.waiver", {
-                        link: (chunks) => (
-                          <Link
-                            href="/legal/waiver"
-                            target="_blank"
-                            className={linkClassName}
-                          >
-                            {chunks}
-                          </Link>
-                        ),
-                      })}
-                    </label>
-                  </div>
-                  <FieldError
-                    id="booking-waiver-error"
-                    className="text-[13px] text-destructive"
-                    errors={[fieldState.error]}
+          <Controller
+            control={control}
+            name="waiver"
+            render={({ field, fieldState }) => (
+              <div className="flex flex-col gap-2">
+                <div className="flex items-start gap-3 text-[14px] leading-relaxed">
+                  <Checkbox
+                    id="booking-waiver"
+                    ref={field.ref}
+                    checked={field.value}
+                    onCheckedChange={(checked) =>
+                      field.onChange(checked === true)
+                    }
+                    aria-invalid={!!fieldState.error}
+                    aria-describedby={
+                      fieldState.error ? "booking-waiver-error" : undefined
+                    }
+                    className="mt-0.5 size-5"
                   />
+                  <label htmlFor="booking-waiver" className="cursor-pointer">
+                    {t.rich("Pages.Booking.form.waiver", {
+                      link: (chunks) => (
+                        <Link
+                          href="/legal/waiver"
+                          target="_blank"
+                          className={linkClassName}
+                        >
+                          {chunks}
+                        </Link>
+                      ),
+                    })}
+                  </label>
                 </div>
-              )}
-            />
-          </div>
+                <FieldError
+                  id="booking-waiver-error"
+                  className="text-[13px] text-destructive"
+                  errors={[fieldState.error]}
+                />
+              </div>
+            )}
+          />
         </Card>
 
         <Card className="gap-4">
@@ -603,11 +587,10 @@ export default function BookingForm({
         name={aircraft.name}
         image={aircraft.image}
         hourlyPrice={aircraft.hourlyPrice}
-        hours={hours}
-        pricing={pricing}
-        submitting={isSubmitting}
+        totals={totals}
+        action={continueAction}
       />
-      <BookingSummaryBar pricing={pricing} submitting={isSubmitting} />
+      <BookingSummaryBar totals={totals} action={continueAction} />
     </div>
   );
 }

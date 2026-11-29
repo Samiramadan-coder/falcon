@@ -6,6 +6,10 @@ const NAME_MIN = 2;
 const ID_MIN = 5;
 // Digits with an optional leading +, spaces and dashes allowed.
 const PHONE_PATTERN = /^\+?[\d\s-]{7,20}$/;
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+// Sanity bounds for a passenger's weight, in kg.
+export const WEIGHT_MIN_KG = 10;
+export const WEIGHT_MAX_KG = 250;
 
 export type PilotMode = "with_pilot" | "self_fly";
 
@@ -16,6 +20,41 @@ export type BookingLimits = {
   seatsWithPilot: number;
   seatsSelfFly: number;
 };
+
+// One person aboard, as POST /v1/bookings takes them. The weight is
+// optional (the API accepts null) and kept as the input's text.
+const passengerSchema = (t: T) =>
+  z.object({
+    name: z
+      .string()
+      .trim()
+      .min(NAME_MIN, t("Pages.Booking.validation.fullName")),
+    idNumber: z
+      .string()
+      .trim()
+      .min(ID_MIN, t("Pages.Booking.validation.idNumber")),
+    dateOfBirth: z
+      .string()
+      .regex(DATE_PATTERN, t("Pages.Booking.validation.dateOfBirth"))
+      .refine(
+        (value) => new Date(value) < new Date(),
+        t("Pages.Booking.validation.dateOfBirth"),
+      ),
+    weightKg: z
+      .string()
+      .trim()
+      .refine(
+        (value) => {
+          if (value === "") return true;
+          const weight = Number(value);
+          return weight >= WEIGHT_MIN_KG && weight <= WEIGHT_MAX_KG;
+        },
+        t("Pages.Booking.validation.weight", {
+          min: WEIGHT_MIN_KG,
+          max: WEIGHT_MAX_KG,
+        }),
+      ),
+  });
 
 export const bookingSchema = (t: T, limits: BookingLimits) =>
   z
@@ -34,14 +73,8 @@ export const bookingSchema = (t: T, limits: BookingLimits) =>
           NOTES_MAX,
           t("Pages.Booking.validation.notes", { max: NOTES_MAX }),
         ),
-      fullName: z
-        .string()
-        .trim()
-        .min(NAME_MIN, t("Pages.Booking.validation.fullName")),
-      idNumber: z
-        .string()
-        .trim()
-        .min(ID_MIN, t("Pages.Booking.validation.idNumber")),
+      // One per passenger, the lead (the signed-in user) first.
+      travellers: z.array(passengerSchema(t)).min(1),
       phone: z
         .string()
         .trim()
@@ -63,3 +96,11 @@ export const bookingSchema = (t: T, limits: BookingLimits) =>
     });
 
 export type BookingValues = z.infer<ReturnType<typeof bookingSchema>>;
+export type TravellerValues = BookingValues["travellers"][number];
+
+export const emptyTraveller = (): TravellerValues => ({
+  name: "",
+  idNumber: "",
+  dateOfBirth: "",
+  weightKg: "",
+});

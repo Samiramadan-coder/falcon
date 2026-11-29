@@ -1,0 +1,535 @@
+"use client";
+
+import { useState, useSyncExternalStore } from "react";
+import { toast } from "sonner";
+import {
+  Banknote,
+  CreditCard,
+  Info,
+  Timer,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
+import { cn } from "@/lib/utils";
+import type { Booking, SlotHold } from "@/types/bookings";
+import {
+  createBooking,
+  validateCoupon,
+  type PaymentMethod,
+} from "@/lib/api/bookings";
+import { clearBookingDraft, useBookingDraft } from "@/lib/booking-draft";
+import { aircraftBookingReviewHref } from "@/constants/booking";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import SubmitBtn from "@/components/reusable/submit-btn";
+import { useBusinessSettings } from "@/components/reusable/business-settings-provider";
+import type { BookingAircraft } from "./booking-form";
+import BookingDone from "./booking-done";
+import { useBookingQuote } from "./use-booking-quote";
+import { useMoney } from "./use-money";
+
+const cardClassName =
+  "flex flex-col gap-4 rounded-[26px] border border-border bg-card p-5 sm:p-6";
+const headingClassName =
+  "font-big-shoulders text-[30px] font-extrabold leading-tight rtl:leading-[1.3]";
+const linkClassName =
+  "font-semibold text-primary underline underline-offset-4 hover:no-underline";
+
+// Seconds until the hold runs out, ticking every second in the browser.
+const tick = (notify: () => void) => {
+  const timer = setInterval(notify, 1000);
+  return () => clearInterval(timer);
+};
+function useSecondsLeft(expiresAt: string | undefined) {
+  return useSyncExternalStore(
+    tick,
+    () =>
+      expiresAt
+        ? Math.max(0, Math.floor((Date.parse(expiresAt) - Date.now()) / 1000))
+        : null,
+    () => null,
+  );
+}
+
+function Fact({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-col gap-1 rounded-[12px] bg-foreground/5 px-3.5 py-3">
+      <dt className="text-[12px] text-foreground-2">{label}</dt>
+      <dd className="text-[15px] font-bold">{value}</dd>
+    </div>
+  );
+}
+
+function MethodOption({
+  icon: Icon,
+  title,
+  note,
+  active,
+  disabled,
+  onSelect,
+}: {
+  icon: LucideIcon;
+  title: string;
+  note: string;
+  active: boolean;
+  disabled: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={active}
+      disabled={disabled}
+      onClick={onSelect}
+      className={cn(
+        "flex cursor-pointer items-start gap-3 rounded-[14px] border p-3.5 text-start outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/55 disabled:cursor-not-allowed disabled:opacity-50",
+        active
+          ? "border-primary bg-primary/10"
+          : "border-border hover:border-foreground/30",
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "mt-0.5 flex size-4.5 shrink-0 items-center justify-center rounded-full border",
+          active ? "border-primary" : "border-foreground-2",
+        )}
+      >
+        {active && <span className="size-2.5 rounded-full bg-primary" />}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="text-[15px] font-bold">{title}</span>
+        <span className="text-[13px] text-foreground-2">{note}</span>
+      </span>
+      <Icon className="size-5 shrink-0 text-primary" aria-hidden="true" />
+    </button>
+  );
+}
+
+// Step 3: the booking summary with the server's price (and an optional
+// coupon), how to pay, the terms, and confirm. Confirming turns the hold from
+// the review step into a booking (POST /v1/bookings).
+export default function BookingPayment({
+  aircraft,
+}: {
+  aircraft: BookingAircraft;
+}) {
+  const t = useTranslations("Pages.Booking");
+  const format = useFormatter();
+  const locale = useLocale() as Locale;
+  const money = useMoney();
+  const settings = useBusinessSettings();
+  const draft = useBookingDraft(aircraft.slug);
+  const hold: SlotHold | undefined = draft?.hold;
+  const secondsLeft = useSecondsLeft(hold?.expires_at);
+
+  const [coupon, setCoupon] = useState<string>();
+  const [couponOpen, setCouponOpen] = useState(false);
+  const [couponCode, setCouponCode] = useState("");
+  const [couponError, setCouponError] = useState<string>();
+  const [checkingCoupon, setCheckingCoupon] = useState(false);
+  const [method, setMethod] = useState<PaymentMethod | null>(
+    settings.booking.pay_on_arrival ? "pay_on_arrival" : null,
+  );
+  const [terms, setTerms] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [booking, setBooking] = useState<Booking | null>(null);
+  const { state: quote, retry } = useBookingQuote(
+    aircraft.id,
+    draft?.values,
+    coupon,
+  );
+
+  // Checked first: the draft is cleared once booked.
+  if (booking) return <BookingDone booking={booking} />;
+
+  // Still reading sessionStorage.
+  if (draft === undefined) {
+    return <div className="h-96" aria-hidden="true" />;
+  }
+
+  const expired = secondsLeft === 0;
+
+  if (!draft || !hold || expired) {
+    return (
+      <div className="flex flex-col items-start gap-4 rounded-[26px] border border-dashed border-border p-8">
+        <p className="text-[15px] text-foreground-2">
+          {expired ? t("payment.expired") : t("payment.noHold")}
+        </p>
+        <Link
+          href={aircraftBookingReviewHref(aircraft.slug)}
+          className={linkClassName}
+        >
+          {t("payment.backToReview")}
+        </Link>
+      </div>
+    );
+  }
+
+  const { values } = draft;
+  const ready = quote.status === "ready" ? quote.quote : null;
+  const price = ready?.price;
+  const currency = price?.currency ?? aircraft.hourlyPrice.currency;
+  const amount = (value: number) => money(value, currency);
+  const total = price ? amount(price.total) : "";
+  const [year, month, day] = values.date.split("-").map(Number);
+  const minutes = Math.floor((secondsLeft ?? 0) / 60);
+  const seconds = String((secondsLeft ?? 0) % 60).padStart(2, "0");
+
+  // "450 AED × 1 hr" for the flight, "Pilot fee 150 AED × 1 hr" for the
+  // pilot, the API's own label for anything else (e.g. add-ons).
+  const lineLabel = (line: NonNullable<typeof price>["lines"][number]) => {
+    const per = t("form.hours", { count: line.quantity });
+    if (line.key === "flight") return `${amount(line.unit_price)} × ${per}`;
+    if (line.key === "pilot")
+      return `${t("summary.pilotFee")} ${amount(line.unit_price)} × ${per}`;
+    return line.label[locale];
+  };
+
+  const applyCoupon = async () => {
+    const code = couponCode.trim();
+    if (!code || !price) return;
+    setCheckingCoupon(true);
+    setCouponError(undefined);
+    const result = await validateCoupon({
+      code,
+      product: "hourly",
+      amount: price.subtotal,
+    });
+    setCheckingCoupon(false);
+
+    if (!result.ok) {
+      setCouponError(result.message);
+    } else if (!result.data.valid) {
+      setCouponError(
+        result.data.reason === "coupon_not_found"
+          ? t("payment.couponNotFound")
+          : t("payment.couponInvalid"),
+      );
+    } else {
+      setCoupon(code);
+      setCouponOpen(false);
+    }
+  };
+
+  const confirm = async () => {
+    if (!method) return;
+    setConfirming(true);
+    const result = await createBooking({
+      holdId: hold.id,
+      addOns: values.addOns,
+      notes: values.notes,
+      passengers: values.travellers.map((traveller) => ({
+        name: traveller.name,
+        idNumber: traveller.idNumber,
+        dateOfBirth: traveller.dateOfBirth,
+        weightKg: traveller.weightKg ? Number(traveller.weightKg) : null,
+      })),
+      waiverAccepted: values.waiver,
+      paymentMethod: method,
+      coupon,
+    });
+    setConfirming(false);
+
+    if (!result.ok) {
+      toast.error(result.message);
+      return;
+    }
+    setBooking(result.data);
+    clearBookingDraft(aircraft.slug);
+  };
+
+  const methods: {
+    key: PaymentMethod;
+    icon: LucideIcon;
+    title: string;
+    note: string;
+    // TODO(EFA-33): enable wallet and card once their APIs exist.
+    available: boolean;
+  }[] = [
+    {
+      key: "wallet",
+      icon: Wallet,
+      title: t("payment.methods.wallet"),
+      note: t("payment.comingSoon"),
+      available: false,
+    },
+    {
+      key: "card",
+      icon: CreditCard,
+      title: t("payment.methods.card"),
+      note: t("payment.comingSoon"),
+      available: false,
+    },
+    {
+      key: "pay_on_arrival",
+      icon: Banknote,
+      title: t("payment.methods.pay_on_arrival"),
+      note: t("payment.atReception"),
+      available: settings.booking.pay_on_arrival,
+    },
+  ];
+
+  return (
+    <div className="flex max-w-148 flex-col gap-5">
+      <p
+        role="timer"
+        aria-live="off"
+        className="flex items-center gap-2 rounded-[14px] border border-primary/40 bg-primary/10 px-4 py-3 text-[14px]"
+      >
+        <Timer className="size-4.5 shrink-0 text-primary" aria-hidden="true" />
+        {t("payment.heldFor", { time: `${minutes}:${seconds}` })}
+      </p>
+
+      <section className={cardClassName}>
+        <h2 className={headingClassName}>{t("payment.summary")}</h2>
+        <p className="text-[16px] font-bold">{aircraft.name}</p>
+
+        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <Fact
+            label={t("review.date")}
+            value={format.dateTime(new Date(year, month - 1, day), {
+              day: "numeric",
+              month: "short",
+              year: "numeric",
+            })}
+          />
+          <Fact label={t("payment.departure")} value={values.time} />
+          <Fact
+            label={t("review.duration")}
+            value={t("form.hours", { count: values.hours })}
+          />
+          <Fact
+            label={t("review.passengers")}
+            value={String(values.passengers)}
+          />
+          <Fact
+            label={t("review.pilot")}
+            value={t(`payment.pilotModes.${values.pilot}`)}
+          />
+        </dl>
+
+        {quote.status === "error" ? (
+          <div
+            role="alert"
+            className="flex flex-col items-start gap-3 rounded-[14px] border border-destructive/50 bg-destructive/10 p-4 text-[14px]"
+          >
+            <p>
+              {t("review.quoteError")} {quote.message}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={retry}
+              className="cursor-pointer rounded-full"
+            >
+              {t("form.retry")}
+            </Button>
+          </div>
+        ) : (
+          <div
+            aria-busy={!price || undefined}
+            className={cn(
+              "flex flex-col text-[14px] transition-opacity",
+              !price && "opacity-50",
+            )}
+          >
+            <dl className="flex flex-col gap-3 border-b border-dashed border-border pb-4">
+              {price?.lines.map((line) => (
+                <div key={line.key} className="flex justify-between gap-4">
+                  <dt className="text-foreground-2">{lineLabel(line)}</dt>
+                  <dd className="font-semibold">{amount(line.amount)}</dd>
+                </div>
+              ))}
+            </dl>
+            <dl className="flex flex-col gap-3 border-b border-border py-4">
+              {price && price.discount > 0 && (
+                <div className="flex justify-between gap-4 text-primary">
+                  <dt>{t("summary.discount")}</dt>
+                  <dd className="font-semibold">−{amount(price.discount)}</dd>
+                </div>
+              )}
+              <div className="flex justify-between gap-4">
+                <dt className="text-foreground-2">{t("summary.subtotal")}</dt>
+                <dd className="font-semibold">
+                  {price ? amount(price.subtotal) : "—"}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-foreground-2">
+                  {t("summary.vat", {
+                    rate:
+                      price?.vat_rate_percent ?? settings.tax.vat_rate_percent,
+                  })}
+                </dt>
+                <dd className="font-semibold">
+                  {price ? amount(price.vat) : "—"}
+                </dd>
+              </div>
+            </dl>
+            <div className="flex items-baseline justify-between gap-4 pt-4">
+              <span className="text-[15px] font-bold">
+                {t("summary.total")}
+              </span>
+              <span className="font-big-shoulders text-[34px] font-extrabold text-primary">
+                {total || "—"}
+              </span>
+            </div>
+          </div>
+        )}
+
+        {coupon ? (
+          <p className="flex flex-wrap items-center gap-2 text-[14px]">
+            {t("payment.couponApplied", { code: coupon })}
+            <button
+              type="button"
+              onClick={() => setCoupon(undefined)}
+              className="cursor-pointer text-primary underline underline-offset-4"
+            >
+              {t("payment.removeCoupon")}
+            </button>
+          </p>
+        ) : couponOpen ? (
+          <div className="flex flex-col gap-2">
+            <label htmlFor="booking-coupon" className="sr-only">
+              {t("payment.couponLabel")}
+            </label>
+            <div className="flex gap-2">
+              <Input
+                id="booking-coupon"
+                value={couponCode}
+                autoComplete="off"
+                autoCapitalize="characters"
+                placeholder={t("payment.couponLabel")}
+                aria-invalid={!!couponError}
+                aria-describedby={
+                  couponError ? "booking-coupon-error" : undefined
+                }
+                onChange={(event) => setCouponCode(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    applyCoupon();
+                  }
+                }}
+                className="h-11 rounded-[12px] bg-foreground/5"
+              />
+              <SubmitBtn
+                type="button"
+                onClick={applyCoupon}
+                loading={checkingCoupon}
+                disabled={!couponCode.trim() || !price}
+                label={t("payment.applyCoupon")}
+                className="h-11 w-auto rounded-[12px] px-5 text-[14px]"
+              />
+            </div>
+            {couponError && (
+              <p
+                id="booking-coupon-error"
+                role="alert"
+                className="text-[13px] text-destructive"
+              >
+                {couponError}
+              </p>
+            )}
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setCouponOpen(true)}
+            className="w-fit cursor-pointer text-[14px] font-semibold text-primary underline underline-offset-4 hover:no-underline"
+          >
+            {t("payment.haveCoupon")}
+          </button>
+        )}
+      </section>
+
+      <section className={cardClassName}>
+        <h2 className={headingClassName}>{t("payment.method")}</h2>
+        <div
+          role="radiogroup"
+          aria-label={t("payment.method")}
+          className="grid grid-cols-1 gap-2.5 sm:grid-cols-3"
+        >
+          {methods.map((option) => (
+            <MethodOption
+              key={option.key}
+              icon={option.icon}
+              title={option.title}
+              note={option.note}
+              active={method === option.key}
+              disabled={!option.available}
+              onSelect={() => setMethod(option.key)}
+            />
+          ))}
+        </div>
+        {method === "pay_on_arrival" && (
+          <p className="flex items-start gap-2 rounded-[14px] border border-border bg-foreground/5 px-4 py-3 text-[14px]">
+            <Info
+              className="mt-0.5 size-4 shrink-0 text-primary"
+              aria-hidden="true"
+            />
+            {price
+              ? t("payment.payOnArrivalNote", { total })
+              : t("payment.atReception")}
+          </p>
+        )}
+      </section>
+
+      <section className="flex items-start gap-3 rounded-[20px] border border-border bg-card px-5 py-4 text-[15px]">
+        <Checkbox
+          id="booking-terms"
+          checked={terms}
+          onCheckedChange={(checked) => setTerms(checked === true)}
+          className="mt-0.5 size-5"
+        />
+        <label htmlFor="booking-terms" className="cursor-pointer">
+          {t.rich("payment.terms", {
+            booking: (chunks) => (
+              <Link
+                href="/legal/terms"
+                target="_blank"
+                className={linkClassName}
+              >
+                {chunks}
+              </Link>
+            ),
+            cancellation: (chunks) => (
+              <Link
+                href="/legal/cancellation"
+                target="_blank"
+                className={linkClassName}
+              >
+                {chunks}
+              </Link>
+            ),
+          })}
+        </label>
+      </section>
+
+      {!terms && (
+        <p className="-mt-2 text-center text-[13px] text-foreground-2">
+          {t("payment.acceptTerms")}
+        </p>
+      )}
+
+      <SubmitBtn
+        type="button"
+        onClick={confirm}
+        loading={confirming}
+        disabled={!terms || !method || !price}
+        label={
+          method === "pay_on_arrival" && price
+            ? t("payment.confirmOnArrival", { total })
+            : t("payment.confirm")
+        }
+        className="h-14"
+      />
+    </div>
+  );
+}

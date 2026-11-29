@@ -5,11 +5,51 @@ import { Plane } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import type { Money } from "@/types/fleet";
-import type { BookingPricing } from "@/lib/booking-pricing";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import { useMoney } from "./use-money";
 
 export const BOOKING_FORM_ID = "booking-details-form";
+
+// The price as the summary shows it, in minor units: the browser's sum on
+// the details step, the server's quote on the review step.
+export type SummaryTotals = {
+  currency: string;
+  lines: { key: string; label: string; amount: number }[];
+  discount: number;
+  subtotal: number;
+  vatPercent: number;
+  vat: number;
+  total: number;
+};
+
+// What the summary button does: submit the details form by id (the card
+// sits outside it), or run onClick on later steps.
+export type SummaryAction = {
+  label: string;
+  loading?: boolean;
+  disabled?: boolean;
+  onClick?: () => void;
+};
+
+function ActionButton({
+  action,
+  className,
+}: {
+  action: SummaryAction;
+  className: string;
+}) {
+  return (
+    <SubmitBtn
+      type={action.onClick ? "button" : "submit"}
+      form={action.onClick ? undefined : BOOKING_FORM_ID}
+      onClick={action.onClick}
+      loading={action.loading}
+      disabled={action.disabled}
+      label={action.label}
+      className={className}
+    />
+  );
+}
 
 function Row({
   label,
@@ -38,26 +78,26 @@ function Row({
   );
 }
 
-// The sticky price card beside the form from 900px up. Its button submits
-// the form by id, since it sits outside it.
+// The sticky price card beside the content from 900px up. While `pending`
+// (e.g. the quote is loading) the figures are dimmed.
 export function BookingSummaryCard({
   name,
   image,
   hourlyPrice,
-  hours,
-  pricing,
-  submitting,
+  totals,
+  action,
+  pending = false,
 }: {
   name: string;
   image?: string;
   hourlyPrice: Money;
-  hours: number;
-  pricing: BookingPricing;
-  submitting: boolean;
+  totals: SummaryTotals;
+  action: SummaryAction;
+  pending?: boolean;
 }) {
   const t = useTranslations("Pages.Booking.summary");
   const money = useMoney();
-  const price = (amount: number) => money(amount, pricing.currency);
+  const price = (amount: number) => money(amount, totals.currency);
 
   return (
     <aside className="hidden rounded-[26px] border border-border bg-card p-6 min-[900px]:sticky min-[900px]:top-26.25 min-[900px]:block">
@@ -80,73 +120,68 @@ export function BookingSummaryCard({
             {name}
           </p>
           <p className="text-[13px] text-foreground-2">
-            {t("perHour", { price: price(hourlyPrice.amount) })}
+            {t("perHour", {
+              price: money(hourlyPrice.amount, hourlyPrice.currency),
+            })}
           </p>
         </div>
       </div>
 
-      <dl className="flex flex-col gap-3 border-b border-border py-5 text-[15px]">
-        <Row
-          label={t("flight", { count: hours })}
-          value={price(pricing.flight)}
-        />
-        {pricing.pilotFee > 0 && (
-          <Row label={t("pilotFee")} value={price(pricing.pilotFee)} />
-        )}
-        {pricing.extras.map((extra) => (
-          <Row key={extra.id} label={extra.name} value={price(extra.amount)} />
-        ))}
-      </dl>
+      <div
+        aria-busy={pending || undefined}
+        className={cn("transition-opacity", pending && "opacity-50")}
+      >
+        <dl className="flex flex-col gap-3 border-b border-border py-5 text-[15px]">
+          {totals.lines.map((line) => (
+            <Row key={line.key} label={line.label} value={price(line.amount)} />
+          ))}
+        </dl>
 
-      <dl className="flex flex-col gap-3 border-b border-border py-5 text-[15px]">
-        <Row label={t("subtotal")} value={price(pricing.subtotal)} />
-        <Row
-          label={t("vat", { rate: pricing.vatPercent })}
-          value={price(pricing.vat)}
-        />
-      </dl>
+        <dl className="flex flex-col gap-3 border-b border-border py-5 text-[15px]">
+          {totals.discount > 0 && (
+            <Row label={t("discount")} value={`−${price(totals.discount)}`} />
+          )}
+          <Row label={t("subtotal")} value={price(totals.subtotal)} />
+          <Row
+            label={t("vat", { rate: totals.vatPercent })}
+            value={price(totals.vat)}
+          />
+        </dl>
 
-      <dl className="py-5 text-[15px]">
-        <Row label={t("total")} value={price(pricing.total)} strong />
-      </dl>
+        <dl className="py-5 text-[15px]">
+          <Row label={t("total")} value={price(totals.total)} strong />
+        </dl>
+      </div>
 
-      <SubmitBtn
-        form={BOOKING_FORM_ID}
-        loading={submitting}
-        label={t("continue")}
-        className="h-13"
-      />
+      <ActionButton action={action} className="h-13" />
     </aside>
   );
 }
 
 // Stands in for the card below 900px, pinned to the bottom.
 export function BookingSummaryBar({
-  pricing,
-  submitting,
+  totals,
+  action,
+  pending = false,
 }: {
-  pricing: BookingPricing;
-  submitting: boolean;
+  totals: SummaryTotals;
+  action: SummaryAction;
+  pending?: boolean;
 }) {
   const t = useTranslations("Pages.Booking.summary");
   const money = useMoney();
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-border bg-card/95 px-5 py-3 backdrop-blur-md min-[900px]:hidden">
-      <div>
+      <div className={cn("transition-opacity", pending && "opacity-50")}>
         <p className="font-big-shoulders text-[24px] font-extrabold leading-none">
-          {money(pricing.total, pricing.currency)}
+          {money(totals.total, totals.currency)}
         </p>
         <p className="mt-1 text-[12px] text-foreground-2/80">
-          {t("vatIncluded", { rate: pricing.vatPercent })}
+          {t("vatIncluded", { rate: totals.vatPercent })}
         </p>
       </div>
-      <SubmitBtn
-        form={BOOKING_FORM_ID}
-        loading={submitting}
-        label={t("continue")}
-        className="h-11 w-auto px-6"
-      />
+      <ActionButton action={action} className="h-11 w-auto px-6" />
     </div>
   );
 }

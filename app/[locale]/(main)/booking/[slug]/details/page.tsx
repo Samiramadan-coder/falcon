@@ -5,7 +5,7 @@ import type { Locale } from "@/i18n/routing";
 import { aircraftHref } from "@/constants/fleet";
 import { getFeatureCheck } from "@/lib/site-config";
 import { requireCurrentUser } from "@/lib/api/sessions";
-import type { PilotMode } from "@/lib/validations/booking";
+import { toBookingAddOns, toBookingAircraft } from "@/lib/booking-data";
 import { getLocale, getTranslations } from "next-intl/server";
 import Container from "@/components/reusable/container";
 import BackLink from "@/components/reusable/detail/back-link";
@@ -26,37 +26,27 @@ export async function generateMetadata({
   };
 }
 
-// Booking step 1 of 3. Members only (PROTECTED_ROUTES); review and payment
-// come with EFA-33.
+// Booking step 1 of 3. Members only (PROTECTED_ROUTES); payment comes with
+// EFA-33.
 export default async function BookingDetailsPage({
   params,
 }: PageProps<"/[locale]/booking/[slug]/details">) {
   const { slug } = await params;
   const t = await getTranslations("Pages.Booking");
   const locale = (await getLocale()) as Locale;
-  const [aircraft, user, enabled, addOns] = await Promise.all([
+  const [detail, user, enabled, addOns] = await Promise.all([
     getAircraft(slug),
     requireCurrentUser(),
     getFeatureCheck(),
     getAddOns(),
   ]);
-
-  const name = aircraft.name[locale];
-  const cover = aircraft.images.toSorted(
-    (a, b) => a.sort_order - b.sort_order,
-  )[0];
-  const modes: PilotMode[] = [
-    ...(aircraft.pilot_allowed ? (["with_pilot"] as const) : []),
-    ...(aircraft.self_fly_allowed && enabled("selfFly")
-      ? (["self_fly"] as const)
-      : []),
-  ];
+  const aircraft = toBookingAircraft(detail, locale, enabled("selfFly"));
 
   return (
     <Container className="max-w-340 mt-21.25 pb-32 pt-8 min-[900px]:pb-16">
       <BackLink
         href={aircraftHref(aircraft.slug)}
-        label={t("back", { name })}
+        label={t("back", { name: aircraft.name })}
         className="mb-6 w-fit justify-start"
       />
       <BookingSteps current="details" />
@@ -69,33 +59,19 @@ export default async function BookingDetailsPage({
           {t("form.heading")}
         </h1>
         <p className="text-[15px] text-foreground-2">
-          {t("form.subtitle", { name })}
+          {t("form.subtitle", { name: aircraft.name })}
         </p>
       </div>
 
-      {modes.length > 0 ? (
+      {aircraft.modes.length > 0 ? (
         <BookingForm
-          aircraft={{
-            slug: aircraft.slug,
-            name,
-            image: cover?.url,
-            hourlyPrice: aircraft.hourly_price,
-            pilotFeePerHour: aircraft.pilot_fee_per_hour,
-            limits: {
-              minHours: aircraft.min_hours,
-              maxHours: aircraft.max_hours,
-              seatsWithPilot: aircraft.seats_with_pilot,
-              seatsSelfFly: aircraft.seats_self_fly,
-            },
-            modes,
+          aircraft={aircraft}
+          addOns={toBookingAddOns(addOns, locale)}
+          lead={{
+            fullName: user.name,
+            phone: user.mobile,
+            dateOfBirth: user.date_of_birth,
           }}
-          addOns={addOns.map((addOn) => ({
-            id: addOn.id,
-            name: addOn.name[locale],
-            description: addOn.description[locale],
-            price: addOn.price,
-          }))}
-          lead={{ fullName: user.name, phone: user.mobile }}
         />
       ) : (
         <p

@@ -6,3 +6,9 @@ export const NOTES_MAX = 500;
 
 export const aircraftBookingDetailsHref = (slug: string) =>
   `/booking/${slug}/details`;
+
+export const aircraftBookingReviewHref = (slug: string) =>
+  `/booking/${slug}/review`;
+
+export const aircraftBookingPaymentHref = (slug: string) =>
+  `/booking/${slug}/payment`;
