@@ -1,9 +1,9 @@
 import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import LanguageSwitcher from "./language-switcher";
-import { ChevronIcon, LanguageIcon } from "./account-icons";
 import { getTranslations } from "next-intl/server";
 import { getFeatureCheck } from "@/lib/site-config";
+import { ChevronIcon, LanguageIcon } from "./account-icons";
 import { accountMenu, type AccountMenuItem } from "@/constants/profile";
 
 const cardClassName =

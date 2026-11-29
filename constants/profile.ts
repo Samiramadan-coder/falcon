@@ -32,7 +32,7 @@ export type AccountMenuItem = {
 };
 
 export const accountMenu: readonly AccountMenuItem[] = [
-  { key: "bookings", icon: BookingsIcon },
+  { key: "bookings", icon: BookingsIcon, href: "/my-bookings" },
   { key: "wallet", icon: WalletIcon, href: "/wallet", feature: "wallet" },
   { key: "certificates", icon: CertificatesIcon },
   { key: "documents", icon: DocumentsIcon },

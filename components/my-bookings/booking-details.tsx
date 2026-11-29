@@ -1,0 +1,316 @@
+import type { ReactNode } from "react";
+import { ArrowLeft } from "lucide-react";
+import type { DateTimeFormatOptions } from "next-intl";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
+import type { Booking } from "@/types/bookings";
+import { EVENT_TIME_ZONE } from "@/constants/events";
+import { formatMoney } from "@/lib/money";
+import { cn } from "@/lib/utils";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import BookingStatusBadge from "./booking-status-badge";
+
+function Section({
+  title,
+  children,
+  className,
+}: {
+  title: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <Card
+      className={cn(
+        "gap-5 rounded-2xl py-6 text-[15px] ring-border [--card-spacing:--spacing(6)]",
+        className,
+      )}
+    >
+      <CardHeader>
+        <CardTitle className="font-big-shoulders text-xl font-extrabold">
+          {title}
+        </CardTitle>
+      </CardHeader>
+      <CardContent>{children}</CardContent>
+    </Card>
+  );
+}
+
+// Label on the start, value on the end. Rows with no value are left out.
+function Rows({ rows }: { rows: [string, ReactNode][] }) {
+  return (
+    <dl className="flex flex-col gap-3">
+      {rows
+        .filter(([, value]) => value != null && value !== false && value !== "")
+        .map(([label, value]) => (
+          <div key={label} className="flex justify-between gap-4">
+            <dt className="text-foreground-2">{label}</dt>
+            <dd className="text-end font-semibold">{value}</dd>
+          </div>
+        ))}
+    </dl>
+  );
+}
+
+export default async function BookingDetails({
+  booking,
+}: {
+  booking: Booking;
+}) {
+  const t = await getTranslations("Pages.MyBookings");
+  const format = await getFormatter();
+  const locale = (await getLocale()) as Locale;
+  const money = (amount: number) =>
+    formatMoney(amount, booking.price.currency, locale);
+
+  // Shown on the club's clock, wherever the server runs.
+  const clock = (iso: string, options: DateTimeFormatOptions) =>
+    format.dateTime(new Date(iso), { ...options, timeZone: EVENT_TIME_ZONE });
+  const hourMinute = { hour: "2-digit", minute: "2-digit" } as const;
+  const fullDate = {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  } as const;
+  const dateTime = {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    ...hourMinute,
+  } as const;
+
+  // Falls back to the API's raw value for anything not translated yet.
+  const label = (group: string, value: string) => {
+    const key = `${group}.${value}` as Parameters<typeof t>[0];
+    return t.has(key) ? t(key) : value;
+  };
+
+  const { price, payment, boarding_pass: pass } = booking;
+
+  return (
+    <div className="flex flex-col gap-7">
+      <Link
+        href="/my-bookings"
+        className="flex w-fit items-center gap-2 text-sm font-semibold text-foreground-2 hover:text-foreground"
+      >
+        <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
+        {t("details.back")}
+      </Link>
+
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-2">
+          <span className="text-sm text-foreground-2">
+            {t("details.reference")}
+          </span>
+          <h1
+            dir="ltr"
+            className="font-big-shoulders text-4xl font-extrabold tracking-wide text-primary rtl:text-end md:text-5xl"
+          >
+            {booking.reference}
+          </h1>
+          <span className="text-sm text-foreground-2">
+            {t("details.bookedOn", {
+              date: clock(booking.created_at, dateTime),
+            })}
+          </span>
+        </div>
+        <BookingStatusBadge
+          status={booking.status}
+          className="h-8 px-3.5 text-sm"
+        />
+      </div>
+
+      {booking.cancelled_at && (
+        <div
+          role="status"
+          className="rounded-2xl border border-destructive/40 bg-destructive/10 px-5 py-4 text-[15px]"
+        >
+          <p className="font-semibold text-destructive">
+            {t("details.cancelledOn", {
+              date: clock(booking.cancelled_at, dateTime),
+            })}
+          </p>
+          {booking.cancel_reason && (
+            <p className="mt-1 text-foreground-2">{booking.cancel_reason}</p>
+          )}
+        </div>
+      )}
+
+      <div className="grid items-start gap-5 lg:grid-cols-[1fr_24rem]">
+        <div className="flex flex-col gap-5">
+          <Section title={t("details.flight")}>
+            <Rows
+              rows={[
+                [
+                  t("columns.service"),
+                  booking.aircraft?.name[locale] ??
+                    label("types", booking.type),
+                ],
+                [t("columns.date"), clock(booking.starts_at, fullDate)],
+                [
+                  t("details.time"),
+                  <span key="time" dir="ltr">
+                    {clock(booking.starts_at, hourMinute)}
+                    {" – "}
+                    {clock(booking.ends_at, hourMinute)}
+                  </span>,
+                ],
+                [t("columns.duration"), t("hours", { count: booking.hours })],
+                [t("columns.seats"), booking.seats],
+                [
+                  t("details.pilot"),
+                  t(
+                    booking.with_pilot
+                      ? "details.withPilot"
+                      : "details.selfFly",
+                  ),
+                ],
+                [t("details.arriveBy"), clock(pass.arrive_by, hourMinute)],
+                [
+                  t("details.checkedIn"),
+                  pass.checked_in_at && clock(pass.checked_in_at, dateTime),
+                ],
+                [
+                  t("details.completedOn"),
+                  booking.completed_at && clock(booking.completed_at, dateTime),
+                ],
+              ]}
+            />
+          </Section>
+
+          <Section title={t("details.passengers")}>
+            <ul className="flex flex-col gap-4">
+              {booking.passengers.map((passenger, index) => (
+                <li
+                  key={`${passenger.id_number}-${index}`}
+                  className="flex flex-col gap-1 rounded-xl border border-border px-4 py-3"
+                >
+                  <span className="font-semibold">{passenger.name}</span>
+                  <span className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-foreground-2">
+                    <span>
+                      {t("details.idNumber")}:{" "}
+                      <span dir="ltr">{passenger.id_number}</span>
+                    </span>
+                    {passenger.date_of_birth && (
+                      <span>
+                        {t("details.dateOfBirth")}:{" "}
+                        {format.dateTime(new Date(passenger.date_of_birth), {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                          // A plain date: UTC keeps it from shifting a day.
+                          timeZone: "UTC",
+                        })}
+                      </span>
+                    )}
+                    {passenger.weight_kg !== null && (
+                      <span>
+                        {t("details.weight", { kg: passenger.weight_kg })}
+                      </span>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Section>
+
+          {booking.notes && (
+            <Section title={t("details.notes")}>
+              <p className="whitespace-pre-line text-foreground-2">
+                {booking.notes}
+              </p>
+            </Section>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-5">
+          <Section title={t("details.price")}>
+            <div className="flex flex-col gap-3">
+              <Rows
+                rows={[
+                  ...price.lines.map((line): [string, ReactNode] => [
+                    line.quantity > 1
+                      ? `${line.label[locale]} × ${line.quantity}`
+                      : line.label[locale],
+                    money(line.amount),
+                  ]),
+                  [
+                    t("details.discount"),
+                    price.discount > 0 && `−${money(price.discount)}`,
+                  ],
+                ]}
+              />
+              <Separator />
+              <Rows
+                rows={[
+                  [t("details.subtotal"), money(price.subtotal)],
+                  [
+                    t("details.vat", { rate: price.vat_rate_percent }),
+                    money(price.vat),
+                  ],
+                ]}
+              />
+              <Separator />
+              <div className="flex justify-between gap-4 text-lg font-bold">
+                <span>{t("columns.total")}</span>
+                <span className="text-primary">{money(price.total)}</span>
+              </div>
+              {price.prices_include_vat && (
+                <p className="text-sm text-foreground-2">
+                  {t("details.vatIncluded")}
+                </p>
+              )}
+            </div>
+          </Section>
+
+          <Section title={t("details.payment")}>
+            <Rows
+              rows={[
+                [t("details.method"), label("details.methods", payment.method)],
+                [
+                  t("columns.status"),
+                  label("details.paymentStatuses", payment.status),
+                ],
+                [
+                  t("details.paymentReference"),
+                  payment.reference && (
+                    <span key="ref" dir="ltr">
+                      {payment.reference}
+                    </span>
+                  ),
+                ],
+                [
+                  t("details.paidOn"),
+                  payment.paid_at && clock(payment.paid_at, dateTime),
+                ],
+              ]}
+            />
+          </Section>
+
+          <Section title={t("details.contact")}>
+            <Rows
+              rows={[
+                [t("details.name"), booking.contact.name],
+                [
+                  t("details.phone"),
+                  <span key="phone" dir="ltr">
+                    {booking.contact.phone}
+                  </span>,
+                ],
+                [
+                  t("details.email"),
+                  <span key="email" className="break-all">
+                    {booking.contact.email}
+                  </span>,
+                ],
+              ]}
+            />
+          </Section>
+        </div>
+      </div>
+    </div>
+  );
+}

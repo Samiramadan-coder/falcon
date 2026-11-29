@@ -1388,6 +1388,85 @@
         "account": "الذهاب إلى حسابي",
         "bookAnother": "احجز رحلة أخرى"
       }
+    },
+    "MyBookings": {
+      "subtitle": "الحجوزات",
+      "title": "حجوزاتي",
+      "columns": {
+        "reference": "رقم الحجز",
+        "service": "الخدمة",
+        "date": "التاريخ",
+        "duration": "المدة",
+        "seats": "المقاعد",
+        "status": "الحالة",
+        "total": "الإجمالي"
+      },
+      "hours": "{count, plural, one {ساعة واحدة} two {ساعتان} few {# ساعات} other {# ساعة}}",
+      "types": {
+        "hourly": "رحلة طيران",
+        "trial": "رحلة تجريبية",
+        "course": "دورة",
+        "event": "فعالية"
+      },
+      "statuses": {
+        "pending": "قيد الانتظار",
+        "confirmed": "مؤكد",
+        "completed": "مكتمل",
+        "cancelled": "ملغى"
+      },
+      "empty": {
+        "title": "لا توجد حجوزات بعد",
+        "description": "لم تحجز رحلة أو دورة بعد. ابدأ رحلتك مع صقور الإمارات.",
+        "actions": {
+          "flight": "احجز رحلة",
+          "course": "احجز دورة",
+          "trial": "احجز رحلة تجريبية"
+        }
+      },
+      "details": {
+        "metaTitle": "الحجز {reference}",
+        "back": "كل الحجوزات",
+        "reference": "رقم الحجز",
+        "bookedOn": "تم الحجز في {date}",
+        "cancelledOn": "أُلغي في {date}",
+        "flight": "تفاصيل الرحلة",
+        "time": "الوقت",
+        "pilot": "الطيار",
+        "withPilot": "طيار من الصقور",
+        "selfFly": "قيادة ذاتية",
+        "arriveBy": "الوصول قبل",
+        "checkedIn": "تسجيل الوصول",
+        "completedOn": "اكتملت",
+        "passengers": "الركاب",
+        "idNumber": "رقم الهوية",
+        "dateOfBirth": "تاريخ الميلاد",
+        "weight": "{kg} كجم",
+        "notes": "ملاحظات",
+        "price": "السعر",
+        "discount": "الخصم",
+        "subtotal": "المجموع الفرعي",
+        "vat": "ضريبة القيمة المضافة ({rate}٪)",
+        "vatIncluded": "الأسعار شاملة ضريبة القيمة المضافة.",
+        "payment": "الدفع",
+        "method": "طريقة الدفع",
+        "methods": {
+          "wallet": "المحفظة",
+          "card": "بطاقة",
+          "pay_on_arrival": "الدفع عند الوصول"
+        },
+        "paymentStatuses": {
+          "unpaid": "غير مدفوع",
+          "paid": "مدفوع",
+          "refunded": "مسترد",
+          "failed": "فشل"
+        },
+        "paymentReference": "المرجع",
+        "paidOn": "تاريخ الدفع",
+        "contact": "بيانات التواصل",
+        "name": "الاسم",
+        "phone": "الهاتف",
+        "email": "البريد الإلكتروني"
+      }
     }
   },
   "Auth": {

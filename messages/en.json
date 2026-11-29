@@ -1388,6 +1388,85 @@
         "account": "Go to my account",
         "bookAnother": "Book another flight"
       }
+    },
+    "MyBookings": {
+      "subtitle": "Reservations",
+      "title": "My Bookings",
+      "columns": {
+        "reference": "Reference",
+        "service": "Service",
+        "date": "Date",
+        "duration": "Duration",
+        "seats": "Seats",
+        "status": "Status",
+        "total": "Total"
+      },
+      "hours": "{count, plural, one {# hour} other {# hours}}",
+      "types": {
+        "hourly": "Flight",
+        "trial": "Trial flight",
+        "course": "Course",
+        "event": "Event"
+      },
+      "statuses": {
+        "pending": "Pending",
+        "confirmed": "Confirmed",
+        "completed": "Completed",
+        "cancelled": "Cancelled"
+      },
+      "empty": {
+        "title": "No bookings yet",
+        "description": "You haven't booked a flight or course yet. Start your journey with Emirates Falcons.",
+        "actions": {
+          "flight": "Book a Flight",
+          "course": "Book a Course",
+          "trial": "Book a Trial Flight"
+        }
+      },
+      "details": {
+        "metaTitle": "Booking {reference}",
+        "back": "All bookings",
+        "reference": "Booking reference",
+        "bookedOn": "Booked on {date}",
+        "cancelledOn": "Cancelled on {date}",
+        "flight": "Flight details",
+        "time": "Time",
+        "pilot": "Pilot",
+        "withPilot": "Falcons pilot",
+        "selfFly": "Self-Fly",
+        "arriveBy": "Arrive by",
+        "checkedIn": "Checked in",
+        "completedOn": "Completed",
+        "passengers": "Passengers",
+        "idNumber": "ID",
+        "dateOfBirth": "Born",
+        "weight": "{kg} kg",
+        "notes": "Notes",
+        "price": "Price",
+        "discount": "Discount",
+        "subtotal": "Subtotal",
+        "vat": "VAT ({rate}%)",
+        "vatIncluded": "Prices include VAT.",
+        "payment": "Payment",
+        "method": "Method",
+        "methods": {
+          "wallet": "Wallet",
+          "card": "Card",
+          "pay_on_arrival": "Pay on arrival"
+        },
+        "paymentStatuses": {
+          "unpaid": "Unpaid",
+          "paid": "Paid",
+          "refunded": "Refunded",
+          "failed": "Failed"
+        },
+        "paymentReference": "Reference",
+        "paidOn": "Paid on",
+        "contact": "Contact",
+        "name": "Name",
+        "phone": "Phone",
+        "email": "Email"
+      }
     }
   },
   "Auth": {
