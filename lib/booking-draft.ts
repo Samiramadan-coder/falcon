@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import type { BookingValues } from "@/lib/validations/booking";
 import type { SlotHold } from "@/types/bookings";
+import { releaseSlotHold } from "@/lib/api/slot-holds";
 
 // What the booking steps hand on: the form values from step 1, and the slot
 // hold taken when leaving the review step. Kept in sessionStorage per
@@ -24,10 +25,17 @@ function readRaw(slug: string): string | null {
   }
 }
 
-export function saveBookingDraft(
-  slug: string,
-  draft: Omit<BookingDraft, "savedAt">,
-) {
+function readDraft(slug: string): BookingDraft | null {
+  const raw = readRaw(slug);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as BookingDraft;
+  } catch {
+    return null;
+  }
+}
+
+function writeDraft(slug: string, draft: Omit<BookingDraft, "savedAt">) {
   try {
     window.sessionStorage.setItem(
       storageKey(slug),
@@ -39,16 +47,42 @@ export function saveBookingDraft(
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
+// Gives a hold back in the background. If that fails, the hold still runs
+// out on its own at expires_at.
+function releaseHold(hold: SlotHold) {
+  void releaseSlotHold(hold.id).catch(() => {});
+}
+
+// Saves the draft, releasing the hold it had when this one replaces or drops
+// it (new details from step 1, or a new hold from the review step).
+export function saveBookingDraft(
+  slug: string,
+  draft: Omit<BookingDraft, "savedAt">,
+) {
+  const previous = readDraft(slug)?.hold;
+  if (previous && previous.id !== draft.hold?.id) releaseHold(previous);
+  writeDraft(slug, draft);
+}
+
 // Adds the slot hold to the saved draft, keeping its values.
 export function saveBookingHold(slug: string, hold: SlotHold) {
-  const raw = readRaw(slug);
-  if (!raw) return;
-  try {
-    const draft = JSON.parse(raw) as BookingDraft;
-    saveBookingDraft(slug, { values: draft.values, hold });
-  } catch {
-    // Unreadable draft: the payment step will ask to start again.
-  }
+  const draft = readDraft(slug);
+  // No (or an unreadable) draft: the payment step will ask to start again.
+  if (draft) saveBookingDraft(slug, { values: draft.values, hold });
+}
+
+// Leaving the booking: gives the held slot back but keeps the values, so
+// coming back starts from them, with no hold.
+export function releaseBookingHold(slug: string) {
+  const draft = readDraft(slug);
+  if (draft?.hold) saveBookingDraft(slug, { values: draft.values });
+}
+
+// The server no longer has this hold (expired, released or used): forgets it
+// without trying to release it.
+export function forgetBookingHold(slug: string, holdId: number) {
+  const draft = readDraft(slug);
+  if (draft?.hold?.id === holdId) writeDraft(slug, { values: draft.values });
 }
 
 // Forgets the draft once it is booked, so its spent hold can't be reused.

@@ -118,6 +118,21 @@ export default function BookingReview({
 
   // Holds the slot for the payment step, so nobody else takes it.
   const holdAndContinue = async () => {
+    // Back from payment with the same slot still held: keep that hold
+    // instead of taking a second one.
+    const held = draft.hold;
+    if (
+      held &&
+      held.date === values.date &&
+      held.time.slice(0, 5) === values.time &&
+      held.hours === values.hours &&
+      held.with_pilot === (values.pilot === "with_pilot") &&
+      Date.parse(held.expires_at) > Date.now()
+    ) {
+      router.push(aircraftBookingPaymentHref(aircraft.slug));
+      return;
+    }
+
     setHolding(true);
     const result = await createAircraftSlotHold({
       aircraftId: aircraft.id,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import {
   Banknote,
@@ -20,7 +20,13 @@ import {
   validateCoupon,
   type PaymentMethod,
 } from "@/lib/api/bookings";
-import { clearBookingDraft, useBookingDraft } from "@/lib/booking-draft";
+import { getSlotHold } from "@/lib/api/slot-holds";
+import {
+  clearBookingDraft,
+  forgetBookingHold,
+  saveBookingHold,
+  useBookingDraft,
+} from "@/lib/booking-draft";
 import { aircraftBookingReviewHref } from "@/constants/booking";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -144,6 +150,24 @@ export default function BookingPayment({
     draft?.values,
     coupon,
   );
+
+  // The saved hold may be stale (released elsewhere, expired early): check it
+  // with the server (GET /v1/slot-holds/{id}) and take its expiry. A failed
+  // request keeps the saved one; confirming will tell if it's gone.
+  const holdId = hold?.id;
+  useEffect(() => {
+    if (holdId === undefined) return;
+    let cancelled = false;
+    getSlotHold(holdId).then((result) => {
+      if (cancelled || !result.ok) return;
+      const fresh = result.data;
+      if (!fresh || !fresh.active) forgetBookingHold(aircraft.slug, holdId);
+      else saveBookingHold(aircraft.slug, fresh);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [aircraft.slug, holdId]);
 
   // Checked first: the draft is cleared once booked.
   if (booking) return <BookingDone booking={booking} />;
