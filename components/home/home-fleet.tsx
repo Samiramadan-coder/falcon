@@ -104,7 +104,7 @@ export default async function HomeFleet({
                 <p className="text-[14px] text-foreground-2/80">
                   {t(`Pages.Fleet.filters.${item.category}`)}
                 </p>
-                <h3 className="font-big-shoulders text-[44px] font-semibold leading-none rtl:leading-[1.25]">
+                <h3 className="font-big-shoulders text-[44px] font-semibold leading-none rtl:leading-tight">
                   {name}
                 </h3>
                 <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[15px] text-foreground-2">

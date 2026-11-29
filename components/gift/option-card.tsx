@@ -31,7 +31,7 @@ export default function OptionCard({
       {active && (
         <span
           aria-hidden="true"
-          className="absolute end-3 top-3 inline-flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground"
+          className="absolute inset-e-3 top-3 inline-flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground"
         >
           <Check className="size-3.5" strokeWidth={2.5} />
         </span>
