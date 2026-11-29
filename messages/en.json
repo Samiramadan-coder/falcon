@@ -1192,6 +1192,102 @@
         "description": "This page doesn't exist, or it has been removed.",
         "home": "Back to home"
       }
+    },
+    "Booking": {
+      "title": "Book {name}",
+      "back": "Back to {name}",
+      "stepOf": "Step {step} of {total}",
+      "unavailable": "This aircraft can't be booked online right now. Please contact us to arrange your flight.",
+      "steps": {
+        "details": "Flight details",
+        "review": "Review",
+        "payment": "Payment"
+      },
+      "form": {
+        "heading": "Flight details",
+        "subtitle": "Tell us your preferred schedule and preferences aboard the {name}.",
+        "dateTime": "Date & time",
+        "date": "Date",
+        "time": "Select time",
+        "previousMonth": "Previous month",
+        "nextMonth": "Next month",
+        "legend": {
+          "today": "Today",
+          "selected": "Selected",
+          "closed": "Closed"
+        },
+        "pickDateFirst": "Pick a date to see the departure times.",
+        "dayParts": {
+          "morning": "Morning",
+          "afternoon": "Afternoon",
+          "evening": "Evening"
+        },
+        "flight": "Your flight",
+        "duration": "Duration",
+        "durationRange": "From {min} to {max} hours",
+        "hours": "{count, plural, one {# hr} other {# hrs}}",
+        "fewerHours": "Fewer hours",
+        "moreHours": "More hours",
+        "pilot": "Pilot",
+        "modes": {
+          "with_pilot": {
+            "title": "With a Falcons pilot",
+            "description": "Recommended. Flown by a certified pilot."
+          },
+          "self_fly": {
+            "title": "Self-Fly (no pilot)",
+            "description": "For active club members."
+          }
+        },
+        "pilotFee": "+{price} / hour",
+        "noPilotFee": "No pilot fee",
+        "selfFlyNote": "Self-Fly is for active club members.",
+        "learnMembership": "Learn about membership",
+        "passengers": "Passengers",
+        "seatsLeft": {
+          "with_pilot": "{count, plural, one {Up to # seat with a Falcons pilot} other {Up to # seats with a Falcons pilot}}",
+          "self_fly": "{count, plural, one {Up to # seat when self-flying} other {Up to # seats when self-flying}}"
+        },
+        "fewerPassengers": "Fewer passengers",
+        "morePassengers": "More passengers",
+        "notes": "Notes (optional)",
+        "notesPlaceholder": "Anything we should know before your flight?",
+        "passengerDetails": "Passenger details",
+        "leadPassenger": "Lead passenger (you)",
+        "fromProfile": "These details come from your profile.",
+        "editProfile": "Edit in profile",
+        "fullName": "Full name (as in ID)",
+        "idNumber": "Emirates ID / Passport No.",
+        "phone": "Phone",
+        "waiver": "I have read and accept the liability waiver and confirm I am fit to fly.",
+        "goodToKnow": "Good to know",
+        "notices": {
+          "arrive": "Please arrive 30 minutes before departure.",
+          "weather": "We may cancel a flight for weather or safety reasons. You'll always be offered a full refund or a free reschedule.",
+          "cancellation": "Cancellations within 24 hours of departure are non-refundable.",
+          "id": "Bring a valid Emirates ID or passport for every passenger on the day."
+        },
+        "reviewSoon": "Details saved. The review step is coming soon."
+      },
+      "summary": {
+        "perHour": "{price} / hour",
+        "flight": "{count, plural, one {Flight (# hr)} other {Flight (# hrs)}}",
+        "pilotFee": "Pilot fee",
+        "subtotal": "Subtotal",
+        "vatNote": "Before VAT. VAT is added at review.",
+        "vatShort": "Before VAT",
+        "continue": "Continue to review"
+      },
+      "validation": {
+        "date": "Pick a date.",
+        "time": "Pick a departure time.",
+        "passengers": "{count, plural, one {Only # seat is available.} other {Only # seats are available.}}",
+        "notes": "Keep notes under {max} characters.",
+        "fullName": "Enter your full name as it appears on your ID.",
+        "idNumber": "Enter your Emirates ID or passport number.",
+        "phone": "Enter a valid phone number.",
+        "waiver": "Accept the liability waiver to continue."
+      }
     }
   },
   "Auth": {
