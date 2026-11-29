@@ -5,12 +5,12 @@ import type { Locale } from "@/i18n/routing";
 import { aircraftHref } from "@/constants/fleet";
 import { getFeatureCheck } from "@/lib/site-config";
 import { requireCurrentUser } from "@/lib/api/sessions";
-import { toBookingAddOns, toBookingAircraft } from "@/lib/booking-data";
-import { getLocale, getTranslations } from "next-intl/server";
 import Container from "@/components/reusable/container";
-import BackLink from "@/components/reusable/detail/back-link";
 import BookingForm from "@/components/booking/booking-form";
+import BackLink from "@/components/reusable/detail/back-link";
 import BookingSteps from "@/components/booking/booking-steps";
+import { getLocale, getTranslations } from "next-intl/server";
+import { toBookingAddOns, toBookingAircraft } from "@/lib/booking-data";
 
 export async function generateMetadata({
   params,

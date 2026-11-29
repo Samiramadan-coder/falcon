@@ -1,19 +1,20 @@
+import {
+  DetailBookingBar,
+  DetailBookingCard,
+} from "@/components/reusable/detail/detail-booking";
+
 import type { Metadata } from "next";
 import { getAircraft } from "@/lib/fleet";
 import type { Locale } from "@/i18n/routing";
 import { aircraftBookingHref } from "@/constants/fleet";
 import { getLocale, getTranslations } from "next-intl/server";
-import AircraftSpecs from "@/components/fleet/detail/aircraft-specs";
 import DetailHero from "@/components/reusable/detail/detail-hero";
+import AircraftSpecs from "@/components/fleet/detail/aircraft-specs";
 import DetailLayout from "@/components/reusable/detail/detail-layout";
-import { GalleryThumbnails } from "@/components/reusable/detail/detail-gallery";
 import DetailSection from "@/components/reusable/detail/detail-section";
 import DetailHighlights from "@/components/reusable/detail/detail-highlights";
+import { GalleryThumbnails } from "@/components/reusable/detail/detail-gallery";
 import AircraftRequirements from "@/components/fleet/detail/aircraft-requirements";
-import {
-  DetailBookingBar,
-  DetailBookingCard,
-} from "@/components/reusable/detail/detail-booking";
 
 export async function generateMetadata({
   params,

@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
-import { dashboardMetadata } from "@/lib/seo";
 import { getFleet } from "@/lib/fleet";
 import { fadeUp, rise } from "@/lib/motion";
 import type { Locale } from "@/i18n/routing";
 import * as motion from "motion/react-client";
-import { getLocale, getTranslations } from "next-intl/server";
-import { loadFleetSearchParams } from "@/lib/fleet-search-params";
+import { dashboardMetadata } from "@/lib/seo";
 import AircraftCard from "@/components/fleet/aircraft-card";
 import FleetBrowser from "@/components/fleet/fleet-browser";
 import FleetHeading from "@/components/fleet/fleet-heading";
+import { getLocale, getTranslations } from "next-intl/server";
 import FleetContainer from "@/components/fleet/fleet-container";
+import { loadFleetSearchParams } from "@/lib/fleet-search-params";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -36,13 +36,11 @@ export default async function FleetPage({
         <FleetBrowser
           aircraft={fleet.map((item, index) => ({
             id: item.id,
-            // The search box matches the name and the category label.
             searchText: [item.name[locale], t(`filters.${item.category}`)].join(
               " ",
             ),
             card: (
               <motion.div {...fadeUp(index * 0.08)} className="h-full">
-                {/* The grid is at most three across. */}
                 <AircraftCard aircraft={item} eager={index < 3} />
               </motion.div>
             ),

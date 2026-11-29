@@ -1,3 +1,12 @@
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { formatAmount } from "@/lib/utils";
@@ -7,14 +16,6 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowRight, Plane } from "lucide-react";
 import { aircraftHref } from "@/constants/fleet";
 import { getLocale, getTranslations } from "next-intl/server";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 
 const tagClassName =
   "h-auto border-border bg-foreground/5 px-3 py-1 text-[13px] font-normal text-foreground-2";
