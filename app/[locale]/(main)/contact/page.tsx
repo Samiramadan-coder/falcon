@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { dashboardMetadata } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
 import Container from "@/components/reusable/container";
 import DashboardPageHeading from "@/components/main/dashboard-page-heading";
@@ -14,7 +15,7 @@ import ContactFollow from "@/components/contact/contact-follow";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
 
-  return { title: t("Header.contact") };
+  return dashboardMetadata("contact", { title: t("Header.contact") });
 }
 
 export default async function ContactPage() {

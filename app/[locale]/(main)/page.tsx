@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { Locale } from "@/i18n/routing";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Fragment } from "react";
-import { getSiteConfig } from "@/lib/site-config";
+import { dashboardMetadata } from "@/lib/seo";
 import { getHomeSections, type HomeSectionContent } from "@/lib/home-sections";
 import Container from "@/components/reusable/container";
 import HomeHero from "@/components/home/home-hero";
@@ -19,25 +19,11 @@ import HomeCta from "@/components/home/home-cta";
 // The dashboard's seo.home, falling back to the layout's default title and
 // our hero copy for anything it leaves empty.
 export async function generateMetadata(): Promise<Metadata> {
-  const [t, locale, config] = await Promise.all([
-    getTranslations(),
-    getLocale() as Promise<Locale>,
-    getSiteConfig(),
-  ]);
-  const seo = config?.seo?.home;
-  const title = seo?.title?.[locale];
-  const description =
-    seo?.description?.[locale] || t("Pages.Home.hero.description");
+  const t = await getTranslations();
 
-  return {
-    ...(title && { title: { absolute: title } }),
-    description,
-    openGraph: {
-      ...(title && { title }),
-      description,
-      ...(seo?.image && { images: [seo.image] }),
-    },
-  };
+  return dashboardMetadata("home", {
+    description: t("Pages.Home.hero.description"),
+  });
 }
 
 // Where a section sits: full-bleed on its own, on the light "paper" band, or

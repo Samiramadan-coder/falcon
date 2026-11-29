@@ -2,9 +2,8 @@ import SocialIcon from "./social-icon";
 import { Link } from "@/i18n/navigation";
 import Logo from "@/components/reusable/logo";
 import type { Locale } from "@/i18n/routing";
-import { socialLinks } from "@/constants/layout";
 import { getLocale, getTranslations } from "next-intl/server";
-import { getContact } from "@/lib/contact";
+import { getContact, getSocialLinks } from "@/lib/contact";
 import { getSiteConfig, visibleLinks } from "@/lib/site-config";
 
 const headingClassName =
@@ -14,10 +13,11 @@ const linkClassName = "transition-colors hover:text-primary";
 
 export default async function Footer() {
   const locale = (await getLocale()) as Locale;
-  const [t, config, contact] = await Promise.all([
+  const [t, config, contact, socialLinks] = await Promise.all([
     getTranslations(),
     getSiteConfig(),
     getContact(locale),
+    getSocialLinks(),
   ]);
 
   const footer = config?.footer;

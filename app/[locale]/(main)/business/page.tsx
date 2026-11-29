@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { dashboardMetadata } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
 import Container from "@/components/reusable/container";
 import BusinessHero from "@/components/business/business-hero";
@@ -14,7 +15,7 @@ import BusinessCta from "@/components/business/business-cta";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
 
-  return { title: t("Header.forBusiness") };
+  return dashboardMetadata("business", { title: t("Header.forBusiness") });
 }
 
 export default function ForBusinessPage() {

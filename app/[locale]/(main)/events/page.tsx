@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { dashboardMetadata } from "@/lib/seo";
 import { fadeUp } from "@/lib/motion";
 import { getEvents } from "@/lib/events";
 import * as motion from "motion/react-client";
@@ -14,10 +15,10 @@ import EventsContainer from "@/components/events/events-container";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
 
-  return {
+  return dashboardMetadata("events", {
     title: t("Header.events"),
     description: t("Pages.Events.description"),
-  };
+  });
 }
 
 export default async function EventsPage({

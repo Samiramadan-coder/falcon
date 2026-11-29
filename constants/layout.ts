@@ -1,33 +1,26 @@
 // localStorage key holding the id of the announcement the visitor closed.
 export const ANNOUNCEMENT_STORAGE_KEY = "dismissed-announcement";
 
-// TODO: replace the Threads placeholder with the real profile URL.
-export const socialLinks = [
-  {
-    platform: "instagram",
-    label: "Instagram",
-    href: "https://instagram.com/emiratesfalcons",
-  },
-  {
-    platform: "tiktok",
-    label: "TikTok",
-    href: "https://tiktok.com/@emiratesfalcons",
-  },
-  {
-    platform: "threads",
-    label: "Threads",
-    href: "#",
-  },
-  {
-    platform: "youtube",
-    label: "YouTube",
-    href: "https://youtube.com/@emiratesfalcons",
-  },
-  {
-    platform: "linkedin",
-    label: "LinkedIn",
-    href: "https://linkedin.com/company/emiratesfalcons",
-  },
-] as const;
+// The networks we have an icon for (see SocialIcon), with their names.
+export const socialPlatforms = {
+  instagram: "Instagram",
+  tiktok: "TikTok",
+  threads: "Threads",
+  youtube: "YouTube",
+  linkedin: "LinkedIn",
+} as const;
 
-export type SocialPlatform = (typeof socialLinks)[number]["platform"];
+export type SocialPlatform = keyof typeof socialPlatforms;
+
+// Used only while the dashboard has none (contact.social is empty) or the
+// API is down; the live links come from the site config (lib/contact.ts).
+export const fallbackSocialLinks: { platform: SocialPlatform; href: string }[] =
+  [
+    { platform: "instagram", href: "https://instagram.com/emiratesfalcons" },
+    { platform: "tiktok", href: "https://tiktok.com/@emiratesfalcons" },
+    { platform: "youtube", href: "https://youtube.com/@emiratesfalcons" },
+    {
+      platform: "linkedin",
+      href: "https://linkedin.com/company/emiratesfalcons",
+    },
+  ];

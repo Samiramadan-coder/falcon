@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { dashboardMetadata } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
 import Container from "@/components/reusable/container";
 import GiftBuilder from "@/components/gift/gift-builder";
@@ -7,7 +8,7 @@ import FeatureGate from "@/components/reusable/feature-gate";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
 
-  return { title: t("Header.giftAFlight") };
+  return dashboardMetadata("gift", { title: t("Header.giftAFlight") });
 }
 
 // Gated here, not in a layout, so /gift/redeem keeps its own flag.

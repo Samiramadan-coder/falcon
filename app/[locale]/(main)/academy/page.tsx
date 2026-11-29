@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { dashboardMetadata } from "@/lib/seo";
 import { fadeUp } from "@/lib/motion";
 import { getCourses } from "@/lib/academy";
 import * as motion from "motion/react-client";
@@ -10,10 +11,10 @@ import AcademyContainer from "@/components/academy/academy-container";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
 
-  return {
+  return dashboardMetadata("academy", {
     title: t("Header.academy"),
     description: t("Pages.Academy.description"),
-  };
+  });
 }
 
 export default async function AcademyPage() {

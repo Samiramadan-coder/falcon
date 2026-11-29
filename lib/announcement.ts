@@ -21,21 +21,39 @@ function hash(value: string) {
   return (h >>> 0).toString(36);
 }
 
-// The announcement to show now, or null. The API's `active` is as of when
-// the config was generated, so the dates are checked again here.
+// The club's clock: UTC+4 all year (the UAE has no daylight saving).
+const DUBAI_OFFSET = "+04:00";
+
+// An announcement date as a timestamp. Dates without an offset are read on
+// the club's clock, not the server's: "2026-12-01 09:00" is 09:00 in Dubai,
+// and a bare "2026-12-01" is that day's midnight there.
+export function parseDubaiTime(value: string) {
+  const trimmed = value.trim();
+  if (/(?:[zZ]|[+-]\d{2}:?\d{2})$/.test(trimmed)) return Date.parse(trimmed);
+  const iso = trimmed.includes(" ") ? trimmed.replace(" ", "T") : trimmed;
+  return Date.parse(
+    /^\d{4}-\d{2}-\d{2}$/.test(iso)
+      ? `${iso}T00:00:00${DUBAI_OFFSET}`
+      : `${iso}${DUBAI_OFFSET}`,
+  );
+}
+
+// The announcement to show now, or null: switched on and inside its dates.
+// The dates are checked here rather than trusting the API's `active`, which
+// is only as fresh as the config, so the bar starts and ends on time.
 export async function getActiveAnnouncement(
   locale: Locale,
 ): Promise<ActiveAnnouncement | null> {
   const announcement = (await getSiteConfig())?.announcement;
-  if (!announcement?.enabled || !announcement.active) return null;
+  if (!announcement?.enabled) return null;
 
   const text = announcement.text[locale]?.trim();
   if (!text) return null;
 
   const now = Date.now();
   const { starts_at, ends_at } = announcement;
-  if (starts_at && Date.parse(starts_at) > now) return null;
-  if (ends_at && Date.parse(ends_at) <= now) return null;
+  if (starts_at && parseDubaiTime(starts_at) > now) return null;
+  if (ends_at && parseDubaiTime(ends_at) <= now) return null;
 
   const { link } = announcement;
   const href = typeof link === "string" ? link : (link?.href ?? null);

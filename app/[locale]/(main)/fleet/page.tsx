@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { dashboardMetadata } from "@/lib/seo";
 import { getFleet } from "@/lib/fleet";
 import { fadeUp, rise } from "@/lib/motion";
 import type { Locale } from "@/i18n/routing";
@@ -13,10 +14,10 @@ import FleetContainer from "@/components/fleet/fleet-container";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
 
-  return {
+  return dashboardMetadata("fleet", {
     title: t("Header.fleet"),
     description: t("Pages.Fleet.description"),
-  };
+  });
 }
 
 export default async function FleetPage({
@@ -36,10 +37,9 @@ export default async function FleetPage({
           aircraft={fleet.map((item, index) => ({
             id: item.id,
             // The search box matches the name and the category label.
-            searchText: [
-              item.name[locale],
-              t(`filters.${item.category}`),
-            ].join(" "),
+            searchText: [item.name[locale], t(`filters.${item.category}`)].join(
+              " ",
+            ),
             card: (
               <motion.div {...fadeUp(index * 0.08)} className="h-full">
                 {/* The grid is at most three across. */}

@@ -13,8 +13,10 @@ import type {
 
 export const SITE_CONFIG_TAG = "site-config";
 
-// Dashboard edits show up within this many seconds.
-const REVALIDATE_SECONDS = 300;
+// Dashboard edits must show within a minute (EFA-73). The first request after
+// this expires still gets the old copy while the new one loads in the
+// background, so stay well under 60.
+const REVALIDATE_SECONDS = 30;
 
 // The site-wide config (nav, footer, contact, feature flags). Public and the
 // same in every language (texts come as { en, ar }), so the request skips the
@@ -26,6 +28,8 @@ const REVALIDATE_SECONDS = 300;
 export const getSiteConfig = cache(async (): Promise<SiteConfig | null> => {
   try {
     const { data } = await api.get<SiteConfigResponse>("/v1/site-config", {
+      // Each channel (web, mobile) gets its own config.
+      query: { channel: "web" },
       auth: false,
       locale: "en",
       next: { revalidate: REVALIDATE_SECONDS, tags: [SITE_CONFIG_TAG] },

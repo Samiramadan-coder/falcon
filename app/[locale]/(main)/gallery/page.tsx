@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { dashboardMetadata } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
 import { getGalleryAlbums } from "@/lib/gallery";
 import GalleryCta from "@/components/gallery/gallery-cta";
@@ -11,10 +12,10 @@ import GalleryContainer from "@/components/gallery/gallery-container";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
 
-  return {
+  return dashboardMetadata("gallery", {
     title: t("Pages.Gallery.title"),
     description: t("Pages.Gallery.description"),
-  };
+  });
 }
 
 export default async function GalleryPage({

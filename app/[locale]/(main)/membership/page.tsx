@@ -1,5 +1,6 @@
 import { rise } from "@/lib/motion";
 import type { Metadata } from "next";
+import { dashboardMetadata } from "@/lib/seo";
 import * as motion from "motion/react-client";
 import { getTranslations } from "next-intl/server";
 import Container from "@/components/reusable/container";
@@ -14,10 +15,10 @@ import MembershipPathways from "@/components/membership/membership-pathways";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
 
-  return {
+  return dashboardMetadata("membership", {
     title: t("Header.membership"),
     description: t("Pages.Membership.description"),
-  };
+  });
 }
 
 export default async function MembershipPage() {

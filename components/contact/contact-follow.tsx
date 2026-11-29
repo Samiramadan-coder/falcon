@@ -1,12 +1,15 @@
 import { getTranslations } from "next-intl/server";
-import { socialLinks } from "@/constants/layout";
+import { getSocialLinks } from "@/lib/contact";
 import SocialIcon from "@/components/main/social-icon";
 import PanelCard from "@/components/reusable/panel-card";
 import * as motion from "motion/react-client";
 import { fadeUp } from "@/lib/motion";
 
 export default async function ContactFollow() {
-  const t = await getTranslations();
+  const [t, socialLinks] = await Promise.all([
+    getTranslations(),
+    getSocialLinks(),
+  ]);
 
   return (
     <motion.div {...fadeUp()}>

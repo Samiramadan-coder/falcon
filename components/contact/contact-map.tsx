@@ -41,7 +41,7 @@ export default async function ContactMap() {
       >
         <iframe
           title={t("Pages.Contact.map.iframeTitle")}
-          src={contactLinks.mapEmbed}
+          src={contact.links.mapEmbed ?? contactLinks.mapEmbed}
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
           className="block h-90 w-full md:h-115"

@@ -6,8 +6,8 @@ export const fallbackContact = {
   email: "info@emiratesfalcons.ae",
 } as const;
 
-// The map isn't in the site config yet (its map_url is null), so the embed
-// and default directions stay here.
+// Our map, used until the dashboard sets contact.map_url (lib/contact.ts
+// builds the embed and directions from it then).
 export const contactLinks = {
   mapEmbed:
     "https://www.google.com/maps?q=Block+802,+Al+Shaqq,+Nahil+Road,+Al+Ain,+UAE&output=embed",

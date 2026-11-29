@@ -1,11 +1,10 @@
 import { CalendarDays } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { socialLinks } from "@/constants/layout";
-
-const instagram = socialLinks.find((link) => link.platform === "instagram")!;
+import { getSocialLinks } from "@/lib/contact";
 
 export default async function EventsEmpty() {
-  const t = await getTranslations();
+  const [t, social] = await Promise.all([getTranslations(), getSocialLinks()]);
+  const instagram = social.find((link) => link.platform === "instagram");
 
   return (
     <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-border px-6 py-14 text-center">
@@ -13,14 +12,16 @@ export default async function EventsEmpty() {
         <CalendarDays className="size-6" aria-hidden="true" />
       </span>
       <p className="text-[15px] text-foreground-2">{t("Pages.Events.empty")}</p>
-      <a
-        href={instagram.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="text-[14px] font-semibold text-primary hover:underline"
-      >
-        {t("Pages.Events.followInstagram")}
-      </a>
+      {instagram && (
+        <a
+          href={instagram.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-[14px] font-semibold text-primary hover:underline"
+        >
+          {t("Pages.Events.followInstagram")}
+        </a>
+      )}
     </div>
   );
 }

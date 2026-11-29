@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { dashboardMetadata } from "@/lib/seo";
 import { fadeUp, rise } from "@/lib/motion";
 import { getTrialRoutes } from "@/lib/trial-routes";
 import * as motion from "motion/react-client";
@@ -12,10 +13,10 @@ import TrialFlightsContainer from "@/components/trial-flights/trial-flights-cont
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
 
-  return {
+  return dashboardMetadata("trial-flights", {
     title: t("Header.trialFlights"),
     description: t("Pages.TrialFlights.description"),
-  };
+  });
 }
 
 export default async function TrialFlightsPage({
