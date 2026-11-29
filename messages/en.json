@@ -90,7 +90,8 @@
       "perks": {
         "licence": "No license required",
         "pilot": "Professional pilot",
-        "daily": "Available 7 days a week"
+        "hours": "{days}, {hours}",
+        "everyDay": "Every day"
       },
       "filters": {
         "label": "Filter flights",
@@ -289,11 +290,11 @@
       "description": "Enter your gift code (EFA-GV-XXXXXX) or a company voucher code (EFA-B-XXXX-XXXX). Wallet credit is added right away, and a flight voucher opens the booking.",
       "codeLabel": "Gift code",
       "submit": "Redeem gift",
-      "emptyPreview": "Your gift card appears here once you enter a valid code. Gifts are valid for 12 months from purchase."
+      "emptyPreview": "Your gift card appears here once you enter a valid code. Gifts are valid for {months, plural, one {# month} other {# months}} from purchase."
     },
     "GiftAFlight": {
       "subtitle": "Gift a flight",
-      "description": "Choose wallet credit or a ready-made trial flight, write your message and we send the voucher when you choose. Valid for 12 months.",
+      "description": "Choose wallet credit or a ready-made trial flight, write your message and we send the voucher when you choose. Valid for {months, plural, one {# month} other {# months}}.",
       "title": "Give someone the sky",
       "paymentTitle": "Payment",
       "doneTitle": "Your gift is ready",
@@ -461,7 +462,7 @@
           },
           "bring": {
             "question": "What should I bring on the day?",
-            "answer": "Bring your Emirates ID or passport, closed shoes and sunglasses. Please arrive 30 minutes before your flight for the safety briefing."
+            "answer": "Bring your Emirates ID or passport, closed shoes and sunglasses. Please arrive {minutes, plural, one {# minute} other {# minutes}} before your flight for the safety briefing."
           },
           "weather": {
             "question": "What happens if the weather is bad?",
@@ -469,7 +470,7 @@
           },
           "booking": {
             "question": "Can I cancel or change my booking?",
-            "answer": "Yes. You can cancel or reschedule free of charge up to 24 hours before your flight. Open your booking in the wallet to make the change."
+            "answer": "Yes. You can cancel or reschedule free of charge up to {hours, plural, one {# hour} other {# hours}} before your flight. Open your booking in the wallet to make the change."
           },
           "academy": {
             "question": "How do I join the academy?",
@@ -717,7 +718,7 @@
         "walletCredit": {
           "title": "Wallet credit voucher",
           "shortTitle": "Wallet credit",
-          "description": "Credit for the Falcons wallet in AED 250, 500 or 1,000. Spend it on any flight."
+          "description": "Credit for the Falcons wallet in AED {amounts}. Spend it on any flight."
         }
       },
       "experiences": {
@@ -878,8 +879,8 @@
         "selfFly": "Self-Fly with membership",
         "unavailable": " (not available)",
         "price": "AED {amount}",
-        "notePilotFee": "per hour, pilot fee and 5% VAT added at checkout",
-        "note": "per hour, 5% VAT added at checkout",
+        "notePilotFee": "per hour, pilot fee and {vat}% VAT added at checkout",
+        "note": "per hour, {vat}% VAT added at checkout",
         "book": "Book"
       },
       "routes": {
@@ -906,7 +907,7 @@
           },
           "qr": {
             "title": "Show your QR",
-            "description": "Arrive 30 minutes early at the hangar. If weather cancels, rebook free or get your money back."
+            "description": "Arrive {minutes, plural, one {# minute} other {# minutes}} early at the hangar. If weather cancels, rebook free or get your money back."
           }
         }
       },
@@ -1262,9 +1263,9 @@
         "waiver": "I have read and accept the liability waiver and confirm I am fit to fly.",
         "goodToKnow": "Good to know",
         "notices": {
-          "arrive": "Please arrive 30 minutes before departure.",
+          "arrive": "Please arrive {minutes, plural, one {# minute} other {# minutes}} before departure.",
           "weather": "We may cancel a flight for weather or safety reasons. You'll always be offered a full refund or a free reschedule.",
-          "cancellation": "Cancellations within 24 hours of departure are non-refundable.",
+          "cancellation": "Cancellations within {hours, plural, one {# hour} other {# hours}} of departure are non-refundable.",
           "id": "Bring a valid Emirates ID or passport for every passenger on the day."
         },
         "reviewSoon": "Details saved. The review step is coming soon."
@@ -1274,8 +1275,9 @@
         "flight": "{count, plural, one {Flight (# hr)} other {Flight (# hrs)}}",
         "pilotFee": "Pilot fee",
         "subtotal": "Subtotal",
-        "vatNote": "Before VAT. VAT is added at review.",
-        "vatShort": "Before VAT",
+        "vat": "VAT ({rate}%)",
+        "total": "Total",
+        "vatIncluded": "Incl. {rate}% VAT",
         "continue": "Continue to review"
       },
       "validation": {

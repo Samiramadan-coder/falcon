@@ -5,12 +5,13 @@ import { useForm, useWatch } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { getErrorMessage } from "@/lib/utils";
-import { giftConfig } from "@/constants/gift";
 import { scenicFlights } from "@/constants/flights";
 import { createGift, type CreatedGift } from "@/lib/api/gift";
 import { giftSchema, type GiftValues } from "@/lib/validations/gift";
 import PageHeading from "@/components/main/page-heading";
 import { usePageHeader } from "@/components/reusable/site-config-provider";
+import { useBusinessSettings } from "@/components/reusable/business-settings-provider";
+import { toAed } from "@/lib/business-settings-shared";
 import GiftCardPreview from "./gift-card-preview";
 import GiftDone from "./gift-done";
 import GiftForm from "./gift-form";
@@ -18,9 +19,10 @@ import GiftSummary from "./gift-summary";
 
 type Step = "form" | "payment" | "done";
 
-const defaultValues: GiftValues = {
+// Starts on the middle preset.
+const getDefaultValues = (presetsAed: number[]): GiftValues => ({
   type: "value",
-  amountAed: giftConfig.defaultAmountAed,
+  amountAed: presetsAed[Math.floor(presetsAed.length / 2)] ?? 0,
   flightKey: scenicFlights[0].key,
   seats: 1,
   recipientName: "",
@@ -30,13 +32,18 @@ const defaultValues: GiftValues = {
   message: "",
   deliveryMode: "now",
   deliverOn: "",
-};
+});
 
 // Build the gift → review and pay → get the voucher code, with a live card
 // preview alongside every step.
 export default function GiftBuilder() {
   const t = useTranslations();
-  const schema = useMemo(() => giftSchema(t), [t]);
+  const { gifts } = useBusinessSettings();
+  const schema = useMemo(() => giftSchema(t, gifts), [t, gifts]);
+  const defaultValues = useMemo(
+    () => getDefaultValues(gifts.value_presets.map(toAed)),
+    [gifts],
+  );
   const form = useForm<GiftValues>({
     resolver: zodResolver(schema),
     defaultValues,
@@ -56,7 +63,7 @@ export default function GiftBuilder() {
     setPaying(true);
     setPayError(undefined);
     try {
-      setGift(await createGift(form.getValues()));
+      setGift(await createGift(form.getValues(), gifts.validity_months));
       goTo("done");
     } catch (error) {
       setPayError(getErrorMessage(error, t("Pages.GiftAFlight.summary.error")));
@@ -87,7 +94,10 @@ export default function GiftBuilder() {
         title={titles[step]}
         description={
           step === "form"
-            ? (header.subtitle ?? t("Pages.GiftAFlight.description"))
+            ? (header.subtitle ??
+              t("Pages.GiftAFlight.description", {
+                months: gifts.validity_months,
+              }))
             : ""
         }
         descriptionClassName="max-w-[56ch]"

@@ -4,6 +4,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Fragment } from "react";
 import { dashboardMetadata } from "@/lib/seo";
 import { getHomeSections, type HomeSectionContent } from "@/lib/home-sections";
+import { getBusinessSettings } from "@/lib/business-settings";
+import type { BusinessSettings } from "@/types/business-settings";
 import Container from "@/components/reusable/container";
 import HomeHero from "@/components/home/home-hero";
 import HomeFleet from "@/components/home/home-fleet";
@@ -51,7 +53,11 @@ const bandOf = (type: string): Band =>
       ? "paper"
       : "container";
 
-function renderSection(section: HomeSectionContent, locale: Locale) {
+function renderSection(
+  section: HomeSectionContent,
+  locale: Locale,
+  settings: BusinessSettings,
+) {
   switch (section.type) {
     case "fleet":
       return <HomeFleet section={section} />;
@@ -65,6 +71,7 @@ function renderSection(section: HomeSectionContent, locale: Locale) {
             title: step.title[locale],
             body: step.body[locale],
           }))}
+          checkInMinutes={settings.booking.check_in_minutes_before}
         />
       );
     case "academy":
@@ -90,7 +97,10 @@ function renderSection(section: HomeSectionContent, locale: Locale) {
 // whose feature is switched off, are already left out.
 export default async function Home() {
   const locale = (await getLocale()) as Locale;
-  const sections = await getHomeSections(locale);
+  const [sections, settings] = await Promise.all([
+    getHomeSections(locale),
+    getBusinessSettings(),
+  ]);
 
   const hero = sections.find((section) => section.type === "hero");
   const showQuickBooking = sections.some(
@@ -118,7 +128,7 @@ export default async function Home() {
         const key = sections.map((section) => section.key).join("+");
         const content = sections.map((section) => (
           <Fragment key={section.key}>
-            {renderSection(section, locale)}
+            {renderSection(section, locale, settings)}
           </Fragment>
         ));
 

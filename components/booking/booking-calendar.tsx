@@ -5,17 +5,25 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { BOOKING_MONTHS_AHEAD, CLOSED_WEEKDAYS } from "@/constants/booking";
+import { useBusinessSettings } from "@/components/reusable/business-settings-provider";
+import { closedWeekdays } from "@/lib/business-settings-shared";
 
 const pad = (value: number) => String(value).padStart(2, "0");
 const isoDate = (year: number, month: number, day: number) =>
   `${year}-${pad(month + 1)}-${pad(day)}`;
 
+// YYYY-MM-DD plus a number of days, on the local calendar.
+function addDays(date: string, days: number) {
+  const [year, month, day] = date.split("-").map(Number);
+  const next = new Date(year, month - 1, day + days);
+  return isoDate(next.getFullYear(), next.getMonth(), next.getDate());
+}
+
 // 2023-01-01 was a Sunday, so weekday n falls on January n + 1.
 const weekdays = [0, 1, 2, 3, 4, 5, 6].map((day) => new Date(2023, 0, day + 1));
 
-// A month grid. Past days, closed weekdays and days beyond the booking
-// window can't be picked.
+// A month grid. Past days, closed weekdays and dates, and days beyond the
+// booking window can't be picked.
 export default function BookingCalendar({
   value,
   today,
@@ -33,6 +41,9 @@ export default function BookingCalendar({
 }) {
   const t = useTranslations("Pages.Booking.form");
   const format = useFormatter();
+  const settings = useBusinessSettings();
+  const closedDays = closedWeekdays(settings);
+  const closedDates = settings.hours.closed_dates;
 
   // The first month shown is the picked date's, or today's.
   const start = (value || today).split("-").map(Number);
@@ -49,10 +60,12 @@ export default function BookingCalendar({
     return <div className="h-90" aria-hidden="true" />;
   }
 
+  const lastDate = addDays(today, settings.booking.max_days_ahead);
   const [todayYear, todayMonth] = today.split("-").map(Number);
+  const [lastYear, lastMonth] = lastDate.split("-").map(Number);
   const monthIndex = (y: number, m: number) => y * 12 + m;
   const first = monthIndex(todayYear, todayMonth - 1);
-  const last = first + BOOKING_MONTHS_AHEAD - 1;
+  const last = monthIndex(lastYear, lastMonth - 1);
   const current = monthIndex(year, month);
 
   const move = (step: number) => {
@@ -127,8 +140,9 @@ export default function BookingCalendar({
           const day = index + 1;
           const date = isoDate(year, month, day);
           const weekday = (leading + index) % 7;
-          const closed = CLOSED_WEEKDAYS.includes(weekday);
-          const disabled = date < today || closed;
+          const closed =
+            closedDays.includes(weekday) || closedDates.includes(date);
+          const disabled = date < today || date > lastDate || closed;
           const selected = date === value;
 
           return (

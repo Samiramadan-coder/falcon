@@ -1,18 +1,19 @@
 import { getTranslations } from "next-intl/server";
 import { cn } from "@/lib/utils";
-import {
-  businessRoutes,
-  corporateConfig,
-  type CorporatePackage,
-} from "@/constants/business";
+import { businessRoutes, type CorporatePackage } from "@/constants/business";
 import { quotePackage } from "@/lib/business-pricing";
+import { getBusinessSettings } from "@/lib/business-settings";
+import { vatRate } from "@/lib/business-settings-shared";
 import { formatAmount } from "@/lib/utils";
 import PanelCard from "@/components/reusable/panel-card";
 import PillLink from "@/components/reusable/pill-link";
 
 export default async function PackageCard({ pkg }: { pkg: CorporatePackage }) {
-  const t = await getTranslations();
-  const quote = quotePackage(pkg);
+  const [t, settings] = await Promise.all([
+    getTranslations(),
+    getBusinessSettings(),
+  ]);
+  const quote = quotePackage(pkg, vatRate(settings));
   const price = (amount: number) =>
     t("Pages.ForBusiness.price", { amount: formatAmount(amount, 2) });
 
@@ -69,7 +70,7 @@ export default async function PackageCard({ pkg }: { pkg: CorporatePackage }) {
         <div className="mt-auto flex flex-col gap-1.5">
           <p className="text-[14px] text-foreground-2/80">
             {t("Pages.ForBusiness.packages.total", {
-              vat: corporateConfig.vatRate * 100,
+              vat: settings.tax.vat_rate_percent,
             })}
           </p>
           <p className="whitespace-nowrap font-big-shoulders text-[32px] font-extrabold leading-none tabular-nums xl:text-[30px] rtl:leading-[1.25]">

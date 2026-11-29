@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Image from "next/image";
 import { Minus, Plane, Plus, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -16,9 +16,9 @@ import SubmitBtn from "@/components/reusable/submit-btn";
 import LabeledField, {
   controlClassName,
 } from "@/components/reusable/labeled-field";
+import { useBusinessSettings } from "@/components/reusable/business-settings-provider";
+import { toAed } from "@/lib/business-settings-shared";
 import OptionCard from "./option-card";
-
-const presets: readonly number[] = giftConfig.amountPresetsAed;
 
 const legendClassName = "mb-4 text-[15px] font-medium text-primary";
 const counterClassName =
@@ -33,6 +33,11 @@ export default function GiftForm({
 }) {
   const t = useTranslations();
   const today = useToday();
+  const { gifts } = useBusinessSettings();
+  const presets = useMemo(() => gifts.value_presets.map(toAed), [gifts]);
+  const minAmountAed = toAed(gifts.value_min);
+  const maxAmountAed = toAed(gifts.value_max);
+  const messageMax = gifts.message_max_chars;
   const {
     control,
     register,
@@ -140,8 +145,8 @@ export default function GiftForm({
                 id="gift-amount"
                 type="number"
                 inputMode="numeric"
-                min={giftConfig.minAmountAed}
-                max={giftConfig.maxAmountAed}
+                min={minAmountAed}
+                max={maxAmountAed}
                 value={otherAmount}
                 placeholder={t("Pages.GiftAFlight.form.otherAmount")}
                 aria-invalid={!!errors.amountAed}
@@ -158,7 +163,7 @@ export default function GiftForm({
           </div>
           <p className="text-[14px] text-foreground-2/80">
             {t("Pages.GiftAFlight.form.amountNote", {
-              min: formatAmount(giftConfig.minAmountAed),
+              min: formatAmount(minAmountAed),
             })}
           </p>
           <FieldError
@@ -326,7 +331,7 @@ export default function GiftForm({
           <textarea
             id="gift-message"
             rows={3}
-            maxLength={giftConfig.messageMax}
+            maxLength={messageMax}
             className={cn(
               controlClassName,
               "h-auto resize-none py-3 leading-relaxed",
@@ -337,7 +342,7 @@ export default function GiftForm({
             aria-live="polite"
             className="text-end text-[13px] text-foreground-2/80"
           >
-            {message.length}/{giftConfig.messageMax}
+            {message.length}/{messageMax}
           </span>
         </LabeledField>
       </fieldset>

@@ -4,6 +4,7 @@ import * as motion from "motion/react-client";
 import { getLocale, getTranslations } from "next-intl/server";
 import { fadeUp } from "@/lib/motion";
 import { getFleet } from "@/lib/fleet";
+import { getBusinessSettings } from "@/lib/business-settings";
 import { cn, formatAmount } from "@/lib/utils";
 import type { Locale } from "@/i18n/routing";
 import { aircraftHref } from "@/constants/fleet";
@@ -49,10 +50,11 @@ export default async function HomeFleet({
 }: {
   section?: HomeSectionContent;
 }) {
-  const [t, locale, fleet] = await Promise.all([
+  const [t, locale, fleet, settings] = await Promise.all([
     getTranslations(),
     getLocale() as Promise<Locale>,
     loadForSection("fleet", () => getFleet()),
+    getBusinessSettings(),
   ]);
   const shown = pickBySlug(fleet ?? [], section?.items.aircraft);
   if (shown.length === 0) return null;
@@ -133,9 +135,12 @@ export default async function HomeFleet({
                       })}
                     </p>
                     <p className="mt-2 text-[13px] leading-snug text-foreground-2/80">
-                      {item.pilot_allowed
-                        ? t("Pages.Home.fleet.notePilotFee")
-                        : t("Pages.Home.fleet.note")}
+                      {t(
+                        item.pilot_allowed
+                          ? "Pages.Home.fleet.notePilotFee"
+                          : "Pages.Home.fleet.note",
+                        { vat: settings.tax.vat_rate_percent },
+                      )}
                     </p>
                   </div>
                   <PillLink

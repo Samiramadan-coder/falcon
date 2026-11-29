@@ -2,14 +2,18 @@ import * as motion from "motion/react-client";
 import { getTranslations } from "next-intl/server";
 import { fadeUp } from "@/lib/motion";
 import { formatAmount } from "@/lib/utils";
-import { membershipConfig } from "@/constants/membership";
+import { getBusinessSettings } from "@/lib/business-settings";
+import { toAed } from "@/lib/business-settings-shared";
 import MembershipSection from "./membership-section";
 
 export default async function MembershipFees() {
-  const t = await getTranslations();
+  const [t, settings] = await Promise.all([
+    getTranslations(),
+    getBusinessSettings(),
+  ]);
   const fees = [
-    { key: "new", amount: membershipConfig.newFeeAed },
-    { key: "renewal", amount: membershipConfig.renewalFeeAed },
+    { key: "new", amount: toAed(settings.membership.annual_fee) },
+    { key: "renewal", amount: toAed(settings.membership.renewal_fee) },
   ] as const;
 
   return (
@@ -29,7 +33,7 @@ export default async function MembershipFees() {
             </p>
             <p className="text-[14px] text-foreground-2/80">
               {t("Pages.Membership.fees.note", {
-                vat: membershipConfig.vatRate * 100,
+                vat: settings.tax.vat_rate_percent,
               })}
             </p>
           </motion.div>

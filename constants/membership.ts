@@ -1,10 +1,5 @@
-export const membershipConfig = {
-  newFeeAed: 1500,
-  renewalFeeAed: 1000,
-  // Security clearance and administration fee, paid once on application.
-  applicationFeeAed: 200,
-  vatRate: 0.05,
-} as const;
+// The fees and VAT come from the dashboard (BusinessSettings.membership /
+// .tax).
 
 // Each key maps to `Pages.Membership.steps.items.<key>`.
 export const membershipSteps = [

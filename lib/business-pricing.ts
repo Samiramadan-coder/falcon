@@ -15,7 +15,7 @@ function discountFor(vouchers: number) {
 }
 
 // Discount comes off the subtotal first, then VAT is added on top.
-export function quotePackage(pkg: CorporatePackage) {
+export function quotePackage(pkg: CorporatePackage, vatRate: number) {
   const vouchers = pkg.items.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = pkg.items.reduce(
     (sum, item) =>
@@ -24,7 +24,7 @@ export function quotePackage(pkg: CorporatePackage) {
   );
   const discountPercent = discountFor(vouchers);
   const discounted = subtotal * (1 - discountPercent / 100);
-  const total = roundAed(discounted * (1 + corporateConfig.vatRate));
+  const total = roundAed(discounted * (1 + vatRate));
   const nextTier = corporateConfig.discountTiers.find(
     (tier) => tier.minVouchers > vouchers,
   );

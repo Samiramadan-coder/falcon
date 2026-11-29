@@ -3,12 +3,13 @@
 import { ArrowLeft } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { cn, formatAmount } from "@/lib/utils";
-import { giftConfig } from "@/constants/gift";
 import { getScenicFlight } from "@/constants/flights";
 import { getGiftPricing } from "@/lib/gift-pricing";
 import type { GiftValues } from "@/lib/validations/gift";
 import { FieldError } from "@/components/ui/field";
 import SubmitBtn from "@/components/reusable/submit-btn";
+import { useBusinessSettings } from "@/components/reusable/business-settings-provider";
+import { vatRate } from "@/lib/business-settings-shared";
 
 function Row({
   label,
@@ -54,7 +55,8 @@ export default function GiftSummary({
 }) {
   const t = useTranslations();
   const format = useFormatter();
-  const pricing = getGiftPricing(values);
+  const settings = useBusinessSettings();
+  const pricing = getGiftPricing(values, vatRate(settings));
   // Whole dirhams show without decimals, VAT keeps its fils.
   const price = (amount: number) =>
     t("Pages.GiftAFlight.price", {
@@ -112,7 +114,7 @@ export default function GiftSummary({
               />
               <Row
                 label={t("Pages.GiftAFlight.summary.vat", {
-                  rate: giftConfig.vatRate * 100,
+                  rate: settings.tax.vat_rate_percent,
                 })}
                 value={price(pricing.vat)}
               />

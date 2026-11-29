@@ -4,7 +4,8 @@ import { getTranslations } from "next-intl/server";
 import { fadeUp } from "@/lib/motion";
 import { formatAmount } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
-import { giftConfig } from "@/constants/gift";
+import { getBusinessSettings } from "@/lib/business-settings";
+import { toAed } from "@/lib/business-settings-shared";
 import { samplePoints } from "@/constants/home";
 import PillLink from "@/components/reusable/pill-link";
 import type { HomeSectionContent } from "@/lib/home-sections";
@@ -23,9 +24,10 @@ export default async function HomeGift({
 }: {
   section?: HomeSectionContent;
 }) {
-  const [t, enabled] = await Promise.all([
+  const [t, enabled, settings] = await Promise.all([
     getTranslations(),
     getFeatureCheck(),
+    getBusinessSettings(),
   ]);
   const showGift = enabled("gifts");
   const showWallet = enabled("wallet");
@@ -73,7 +75,7 @@ export default async function HomeGift({
               {section?.subtitle ?? t("Pages.Home.gift.description")}
             </p>
             <ul className="flex flex-wrap gap-2.5">
-              {giftConfig.amountPresetsAed.map((amount) => (
+              {settings.gifts.value_presets.map(toAed).map((amount) => (
                 <li key={amount}>
                   <Link
                     href="/gift"

@@ -17,6 +17,7 @@ import { useToday } from "@/hooks/use-today";
 import type { Money } from "@/types/fleet";
 import { NOTES_MAX } from "@/constants/booking";
 import { getBookingPricing } from "@/lib/booking-pricing";
+import { useBusinessSettings } from "@/components/reusable/business-settings-provider";
 import {
   bookingSchema,
   type BookingLimits,
@@ -99,6 +100,12 @@ export default function BookingForm({
   const t = useTranslations();
   const today = useToday();
   const money = useMoney();
+  const { tax, booking, cancellation } = useBusinessSettings();
+  // Only some notices use these; next-intl ignores the rest.
+  const noticeValues = {
+    minutes: booking.check_in_minutes_before,
+    hours: cancellation.full_refund_hours,
+  };
   const { limits } = aircraft;
 
   const schema = useMemo(() => bookingSchema(t, limits), [t, limits]);
@@ -144,6 +151,7 @@ export default function BookingForm({
     pilotFeePerHour: aircraft.pilotFeePerHour,
     hours,
     pilot,
+    tax,
   });
 
   // TODO(EFA-33): save the draft and go on to the review step.
@@ -465,7 +473,9 @@ export default function BookingForm({
           <ul className="flex list-disc flex-col gap-2 ps-5 text-[14px] leading-relaxed text-foreground-2 marker:text-primary">
             {(["arrive", "weather", "cancellation", "id"] as const).map(
               (item) => (
-                <li key={item}>{t(`Pages.Booking.form.notices.${item}`)}</li>
+                <li key={item}>
+                  {t(`Pages.Booking.form.notices.${item}`, noticeValues)}
+                </li>
               ),
             )}
           </ul>

@@ -89,9 +89,16 @@ export function BookingSummaryCard({
         )}
       </dl>
 
-      <dl className="flex flex-col gap-1 py-5 text-[15px]">
-        <Row label={t("subtotal")} value={price(pricing.subtotal)} strong />
-        <p className="text-[13px] text-foreground-2/80">{t("vatNote")}</p>
+      <dl className="flex flex-col gap-3 border-b border-border py-5 text-[15px]">
+        <Row label={t("subtotal")} value={price(pricing.subtotal)} />
+        <Row
+          label={t("vat", { rate: pricing.vatPercent })}
+          value={price(pricing.vat)}
+        />
+      </dl>
+
+      <dl className="py-5 text-[15px]">
+        <Row label={t("total")} value={price(pricing.total)} strong />
       </dl>
 
       <SubmitBtn
@@ -119,10 +126,10 @@ export function BookingSummaryBar({
     <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-border bg-card/95 px-5 py-3 backdrop-blur-md min-[900px]:hidden">
       <div>
         <p className="font-big-shoulders text-[24px] font-extrabold leading-none">
-          {money(pricing.subtotal, pricing.currency)}
+          {money(pricing.total, pricing.currency)}
         </p>
         <p className="mt-1 text-[12px] text-foreground-2/80">
-          {t("vatShort")}
+          {t("vatIncluded", { rate: pricing.vatPercent })}
         </p>
       </div>
       <SubmitBtn

@@ -6,8 +6,9 @@ import lightSport from "@/public/images/fleet-lsa.png";
 import desertSunset from "@/public/images/exp-desert-sunset.png";
 import type { Contact } from "@/lib/contact";
 
+// VAT comes from the dashboard (BusinessSettings.tax); the corporate rules
+// below aren't in /v1/settings yet.
 export const corporateConfig = {
-  vatRate: 0.05,
   minimumOrder: 10,
   customOrderThreshold: 500,
   // Ascending; the highest tier an order reaches applies.

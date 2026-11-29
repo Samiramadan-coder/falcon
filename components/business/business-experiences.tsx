@@ -1,5 +1,7 @@
 import Image from "next/image";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
+import { getBusinessSettings } from "@/lib/business-settings";
+import { toAed } from "@/lib/business-settings-shared";
 import {
   corporateProducts,
   type CorporateProductKey,
@@ -20,7 +22,19 @@ const layout: { product: CorporateProductKey; span: string }[] = [
 ];
 
 export default async function BusinessExperiences() {
-  const t = await getTranslations();
+  const [t, format, settings] = await Promise.all([
+    getTranslations(),
+    getFormatter(),
+    getBusinessSettings(),
+  ]);
+  // Wallet credit comes in the gift voucher amounts: "250, 500 or 1,000".
+  // Only walletCredit's description uses it; next-intl ignores the rest.
+  const values = {
+    amounts: format.list(
+      settings.gifts.value_presets.map((preset) => formatAmount(toAed(preset))),
+      { type: "disjunction" },
+    ),
+  };
 
   return (
     <section>
@@ -53,7 +67,10 @@ export default async function BusinessExperiences() {
                       {t(`Pages.ForBusiness.products.${product}.title`)}
                     </h3>
                     <p className="text-pretty text-[16px] leading-relaxed text-foreground-2">
-                      {t(`Pages.ForBusiness.products.${product}.description`)}
+                      {t(
+                        `Pages.ForBusiness.products.${product}.description`,
+                        values,
+                      )}
                     </p>
 
                     <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-3">

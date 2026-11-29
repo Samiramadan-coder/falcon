@@ -2,6 +2,8 @@ import { z } from "zod";
 import type { T } from "@/types/common";
 import { giftConfig } from "@/constants/gift";
 import { formatAmount } from "@/lib/utils";
+import { toAed } from "@/lib/business-settings-shared";
+import type { BusinessSettings } from "@/types/business-settings";
 
 const NAME_MIN = 2;
 
@@ -12,7 +14,7 @@ export function todayIso() {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
-export const giftSchema = (t: T) =>
+export const giftSchema = (t: T, gifts: BusinessSettings["gifts"]) =>
   z
     .object({
       type: z.enum(["value", "experience"]),
@@ -40,14 +42,15 @@ export const giftSchema = (t: T) =>
         .trim()
         .min(NAME_MIN, t("Pages.GiftAFlight.validation.senderName")),
 
-      message: z.string().trim().max(giftConfig.messageMax),
+      message: z.string().trim().max(gifts.message_max_chars),
 
       deliveryMode: z.enum(["now", "date"]),
 
       deliverOn: z.string(),
     })
     .superRefine((values, ctx) => {
-      const { minAmountAed, maxAmountAed } = giftConfig;
+      const minAmountAed = toAed(gifts.value_min);
+      const maxAmountAed = toAed(gifts.value_max);
       if (
         values.type === "value" &&
         !(values.amountAed >= minAmountAed && values.amountAed <= maxAmountAed)

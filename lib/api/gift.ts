@@ -1,4 +1,3 @@
-import { giftConfig } from "@/constants/gift";
 import type { GiftValues } from "@/lib/validations/gift";
 
 // Letters and digits that can't be misread (no I, O, 0 or 1).
@@ -9,7 +8,10 @@ export type CreatedGift = { code: string; expiresAt: Date };
 // Placeholder until the payment and gift endpoints are ready. Resolves after a
 // short delay with a fake voucher code; throw an Error to show the payment
 // error message.
-export async function createGift(values: GiftValues): Promise<CreatedGift> {
+export async function createGift(
+  values: GiftValues,
+  validityMonths: number,
+): Promise<CreatedGift> {
   // TODO: take payment and create the gift on the backend.
   void values;
   await new Promise<void>((resolve) => setTimeout(resolve, 900));
@@ -19,7 +21,7 @@ export async function createGift(values: GiftValues): Promise<CreatedGift> {
     () => CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)],
   ).join("");
   const expiresAt = new Date();
-  expiresAt.setMonth(expiresAt.getMonth() + giftConfig.validityMonths);
+  expiresAt.setMonth(expiresAt.getMonth() + validityMonths);
 
   return { code: `EFA-GV-${suffix}`, expiresAt };
 }

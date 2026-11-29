@@ -3,7 +3,9 @@ import * as motion from "motion/react-client";
 import { getTranslations } from "next-intl/server";
 import { fadeUp } from "@/lib/motion";
 import { formatAmount } from "@/lib/utils";
-import { membershipConfig, membershipPathways } from "@/constants/membership";
+import { membershipPathways } from "@/constants/membership";
+import { getBusinessSettings } from "@/lib/business-settings";
+import { toAed } from "@/lib/business-settings-shared";
 import HomeButtons from "./home-buttons";
 import type { HomeSectionContent } from "@/lib/home-sections";
 
@@ -13,7 +15,11 @@ export default async function HomeMembership({
 }: {
   section?: HomeSectionContent;
 }) {
-  const t = await getTranslations();
+  const [t, settings] = await Promise.all([
+    getTranslations(),
+    getBusinessSettings(),
+  ]);
+  const { membership } = settings;
   const buttons = section?.buttons ?? [
     {
       href: "/membership",
@@ -64,25 +70,25 @@ export default async function HomeMembership({
         <p className="flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-ink-2">
           <span>
             {t.rich("Pages.Home.membership.application", {
-              price: price(membershipConfig.applicationFeeAed),
+              price: price(toAed(membership.application_fee)),
               strong,
             })}
           </span>
           <span>
             {t.rich("Pages.Home.membership.membershipFee", {
-              price: price(membershipConfig.newFeeAed),
+              price: price(toAed(membership.annual_fee)),
               strong,
             })}
           </span>
           <span>
             {t.rich("Pages.Home.membership.renewal", {
-              price: price(membershipConfig.renewalFeeAed),
+              price: price(toAed(membership.renewal_fee)),
               strong,
             })}
           </span>
           <span>
             {t("Pages.Home.membership.vatNote", {
-              vat: membershipConfig.vatRate * 100,
+              vat: settings.tax.vat_rate_percent,
             })}
           </span>
         </p>

@@ -1,12 +1,17 @@
 import { formatAmount } from "@/lib/utils";
 import { getTranslations } from "next-intl/server";
 import MembershipSection from "./membership-section";
-import { membershipConfig, membershipPathways } from "@/constants/membership";
+import { membershipPathways } from "@/constants/membership";
+import { getBusinessSettings } from "@/lib/business-settings";
+import { toAed } from "@/lib/business-settings-shared";
 
 const cellClassName = "px-4.5 py-4 text-[14px] leading-normal";
 
 export default async function MembershipPathways() {
-  const t = await getTranslations();
+  const [t, settings] = await Promise.all([
+    getTranslations(),
+    getBusinessSettings(),
+  ]);
   const price = (amount: number) =>
     t("Pages.Membership.price", { amount: formatAmount(amount) });
 
@@ -14,7 +19,7 @@ export default async function MembershipPathways() {
     <MembershipSection
       title={t("Pages.Membership.pathways.title")}
       intro={t("Pages.Membership.pathways.intro", {
-        fee: price(membershipConfig.applicationFeeAed),
+        fee: price(toAed(settings.membership.application_fee)),
       })}
     >
       <div className="overflow-x-auto rounded-2xl border border-border">

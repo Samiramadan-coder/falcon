@@ -37,20 +37,25 @@ function signPositions(count: number) {
 // scroll, lighting each sign as it passes and lifting off after the halfway
 // point. Visitors who prefer reduced motion get a static panel.
 // `title` and `steps` come from the dashboard's how_it_works section;
-// without them it shows ours.
+// without them it shows ours, which mention the check-in time.
 export default function HomeRunway({
   title,
   steps: dashboardSteps,
+  checkInMinutes,
 }: {
   title?: string;
   steps?: RunwayStep[];
+  checkInMinutes: number;
 }) {
   const t = useTranslations();
   const steps: RunwayStep[] = dashboardSteps?.length
     ? dashboardSteps
     : runwaySteps.map(({ key }) => ({
         title: t(`Pages.Home.runway.steps.${key}.title`),
-        body: t(`Pages.Home.runway.steps.${key}.description`),
+        // Only the qr step uses it; next-intl ignores the rest.
+        body: t(`Pages.Home.runway.steps.${key}.description`, {
+          minutes: checkInMinutes,
+        }),
       }));
   const positions = signPositions(steps.length);
   const reduceMotion = useReducedMotion();

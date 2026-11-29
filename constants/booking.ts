@@ -1,12 +1,7 @@
-// Step 1 of booking an aircraft. Until EFA-33 brings an availability API,
-// the days and departure times below stand in for it; replace them with the
-// API's slots (and their fully booked / weather states) then.
-
-// The club is closed on Fridays (getDay(): 0 is Sunday, 5 is Friday).
-export const CLOSED_WEEKDAYS: readonly number[] = [5];
-
-// How many months ahead the calendar opens, counting the current one.
-export const BOOKING_MONTHS_AHEAD = 3;
+// Step 1 of booking an aircraft. Open days and the booking window come from
+// the dashboard (BusinessSettings.hours / .booking). Until EFA-33 brings an
+// availability API, the departure times below stand in for it; replace them
+// with the API's slots (and their fully booked / weather states) then.
 
 // Departure times, "HH:mm" on the club's clock, by part of the day.
 export const BOOKING_TIME_SLOTS = {
