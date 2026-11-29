@@ -1,4 +1,4 @@
 export const aircraftHref = (slug: string) => `/fleet/${slug}`;
 
-// Members only (PROTECTED_ROUTES). The page is empty until EFA-33.
+// Booking step 1 (details). Members only (PROTECTED_ROUTES).
 export const aircraftBookingHref = (slug: string) => `/booking/${slug}/details`;
