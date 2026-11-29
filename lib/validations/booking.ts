@@ -22,17 +22,18 @@ export const bookingSchema = (t: T, limits: BookingLimits) =>
     .object({
       date: z.string().min(1, t("Pages.Booking.validation.date")),
       time: z.string().min(1, t("Pages.Booking.validation.time")),
-      hours: z
-        .number()
-        .int()
-        .min(limits.minHours)
-        .max(limits.maxHours),
+      hours: z.number().int().min(limits.minHours).max(limits.maxHours),
       pilot: z.enum(["with_pilot", "self_fly"]),
       passengers: z.number().int().min(1),
+      // Ids of the picked add-ons.
+      addOns: z.array(z.number().int()),
       notes: z
         .string()
         .trim()
-        .max(NOTES_MAX, t("Pages.Booking.validation.notes", { max: NOTES_MAX })),
+        .max(
+          NOTES_MAX,
+          t("Pages.Booking.validation.notes", { max: NOTES_MAX }),
+        ),
       fullName: z
         .string()
         .trim()

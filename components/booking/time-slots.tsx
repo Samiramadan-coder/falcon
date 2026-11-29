@@ -1,40 +1,47 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import { Moon, Sun, Sunrise } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Moon, RotateCw, Sun, Sunrise } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { BOOKING_TIME_SLOTS, type DayPart } from "@/constants/booking";
+import { Button } from "@/components/ui/button";
+import { getAircraftAvailability } from "@/lib/api/availability";
+import type {
+  AircraftAvailability,
+  AvailabilitySlot,
+} from "@/types/availability";
+
+type DayPart = "morning" | "afternoon" | "evening";
 
 const icons = { morning: Sunrise, afternoon: Sun, evening: Moon } as const;
+const dayParts: DayPart[] = ["morning", "afternoon", "evening"];
 
-const subscribe = (notify: () => void) => {
-  const timer = setInterval(notify, 60_000);
-  return () => clearInterval(timer);
-};
-const nowMinutes = () => {
-  const now = new Date();
-  return now.getHours() * 60 + now.getMinutes();
-};
-// The time of day in minutes, read in the browser only (see useToday).
-const useNowMinutes = () => useSyncExternalStore(subscribe, nowMinutes, () => 0);
-
-const toMinutes = (time: string) => {
-  const [hours, minutes] = time.split(":").map(Number);
-  return hours * 60 + minutes;
+// Before noon is morning, from 17:00 evening.
+const dayPartOf = (time: string): DayPart => {
+  const hour = Number(time.slice(0, 2));
+  return hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
 };
 
-// The departure times for the picked day. Times already gone today are off.
+type Loaded =
+  | { key: string; ok: true; data: AircraftAvailability }
+  | { key: string; ok: false; message: string };
+
+// The departure times for the picked day and duration, from
+// GET /v1/availability/aircraft/{slug}. Only "available" slots can be picked.
+// If the picked time stops being available (e.g. a longer flight no longer
+// fits before closing), `onChange("")` clears it.
 export default function TimeSlots({
+  slug,
   date,
-  today,
+  hours,
   value,
   invalid,
   describedBy,
   onChange,
 }: {
+  slug: string;
   date: string;
-  today: string;
+  hours: number;
   value: string;
   invalid: boolean;
   describedBy?: string;
@@ -42,65 +49,175 @@ export default function TimeSlots({
 }) {
   const t = useTranslations("Pages.Booking.form");
   const format = useFormatter();
-  const now = useNowMinutes();
+  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const key = `${slug}|${date}|${hours}|${attempt}`;
 
-  if (!date) {
-    return (
-      <p className="rounded-[20px] border border-dashed border-border px-5 py-8 text-center text-[14px] text-foreground-2">
-        {t("pickDateFirst")}
-      </p>
-    );
-  }
+  // Read inside the request callback, which outlives the render it began in.
+  const latest = useRef({ value, onChange });
+  useEffect(() => {
+    latest.current = { value, onChange };
+  });
+
+  useEffect(() => {
+    if (!date) return;
+    let cancelled = false;
+
+    getAircraftAvailability(slug, date, hours).then((result) => {
+      if (cancelled) return;
+      if (!result.ok) {
+        setLoaded({ key, ok: false, message: result.message });
+        return;
+      }
+      setLoaded({ key, ok: true, data: result.data });
+
+      const picked = latest.current.value;
+      const stillOpen = result.data.slots.some(
+        (slot) => slot.time === picked && slot.status === "available",
+      );
+      if (picked && !stillOpen) latest.current.onChange("");
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [slug, date, hours, key]);
+
+  // The design shows the times only once a day is picked.
+  if (!date) return null;
 
   const [year, month, day] = date.split("-").map(Number);
+  const current = loaded?.key === key ? loaded : null;
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3
+          id="booking-time-heading"
+          className="font-big-shoulders text-[24px] font-extrabold leading-tight"
+        >
+          {t("time")}
+        </h3>
+        <p className="text-[14px] font-semibold text-primary">
+          {format.dateTime(new Date(year, month - 1, day), {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+          })}
+        </p>
+      </div>
+
+      {!current ? (
+        <div
+          role="status"
+          aria-label={t("loadingTimes")}
+          className="flex flex-wrap gap-2"
+        >
+          {Array.from({ length: 8 }, (_, index) => (
+            <span
+              key={index}
+              className="h-14 w-22 animate-pulse rounded-[14px] bg-foreground/5"
+            />
+          ))}
+        </div>
+      ) : !current.ok ? (
+        <div className="flex flex-col items-start gap-3 rounded-[14px] border border-border p-4 text-[14px] text-foreground-2">
+          <p role="alert">{t("timesError")}</p>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setAttempt((count) => count + 1)}
+            className="cursor-pointer rounded-full"
+          >
+            <RotateCw className="size-4" aria-hidden="true" />
+            {t("retry")}
+          </Button>
+        </div>
+      ) : current.data.status === "closed" ||
+        current.data.slots.length === 0 ? (
+        <p
+          role="status"
+          className="rounded-[14px] border border-dashed border-border px-4 py-6 text-center text-[14px] text-foreground-2"
+        >
+          {current.data.closed_reason === "closed_day" ||
+          current.data.closed_reason === "beyond_booking_window"
+            ? t(`closed.${current.data.closed_reason}`)
+            : t("closed.other")}
+        </p>
+      ) : (
+        <SlotGroups
+          slots={current.data.slots}
+          value={value}
+          invalid={invalid}
+          describedBy={describedBy}
+          onChange={onChange}
+        />
+      )}
+    </div>
+  );
+}
+
+function SlotGroups({
+  slots,
+  value,
+  invalid,
+  describedBy,
+  onChange,
+}: {
+  slots: AvailabilitySlot[];
+  value: string;
+  invalid: boolean;
+  describedBy?: string;
+  onChange: (time: string) => void;
+}) {
+  const t = useTranslations("Pages.Booking.form");
 
   return (
     <div
       role="radiogroup"
-      aria-label={t("time")}
+      aria-labelledby="booking-time-heading"
       aria-invalid={invalid || undefined}
       aria-describedby={describedBy}
       className="flex flex-col gap-5"
     >
-      <p className="text-[14px] font-semibold text-primary">
-        {format.dateTime(new Date(year, month - 1, day), {
-          weekday: "long",
-          day: "numeric",
-          month: "long",
-        })}
-      </p>
-
-      {(Object.keys(BOOKING_TIME_SLOTS) as DayPart[]).map((part) => {
+      {dayParts.map((part) => {
+        const group = slots.filter((slot) => dayPartOf(slot.time) === part);
+        if (group.length === 0) return null;
         const Icon = icons[part];
 
         return (
           <div key={part} className="flex flex-col gap-2.5">
-            <p className="flex items-center gap-2 text-[13px] font-medium text-foreground-2">
-              <Icon className="size-4" aria-hidden="true" />
+            <p className="flex items-center gap-2 text-[14px] font-semibold text-foreground-2">
+              <Icon className="size-4 text-primary" aria-hidden="true" />
               {t(`dayParts.${part}`)}
             </p>
             <div className="flex flex-wrap gap-2">
-              {BOOKING_TIME_SLOTS[part].map((time) => {
-                const gone = date === today && toMinutes(time) <= now;
-                const selected = value === time;
+              {group.map((slot) => {
+                const open = slot.status === "available";
+                const selected = value === slot.time;
+                const reason = open
+                  ? undefined
+                  : t(`slotStatus.${statusKey(slot.status)}`);
 
                 return (
                   <button
-                    key={time}
+                    key={slot.time}
                     type="button"
                     role="radio"
                     aria-checked={selected}
-                    disabled={gone}
-                    onClick={() => onChange(time)}
+                    disabled={!open}
+                    title={reason}
+                    aria-label={reason && `${slot.time}, ${reason}`}
+                    onClick={() => onChange(slot.time)}
                     dir="ltr"
                     className={cn(
-                      "h-11 min-w-21 cursor-pointer rounded-xl border px-4 text-[15px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/55 disabled:cursor-not-allowed disabled:text-foreground-2/40 disabled:line-through",
+                      "h-14 w-22 cursor-pointer rounded-[14px] border text-[15px] font-bold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/55 disabled:cursor-not-allowed disabled:font-medium disabled:text-foreground-2/40 disabled:line-through",
                       selected
                         ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-background hover:border-foreground/40 disabled:hover:border-border",
+                        : "border-border bg-transparent hover:border-primary/60 disabled:hover:border-border",
                     )}
                   >
-                    {time}
+                    {slot.time}
                   </button>
                 );
               })}
@@ -111,3 +228,7 @@ export default function TimeSlots({
     </div>
   );
 }
+
+// Known statuses get their own label; anything new reads as unavailable.
+const statusKey = (status: string) =>
+  status === "past" || status === "outside_hours" ? status : "unavailable";

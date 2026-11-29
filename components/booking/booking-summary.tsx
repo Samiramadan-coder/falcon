@@ -64,7 +64,13 @@ export function BookingSummaryCard({
       <div className="flex items-center gap-3.5 border-b border-border pb-5">
         <span className="relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-foreground/5">
           {image ? (
-            <Image src={image} alt="" fill sizes="56px" className="object-cover" />
+            <Image
+              src={image}
+              alt=""
+              fill
+              sizes="56px"
+              className="object-cover"
+            />
           ) : (
             <Plane className="size-6 text-foreground-2/40" aria-hidden="true" />
           )}
@@ -87,6 +93,9 @@ export function BookingSummaryCard({
         {pricing.pilotFee > 0 && (
           <Row label={t("pilotFee")} value={price(pricing.pilotFee)} />
         )}
+        {pricing.extras.map((extra) => (
+          <Row key={extra.id} label={extra.name} value={price(extra.amount)} />
+        ))}
       </dl>
 
       <dl className="flex flex-col gap-3 border-b border-border py-5 text-[15px]">

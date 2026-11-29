@@ -10,17 +10,26 @@ export function getBookingPricing({
   pilotFeePerHour,
   hours,
   pilot,
+  addOns,
   tax,
 }: {
   hourlyPrice: Money;
   pilotFeePerHour: Money;
   hours: number;
   pilot: PilotMode;
+  // The picked extras, each charged once per booking.
+  addOns: { id: number; name: string; price: Money }[];
   tax: BusinessSettings["tax"];
 }) {
   const flight = hourlyPrice.amount * hours;
   const pilotFee = pilot === "with_pilot" ? pilotFeePerHour.amount * hours : 0;
-  const subtotal = flight + pilotFee;
+  const extras = addOns.map(({ id, name, price }) => ({
+    id,
+    name,
+    amount: price.amount,
+  }));
+  const subtotal =
+    flight + pilotFee + extras.reduce((sum, extra) => sum + extra.amount, 0);
   const rate = tax.vat_rate_percent / 100;
   const vat = Math.round(
     tax.prices_include_vat ? subtotal - subtotal / (1 + rate) : subtotal * rate,
@@ -30,6 +39,7 @@ export function getBookingPricing({
     currency: hourlyPrice.currency,
     flight,
     pilotFee,
+    extras,
     subtotal,
     vatPercent: tax.vat_rate_percent,
     vat,

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getAircraft } from "@/lib/fleet";
+import { getAddOns } from "@/lib/add-ons";
 import type { Locale } from "@/i18n/routing";
 import { aircraftHref } from "@/constants/fleet";
 import { getFeatureCheck } from "@/lib/site-config";
@@ -33,10 +34,11 @@ export default async function BookingDetailsPage({
   const { slug } = await params;
   const t = await getTranslations("Pages.Booking");
   const locale = (await getLocale()) as Locale;
-  const [aircraft, user, enabled] = await Promise.all([
+  const [aircraft, user, enabled, addOns] = await Promise.all([
     getAircraft(slug),
     requireCurrentUser(),
     getFeatureCheck(),
+    getAddOns(),
   ]);
 
   const name = aircraft.name[locale];
@@ -74,6 +76,7 @@ export default async function BookingDetailsPage({
       {modes.length > 0 ? (
         <BookingForm
           aircraft={{
+            slug: aircraft.slug,
             name,
             image: cover?.url,
             hourlyPrice: aircraft.hourly_price,
@@ -86,6 +89,12 @@ export default async function BookingDetailsPage({
             },
             modes,
           }}
+          addOns={addOns.map((addOn) => ({
+            id: addOn.id,
+            name: addOn.name[locale],
+            description: addOn.description[locale],
+            price: addOn.price,
+          }))}
           lead={{ fullName: user.name, phone: user.mobile }}
         />
       ) : (

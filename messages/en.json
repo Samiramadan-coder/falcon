@@ -1215,34 +1215,32 @@
         "legend": {
           "today": "Today",
           "selected": "Selected",
-          "closed": "Closed"
+          "closed": "Closed",
+          "available": "Available"
         },
-        "pickDateFirst": "Pick a date to see the departure times.",
         "dayParts": {
           "morning": "Morning",
           "afternoon": "Afternoon",
           "evening": "Evening"
         },
-        "flight": "Your flight",
-        "duration": "Duration",
-        "durationRange": "From {min} to {max} hours",
+        "duration": "Duration (hours)",
         "hours": "{count, plural, one {# hr} other {# hrs}}",
         "fewerHours": "Fewer hours",
         "moreHours": "More hours",
         "pilot": "Pilot",
         "modes": {
           "with_pilot": {
-            "title": "With a Falcons pilot",
-            "description": "Recommended. Flown by a certified pilot."
+            "title": "With Falcons pilot",
+            "description": "Recommended — flown by a certified pilot"
           },
           "self_fly": {
-            "title": "Self-Fly (no pilot)",
-            "description": "For active club members."
+            "title": "Self-fly (no pilot)",
+            "description": "Available to active club members"
           }
         },
-        "pilotFee": "+{price} / hour",
+        "pilotFee": "+{price}/hr",
         "noPilotFee": "No pilot fee",
-        "selfFlyNote": "Self-Fly is for active club members.",
+        "selfFlyNote": "Self-Fly is available to active club members. Apply for membership to qualify.",
         "learnMembership": "Learn about membership",
         "passengers": "Passengers",
         "seatsLeft": {
@@ -1252,23 +1250,41 @@
         "fewerPassengers": "Fewer passengers",
         "morePassengers": "More passengers",
         "notes": "Notes (optional)",
-        "notesPlaceholder": "Anything we should know before your flight?",
+        "notesPlaceholder": "Any special requests?",
         "passengerDetails": "Passenger details",
-        "leadPassenger": "Lead passenger (you)",
+        "leadPassenger": "Lead Passenger (you)",
         "fromProfile": "These details come from your profile.",
         "editProfile": "Edit in profile",
         "fullName": "Full name (as in ID)",
         "idNumber": "Emirates ID / Passport No.",
         "phone": "Phone",
-        "waiver": "I have read and accept the liability waiver and confirm I am fit to fly.",
-        "goodToKnow": "Good to know",
+        "waiver": "I have read and accept the <link>liability waiver</link> and confirm I am fit to fly.",
+        "goodToKnow": "Good to Know",
         "notices": {
           "arrive": "Please arrive {minutes, plural, one {# minute} other {# minutes}} before departure.",
           "weather": "We may cancel a flight for weather or safety reasons. You'll always be offered a full refund or a free reschedule.",
           "cancellation": "Cancellations within {hours, plural, one {# hour} other {# hours}} of departure are non-refundable.",
           "id": "Bring a valid Emirates ID or passport for every passenger on the day."
         },
-        "reviewSoon": "Details saved. The review step is coming soon."
+        "reviewSoon": "Details saved. The review step is coming soon.",
+        "addOns": "Add-ons",
+        "addOnPrice": "+{price}",
+        "idPlaceholder": "ID number",
+        "idHint": "We save this to your profile so you only enter it once.",
+        "cancellationPolicy": "Read full Cancellation Policy",
+        "loadingTimes": "Loading departure times",
+        "timesError": "We couldn't load the departure times.",
+        "retry": "Try again",
+        "closed": {
+          "closed_day": "We're closed on this day. Pick another date.",
+          "beyond_booking_window": "This date is too far ahead to book yet.",
+          "other": "No departures are available on this day."
+        },
+        "slotStatus": {
+          "past": "This time has passed",
+          "outside_hours": "Your flight would end after closing",
+          "unavailable": "Not available"
+        }
       },
       "summary": {
         "perHour": "{price} / hour",

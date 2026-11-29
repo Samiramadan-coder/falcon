@@ -78,6 +78,7 @@ export default function BookingCalendar({
 
   return (
     <div className="rounded-[20px] border border-border p-4 sm:p-5">
+      {" "}
       <div className="mb-4 flex items-center justify-between gap-3">
         <Button
           type="button"
@@ -114,7 +115,6 @@ export default function BookingCalendar({
           />
         </Button>
       </div>
-
       <div
         role="radiogroup"
         aria-label={t("date")}
@@ -159,11 +159,11 @@ export default function BookingCalendar({
               disabled={disabled}
               onClick={() => onChange(date)}
               className={cn(
-                "relative flex h-11 cursor-pointer items-center justify-center rounded-xl text-[15px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/55 disabled:cursor-not-allowed disabled:text-foreground-2/35",
+                "relative flex h-12 cursor-pointer items-center justify-center rounded-[14px] border border-transparent text-[15px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/55 disabled:cursor-not-allowed disabled:font-normal disabled:text-foreground-2/35 sm:h-16",
                 selected
                   ? "bg-primary font-bold text-primary-foreground"
-                  : "hover:bg-foreground/10 disabled:hover:bg-transparent",
-                date === today && !selected && "ring-1 ring-border",
+                  : "hover:border-border hover:bg-foreground/5 disabled:hover:border-transparent disabled:hover:bg-transparent",
+                date === today && !selected && "border-border",
                 closed && "line-through",
               )}
             >
@@ -172,7 +172,6 @@ export default function BookingCalendar({
           );
         })}
       </div>
-
       <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-border pt-3 text-[12px] text-foreground-2">
         <li className="flex items-center gap-1.5">
           <span className="size-2.5 rounded-full ring-1 ring-border" />
@@ -181,6 +180,10 @@ export default function BookingCalendar({
         <li className="flex items-center gap-1.5">
           <span className="size-2.5 rounded-full bg-primary" />
           {t("legend.selected")}
+        </li>
+        <li className="flex items-center gap-1.5">
+          <span className="size-2.5 rounded-full ring-1 ring-foreground-2" />
+          {t("legend.available")}
         </li>
         <li className="flex items-center gap-1.5">
           <span className="size-2.5 rounded-full bg-foreground-2/35" />

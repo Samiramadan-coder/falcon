@@ -3,7 +3,8 @@
 import { Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-// A number picked with − and + buttons, e.g. hours or passengers.
+// A number picked with − and + inside one rounded box, e.g. hours or
+// passengers.
 export default function CountStepper({
   id,
   value,
@@ -25,34 +26,35 @@ export default function CountStepper({
   format?: (value: number) => string;
 }) {
   return (
-    <div role="group" aria-labelledby={id} className="flex items-center gap-3">
+    <div
+      role="group"
+      aria-labelledby={id}
+      className="flex h-12 items-center justify-between rounded-[14px] border border-border bg-background/40 px-1.5"
+    >
       <Button
         type="button"
-        variant="outline"
+        variant="ghost"
         size="icon"
         aria-label={decreaseLabel}
         disabled={value <= min}
         onClick={() => onChange(Math.max(min, value - 1))}
-        className="size-11 cursor-pointer rounded-full"
+        className="size-9 cursor-pointer rounded-full text-primary disabled:text-foreground-2"
       >
-        <Minus className="size-4.5" aria-hidden="true" />
+        <Minus className="size-4" aria-hidden="true" />
       </Button>
-      <span
-        aria-live="polite"
-        className="min-w-14 text-center text-[18px] font-bold"
-      >
+      <span aria-live="polite" className="text-[16px] font-bold">
         {format(value)}
       </span>
       <Button
         type="button"
-        variant="outline"
+        variant="ghost"
         size="icon"
         aria-label={increaseLabel}
         disabled={value >= max}
         onClick={() => onChange(Math.min(max, value + 1))}
-        className="size-11 cursor-pointer rounded-full"
+        className="size-9 cursor-pointer rounded-full text-primary disabled:text-foreground-2"
       >
-        <Plus className="size-4.5" aria-hidden="true" />
+        <Plus className="size-4" aria-hidden="true" />
       </Button>
     </div>
   );
