@@ -2,8 +2,9 @@ import { routing, type Locale } from "@/i18n/routing";
 
 // Shared by proxy.ts and the API client, so it must stay free of server-only
 // imports. Paths are written without the locale prefix and match sub-paths
-// too ("/bookings" also covers "/bookings/12"). A trailing "/*" matches only
-// the sub-paths ("/academy/*" covers "/academy/lsa-pilot", not "/academy").
+// too ("/bookings" also covers "/bookings/12"). A "*" stands for any one
+// segment, so a trailing "/*" matches only the sub-paths ("/academy/*" covers
+// "/academy/lsa-pilot", not "/academy").
 
 export const SIGN_IN_PATH = "/sign-in";
 export const HOME_PATH = "/";
@@ -13,6 +14,10 @@ export const HOME_PATH = "/";
 export const PROTECTED_ROUTES: readonly string[] = [
   "/more",
   "/profile",
+  // Booking an aircraft; the fleet pages stay public.
+  "/booking",
+  // Booking a trial flight; the route pages stay public.
+  "/trial-flights/*/book",
   // The course pages; the course list stays public.
   "/academy/*",
 ];
@@ -33,12 +38,18 @@ export const CALLBACK_URL_PARAM = "callbackUrl";
 // run for; used to send the user back after signing in again.
 export const PATHNAME_HEADER = "x-pathname";
 
-function matches(pathname: string, routes: readonly string[]) {
-  return routes.some((route) =>
-    route.endsWith("/*")
-      ? pathname.startsWith(route.slice(0, -1))
-      : pathname === route || pathname.startsWith(`${route}/`),
+// Segment by segment, so "/booking" doesn't match "/bookings".
+function matchesRoute(pathname: string, route: string) {
+  const want = route.split("/");
+  const have = pathname.split("/");
+  if (have.length < want.length) return false;
+  return want.every((segment, index) =>
+    segment === "*" ? have[index] !== "" : segment === have[index],
   );
+}
+
+function matches(pathname: string, routes: readonly string[]) {
+  return routes.some((route) => matchesRoute(pathname, route));
 }
 
 // "/ar/bookings" → { locale: "ar", pathname: "/bookings" }

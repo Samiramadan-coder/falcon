@@ -42,6 +42,7 @@ export default async function AircraftPage({
   const booking = {
     price: aircraft.hourly_price,
     href: aircraftBookingHref(aircraft.slug),
+    vat: t("beforeVat"),
   };
   const images = aircraft.images.toSorted(
     (a, b) => a.sort_order - b.sort_order,

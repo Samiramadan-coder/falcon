@@ -66,6 +66,7 @@ export const getScenicFlight = (key: string) =>
 
 export const scenicFlightHref = (slug: string) => `/trial-flights/${slug}`;
 
-// TODO: the booking flow is not built yet, so this link 404s for now.
+// Members only (PROTECTED_ROUTES). The page is empty until the booking flow
+// is built.
 export const scenicFlightBookingHref = (slug: string) =>
   `/trial-flights/${slug}/book`;

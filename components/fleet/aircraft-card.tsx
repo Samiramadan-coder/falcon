@@ -67,6 +67,11 @@ export default async function AircraftCard({
           >
             {t(`Pages.Fleet.filters.${aircraft.category}`)}
           </Badge>
+          {aircraft.self_fly_allowed && (
+            <Badge className="absolute inset-e-4 top-4 h-auto px-3.5 py-1.5 text-[13px] font-semibold">
+              {t("Pages.Fleet.selfFly")}
+            </Badge>
+          )}
         </div>
 
         <CardHeader className="mt-2 flex-1 gap-3">
@@ -96,15 +101,20 @@ export default async function AircraftCard({
         </CardContent>
 
         <CardFooter className="mt-2 justify-between gap-3 border-border bg-transparent pt-4">
-          <p className="flex items-baseline gap-2">
-            <span className="font-big-shoulders text-[26px] font-extrabold">
-              {/* The API sends fils. */}
-              {formatAmount(aircraft.hourly_price.amount / 100)}
-            </span>
-            <span className="text-[14px] text-foreground-2/80">
-              {t("Pages.Fleet.perHour")}
-            </span>
-          </p>
+          <div>
+            <p className="flex items-baseline gap-2">
+              <span className="font-big-shoulders text-[26px] font-extrabold">
+                {/* The API sends fils. */}
+                {formatAmount(aircraft.hourly_price.amount / 100)}
+              </span>
+              <span className="text-[14px] text-foreground-2/80">
+                {t("Pages.Fleet.perHour")}
+              </span>
+            </p>
+            <p className="text-[13px] text-foreground-2/80">
+              {t("Pages.Fleet.beforeVat")}
+            </p>
+          </div>
           <span className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-primary">
             {t("Pages.Fleet.viewBook")}
             <ArrowRight

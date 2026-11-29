@@ -53,6 +53,8 @@
       "speed": "{speed} km/h",
       "perHour": "AED / hour",
       "viewBook": "View & book",
+      "selfFly": "Self-Fly",
+      "beforeVat": "Before VAT · VAT added at checkout",
       "empty": "No aircraft match your search.",
       "detail": {
         "available": "Available",

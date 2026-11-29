@@ -8,6 +8,8 @@ type Price = {
   price: Money;
   // e.g. "AED / hour"; the bar uses the short form, e.g. "AED/hr".
   unit: string;
+  // A short tax line under the price, e.g. "Before VAT".
+  vat?: string;
 };
 
 function Amount({ price, className }: { price: Money; className: string }) {
@@ -23,6 +25,7 @@ function Amount({ price, className }: { price: Money; className: string }) {
 export function DetailBookingCard({
   price,
   unit,
+  vat,
   note,
   href,
   label,
@@ -39,6 +42,7 @@ export function DetailBookingCard({
         <Amount price={price} className="text-[34px]" />
         <span className="text-[14px] text-foreground-2">{unit}</span>
       </p>
+      {vat && <p className="text-[13px] text-foreground-2/80">{vat}</p>}
       <p className="mb-5 mt-3 text-[15px] leading-relaxed text-foreground-2">
         {note}
       </p>
@@ -54,15 +58,19 @@ export function DetailBookingCard({
 export function DetailBookingBar({
   price,
   unit,
+  vat,
   href,
   label,
 }: Price & { href: string; label: string }) {
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-border bg-card/95 px-5 py-3 backdrop-blur-md min-[900px]:hidden">
-      <p className="flex items-baseline gap-1.5">
-        <Amount price={price} className="text-[24px]" />
-        <span className="text-[14px] text-foreground-2">{unit}</span>
-      </p>
+      <div>
+        <p className="flex items-baseline gap-1.5">
+          <Amount price={price} className="text-[24px]" />
+          <span className="text-[14px] text-foreground-2">{unit}</span>
+        </p>
+        {vat && <p className="text-[12px] text-foreground-2/80">{vat}</p>}
+      </div>
       <PillLink href={href} className="h-11 py-0">
         {label}
         <ArrowRight
