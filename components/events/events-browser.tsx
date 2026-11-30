@@ -49,20 +49,22 @@ export default function EventsBrowser({
       className="gap-7"
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <TabsList
-          aria-label={t("Pages.Events.tabs.label")}
-          className="gap-1 rounded-2xl border border-border bg-transparent p-1 group-data-horizontal/tabs:h-auto"
-        >
-          {eventWhens.map((value) => (
-            <TabsTrigger
-              key={value}
-              value={value}
-              className="flex-none cursor-pointer rounded-2xl px-5.5 py-2.5 text-[14px] font-semibold text-foreground-2 data-active:bg-primary data-active:text-primary-foreground data-active:shadow-none"
-            >
-              {t(`Pages.Events.tabs.${value}`)}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+        <div className="max-w-full overflow-x-auto pb-1 scrollbar-none [&::-webkit-scrollbar]:hidden">
+          <TabsList
+            aria-label={t("Pages.Events.tabs.label")}
+            className="gap-1 rounded-2xl border border-border bg-transparent p-1 group-data-horizontal/tabs:h-auto"
+          >
+            {eventWhens.map((value) => (
+              <TabsTrigger
+                key={value}
+                value={value}
+                className="flex-none cursor-pointer rounded-2xl px-5.5 py-2.5 text-[14px] font-semibold text-foreground-2 data-active:bg-primary data-active:text-primary-foreground data-active:shadow-none"
+              >
+                {t(`Pages.Events.tabs.${value}`)}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
 
         <div
           role="group"
