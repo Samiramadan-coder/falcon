@@ -1,18 +1,19 @@
-import Image from "next/image";
-import * as motion from "motion/react-client";
-import { getLocale, getTranslations } from "next-intl/server";
-import { fadeUp } from "@/lib/motion";
-import { cn, formatAmount } from "@/lib/utils";
-import { Link } from "@/i18n/navigation";
-import type { Locale } from "@/i18n/routing";
-import { getTrialRoutes } from "@/lib/trial-routes";
-import { scenicFlights, scenicFlightHref } from "@/constants/flights";
-import SectionHeading from "@/components/reusable/section-heading";
 import {
   loadForSection,
   pickBySlug,
   type HomeSectionContent,
 } from "@/lib/home-sections";
+
+import Image from "next/image";
+import { fadeUp } from "@/lib/motion";
+import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
+import * as motion from "motion/react-client";
+import { cn, formatAmount } from "@/lib/utils";
+import { getTrialRoutes } from "@/lib/trial-routes";
+import { getLocale, getTranslations } from "next-intl/server";
+import SectionHeading from "@/components/reusable/section-heading";
+import { scenicFlights, scenicFlightHref } from "@/constants/flights";
 
 // The routes from GET /v1/trial-routes; the dashboard picks which show, and
 // in what order. The first is featured: a tall tile spanning two rows on
@@ -41,7 +42,7 @@ export default async function HomeRoutes({
         description={section?.subtitle ?? t("Pages.Home.routes.description")}
       />
 
-      <ul className="-mx-4 mt-10 flex snap-x gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:mt-14 md:grid md:auto-rows-[300px] md:grid-cols-2 md:gap-4.5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-[1.25fr_1fr_1fr] [&::-webkit-scrollbar]:hidden">
+      <ul className="-mx-4 mt-10 flex snap-x gap-4 overflow-x-auto px-4 pb-2 scrollbar-none md:mx-0 md:mt-14 md:grid md:auto-rows-75 md:grid-cols-2 md:gap-4.5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-[1.25fr_1fr_1fr] [&::-webkit-scrollbar]:hidden">
         {shown.map((route, index) => {
           const featured = index === 0;
           // The API's cover (lowest sort_order); most routes have none yet,

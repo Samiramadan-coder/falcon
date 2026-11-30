@@ -1,15 +1,15 @@
 import Image from "next/image";
-import { CalendarDays } from "lucide-react";
-import * as motion from "motion/react-client";
-import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { fadeUp } from "@/lib/motion";
-import { formatAmount } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import { getEvents } from "@/lib/events";
+import { formatAmount } from "@/lib/utils";
+import { CalendarDays } from "lucide-react";
 import type { Locale } from "@/i18n/routing";
+import * as motion from "motion/react-client";
 import { HOME_EVENT_COUNT } from "@/constants/home";
 import { EVENT_TIME_ZONE, eventHref } from "@/constants/events";
 import SectionHeading from "@/components/reusable/section-heading";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { loadForSection, type HomeSectionContent } from "@/lib/home-sections";
 
 // The next few upcoming events from GET /v1/events. Left out if the API
