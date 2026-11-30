@@ -56,7 +56,7 @@ export default function BookingDone({ booking }: { booking: Booking }) {
   return (
     <div
       role="status"
-      className="flex max-w-148 flex-col gap-5 rounded-[26px] border border-border bg-card p-6 sm:p-8"
+      className="mx-auto flex w-full max-w-180 flex-col gap-5 rounded-[26px] border border-border bg-card p-6 sm:p-8"
     >
       <CircleCheck className="size-10 text-primary" aria-hidden="true" />
       <div className="flex flex-col gap-2">

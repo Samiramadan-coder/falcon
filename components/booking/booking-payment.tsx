@@ -181,7 +181,7 @@ export default function BookingPayment({
 
   if (!draft || !hold || expired) {
     return (
-      <div className="flex flex-col items-start gap-4 rounded-[26px] border border-dashed border-border p-8">
+      <div className="mx-auto flex w-full max-w-180 flex-col items-start gap-4 rounded-[26px] border border-dashed border-border p-8">
         <p className="text-[15px] text-foreground-2">
           {expired ? t("payment.expired") : t("payment.noHold")}
         </p>
@@ -300,7 +300,7 @@ export default function BookingPayment({
   ];
 
   return (
-    <div className="flex max-w-148 flex-col gap-5">
+    <div className="mx-auto flex w-full max-w-180 flex-col gap-5">
       <p
         role="timer"
         aria-live="off"
