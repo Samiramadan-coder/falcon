@@ -2,9 +2,41 @@ import "server-only";
 
 import { unstable_rethrow } from "next/navigation";
 import type { Locale } from "@/i18n/routing";
+import { cache } from "react";
+import { api } from "@/lib/api/client";
 import { imageUrl } from "@/lib/images";
-import { getFeatures, getSiteConfig } from "@/lib/site-config";
+import { SITE_CONFIG_TAG, getFeatures } from "@/lib/site-config";
 import type { FeatureKey, HomeSection } from "@/types/site-config";
+
+export const HOME_CONTENT_TAG = "home-content";
+
+// GET /v1/home-content.
+type HomeContentResponse = {
+  success: boolean;
+  message: string;
+  data: { sections: HomeSection[] } | null;
+};
+
+// The home page sections from the dashboard. Public and the same in every
+// language (texts come as { en, ar }), so the request skips the auth cookie
+// and pins the locale: one shared cache entry, like site-config. Null when
+// the API is down, so the page falls back to our order and copy.
+const getHomeContent = cache(async (): Promise<HomeSection[] | null> => {
+  try {
+    const { data } = await api.get<HomeContentResponse>("/v1/home-content", {
+      query: { channel: "web" },
+      auth: false,
+      locale: "en",
+      // Dashboard edits must show within a minute (EFA-73), as site-config.
+      next: { revalidate: 30, tags: [HOME_CONTENT_TAG, SITE_CONFIG_TAG] },
+    });
+    return data?.sections ?? null;
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("[home-content] failed to load", error);
+    return null;
+  }
+});
 
 export type HomeButton = { href: string; label: string; style: string };
 
@@ -57,20 +89,20 @@ const typeFeatures: Partial<Record<HomeSection["type"], FeatureKey>> = {
 export async function getHomeSections(
   locale: Locale,
 ): Promise<HomeSectionContent[]> {
-  const [config, { isFeatureOn, onlyOn }] = await Promise.all([
-    getSiteConfig(),
+  const [homeSections, { isFeatureOn, onlyOn }] = await Promise.all([
+    getHomeContent(),
     getFeatures(),
   ]);
   const typeOn = (type: HomeSection["type"]) =>
     isFeatureOn(typeFeatures[type] ?? null);
 
-  if (!config?.home_sections?.length) {
+  if (!homeSections?.length) {
     return fallbackTypes
       .filter(typeOn)
       .map((type) => ({ key: type, type, items: {} }));
   }
 
-  return config.home_sections
+  return homeSections
     .filter(
       (section) =>
         section.visible && isFeatureOn(section.feature) && typeOn(section.type),

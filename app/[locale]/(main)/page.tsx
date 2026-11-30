@@ -101,7 +101,7 @@ function renderSection(
   }
 }
 
-// The dashboard's home_sections, in its order. Hidden sections, and ones
+// The dashboard's /home-content sections, in its order. Hidden sections, and ones
 // whose feature is switched off, are already left out.
 export default async function Home() {
   const locale = (await getLocale()) as Locale;
@@ -110,8 +110,6 @@ export default async function Home() {
     getHomeSections(locale),
     getBusinessSettings(),
   ]);
-
-  console.log(sections);
 
   const hero = sections.find((section) => section.type === "hero");
 
