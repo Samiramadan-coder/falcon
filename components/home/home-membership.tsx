@@ -9,6 +9,7 @@ import { toAed } from "@/lib/business-settings-shared";
 import HomeButtons from "./home-buttons";
 import type { HomeSectionContent } from "@/lib/home-sections";
 import { getFeatures } from "@/lib/site-config";
+import { shouldPromoteMembership } from "@/lib/membership";
 
 // Sits on the light "paper" band of the home page, after the academy.
 export default async function HomeMembership({
@@ -16,10 +17,11 @@ export default async function HomeMembership({
 }: {
   section?: HomeSectionContent;
 }) {
-  const [t, settings, { onlyOn }] = await Promise.all([
+  const [t, settings, { onlyOn }, promoteMembership] = await Promise.all([
     getTranslations(),
     getBusinessSettings(),
     getFeatures(),
+    shouldPromoteMembership(),
   ]);
   const { membership } = settings;
   const buttons = onlyOn(
@@ -30,6 +32,10 @@ export default async function HomeMembership({
         style: "primary",
       },
     ],
+    // Active members have already joined, so "apply" buttons go.
+  ).filter(
+    (button) =>
+      promoteMembership || !button.href.match(/^\/membership(?:[/?#]|$)/),
   );
   const price = (amount: number) =>
     t("Pages.Home.membership.price", { amount: formatAmount(amount) });

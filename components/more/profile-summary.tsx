@@ -1,4 +1,5 @@
 import type { User } from "@/types/common";
+import { getMyMembership, isMembershipActive } from "@/lib/membership";
 import SignOutButton from "./sign-out-button";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
@@ -13,8 +14,12 @@ export default async function ProfileSummary({
   user: User;
   showSignOut?: boolean;
 }) {
-  const t = await getTranslations("Pages.More");
-  const format = await getFormatter();
+  const [t, format, membership] = await Promise.all([
+    getTranslations("Pages.More"),
+    getFormatter(),
+    getMyMembership(),
+  ]);
+  const isMember = isMembershipActive(membership);
 
   return (
     <div className={summaryCardClassName}>
@@ -35,9 +40,11 @@ export default async function ProfileSummary({
             {user.name}
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-2.5">
-            <span className="rounded-2xl bg-primary/12 px-2 py-0.75 text-sm text-primary">
-              {t("member")}
-            </span>
+            {isMember && (
+              <span className="rounded-2xl bg-primary/12 px-2 py-0.75 text-sm text-primary">
+                {t("member")}
+              </span>
+            )}
             <span className="text-sm text-muted" dir="ltr">
               {user.email}
             </span>

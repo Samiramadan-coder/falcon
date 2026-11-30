@@ -1,9 +1,15 @@
 import { Link } from "@/i18n/navigation";
 import { getTranslations } from "next-intl/server";
 import { membershipApplyHref } from "@/constants/membership";
+import { shouldPromoteMembership } from "@/lib/membership";
 
+// Left out for active members, who have nothing to apply for.
 export default async function ApplyLink() {
-  const t = await getTranslations();
+  const [t, promoteMembership] = await Promise.all([
+    getTranslations(),
+    shouldPromoteMembership(),
+  ]);
+  if (!promoteMembership) return null;
 
   return (
     <Link

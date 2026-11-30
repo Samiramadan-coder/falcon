@@ -32,6 +32,14 @@ export const WalletIcon = () => (
   </Icon>
 );
 
+export const MembershipIcon = () => (
+  <Icon>
+    <rect x="2" y="5" width="20" height="14" rx="2" />
+    <circle cx="8" cy="11" r="2" />
+    <path d="M5 16c.6-1.4 1.7-2 3-2s2.4.6 3 2M14 10h5M14 14h3" />
+  </Icon>
+);
+
 export const CertificatesIcon = () => (
   <Icon>
     <circle cx="12" cy="8" r="5" />

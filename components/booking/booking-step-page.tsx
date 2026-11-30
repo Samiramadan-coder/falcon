@@ -14,6 +14,7 @@ import {
 } from "@/constants/booking";
 import { getFeatures } from "@/lib/site-config";
 import { requireCurrentUser } from "@/lib/api/sessions";
+import { shouldPromoteMembership } from "@/lib/membership";
 import { toBookingAddOns, toBookingAircraft } from "@/lib/booking-data";
 import Container from "@/components/reusable/container";
 import BackLink from "@/components/reusable/detail/back-link";
@@ -93,13 +94,19 @@ export default async function BookingStepPage({
 }) {
   const t = await getTranslations("Pages.Booking");
   const locale = (await getLocale()) as Locale;
-  const [{ detail, flow, origin }, user, { isFeatureOn }, addOns] =
-    await Promise.all([
-      loadSource(source, locale),
-      requireCurrentUser(),
-      getFeatures(),
-      step === "payment" ? Promise.resolve([]) : getAddOns(),
-    ]);
+  const [
+    { detail, flow, origin },
+    user,
+    { isFeatureOn },
+    addOns,
+    promoteMembership,
+  ] = await Promise.all([
+    loadSource(source, locale),
+    requireCurrentUser(),
+    getFeatures(),
+    step === "payment" ? Promise.resolve([]) : getAddOns(),
+    step === "details" ? shouldPromoteMembership() : Promise.resolve(false),
+  ]);
   const aircraft = toBookingAircraft(
     detail,
     locale,
@@ -149,6 +156,7 @@ export default async function BookingStepPage({
           <BookingForm
             aircraft={aircraft}
             addOns={bookingAddOns}
+            showMembershipLink={promoteMembership}
             lead={{
               fullName: user.name,
               phone: user.mobile,

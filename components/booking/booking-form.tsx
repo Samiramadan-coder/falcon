@@ -125,10 +125,13 @@ export default function BookingForm({
   aircraft,
   addOns,
   lead,
+  showMembershipLink,
 }: {
   aircraft: BookingAircraft;
   // From GET /v1/add-ons; the card is left out when there are none.
   addOns: BookingAddOn[];
+  // Off for active members; the Self-Fly note then stands alone.
+  showMembershipLink: boolean;
   // Prefilled from the signed-in user's profile.
   lead: { fullName: string; phone: string; dateOfBirth: string | null };
 }) {
@@ -453,16 +456,18 @@ export default function BookingForm({
                   />
                   {t("Pages.Booking.form.selfFlyNote")}
                 </p>
-                <Link
-                  href="/membership"
-                  className="inline-flex w-fit items-center gap-1.5 text-[14px] font-semibold text-primary hover:underline"
-                >
-                  {t("Pages.Booking.form.learnMembership")}
-                  <ArrowRight
-                    className="size-3.5 rtl:-scale-x-100"
-                    aria-hidden="true"
-                  />
-                </Link>
+                {showMembershipLink && (
+                  <Link
+                    href="/membership"
+                    className="inline-flex w-fit items-center gap-1.5 text-[14px] font-semibold text-primary hover:underline"
+                  >
+                    {t("Pages.Booking.form.learnMembership")}
+                    <ArrowRight
+                      className="size-3.5 rtl:-scale-x-100"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                )}
               </div>
             )}
           </Card>

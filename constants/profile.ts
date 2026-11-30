@@ -9,10 +9,12 @@ import {
   DocumentsIcon,
   CertificatesIcon,
   NotificationsIcon,
+  MembershipIcon,
 } from "@/components/more/account-icons";
 
 export type AccountMenuItem = {
   key:
+    | "membership"
     | "bookings"
     | "wallet"
     | "certificates"
@@ -31,6 +33,13 @@ export type AccountMenuItem = {
   // Hidden while this page is switched off in the dashboard
   // (routeFeatures); the member's own records (personalRoutes) never are.
   href?: string;
+};
+
+// Leads the menu for anyone without an active membership (AccountMenu).
+export const membershipMenuItem: AccountMenuItem = {
+  key: "membership",
+  icon: MembershipIcon,
+  href: "/membership",
 };
 
 export const accountMenu: readonly AccountMenuItem[] = [

@@ -964,6 +964,10 @@
       },
       "language": "Language",
       "items": {
+        "membership": {
+          "title": "Become a member",
+          "description": "Join the club to rent aircraft and fly Self-Fly"
+        },
         "bookings": {
           "title": "My Bookings",
           "description": "Flights, trial flights, courses, events"
