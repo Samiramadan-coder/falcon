@@ -27,7 +27,7 @@ import {
   saveBookingHold,
   useBookingDraft,
 } from "@/lib/booking-draft";
-import { aircraftBookingReviewHref } from "@/constants/booking";
+import { bookingStepHref } from "@/constants/booking";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -130,7 +130,7 @@ export default function BookingPayment({
   const locale = useLocale() as Locale;
   const money = useMoney();
   const settings = useBusinessSettings();
-  const draft = useBookingDraft(aircraft.slug);
+  const draft = useBookingDraft(aircraft.basePath);
   const hold: SlotHold | undefined = draft?.hold;
   const secondsLeft = useSecondsLeft(hold?.expires_at);
 
@@ -161,13 +161,13 @@ export default function BookingPayment({
     getSlotHold(holdId).then((result) => {
       if (cancelled || !result.ok) return;
       const fresh = result.data;
-      if (!fresh || !fresh.active) forgetBookingHold(aircraft.slug, holdId);
-      else saveBookingHold(aircraft.slug, fresh);
+      if (!fresh || !fresh.active) forgetBookingHold(aircraft.basePath, holdId);
+      else saveBookingHold(aircraft.basePath, fresh);
     });
     return () => {
       cancelled = true;
     };
-  }, [aircraft.slug, holdId]);
+  }, [aircraft.basePath, holdId]);
 
   // Checked first: the draft is cleared once booked.
   if (booking) return <BookingDone booking={booking} />;
@@ -186,7 +186,7 @@ export default function BookingPayment({
           {expired ? t("payment.expired") : t("payment.noHold")}
         </p>
         <Link
-          href={aircraftBookingReviewHref(aircraft.slug)}
+          href={bookingStepHref(aircraft.basePath, "review")}
           className={linkClassName}
         >
           {t("payment.backToReview")}
@@ -265,7 +265,7 @@ export default function BookingPayment({
       return;
     }
     setBooking(result.data);
-    clearBookingDraft(aircraft.slug);
+    clearBookingDraft(aircraft.basePath);
   };
 
   const methods: {

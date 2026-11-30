@@ -17,7 +17,7 @@ import {
   type FieldErrors,
 } from "react-hook-form";
 import { Link, useRouter } from "@/i18n/navigation";
-import { aircraftBookingReviewHref } from "@/constants/booking";
+import { bookingStepHref } from "@/constants/booking";
 import { saveBookingDraft } from "@/lib/booking-draft";
 import { cn } from "@/lib/utils";
 import { useToday } from "@/hooks/use-today";
@@ -61,6 +61,13 @@ export type BookingAircraft = {
   id: number;
   // For the availability lookup.
   slug: string;
+  // Where this flow's steps live (constants/booking.ts); also keys the
+  // saved draft, so an aircraft and a trial flight never share one.
+  basePath: string;
+  // Set when booking a trial flight: the route's slug. Its departures then
+  // come from GET /v1/availability/trial-routes/{key} instead of the
+  // aircraft's.
+  trialRoute: string | null;
   name: string;
   image?: string;
   hourlyPrice: Money;
@@ -228,8 +235,8 @@ export default function BookingForm({
 
   // Hands the values to the review step, which asks the server for the quote.
   const onSubmit = (values: BookingValues) => {
-    saveBookingDraft(aircraft.slug, { values });
-    router.push(aircraftBookingReviewHref(aircraft.slug));
+    saveBookingDraft(aircraft.basePath, { values });
+    router.push(bookingStepHref(aircraft.basePath, "review"));
   };
 
   // The date and time pickers have no single input to focus, so bring their
@@ -302,6 +309,7 @@ export default function BookingForm({
               <div className="flex flex-col gap-2">
                 <TimeSlots
                   slug={aircraft.slug}
+                  trialRoute={aircraft.trialRoute}
                   date={date}
                   hours={hours}
                   value={field.value}

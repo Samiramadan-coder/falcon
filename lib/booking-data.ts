@@ -9,10 +9,13 @@ import type {
 
 // The aircraft as the booking steps need it, texts in the page's language.
 // Self-Fly is offered only while the dashboard's selfFly feature is on.
+// `flow` says where the steps live and, for a trial flight, which route's
+// departures to offer.
 export function toBookingAircraft(
   aircraft: AircraftDetail,
   locale: Locale,
   selfFlyEnabled: boolean,
+  flow: Pick<BookingAircraft, "basePath" | "trialRoute">,
 ): BookingAircraft {
   const cover = aircraft.images.toSorted(
     (a, b) => a.sort_order - b.sort_order,
@@ -27,6 +30,7 @@ export function toBookingAircraft(
   return {
     id: aircraft.id,
     slug: aircraft.slug,
+    ...flow,
     name: aircraft.name[locale],
     image: cover?.url,
     hourlyPrice: aircraft.hourly_price,

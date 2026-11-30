@@ -7,7 +7,8 @@ import { releaseSlotHold } from "@/lib/api/slot-holds";
 
 // What the booking steps hand on: the form values from step 1, and the slot
 // hold taken when leaving the review step. Kept in sessionStorage per
-// aircraft, so it survives a refresh but not a new tab.
+// booking flow (keyed by its base path, e.g. /booking/{slug} or
+// /trial-flights/{slug}/book), so it survives a refresh but not a new tab.
 export type BookingDraft = {
   values: BookingValues;
   hold?: SlotHold;
@@ -15,18 +16,18 @@ export type BookingDraft = {
 };
 
 const CHANGE_EVENT = "efa-booking-draft";
-const storageKey = (slug: string) => `efa-booking-draft:${slug}`;
+const storageKey = (key: string) => `efa-booking-draft:${key}`;
 
-function readRaw(slug: string): string | null {
+function readRaw(key: string): string | null {
   try {
-    return window.sessionStorage.getItem(storageKey(slug));
+    return window.sessionStorage.getItem(storageKey(key));
   } catch {
     return null;
   }
 }
 
-function readDraft(slug: string): BookingDraft | null {
-  const raw = readRaw(slug);
+function readDraft(key: string): BookingDraft | null {
+  const raw = readRaw(key);
   if (!raw) return null;
   try {
     return JSON.parse(raw) as BookingDraft;
@@ -35,10 +36,10 @@ function readDraft(slug: string): BookingDraft | null {
   }
 }
 
-function writeDraft(slug: string, draft: Omit<BookingDraft, "savedAt">) {
+function writeDraft(key: string, draft: Omit<BookingDraft, "savedAt">) {
   try {
     window.sessionStorage.setItem(
-      storageKey(slug),
+      storageKey(key),
       JSON.stringify({ ...draft, savedAt: new Date().toISOString() }),
     );
   } catch {
@@ -56,39 +57,39 @@ function releaseHold(hold: SlotHold) {
 // Saves the draft, releasing the hold it had when this one replaces or drops
 // it (new details from step 1, or a new hold from the review step).
 export function saveBookingDraft(
-  slug: string,
+  key: string,
   draft: Omit<BookingDraft, "savedAt">,
 ) {
-  const previous = readDraft(slug)?.hold;
+  const previous = readDraft(key)?.hold;
   if (previous && previous.id !== draft.hold?.id) releaseHold(previous);
-  writeDraft(slug, draft);
+  writeDraft(key, draft);
 }
 
 // Adds the slot hold to the saved draft, keeping its values.
-export function saveBookingHold(slug: string, hold: SlotHold) {
-  const draft = readDraft(slug);
+export function saveBookingHold(key: string, hold: SlotHold) {
+  const draft = readDraft(key);
   // No (or an unreadable) draft: the payment step will ask to start again.
-  if (draft) saveBookingDraft(slug, { values: draft.values, hold });
+  if (draft) saveBookingDraft(key, { values: draft.values, hold });
 }
 
 // Leaving the booking: gives the held slot back but keeps the values, so
 // coming back starts from them, with no hold.
-export function releaseBookingHold(slug: string) {
-  const draft = readDraft(slug);
-  if (draft?.hold) saveBookingDraft(slug, { values: draft.values });
+export function releaseBookingHold(key: string) {
+  const draft = readDraft(key);
+  if (draft?.hold) saveBookingDraft(key, { values: draft.values });
 }
 
 // The server no longer has this hold (expired, released or used): forgets it
 // without trying to release it.
-export function forgetBookingHold(slug: string, holdId: number) {
-  const draft = readDraft(slug);
-  if (draft?.hold?.id === holdId) writeDraft(slug, { values: draft.values });
+export function forgetBookingHold(key: string, holdId: number) {
+  const draft = readDraft(key);
+  if (draft?.hold?.id === holdId) writeDraft(key, { values: draft.values });
 }
 
 // Forgets the draft once it is booked, so its spent hold can't be reused.
-export function clearBookingDraft(slug: string) {
+export function clearBookingDraft(key: string) {
   try {
-    window.sessionStorage.removeItem(storageKey(slug));
+    window.sessionStorage.removeItem(storageKey(key));
   } catch {
     // Nothing to clear.
   }
@@ -104,12 +105,12 @@ const subscribe = (notify: () => void) => {
   };
 };
 
-// The saved draft for this aircraft: undefined while rendering on the
+// The saved draft for this booking flow: undefined while rendering on the
 // server, null when there is none (or it can't be read).
-export function useBookingDraft(slug: string): BookingDraft | null | undefined {
+export function useBookingDraft(key: string): BookingDraft | null | undefined {
   const raw = useSyncExternalStore(
     subscribe,
-    () => readRaw(slug),
+    () => readRaw(key),
     () => undefined,
   );
   if (raw === undefined) return undefined;

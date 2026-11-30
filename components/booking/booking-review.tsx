@@ -7,10 +7,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { createAircraftSlotHold } from "@/lib/api/slot-holds";
-import {
-  aircraftBookingDetailsHref,
-  aircraftBookingPaymentHref,
-} from "@/constants/booking";
+import { bookingStepHref } from "@/constants/booking";
 import { getBookingPricing, quoteTotals } from "@/lib/booking-pricing";
 import { saveBookingHold, useBookingDraft } from "@/lib/booking-draft";
 import { Button } from "@/components/ui/button";
@@ -64,7 +61,7 @@ export default function BookingReview({
   const locale = useLocale() as Locale;
   const money = useMoney();
   const { tax } = useBusinessSettings();
-  const draft = useBookingDraft(aircraft.slug);
+  const draft = useBookingDraft(aircraft.basePath);
   const router = useRouter();
   const [holding, setHolding] = useState(false);
   const { state: quote, retry } = useBookingQuote(aircraft.id, draft?.values);
@@ -79,7 +76,7 @@ export default function BookingReview({
       <div className="flex flex-col items-start gap-4 rounded-[26px] border border-dashed border-border p-8">
         <p className="text-[15px] text-foreground-2">{t("review.missing")}</p>
         <Link
-          href={aircraftBookingDetailsHref(aircraft.slug)}
+          href={bookingStepHref(aircraft.basePath, "details")}
           className="font-semibold text-primary underline underline-offset-4 hover:no-underline"
         >
           {t("review.startAgain")}
@@ -129,7 +126,7 @@ export default function BookingReview({
       held.with_pilot === (values.pilot === "with_pilot") &&
       Date.parse(held.expires_at) > Date.now()
     ) {
-      router.push(aircraftBookingPaymentHref(aircraft.slug));
+      router.push(bookingStepHref(aircraft.basePath, "payment"));
       return;
     }
 
@@ -147,8 +144,8 @@ export default function BookingReview({
       toast.error(result.message);
       return;
     }
-    saveBookingHold(aircraft.slug, result.data);
-    router.push(aircraftBookingPaymentHref(aircraft.slug));
+    saveBookingHold(aircraft.basePath, result.data);
+    router.push(bookingStepHref(aircraft.basePath, "payment"));
   };
 
   const continueAction = {

@@ -1,4 +1,5 @@
 import type { StaticImageData } from "next/image";
+import { bookingStepHref, trialBookingBase } from "@/constants/booking";
 import sunriseDesert from "@/public/images/exp-sunrise-desert.png";
 import desertSunset from "@/public/images/exp-desert-sunset.png";
 import hajar from "@/public/images/exp-hajar.png";
@@ -66,7 +67,7 @@ export const getScenicFlight = (key: string) =>
 
 export const scenicFlightHref = (slug: string) => `/trial-flights/${slug}`;
 
-// Members only (PROTECTED_ROUTES). The page is empty until the booking flow
-// is built.
+// Booking step 1 (details), the same steps as booking an aircraft. Members
+// only (PROTECTED_ROUTES).
 export const scenicFlightBookingHref = (slug: string) =>
-  `/trial-flights/${slug}/book`;
+  bookingStepHref(trialBookingBase(slug), "details");

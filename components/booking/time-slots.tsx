@@ -5,11 +5,12 @@ import { Moon, RotateCw, Sun, Sunrise } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { getAircraftAvailability } from "@/lib/api/availability";
-import type {
-  AircraftAvailability,
-  AvailabilitySlot,
-} from "@/types/availability";
+import type { ActionResult } from "@/lib/api/errors";
+import {
+  getAircraftAvailability,
+  getTrialRouteAvailability,
+} from "@/lib/api/availability";
+import type { AvailabilitySlot } from "@/types/availability";
 
 type DayPart = "morning" | "afternoon" | "evening";
 
@@ -22,16 +23,58 @@ const dayPartOf = (time: string): DayPart => {
   return hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
 };
 
+// One day's departures, whichever endpoint they came from.
+type DayAvailability = {
+  status: "open" | "closed";
+  closed_reason: string | null;
+  slots: AvailabilitySlot[];
+};
+
 type Loaded =
-  | { key: string; ok: true; data: AircraftAvailability }
+  | { key: string; ok: true; data: DayAvailability }
   | { key: string; ok: false; message: string };
 
-// The departure times for the picked day and duration, from
-// GET /v1/availability/aircraft/{slug}. Only "available" slots can be picked.
-// If the picked time stops being available (e.g. a longer flight no longer
-// fits before closing), `onChange("")` clears it.
+// An aircraft's slots for the day and duration
+// (GET /v1/availability/aircraft/{key}), or a trial route's departures that
+// day (GET /v1/availability/trial-routes/{key}, from = to = date). A
+// departure with no seats left reads as unavailable.
+async function loadDay(
+  slug: string,
+  trialRoute: string | null,
+  date: string,
+  hours: number,
+): Promise<ActionResult<DayAvailability>> {
+  if (!trialRoute) return getAircraftAvailability(slug, date, hours);
+
+  const result = await getTrialRouteAvailability(trialRoute, {
+    from: date,
+    to: date,
+  });
+  if (!result.ok) return result;
+  const day = result.data.days.find((item) => item.date === date);
+  return {
+    ok: true,
+    data: day
+      ? {
+          status: day.status,
+          closed_reason: day.closed_reason,
+          slots: day.departures.map(({ seats_left, ...slot }) =>
+            seats_left > 0 || slot.status !== "available"
+              ? slot
+              : { ...slot, status: "full" },
+          ),
+        }
+      : { status: "closed", closed_reason: null, slots: [] },
+  };
+}
+
+// The departure times for the picked day (and duration, for an aircraft).
+// Only "available" slots can be picked. If the picked time stops being
+// available (e.g. a longer flight no longer fits before closing),
+// `onChange("")` clears it.
 export default function TimeSlots({
   slug,
+  trialRoute,
   date,
   hours,
   value,
@@ -40,6 +83,8 @@ export default function TimeSlots({
   onChange,
 }: {
   slug: string;
+  // Set when booking a trial flight; see loadDay.
+  trialRoute: string | null;
   date: string;
   hours: number;
   value: string;
@@ -51,7 +96,8 @@ export default function TimeSlots({
   const format = useFormatter();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const key = `${slug}|${date}|${hours}|${attempt}`;
+  // A trial route's departures don't depend on the duration.
+  const key = `${trialRoute ?? slug}|${date}|${trialRoute ? "" : hours}|${attempt}`;
 
   // Read inside the request callback, which outlives the render it began in.
   const latest = useRef({ value, onChange });
@@ -63,7 +109,7 @@ export default function TimeSlots({
     if (!date) return;
     let cancelled = false;
 
-    getAircraftAvailability(slug, date, hours).then((result) => {
+    loadDay(slug, trialRoute, date, hours).then((result) => {
       if (cancelled) return;
       if (!result.ok) {
         setLoaded({ key, ok: false, message: result.message });
@@ -81,7 +127,9 @@ export default function TimeSlots({
     return () => {
       cancelled = true;
     };
-  }, [slug, date, hours, key]);
+    // `key` covers slug, trialRoute, date and hours.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
 
   // The design shows the times only once a day is picked.
   if (!date) return null;
