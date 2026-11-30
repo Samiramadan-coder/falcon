@@ -49,13 +49,17 @@ export type SiteContact = {
   social: unknown[];
 };
 
+// The tones the API accepts (config/site.php, announcement_tones). Keep the
+// two in step: a tone added there needs a style in announcement-bar.tsx.
+export type AnnouncementTone = "info" | "warning" | "promo";
+
 // The bar above the header.
 export type Announcement = {
   enabled: boolean;
   text: Translated;
   // Always null so far; a plain href or a labelled link are both handled.
   link: string | { href: string; label?: Translated | null } | null;
-  tone: "info" | "success" | "warning" | "danger" | (string & {});
+  tone: AnnouncementTone | (string & {});
   // ISO 8601, or null for no limit.
   starts_at: string | null;
   ends_at: string | null;

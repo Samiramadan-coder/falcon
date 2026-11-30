@@ -5,13 +5,19 @@ import { getTranslations } from "next-intl/server";
 import type { ActiveAnnouncement } from "@/lib/announcement";
 import AnnouncementDismiss from "./announcement-dismiss";
 import { ANNOUNCEMENT_STORAGE_KEY } from "@/constants/layout";
+import type { AnnouncementTone } from "@/types/site-config";
 
-const toneClassNames: Record<string, string> = {
+const toneClassNames: Record<AnnouncementTone, string> = {
   info: "bg-primary text-primary-foreground",
-  success: "bg-success text-ink",
   warning: "bg-ember text-foreground",
-  danger: "bg-danger text-ink",
+  promo: "bg-paper text-ink",
 };
+
+// A tone this build does not know yet falls back to info.
+const toneClassName = (tone: string) =>
+  Object.hasOwn(toneClassNames, tone)
+    ? toneClassNames[tone as AnnouncementTone]
+    : toneClassNames.info;
 
 // Runs while the HTML is parsed, before the bar paints, so a bar the visitor
 // already dismissed never flashes. globals.css hides it (and drops the
@@ -55,7 +61,7 @@ export default async function AnnouncementBar({
         aria-label={t("label")}
         className={cn(
           "flex h-10 items-center gap-2 px-5 md:px-14",
-          toneClassNames[tone] ?? toneClassNames.info,
+          toneClassName(tone),
         )}
       >
         {/* Balances the close button so the text stays centred. */}
