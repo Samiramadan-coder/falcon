@@ -3,7 +3,8 @@ export const COURSE_TOPICS_PREVIEW = 4;
 
 export const courseHref = (slug: string) => `/academy/${slug}`;
 
-// TODO: the enrollment flow is not built yet, so this link 404s for now.
+// TODO(EFA-50): the enrolment page is not built yet, so nothing links here;
+// the course page offers "Contact us to apply" instead (EFA-120).
 export const courseEnrollHref = (slug: string) => `/academy/${slug}/enroll`;
 
 // How many other courses "You might also like" shows.

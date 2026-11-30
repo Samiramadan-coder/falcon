@@ -9,7 +9,7 @@ import { fadeUp } from "@/lib/motion";
 import { getCourse } from "@/lib/academy";
 import type { Locale } from "@/i18n/routing";
 import * as motion from "motion/react-client";
-import { courseEnrollHref } from "@/constants/academy";
+import { getContact } from "@/lib/contact";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getFeatures } from "@/lib/site-config";
 import CourseHero from "@/components/academy/detail/course-hero";
@@ -35,26 +35,28 @@ export default async function CoursePage({
   params,
 }: PageProps<"/[locale]/academy/[slug]">) {
   const { slug } = await params;
-  const [t, tUnavailable, locale, course, { isHrefOn }] = await Promise.all([
+  const locale = (await getLocale()) as Locale;
+  const [t, course, { isFeatureOn }, contact] = await Promise.all([
     getTranslations("Pages.Academy"),
-    getTranslations("FeatureUnavailable"),
-    getLocale() as Promise<Locale>,
     getCourse(slug),
     getFeatures(),
+    getContact(locale),
   ]);
 
   const pathway = course.kind === "membership_pathway";
   const cover = course.images.toSorted(
     (a, b) => a.sort_order - b.sort_order,
   )[0];
-  // With online booking switched off, the button sends to the contact page.
-  const enrollHref = courseEnrollHref(course.slug);
-  const canEnroll = isHrefOn(enrollHref);
+  // TODO(EFA-50): send to courseEnrollHref(course.slug), gated by isHrefOn,
+  // once enrolment is built. Until then applying goes through us: the contact
+  // page, or WhatsApp (else a call) while the contact form is off.
   const booking = {
     price: course.price,
     currency: t("currency"),
-    href: canEnroll ? enrollHref : "/contact",
-    label: canEnroll ? t("detail.enroll") : tUnavailable("contactToBook"),
+    href: isFeatureOn("contactForm")
+      ? "/contact"
+      : (contact.links.whatsapp ?? contact.links.phone),
+    label: t("detail.contactToApply"),
   };
   const modules = (type: "theory" | "practical") =>
     course.modules

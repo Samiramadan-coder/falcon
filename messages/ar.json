@@ -784,7 +784,7 @@
         "pathway": "هذه الدورة مسار للعضوية.",
         "note": "دورة متكاملة مدتها {weeks, plural, one {أسبوع واحد} two {أسبوعان} few {# أسابيع} other {# أسبوعًا}} بإجمالي {hours} ساعة تدريب.",
         "noteInstallments": "ادفع على {count} دفعات كحد أقصى.",
-        "enroll": "احجز هذه الدورة",
+        "contactToApply": "تواصل معنا للتقديم",
         "backToAcademy": "العودة إلى الدورات",
         "related": "قد يعجبك أيضًا",
         "viewCourse": "عرض الدورة",

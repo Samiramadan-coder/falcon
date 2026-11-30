@@ -9,6 +9,38 @@ const buttonClassName =
 // The API sends fils.
 const amount = (price: Money) => formatAmount(price.amount / 100);
 
+// The booking button: a site page through the locale-aware Link, or a plain
+// <a> for a call or WhatsApp (while the contact form is off).
+function BookingLink({
+  href,
+  className,
+  children,
+}: {
+  href: string;
+  className: string;
+  children: React.ReactNode;
+}) {
+  if (href.startsWith("/")) {
+    return (
+      <Link href={href} className={className}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <a
+      href={href}
+      className={className}
+      {...(href.startsWith("http") && {
+        target: "_blank",
+        rel: "noopener noreferrer",
+      })}
+    >
+      {children}
+    </a>
+  );
+}
+
 type Booking = {
   price: Money;
   // e.g. "AED".
@@ -37,9 +69,12 @@ export function CourseBookingCard({
       <p className="mb-5.5 mt-2.5 text-[14px] font-light leading-relaxed text-foreground-2">
         {note}
       </p>
-      <Link href={href} className={`${buttonClassName} block w-full py-3.75`}>
+      <BookingLink
+        href={href}
+        className={`${buttonClassName} block w-full py-3.75`}
+      >
         {label}
-      </Link>
+      </BookingLink>
       <Link
         href={back.href}
         className="mt-3.5 flex items-center justify-center gap-2 text-[14px] text-foreground-2 transition-colors hover:text-foreground"
@@ -63,9 +98,9 @@ export function CourseBookingBar({ price, currency, href, label }: Booking) {
         {amount(price)}{" "}
         <span className="text-[14px] font-normal text-muted">{currency}</span>
       </p>
-      <Link href={href} className={`${buttonClassName} px-6.5 py-3.25`}>
+      <BookingLink href={href} className={`${buttonClassName} px-6.5 py-3.25`}>
         {label}
-      </Link>
+      </BookingLink>
     </div>
   );
 }
