@@ -72,14 +72,14 @@ export default async function FlightCard({
         </p>
         <div className="mt-2.5 flex items-center justify-between gap-3">
           <p className="flex items-baseline gap-1.5">
-            <span className="text-[14px] text-foreground-2/80">
-              {t("from")}
-            </span>
             <span className="font-big-shoulders text-[24px] font-extrabold">
               {/* The API sends fils. */}
               {t("price", {
                 amount: formatAmount(route.seat_price.amount / 100),
               })}
+            </span>
+            <span className="text-[14px] text-foreground-2/80">
+              {t("perSeat")}
             </span>
           </p>
           <span className="inline-flex h-11 items-center gap-1.5 rounded-full bg-primary px-5 text-[15px] font-semibold text-primary-foreground transition-[filter] group-hover:brightness-110">

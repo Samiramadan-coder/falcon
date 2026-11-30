@@ -18,19 +18,24 @@ export async function getTrialRoutes(
   const { data } = await api.get<TrialRouteListResponse>("/v1/trial-routes", {
     query: { category },
   });
-  return data.trial_routes;
+  // Archived routes are no longer sold; the API isn't trusted to drop them.
+  return data.trial_routes.filter((route) => !route.archived);
 }
 
 // One route by slug (the API also takes the id). Cached per request, so
-// generateMetadata and the page share a single call. Unknown slugs 404.
+// generateMetadata and the page share a single call. Unknown and archived
+// slugs 404.
 export const getTrialRoute = cache(async (slug: string) => {
+  let route;
   try {
     const { data } = await api.get<TrialRouteResponse>(
       `/v1/trial-routes/${encodeURIComponent(slug)}`,
     );
-    return data.trial_route;
+    route = data.trial_route;
   } catch (error) {
     if (error instanceof NotFoundError) notFound();
     throw error;
   }
+  if (route.archived) notFound();
+  return route;
 });

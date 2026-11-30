@@ -3,7 +3,10 @@ import type { Locale } from "@/i18n/routing";
 import { getTrialRoute } from "@/lib/trial-routes";
 import { getLocale, getTranslations } from "next-intl/server";
 import { scenicFlightBookingHref } from "@/constants/flights";
-import RouteStats from "@/components/trial-flights/detail/route-stats";
+import { getTrialRouteAvailability } from "@/lib/api/availability";
+import RouteStats, {
+  departureStart,
+} from "@/components/trial-flights/detail/route-stats";
 import DetailHero from "@/components/reusable/detail/detail-hero";
 import DetailLayout from "@/components/reusable/detail/detail-layout";
 import { GalleryThumbnails } from "@/components/reusable/detail/detail-gallery";
@@ -33,9 +36,30 @@ export default async function TrialRoutePage({
   const { slug } = await params;
   const t = await getTranslations("Pages.TrialFlights");
   const locale = (await getLocale()) as Locale;
-  const route = await getTrialRoute(slug);
+  const [route, availability] = await Promise.all([
+    getTrialRoute(slug),
+    getTrialRouteAvailability(slug),
+  ]);
+  // The next 14 days. If the call fails the page still renders, with the
+  // weekly schedule in place of live seats.
+  const next = availability.ok ? availability.data.next_departure : undefined;
 
   const days = new Set(route.operating_days).size;
+  const status =
+    next === undefined
+      ? {
+          label:
+            days >= 7 ? t("availableDaily") : t("daysAWeek", { count: days }),
+          positive: true,
+        }
+      : next
+        ? {
+            label: t("detail.nextFlight", {
+              when: departureStart(next, locale, false),
+            }),
+            positive: true,
+          }
+        : { label: t("detail.noFlightsSoon"), positive: false };
   const back = {
     href: "/trial-flights",
     label: t("detail.backToTrialFlights"),
@@ -54,15 +78,15 @@ export default async function TrialRoutePage({
         <DetailHero
           title={route.name[locale]}
           back={back}
-          // No live seat counts in the API yet, so the badge shows the schedule.
-          status={{
-            label:
-              days >= 7 ? t("availableDaily") : t("daysAWeek", { count: days }),
-            positive: true,
-          }}
-          category={t("detail.category", {
-            category: t(`filters.${route.category}`),
-          })}
+          status={status}
+          // A category the API added after these messages is left out.
+          category={
+            t.has(`filters.${route.category}`)
+              ? t("detail.category", {
+                  category: t(`filters.${route.category}`),
+                })
+              : undefined
+          }
         />
       }
       card={
@@ -82,7 +106,7 @@ export default async function TrialRoutePage({
         />
       }
     >
-      <RouteStats route={route} />
+      <RouteStats route={route} next={next} />
       <DetailHighlights
         title={t("detail.highlights")}
         items={route.highlights.map((highlight) => highlight[locale])}

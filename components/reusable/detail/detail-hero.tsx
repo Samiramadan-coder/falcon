@@ -18,7 +18,8 @@ export default function DetailHero({
   back: { href: string; label: string };
   // A positive status gets the green badge, e.g. "Available".
   status: { label: string; positive: boolean };
-  category: string;
+  // Left out when there is no badge to show.
+  category?: string;
 }) {
   return (
     <div className="relative h-105">
@@ -64,12 +65,14 @@ export default function DetailHero({
             />
             {status.label}
           </Badge>
-          <Badge
-            variant="outline"
-            className="h-auto border-primary/40 bg-primary/15 px-3.5 py-1.5 text-[13px] font-semibold text-primary"
-          >
-            {category}
-          </Badge>
+          {category && (
+            <Badge
+              variant="outline"
+              className="h-auto border-primary/40 bg-primary/15 px-3.5 py-1.5 text-[13px] font-semibold text-primary"
+            >
+              {category}
+            </Badge>
+          )}
         </div>
         <h1 className="font-big-shoulders text-balance text-[44px] font-extrabold leading-[0.98] text-hz-sand md:text-[64px] rtl:leading-[1.2]">
           {title}
