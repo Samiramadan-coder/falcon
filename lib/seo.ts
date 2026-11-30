@@ -35,3 +35,30 @@ export async function dashboardMetadata(
     },
   };
 }
+
+// A detail page's metadata (aircraft, route, course, event): its name and
+// description, also as Open Graph, and its first image as the sharing image
+// when it has one, so a shared link shows the item rather than nothing.
+export function itemMetadata(
+  item: {
+    name: Record<Locale, string>;
+    description: Record<Locale, string>;
+    images: { url: string; sort_order: number }[];
+  },
+  locale: Locale,
+): Metadata {
+  const title = item.name[locale];
+  const description = item.description[locale] || undefined;
+  const image = item.images.toSorted((a, b) => a.sort_order - b.sort_order)[0]
+    ?.url;
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      ...(description && { description }),
+      ...(image && { images: [image] }),
+    },
+  };
+}

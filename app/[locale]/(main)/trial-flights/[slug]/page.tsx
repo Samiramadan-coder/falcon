@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { itemMetadata } from "@/lib/seo";
 import type { Locale } from "@/i18n/routing";
 import { getTrialRoute } from "@/lib/trial-routes";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -25,10 +26,7 @@ export async function generateMetadata({
   const locale = (await getLocale()) as Locale;
   const route = await getTrialRoute(slug);
 
-  return {
-    title: route.name[locale],
-    description: route.description[locale],
-  };
+  return itemMetadata(route, locale);
 }
 
 export default async function TrialRoutePage({

@@ -4,6 +4,7 @@ import {
 } from "@/components/reusable/detail/detail-booking";
 
 import type { Metadata } from "next";
+import { itemMetadata } from "@/lib/seo";
 import { getAircraft } from "@/lib/fleet";
 import type { Locale } from "@/i18n/routing";
 import { aircraftBookingHref } from "@/constants/fleet";
@@ -24,10 +25,7 @@ export async function generateMetadata({
   const locale = (await getLocale()) as Locale;
   const aircraft = await getAircraft(slug);
 
-  return {
-    title: aircraft.name[locale],
-    description: aircraft.description[locale],
-  };
+  return itemMetadata(aircraft, locale);
 }
 
 export default async function AircraftPage({

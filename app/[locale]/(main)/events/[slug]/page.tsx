@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { itemMetadata } from "@/lib/seo";
 import { getEvent } from "@/lib/events";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -24,10 +25,7 @@ export async function generateMetadata({
   const locale = (await getLocale()) as Locale;
   const event = await getEvent(slug);
 
-  return {
-    title: event.name[locale],
-    description: event.description[locale],
-  };
+  return itemMetadata(event, locale);
 }
 
 const headingClassName =

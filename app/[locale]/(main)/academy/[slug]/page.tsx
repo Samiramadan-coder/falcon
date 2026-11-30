@@ -4,6 +4,7 @@ import {
 } from "@/components/academy/detail/course-booking";
 
 import type { Metadata } from "next";
+import { itemMetadata } from "@/lib/seo";
 import { fadeUp } from "@/lib/motion";
 import { getCourse } from "@/lib/academy";
 import type { Locale } from "@/i18n/routing";
@@ -27,10 +28,7 @@ export async function generateMetadata({
   const locale = (await getLocale()) as Locale;
   const course = await getCourse(slug);
 
-  return {
-    title: course.name[locale],
-    description: course.description[locale],
-  };
+  return itemMetadata(course, locale);
 }
 
 export default async function CoursePage({
