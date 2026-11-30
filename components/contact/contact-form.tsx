@@ -1,22 +1,23 @@
 "use client";
 
+import LabeledField, {
+  controlClassName,
+} from "@/components/reusable/labeled-field";
+
+import { cn, getErrorMessage } from "@/lib/utils";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { ChevronDown } from "lucide-react";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { cn } from "@/lib/utils";
-import { sendContactMessage } from "@/lib/api/contact";
-import { contactSubjects } from "@/constants/contact";
 import { Input } from "@/components/ui/input";
 import { FieldError } from "@/components/ui/field";
-import SubmitBtn from "@/components/reusable/submit-btn";
-import { contactSchema, type ContactValues } from "@/lib/validations/contact";
-import PanelCard from "@/components/reusable/panel-card";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { contactSubjects } from "@/constants/contact";
+import { sendContactMessage } from "@/lib/api/contact";
 import ContactFormSuccess from "./contact-form-success";
-import LabeledField, {
-  controlClassName,
-} from "@/components/reusable/labeled-field";
+import SubmitBtn from "@/components/reusable/submit-btn";
+import PanelCard from "@/components/reusable/panel-card";
+import { contactSchema, type ContactValues } from "@/lib/validations/contact";
 
 const defaultValues: ContactValues = {
   fullName: "",
@@ -24,6 +25,15 @@ const defaultValues: ContactValues = {
   phone: "",
   subject: "",
   message: "",
+};
+
+// The API's field names mapped to the form's, for its 422 errors.
+const API_FIELDS: Record<string, keyof ContactValues> = {
+  name: "fullName",
+  email: "email",
+  phone: "phone",
+  subject: "subject",
+  message: "message",
 };
 
 export default function ContactForm() {
@@ -44,11 +54,34 @@ export default function ContactForm() {
 
   const onSubmit = async (values: ContactValues) => {
     try {
-      await sendContactMessage(values);
-      reset();
-      setSent(true);
-    } catch {
-      setError("root", { message: t("Pages.Contact.form.error") });
+      const result = await sendContactMessage(values);
+
+      if (result.ok) {
+        reset();
+        setSent(true);
+        return;
+      }
+
+      const fieldErrors = Object.entries(result.fieldErrors ?? {}).flatMap(
+        ([field, message]) => {
+          const name = API_FIELDS[field];
+          return name ? [[name, message] as const] : [];
+        },
+      );
+
+      fieldErrors.forEach(([field, message], index) =>
+        setError(field, { message }, { shouldFocus: index === 0 }),
+      );
+
+      if (fieldErrors.length === 0) {
+        setError("root", {
+          message: result.message || t("Pages.Contact.form.error"),
+        });
+      }
+    } catch (error) {
+      setError("root", {
+        message: getErrorMessage(error, t("Pages.Contact.form.error")),
+      });
     }
   };
 

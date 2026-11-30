@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
+import { fadeUp } from "@/lib/motion";
 import { dashboardMetadata } from "@/lib/seo";
+import * as motion from "motion/react-client";
+import { getFeatures } from "@/lib/site-config";
 import { getTranslations } from "next-intl/server";
 import Container from "@/components/reusable/container";
-import DashboardPageHeading from "@/components/main/dashboard-page-heading";
-import * as motion from "motion/react-client";
-import { fadeUp } from "@/lib/motion";
-import { getFeatures } from "@/lib/site-config";
-import ContactForm from "@/components/contact/contact-form";
-import ContactDetails from "@/components/contact/contact-details";
 import ContactMap from "@/components/contact/contact-map";
 import ContactFaq from "@/components/contact/contact-faq";
+import ContactForm from "@/components/contact/contact-form";
 import ContactFollow from "@/components/contact/contact-follow";
+import ContactDetails from "@/components/contact/contact-details";
+import DashboardPageHeading from "@/components/main/dashboard-page-heading";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
