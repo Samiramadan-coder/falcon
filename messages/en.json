@@ -147,6 +147,24 @@
       "title": "Club Membership",
       "apply": "Apply for membership",
       "price": "{amount} AED",
+      "status": {
+        "ariaLabel": "Your membership status",
+        "title": "Your membership",
+        "states": {
+          "notMember": {
+            "label": "Not a member",
+            "hint": "Apply with your ID, your medical certificate, and your pilot licence if you hold one."
+          },
+          "underReview": {
+            "label": "Under review",
+            "hint": "Administration is reviewing your documents and experience."
+          },
+          "active": {
+            "label": "Active",
+            "hint": "Your membership is active. You can book Self-Fly flights."
+          }
+        }
+      },
       "steps": {
         "title": "How to become a member",
         "items": {

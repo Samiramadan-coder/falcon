@@ -3,8 +3,8 @@ import { routing, type Locale } from "@/i18n/routing";
 // Shared by proxy.ts and the API client, so it must stay free of server-only
 // imports. Paths are written without the locale prefix and match sub-paths
 // too ("/bookings" also covers "/bookings/12"). A "*" stands for any one
-// segment, so a trailing "/*" matches only the sub-paths ("/academy/*" covers
-// "/academy/lsa-pilot", not "/academy").
+// segment ("/academy/*/enroll" covers "/academy/lsa-pilot/enroll", not
+// "/academy" or "/academy/lsa-pilot").
 
 export const SIGN_IN_PATH = "/sign-in";
 export const HOME_PATH = "/";
@@ -18,8 +18,9 @@ export const PROTECTED_ROUTES: readonly string[] = [
   "/booking",
   // Booking a trial flight; the route pages stay public.
   "/trial-flights/*/book",
-  // The course pages; the course list stays public.
-  "/academy/*",
+  // Enrolling in a course; the course list and course pages stay public
+  // (server-rendered for SEO, EFA-120).
+  "/academy/*/enroll",
 ];
 
 // Signed-in visitors are sent to the home page (or back to callbackUrl).
