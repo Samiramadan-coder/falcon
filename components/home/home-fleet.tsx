@@ -60,15 +60,10 @@ export default async function HomeFleet({
     getFeatures(),
   ]);
 
-  console.log("Fleet", fleet);
-  console.log("Slug", section?.items.aircraft);
-
   // Self-Fly isn't mentioned at all while it's switched off.
   const selfFly = isFeatureOn("selfFly");
   const shown = pickBySlug(fleet ?? [], section?.items.aircraft);
   if (shown.length === 0) return null;
-
-  console.log(shown);
 
   return (
     <section id="our-fleet" className="scroll-mt-24">
