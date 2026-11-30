@@ -17,7 +17,6 @@ export const corporateConfig = {
     { minVouchers: 100, percent: 10 },
     { minVouchers: 250, percent: 15 },
   ],
-  validityMonths: { short: 6, long: 12 },
   companyLogoFeeAed: 500,
   printedCard: { feeAed: 15, leadWorkingDays: 5 },
 } as const;
@@ -91,16 +90,6 @@ export const businessUseCases = [
 
 // Each key maps to `Pages.ForBusiness.print.features.<key>`.
 export const printFeatures = ["logo", "qr", "box"] as const;
-
-// Each key maps to `Pages.ForBusiness.faq.items.<key>`.
-export const businessFaq = [
-  "validity",
-  "booking",
-  "weather",
-  "licence",
-  "extension",
-  "invoice",
-] as const;
 
 // TODO: these routes are not built yet.
 export const businessRoutes = {

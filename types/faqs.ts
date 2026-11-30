@@ -1,7 +1,11 @@
 import type { Translated } from "@/types/fleet";
 
 // The sections GET /v1/faqs serves questions for.
-export type FaqCategory = "general" | "membership" | "trial_flights";
+export type FaqCategory =
+  | "general"
+  | "membership"
+  | "trial_flights"
+  | "business";
 
 // One question from GET /v1/faqs?category=… The text may come already in the
 // request's language or as both translations; lib/faqs.ts accepts either.

@@ -697,33 +697,7 @@
         "imageAlt": "A premium gift box for the voucher cards"
       },
       "faq": {
-        "title": "Questions from business teams",
-        "items": {
-          "validity": {
-            "question": "How long are vouchers valid?",
-            "answer": "Your company chooses {short} or {long} months when ordering. {long} months is the default."
-          },
-          "booking": {
-            "question": "How do recipients book?",
-            "answer": "They enter their voucher code on the Emirates Falcons website, pick the flight, date and time that suit them, and confirm."
-          },
-          "weather": {
-            "question": "What happens if the weather cancels a flight?",
-            "answer": "We only fly when it is safe. If we cancel for weather, the recipient moves the booking to another date at no cost."
-          },
-          "licence": {
-            "question": "Do recipients need a licence?",
-            "answer": "No. Every experience is flown with a Falcons pilot and needs no licence or previous flying experience."
-          },
-          "extension": {
-            "question": "Can unused vouchers be extended?",
-            "answer": "Contact our sales team before the vouchers expire and we will review your extension request."
-          },
-          "invoice": {
-            "question": "Do we get a VAT invoice?",
-            "answer": "Yes. Every corporate order comes with a tax invoice in your company name, showing {vat}% VAT."
-          }
-        }
+        "title": "Questions from business teams"
       },
       "cta": {
         "title": "Ready to give the sky?",
