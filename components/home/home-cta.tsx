@@ -41,7 +41,7 @@ export default async function HomeCta({
       className="relative flex h-115 scroll-mt-24 items-end overflow-hidden rounded-[36px] border border-border"
     >
       <Image
-        {...dashboardImage(section?.image, runway)}
+        {...dashboardImage(section?.background ?? section?.image, runway)}
         alt=""
         fill
         sizes="(min-width: 1328px) 1328px, 100vw"

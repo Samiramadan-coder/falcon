@@ -1,21 +1,22 @@
-import Image from "next/image";
-import { Plane } from "lucide-react";
-import * as motion from "motion/react-client";
-import { getLocale, getTranslations } from "next-intl/server";
-import { fadeUp } from "@/lib/motion";
-import { getFleet } from "@/lib/fleet";
-import { getBusinessSettings } from "@/lib/business-settings";
-import { cn, formatAmount } from "@/lib/utils";
-import type { Locale } from "@/i18n/routing";
-import { aircraftHref } from "@/constants/fleet";
-import PillLink from "@/components/reusable/pill-link";
-import { getFeatures } from "@/lib/site-config";
-import SectionHeading from "@/components/reusable/section-heading";
 import {
   loadForSection,
   pickBySlug,
   type HomeSectionContent,
 } from "@/lib/home-sections";
+
+import Image from "next/image";
+import { Plane } from "lucide-react";
+import { fadeUp } from "@/lib/motion";
+import { getFleet } from "@/lib/fleet";
+import type { Locale } from "@/i18n/routing";
+import * as motion from "motion/react-client";
+import { cn, formatAmount } from "@/lib/utils";
+import { getFeatures } from "@/lib/site-config";
+import { aircraftHref } from "@/constants/fleet";
+import PillLink from "@/components/reusable/pill-link";
+import { getBusinessSettings } from "@/lib/business-settings";
+import { getLocale, getTranslations } from "next-intl/server";
+import SectionHeading from "@/components/reusable/section-heading";
 
 const badgeClassName = "rounded-full border px-3.5 py-1.5 text-[13px]";
 
@@ -58,10 +59,16 @@ export default async function HomeFleet({
     getBusinessSettings(),
     getFeatures(),
   ]);
+
+  console.log("Fleet", fleet);
+  console.log("Slug", section?.items.aircraft);
+
   // Self-Fly isn't mentioned at all while it's switched off.
   const selfFly = isFeatureOn("selfFly");
   const shown = pickBySlug(fleet ?? [], section?.items.aircraft);
   if (shown.length === 0) return null;
+
+  console.log(shown);
 
   return (
     <section id="our-fleet" className="scroll-mt-24">

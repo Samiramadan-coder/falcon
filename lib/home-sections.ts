@@ -2,6 +2,7 @@ import "server-only";
 
 import { unstable_rethrow } from "next/navigation";
 import type { Locale } from "@/i18n/routing";
+import { imageUrl } from "@/lib/images";
 import { getFeatures, getSiteConfig } from "@/lib/site-config";
 import type { FeatureKey, HomeSection } from "@/types/site-config";
 
@@ -18,8 +19,9 @@ export type HomeSectionContent = {
   title?: string;
   subtitle?: string;
   buttons?: HomeButton[];
-  // The dashboard's photo for the section, replacing ours.
+  // The dashboard's photo and backdrop for the section, replacing ours.
   image?: string;
+  background?: string;
   items: NonNullable<HomeSection["items"]>;
 };
 
@@ -86,7 +88,8 @@ export async function getHomeSections(
             style: button.style,
           }))
         : undefined,
-      image: section.image || undefined,
+      image: imageUrl(section.image),
+      background: imageUrl(section.background),
       items: section.items ?? {},
     }));
 }

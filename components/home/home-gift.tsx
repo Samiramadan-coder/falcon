@@ -57,7 +57,7 @@ export default async function HomeGift({
           className="relative flex min-h-110 overflow-hidden rounded-[32px] border border-border md:min-h-119"
         >
           <Image
-            {...dashboardImage(section?.image, desertSunset)}
+            {...dashboardImage(section?.background ?? section?.image, desertSunset)}
             alt=""
             fill
             sizes="(min-width: 1024px) 720px, 100vw"

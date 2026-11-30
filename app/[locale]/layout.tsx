@@ -2,9 +2,9 @@ import "@/app/globals.css";
 import { Toaster } from "sonner";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { NuqsAdapter } from "nuqs/adapters/next/app";
-import { getTranslations } from "next-intl/server";
 import { getSiteConfig } from "@/lib/site-config";
+import { getTranslations } from "next-intl/server";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { getDirection, routing } from "@/i18n/routing";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { Big_Shoulders, Hanken_Grotesk } from "next/font/google";
@@ -52,6 +52,8 @@ export default async function RootLayout({
 
   // Shares its fetch with the header and footer (React cache).
   const config = await getSiteConfig();
+
+  console.log(config);
 
   return (
     <html

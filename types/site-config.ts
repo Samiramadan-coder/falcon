@@ -26,6 +26,9 @@ export type Feature = {
   message: Translated | null;
 };
 
+// An upload set in the dashboard.
+export type SiteImage = { url: string };
+
 // A link set in the dashboard. Hidden while its feature is disabled.
 export type SiteLink = {
   label: Translated;
@@ -131,9 +134,9 @@ export type HomeSection = {
     steps?: { title: Translated; body: Translated }[];
     stats?: { value: string; label: Translated }[];
   } | null;
-  // Always null so far.
-  image: string | null;
-  background: string | null;
+  // The section's photo and its backdrop; null falls back to ours.
+  image: SiteImage | null;
+  background: SiteImage | null;
 };
 
 // GET /v1/site-config.

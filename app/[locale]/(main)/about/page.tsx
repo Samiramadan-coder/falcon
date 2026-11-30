@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { dashboardMetadata } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
-import Container from "@/components/reusable/container";
+import AboutCta from "@/components/about/about-cta";
 import AboutHero from "@/components/about/about-hero";
+import AboutTeam from "@/components/about/about-team";
+import Container from "@/components/reusable/container";
 import AboutStory from "@/components/about/about-story";
 import AboutFacts from "@/components/about/about-facts";
 import AboutOffers from "@/components/about/about-offers";
-import AboutTeam from "@/components/about/about-team";
 import AboutValues from "@/components/about/about-values";
-import AboutCta from "@/components/about/about-cta";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();

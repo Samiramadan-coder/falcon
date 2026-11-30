@@ -8,9 +8,11 @@ import FeatureUnavailable from "@/components/reusable/feature-unavailable";
 // dashboard's "unavailable" message, anything else a plain 404.
 export default async function NotFound() {
   const feature = await getClosedFeature();
+
   if (feature) return <FeatureUnavailable feature={feature} />;
 
   const t = await getTranslations("NotFound");
+
   return (
     <DetailNotFound
       title={t("title")}

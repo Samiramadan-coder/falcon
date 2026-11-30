@@ -1,22 +1,22 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import type { Locale } from "@/i18n/routing";
-import { getLocale, getTranslations } from "next-intl/server";
-import { Fragment } from "react";
 import { dashboardMetadata } from "@/lib/seo";
-import { getHomeSections, type HomeSectionContent } from "@/lib/home-sections";
-import { getBusinessSettings } from "@/lib/business-settings";
-import type { BusinessSettings } from "@/types/business-settings";
-import Container from "@/components/reusable/container";
+import HomeCta from "@/components/home/home-cta";
 import HomeHero from "@/components/home/home-hero";
+import HomeGift from "@/components/home/home-gift";
 import HomeFleet from "@/components/home/home-fleet";
+import HomeProof from "@/components/home/home-proof";
 import HomeRoutes from "@/components/home/home-routes";
 import HomeRunway from "@/components/home/home-runway";
-import HomeAcademy from "@/components/home/home-academy";
-import HomeMembership from "@/components/home/home-membership";
 import HomeEvents from "@/components/home/home-events";
-import HomeGift from "@/components/home/home-gift";
-import HomeProof from "@/components/home/home-proof";
-import HomeCta from "@/components/home/home-cta";
+import Container from "@/components/reusable/container";
+import HomeAcademy from "@/components/home/home-academy";
+import { getBusinessSettings } from "@/lib/business-settings";
+import { getLocale, getTranslations } from "next-intl/server";
+import HomeMembership from "@/components/home/home-membership";
+import type { BusinessSettings } from "@/types/business-settings";
+import { getHomeSections, type HomeSectionContent } from "@/lib/home-sections";
 
 // The dashboard's seo.home, falling back to the layout's default title and
 // our hero copy for anything it leaves empty.
@@ -61,8 +61,10 @@ function renderSection(
   switch (section.type) {
     case "fleet":
       return <HomeFleet section={section} />;
+
     case "trial_routes":
       return <HomeRoutes section={section} />;
+
     case "how_it_works":
       return (
         <HomeRunway
@@ -74,16 +76,22 @@ function renderSection(
           checkInMinutes={settings.booking.check_in_minutes_before}
         />
       );
+
     case "academy":
       return <HomeAcademy section={section} />;
+
     case "membership":
       return <HomeMembership section={section} />;
+
     case "events":
       return <HomeEvents section={section} />;
+
     case "gift_wallet":
       return <HomeGift section={section} />;
+
     case "proof":
       return <HomeProof section={section} />;
+
     case "final_call":
       return <HomeCta section={section} />;
     // hero renders on its own below; quick_booking lives inside the hero.
@@ -97,18 +105,23 @@ function renderSection(
 // whose feature is switched off, are already left out.
 export default async function Home() {
   const locale = (await getLocale()) as Locale;
+
   const [sections, settings] = await Promise.all([
     getHomeSections(locale),
     getBusinessSettings(),
   ]);
 
+  console.log(sections);
+
   const hero = sections.find((section) => section.type === "hero");
+
   const showQuickBooking = sections.some(
     (section) => section.type === "quick_booking",
   );
 
   // Consecutive sections on the same band, so each band gets one wrapper.
   const groups: { band: Band; sections: HomeSectionContent[] }[] = [];
+
   for (const section of sections) {
     if (!sectionTypes.has(section.type)) continue;
     const band = bandOf(section.type);

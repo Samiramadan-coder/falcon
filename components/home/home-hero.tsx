@@ -52,7 +52,7 @@ export default async function HomeHero({
     >
       <motion.div {...drift} className="absolute inset-0 -z-10">
         <Image
-          {...dashboardImage(section?.image, heroSky)}
+          {...dashboardImage(section?.background ?? section?.image, heroSky)}
           alt=""
           fill
           sizes="100vw"
