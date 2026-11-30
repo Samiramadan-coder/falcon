@@ -136,6 +136,9 @@
         "title": "Flight not found",
         "description": "This route isn’t on our schedule, or it’s no longer offered.",
         "browse": "Browse trial flights"
+      },
+      "faq": {
+        "title": "Trial flight questions"
       }
     },
     "Membership": {
@@ -207,37 +210,7 @@
         }
       },
       "faq": {
-        "title": "Frequently asked questions",
-        "items": {
-          "trialFlight": {
-            "question": "Do I need membership for a trial flight or a flight with a Falcons pilot?",
-            "answer": "No. Membership is only required for Self-Fly and renting club aircraft."
-          },
-          "validity": {
-            "question": "How long is membership valid?",
-            "answer": "One year from the activation date."
-          },
-          "expiry": {
-            "question": "What happens when my membership expires?",
-            "answer": "Self-Fly stops as soon as it expires. There is no grace period. Renew to restore it."
-          },
-          "cost": {
-            "question": "How much does it cost?",
-            "answer": "New membership is {new} and renewal is {renewal} per year (+ {vat}% VAT), plus the pathway fee where one applies. The {fee} security clearance and administration fee (+ {vat}% VAT) is paid when you submit your application."
-          },
-          "refund": {
-            "question": "Is the {fee} fee refundable?",
-            "answer": "No. The {fee} fee is paid once when you submit your application. It is non-refundable, including if the application is not approved, and it is not charged again when you enroll in your pathway."
-          },
-          "pathway": {
-            "question": "How is my pathway decided?",
-            "answer": "Administration reviews your documents and previous experience and assigns the right pathway."
-          },
-          "documents": {
-            "question": "What if my medical certificate or licence expires?",
-            "answer": "Your membership is suspended until you update the document and it is approved."
-          }
-        }
+        "title": "Frequently asked questions"
       }
     },
     "Events": {
@@ -459,29 +432,7 @@
         "iframeTitle": "Emirates Falcons location on the map"
       },
       "faq": {
-        "title": "Common questions",
-        "items": {
-          "licence": {
-            "question": "Do I need a licence or any experience to fly?",
-            "answer": "No. Trial flights are flown with one of our instructors, so you do not need a licence or any experience. Flying on your own requires a valid pilot licence."
-          },
-          "bring": {
-            "question": "What should I bring on the day?",
-            "answer": "Bring your Emirates ID or passport, closed shoes and sunglasses. Please arrive {minutes, plural, one {# minute} other {# minutes}} before your flight for the safety briefing."
-          },
-          "weather": {
-            "question": "What happens if the weather is bad?",
-            "answer": "We only fly when it is safe. If we cancel for weather, you can move your booking to another date or get a full refund."
-          },
-          "booking": {
-            "question": "Can I cancel or change my booking?",
-            "answer": "Yes. You can cancel or reschedule free of charge up to {hours, plural, one {# hour} other {# hours}} before your flight. Open your booking in the wallet to make the change."
-          },
-          "academy": {
-            "question": "How do I join the academy?",
-            "answer": "Choose a course on the Academy page, start your application and upload your documents. Once we approve it, you can enrol and pay your first instalment."
-          }
-        }
+        "title": "Common questions"
       },
       "follow": {
         "title": "Follow us",

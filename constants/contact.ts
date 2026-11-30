@@ -28,12 +28,3 @@ export type ContactSubject = (typeof contactSubjects)[number];
 
 // Each key maps to `Pages.Contact.details.openingHours.<key>`.
 export const openingHours = ["weekdays", "friday"] as const;
-
-// Each key maps to `Pages.Contact.faq.items.<key>`.
-export const contactFaq = [
-  "licence",
-  "bring",
-  "weather",
-  "booking",
-  "academy",
-] as const;

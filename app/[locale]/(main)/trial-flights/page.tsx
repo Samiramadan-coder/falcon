@@ -9,6 +9,7 @@ import FlightCard from "@/components/trial-flights/flight-card";
 import FlightsBrowser from "@/components/trial-flights/flights-browser";
 import TrialFlightsHeading from "@/components/trial-flights/trial-flights-heading";
 import TrialFlightsContainer from "@/components/trial-flights/trial-flights-container";
+import TrialFlightsFaq from "@/components/trial-flights/trial-flights-faq";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -42,6 +43,10 @@ export default async function TrialFlightsPage({
           }))}
         />
       </motion.div>
+
+      <div className="mt-8 md:mt-12 empty:hidden">
+        <TrialFlightsFaq />
+      </div>
     </TrialFlightsContainer>
   );
 }

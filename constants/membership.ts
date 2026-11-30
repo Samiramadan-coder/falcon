@@ -20,17 +20,6 @@ export const membershipPathways = [
 // Each key maps to `Pages.Membership.rules.items.<key>`.
 export const membershipRules = ["validity", "noGrace", "suspension"] as const;
 
-// Each key maps to `Pages.Membership.faq.items.<key>`.
-export const membershipFaq = [
-  "trialFlight",
-  "validity",
-  "expiry",
-  "cost",
-  "refund",
-  "pathway",
-  "documents",
-] as const;
-
 // Guests sign up first, as on the reference site.
 // TODO: send signed-in members to /membership/apply once auth and that page
 // exist.
