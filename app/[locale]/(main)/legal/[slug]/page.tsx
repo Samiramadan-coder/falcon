@@ -3,11 +3,12 @@ import { notFound } from "next/navigation";
 import type { Locale } from "@/i18n/routing";
 import Container from "@/components/reusable/container";
 import PageHeading from "@/components/main/page-heading";
-import { getContentPage, legalSlugs } from "@/lib/pages";
+import { getContentPage } from "@/lib/pages";
+import { isLegalSlug } from "@/constants/legal";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
 async function loadPage(slug: string) {
-  if (!legalSlugs.includes(slug)) notFound();
+  if (!isLegalSlug(slug)) notFound();
   return getContentPage(slug);
 }
 

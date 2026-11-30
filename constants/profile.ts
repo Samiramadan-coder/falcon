@@ -23,7 +23,10 @@ export type AccountMenuItem = {
     | "gallery"
     | "help"
     | "about"
-    | "terms";
+    | "terms"
+    | "privacy"
+    | "cancellation"
+    | "waiver";
   icon: () => React.ReactNode;
   // Hidden while this page is switched off in the dashboard
   // (routeFeatures); the member's own records (personalRoutes) never are.
@@ -42,4 +45,7 @@ export const accountMenu: readonly AccountMenuItem[] = [
   { key: "help", icon: HelpIcon, href: "/contact" },
   { key: "about", icon: AboutIcon, href: "/about" },
   { key: "terms", icon: TermsIcon, href: "/legal/terms" },
+  { key: "privacy", icon: TermsIcon, href: "/legal/privacy" },
+  { key: "cancellation", icon: TermsIcon, href: "/legal/cancellation" },
+  { key: "waiver", icon: TermsIcon, href: "/legal/waiver" },
 ];

@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/routing";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getContact, getSocialLinks } from "@/lib/contact";
 import { getFeatures, getSiteConfig } from "@/lib/site-config";
+import { legalSlugs } from "@/constants/legal";
 
 const headingClassName =
   "mb-6 font-big-shoulders text-[26px] leading-none font-bold";
@@ -29,7 +30,17 @@ export default async function Footer() {
       links: onlyOn(column.links),
     }))
     .filter((column) => column.links.length > 0);
-  const legalLinks = onlyOn(footer?.legal_links ?? []);
+  // Our legal pages while the dashboard config is down, so they stay
+  // reachable; an empty list from the dashboard still means none.
+  const legalLinks = footer
+    ? onlyOn(footer.legal_links).map((link) => ({
+        href: link.href,
+        label: link.label[locale],
+      }))
+    : legalSlugs.map((slug) => ({
+        href: `/legal/${slug}`,
+        label: t(`Pages.More.items.${slug}.title`),
+      }));
 
   return (
     <footer className="border-t border-border bg-background">
@@ -115,7 +126,7 @@ export default async function Footer() {
                 {legalLinks.map((link) => (
                   <li key={link.href}>
                     <Link href={link.href} className={linkClassName}>
-                      {link.label[locale]}
+                      {link.label}
                     </Link>
                   </li>
                 ))}

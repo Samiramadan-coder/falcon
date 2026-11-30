@@ -1005,8 +1005,20 @@
           "description": "Our story and location"
         },
         "terms": {
-          "title": "Terms & Privacy Policy",
-          "description": "Legal terms and privacy policy"
+          "title": "Terms & Conditions",
+          "description": "The terms for using our services"
+        },
+        "privacy": {
+          "title": "Privacy Policy",
+          "description": "How we collect and use your data"
+        },
+        "cancellation": {
+          "title": "Cancellation Policy",
+          "description": "Rescheduling, cancellations and refunds"
+        },
+        "waiver": {
+          "title": "Liability Waiver",
+          "description": "The waiver signed before every flight"
         }
       }
     },
