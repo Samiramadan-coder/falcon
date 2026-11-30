@@ -1,13 +1,13 @@
 import { formatAmount } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import type { ClubEvent } from "@/types/events";
 import { eventHref } from "@/constants/events";
+import type { ClubEvent } from "@/types/events";
+import EventJoinDialog from "./event-join-dialog";
 import { getCurrentUser } from "@/lib/api/sessions";
 import type { EventStatus } from "@/lib/event-status";
 import { getLocale, getTranslations } from "next-intl/server";
 import { SIGN_IN_PATH, callbackQuery } from "@/lib/auth-routes";
-import EventJoinDialog from "./event-join-dialog";
 
 const buttonClassName = "rounded-2xl p-3.5 text-center text-[14px] font-bold";
 const activeClassName = `${buttonClassName} cursor-pointer bg-primary text-primary-foreground transition-[filter] hover:brightness-110`;
