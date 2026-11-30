@@ -1167,6 +1167,7 @@
         },
         "duration": "Duration (hours)",
         "hours": "{count, plural, one {# hr} other {# hrs}}",
+        "minutes": "{count} min",
         "fewerHours": "Fewer hours",
         "moreHours": "More hours",
         "pilot": "Pilot",

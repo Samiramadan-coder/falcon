@@ -41,7 +41,7 @@ async function loadSource({ kind, slug }: BookingSource, locale: Locale) {
     const detail = await getAircraft(slug);
     return {
       detail,
-      flow: { basePath: aircraftBookingBase(slug), trialRoute: null },
+      flow: { basePath: aircraftBookingBase(slug), trial: null },
       origin: { href: aircraftHref(slug), name: detail.name[locale] },
     };
   }
@@ -50,7 +50,14 @@ async function loadSource({ kind, slug }: BookingSource, locale: Locale) {
   const detail = await getAircraft(route.aircraft.slug);
   return {
     detail,
-    flow: { basePath: trialBookingBase(slug), trialRoute: route.slug },
+    flow: {
+      basePath: trialBookingBase(slug),
+      trial: {
+        route: route.slug,
+        minutes: route.duration_minutes,
+        seats: route.seats,
+      },
+    },
     origin: { href: scenicFlightHref(route.slug), name: route.name[locale] },
   };
 }

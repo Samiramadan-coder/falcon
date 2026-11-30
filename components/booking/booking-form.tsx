@@ -64,10 +64,11 @@ export type BookingAircraft = {
   // Where this flow's steps live (constants/booking.ts); also keys the
   // saved draft, so an aircraft and a trial flight never share one.
   basePath: string;
-  // Set when booking a trial flight: the route's slug. Its departures then
-  // come from GET /v1/availability/trial-routes/{key} instead of the
-  // aircraft's.
-  trialRoute: string | null;
+  // Set when booking a trial flight. Its departures then come from
+  // GET /v1/availability/trial-routes/{route} instead of the aircraft's, and
+  // the flight's length and the pilot are fixed: only the date, time and
+  // passengers are picked.
+  trial: { route: string; minutes: number; seats: number } | null;
   name: string;
   image?: string;
   hourlyPrice: Money;
@@ -309,7 +310,7 @@ export default function BookingForm({
               <div className="flex flex-col gap-2">
                 <TimeSlots
                   slug={aircraft.slug}
-                  trialRoute={aircraft.trialRoute}
+                  trialRoute={aircraft.trial?.route ?? null}
                   date={date}
                   hours={hours}
                   value={field.value}
@@ -330,24 +331,32 @@ export default function BookingForm({
         </Card>
 
         <Card>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-2">
-              <p id="booking-hours-label" className={labelClassName}>
-                {t("Pages.Booking.form.duration")}
-              </p>
-              <CountStepper
-                id="booking-hours-label"
-                value={hours}
-                min={limits.minHours}
-                max={limits.maxHours}
-                onChange={(value) => set("hours", value)}
-                format={(value) =>
-                  t("Pages.Booking.form.hours", { count: value })
-                }
-                decreaseLabel={t("Pages.Booking.form.fewerHours")}
-                increaseLabel={t("Pages.Booking.form.moreHours")}
-              />
-            </div>
+          <div
+            className={cn(
+              "grid grid-cols-1 gap-4",
+              !aircraft.trial && "sm:grid-cols-2",
+            )}
+          >
+            {/* A trial flight's length is the route's. */}
+            {!aircraft.trial && (
+              <div className="flex flex-col gap-2">
+                <p id="booking-hours-label" className={labelClassName}>
+                  {t("Pages.Booking.form.duration")}
+                </p>
+                <CountStepper
+                  id="booking-hours-label"
+                  value={hours}
+                  min={limits.minHours}
+                  max={limits.maxHours}
+                  onChange={(value) => set("hours", value)}
+                  format={(value) =>
+                    t("Pages.Booking.form.hours", { count: value })
+                  }
+                  decreaseLabel={t("Pages.Booking.form.fewerHours")}
+                  increaseLabel={t("Pages.Booking.form.moreHours")}
+                />
+              </div>
+            )}
             <div className="flex flex-col gap-2">
               <p id="booking-passengers-label" className={labelClassName}>
                 {t("Pages.Booking.form.passengers")}
@@ -372,89 +381,92 @@ export default function BookingForm({
           />
         </Card>
 
-        <Card title={t("Pages.Booking.form.pilot")}>
-          <div
-            role="radiogroup"
-            aria-label={t("Pages.Booking.form.pilot")}
-            className="grid grid-cols-1 gap-3 sm:grid-cols-2"
-          >
-            {aircraft.modes.map((mode) => {
-              const Icon =
-                mode === "with_pilot" ? UserRoundCheck : PersonStanding;
-              const active = pilot === mode;
+        {/* A trial flight is always flown by a Falcons pilot. */}
+        {!aircraft.trial && (
+          <Card title={t("Pages.Booking.form.pilot")}>
+            <div
+              role="radiogroup"
+              aria-label={t("Pages.Booking.form.pilot")}
+              className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+            >
+              {aircraft.modes.map((mode) => {
+                const Icon =
+                  mode === "with_pilot" ? UserRoundCheck : PersonStanding;
+                const active = pilot === mode;
 
-              return (
-                <button
-                  key={mode}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  onClick={() => {
-                    set("pilot", mode);
-                    const max = seatsFor(mode);
-                    if (passengers > max) setPassengers(Math.max(1, max));
-                  }}
-                  className={cn(
-                    "flex cursor-pointer flex-col gap-1.5 rounded-[18px] border p-4 text-start outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/55",
-                    active
-                      ? "border-primary bg-foreground/5"
-                      : "border-border hover:border-foreground/30",
-                  )}
-                >
-                  <span className="flex items-center gap-2 text-[15px] font-bold">
-                    <Icon
-                      className={cn(
-                        "size-4.5",
-                        active ? "text-primary" : "text-foreground-2",
-                      )}
-                      aria-hidden="true"
-                    />
-                    {t(`Pages.Booking.form.modes.${mode}.title`)}
-                  </span>
-                  <span className="text-[14px] text-foreground-2">
-                    {t(`Pages.Booking.form.modes.${mode}.description`)}
-                  </span>
-                  {mode === "with_pilot" ? (
-                    <span className="mt-1 font-big-shoulders text-[20px] font-extrabold text-primary">
-                      {t("Pages.Booking.form.pilotFee", {
-                        price: money(
-                          aircraft.pilotFeePerHour.amount,
-                          aircraft.pilotFeePerHour.currency,
-                        ),
-                      })}
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => {
+                      set("pilot", mode);
+                      const max = seatsFor(mode);
+                      if (passengers > max) setPassengers(Math.max(1, max));
+                    }}
+                    className={cn(
+                      "flex cursor-pointer flex-col gap-1.5 rounded-[18px] border p-4 text-start outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/55",
+                      active
+                        ? "border-primary bg-foreground/5"
+                        : "border-border hover:border-foreground/30",
+                    )}
+                  >
+                    <span className="flex items-center gap-2 text-[15px] font-bold">
+                      <Icon
+                        className={cn(
+                          "size-4.5",
+                          active ? "text-primary" : "text-foreground-2",
+                        )}
+                        aria-hidden="true"
+                      />
+                      {t(`Pages.Booking.form.modes.${mode}.title`)}
                     </span>
-                  ) : (
-                    <span className="mt-1 text-[13px] font-semibold text-foreground-2">
-                      {t("Pages.Booking.form.noPilotFee")}
+                    <span className="text-[14px] text-foreground-2">
+                      {t(`Pages.Booking.form.modes.${mode}.description`)}
                     </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          {aircraft.modes.includes("self_fly") && (
-            <div className="flex flex-col gap-2 rounded-[14px] border border-border bg-foreground/5 p-4">
-              <p className="flex items-center gap-2 text-[14px]">
-                <ShieldCheck
-                  className="size-4 shrink-0 text-primary"
-                  aria-hidden="true"
-                />
-                {t("Pages.Booking.form.selfFlyNote")}
-              </p>
-              <Link
-                href="/membership"
-                className="inline-flex w-fit items-center gap-1.5 text-[14px] font-semibold text-primary hover:underline"
-              >
-                {t("Pages.Booking.form.learnMembership")}
-                <ArrowRight
-                  className="size-3.5 rtl:-scale-x-100"
-                  aria-hidden="true"
-                />
-              </Link>
+                    {mode === "with_pilot" ? (
+                      <span className="mt-1 font-big-shoulders text-[20px] font-extrabold text-primary">
+                        {t("Pages.Booking.form.pilotFee", {
+                          price: money(
+                            aircraft.pilotFeePerHour.amount,
+                            aircraft.pilotFeePerHour.currency,
+                          ),
+                        })}
+                      </span>
+                    ) : (
+                      <span className="mt-1 text-[13px] font-semibold text-foreground-2">
+                        {t("Pages.Booking.form.noPilotFee")}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
-          )}
-        </Card>
+
+            {aircraft.modes.includes("self_fly") && (
+              <div className="flex flex-col gap-2 rounded-[14px] border border-border bg-foreground/5 p-4">
+                <p className="flex items-center gap-2 text-[14px]">
+                  <ShieldCheck
+                    className="size-4 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  {t("Pages.Booking.form.selfFlyNote")}
+                </p>
+                <Link
+                  href="/membership"
+                  className="inline-flex w-fit items-center gap-1.5 text-[14px] font-semibold text-primary hover:underline"
+                >
+                  {t("Pages.Booking.form.learnMembership")}
+                  <ArrowRight
+                    className="size-3.5 rtl:-scale-x-100"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </div>
+            )}
+          </Card>
+        )}
 
         {addOns.length > 0 && (
           <Card title={t("Pages.Booking.form.addOns")}>

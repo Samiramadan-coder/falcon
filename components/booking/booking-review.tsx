@@ -190,7 +190,15 @@ export default function BookingReview({
                 ),
               }),
             ],
-            [t("review.pilot"), t(`form.modes.${values.pilot}.title`)],
+            // A trial flight always has a Falcons pilot.
+            ...(aircraft.trial
+              ? []
+              : [
+                  [
+                    t("review.pilot"),
+                    t(`form.modes.${values.pilot}.title`),
+                  ] as [string, string],
+                ]),
           ]}
         />
         <ReviewCard
@@ -198,7 +206,12 @@ export default function BookingReview({
           rows={[
             [t("review.date"), formatDate(values.date)],
             [t("review.time"), values.time],
-            [t("review.duration"), t("form.hours", { count: values.hours })],
+            [
+              t("review.duration"),
+              aircraft.trial
+                ? t("form.minutes", { count: aircraft.trial.minutes })
+                : t("form.hours", { count: values.hours }),
+            ],
             [t("review.passengers"), String(values.passengers)],
           ]}
         />

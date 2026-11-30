@@ -1167,6 +1167,7 @@
         },
         "duration": "المدة (بالساعات)",
         "hours": "{count, plural, one {ساعة واحدة} two {ساعتان} few {# ساعات} other {# ساعة}}",
+        "minutes": "{count} دقيقة",
         "fewerHours": "ساعات أقل",
         "moreHours": "ساعات أكثر",
         "pilot": "الطيار",

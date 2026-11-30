@@ -326,16 +326,23 @@ export default function BookingPayment({
           <Fact label={t("payment.departure")} value={values.time} />
           <Fact
             label={t("review.duration")}
-            value={t("form.hours", { count: values.hours })}
+            value={
+              aircraft.trial
+                ? t("form.minutes", { count: aircraft.trial.minutes })
+                : t("form.hours", { count: values.hours })
+            }
           />
           <Fact
             label={t("review.passengers")}
             value={String(values.passengers)}
           />
-          <Fact
-            label={t("review.pilot")}
-            value={t(`payment.pilotModes.${values.pilot}`)}
-          />
+          {/* A trial flight always has a Falcons pilot. */}
+          {!aircraft.trial && (
+            <Fact
+              label={t("review.pilot")}
+              value={t(`payment.pilotModes.${values.pilot}`)}
+            />
+          )}
         </dl>
 
         {quote.status === "error" ? (
