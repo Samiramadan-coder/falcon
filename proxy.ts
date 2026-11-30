@@ -15,6 +15,9 @@ import {
   CALLBACK_URL_PARAM,
 } from "./lib/auth-routes";
 
+import { featuresForHref, isHrefOn } from "./lib/site-features";
+import { getProxyFeatures } from "./lib/site-config-source";
+
 import createMiddleware from "next-intl/middleware";
 import { routing, type Locale } from "./i18n/routing";
 import { NextResponse, type NextRequest } from "next/server";
@@ -52,7 +55,12 @@ function forwardRequestHeader(
   response.headers.set(OVERRIDE_HEADERS, [...keys].join(","));
 }
 
-export default function proxy(request: NextRequest) {
+async function isPageClosed(pathname: string) {
+  if (featuresForHref(pathname).length === 0) return false;
+  return !isHrefOn(await getProxyFeatures(), pathname);
+}
+
+export default async function proxy(request: NextRequest) {
   const { nextUrl, cookies } = request;
   const { locale, pathname } = splitLocale(nextUrl.pathname);
   const currentUrl = `${nextUrl.pathname}${nextUrl.search}`;
@@ -63,7 +71,15 @@ export default function proxy(request: NextRequest) {
     nextUrl.searchParams.get(SESSION_EXPIRED_PARAM) === SESSION_EXPIRED_VALUE;
   const signedIn = cookies.has(AUTH_TOKEN_COOKIE) && !sessionExpired;
 
-  if (!signedIn && isProtectedRoute(pathname)) {
+  // A page closed by a feature switch answers "unavailable" (FeatureGate's
+  // 404) to everyone, so a signed-out visitor isn't sent to sign in first
+  // only to land on it afterwards (EFA-73). The switches are loaded only
+  // for this case.
+  if (
+    !signedIn &&
+    isProtectedRoute(pathname) &&
+    !(await isPageClosed(pathname))
+  ) {
     const url = new URL(localize(locale, SIGN_IN_PATH), nextUrl);
     url.searchParams.set(CALLBACK_URL_PARAM, currentUrl);
     return NextResponse.redirect(url);
