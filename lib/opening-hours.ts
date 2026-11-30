@@ -7,6 +7,13 @@ type Formatter = ReturnType<typeof useFormatter>;
 // time zones can't shift a weekday or an "HH:mm".
 const UTC = "UTC";
 
+// Node's and the browser's ICU disagree on the spaces inside formatted times
+// (U+202F before "AM", U+2009 around the range dash, sometimes U+00A0), so a
+// client component would render text that differs from the server HTML and
+// fail hydration. Plain spaces read the same and match on both sides.
+const plainSpaces = (text: string) =>
+  text.replace(/[   ]/g, " ");
+
 // 2023-01-01 was a Sunday, so getDay() n falls on January n + 1.
 const weekdayDate = (day: number) => new Date(Date.UTC(2023, 0, day + 1));
 
@@ -64,5 +71,8 @@ export function formatOpeningHours(
     },
   );
 
-  return { days: dayText, hours: timeText };
+  return {
+    days: dayText && plainSpaces(dayText),
+    hours: plainSpaces(timeText),
+  };
 }
