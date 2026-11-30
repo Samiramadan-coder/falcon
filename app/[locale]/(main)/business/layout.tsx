@@ -4,5 +4,5 @@ import FeatureGate from "@/components/reusable/feature-gate";
 export default function BusinessLayout({
   children,
 }: LayoutProps<"/[locale]/business">) {
-  return <FeatureGate feature="business">{children}</FeatureGate>;
+  return <FeatureGate href="/business">{children}</FeatureGate>;
 }

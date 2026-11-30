@@ -11,7 +11,7 @@ export default async function TrialFlightsLayout({
   const settings = await getBusinessSettings();
 
   return (
-    <FeatureGate feature="trialFlights">
+    <FeatureGate href="/trial-flights">
       <BusinessSettingsProvider value={settings}>
         {children}
       </BusinessSettingsProvider>

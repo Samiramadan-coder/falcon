@@ -4,5 +4,5 @@ import FeatureGate from "@/components/reusable/feature-gate";
 export default function WalletLayout({
   children,
 }: LayoutProps<"/[locale]/wallet">) {
-  return <FeatureGate feature="wallet">{children}</FeatureGate>;
+  return <FeatureGate href="/wallet">{children}</FeatureGate>;
 }

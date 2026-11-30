@@ -4,5 +4,5 @@ import FeatureGate from "@/components/reusable/feature-gate";
 export default function MembershipLayout({
   children,
 }: LayoutProps<"/[locale]/membership">) {
-  return <FeatureGate feature="membership">{children}</FeatureGate>;
+  return <FeatureGate href="/membership">{children}</FeatureGate>;
 }

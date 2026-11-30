@@ -1,36 +1,19 @@
-import type { Locale } from "@/i18n/routing";
-import type { FeatureKey } from "@/types/site-config";
-import { getSiteConfig } from "@/lib/site-config";
-import { isFeatureEnabled } from "@/lib/site-features";
-import { getLocale, getTranslations } from "next-intl/server";
-import DetailNotFound from "@/components/reusable/detail/detail-not-found";
+import { notFound } from "next/navigation";
+import { getFeatures } from "@/lib/site-config";
 
-// Renders `children` while `feature` is on. When it's switched off in the
-// dashboard, shows the dashboard's title and message instead (or ours, when
-// it leaves them empty). Wrap a route's layout.tsx in it to cover the page
-// and everything under it.
+// Renders `children` while the page at `href` is open (lib/site-features.ts,
+// routeFeatures). When its feature is switched off in the dashboard, answers
+// 404 (noindex), and the nearest not-found.tsx shows the dashboard's
+// "unavailable" message (FeatureUnavailable). Wrap a route's layout.tsx in it
+// to cover the page and everything under it.
 export default async function FeatureGate({
-  feature,
+  href,
   children,
 }: {
-  feature: FeatureKey;
+  href: string;
   children: React.ReactNode;
 }) {
-  const config = await getSiteConfig();
-  if (isFeatureEnabled(config?.features, feature)) return children;
-
-  const [t, locale] = await Promise.all([
-    getTranslations("FeatureUnavailable"),
-    getLocale() as Promise<Locale>,
-  ]);
-  const { title, message } = config?.features[feature] ?? {};
-
-  return (
-    <DetailNotFound
-      title={title?.[locale] || t("title")}
-      description={message?.[locale] || t("description")}
-      href="/"
-      label={t("home")}
-    />
-  );
+  const { isHrefOn } = await getFeatures();
+  if (!isHrefOn(href)) notFound();
+  return children;
 }

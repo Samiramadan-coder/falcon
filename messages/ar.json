@@ -110,10 +110,10 @@
       "book": "احجز الآن",
       "empty": "لا توجد رحلات في هذا التصنيف حاليًا.",
       "detail": {
-      "nextFlight": "أقرب رحلة {when}",
-      "noFlightsSoon": "لا توجد مقاعد خلال الأسبوعين القادمين",
-      "nextDeparture": "أقرب موعد إقلاع",
-      "nextDepartureValue": "{when} (بتوقيت الإمارات) · {count, plural, one {مقعد واحد متبقٍ} two {مقعدان متبقيان} few {# مقاعد متبقية} other {# مقعدًا متبقيًا}}",
+        "nextFlight": "أقرب رحلة {when}",
+        "noFlightsSoon": "لا توجد مقاعد خلال الأسبوعين القادمين",
+        "nextDeparture": "أقرب موعد إقلاع",
+        "nextDepartureValue": "{when} (بتوقيت الإمارات) · {count, plural, one {مقعد واحد متبقٍ} two {مقعدان متبقيان} few {# مقاعد متبقية} other {# مقعدًا متبقيًا}}",
         "category": "مسار {category}",
         "duration": "المدة",
         "seats": "المقاعد",
@@ -1633,11 +1633,19 @@
   "FeatureUnavailable": {
     "title": "غير متاحة مؤقتًا",
     "description": "هذه الخدمة متوقفة حاليًا. يُرجى العودة لاحقًا، أو التواصل معنا للمساعدة.",
-    "home": "العودة للرئيسية"
+    "home": "العودة للرئيسية",
+    "contact": "تواصل معنا",
+    "call": "اتصل على <ltr>{phone}</ltr>",
+    "contactToBook": "تواصل معنا للحجز"
   },
   "Announcement": {
     "label": "إعلان",
     "learnMore": "اعرف المزيد",
     "dismiss": "إغلاق الإعلان"
+  },
+  "NotFound": {
+    "title": "الصفحة غير موجودة",
+    "description": "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
+    "home": "العودة للرئيسية"
   }
 }

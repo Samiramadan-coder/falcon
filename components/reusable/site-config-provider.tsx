@@ -3,12 +3,8 @@
 import { useLocale } from "next-intl";
 import { createContext, useContext } from "react";
 import type { Locale } from "@/i18n/routing";
-import { isFeatureEnabled } from "@/lib/site-features";
-import type {
-  FeatureKey,
-  PageHeaderKey,
-  SiteConfig,
-} from "@/types/site-config";
+import { featureChecks } from "@/lib/site-features";
+import type { PageHeaderKey, SiteConfig } from "@/types/site-config";
 
 // The slice of the site config client components need. Server components
 // call getSiteConfig() directly instead.
@@ -34,8 +30,10 @@ export function useSiteConfig() {
   return useContext(SiteConfigContext);
 }
 
-export function useFeature(feature: FeatureKey | null) {
-  return isFeatureEnabled(useSiteConfig()?.features, feature);
+// The feature checks for client components, like getFeatures() on the
+// server: `const { isFeatureOn, isHrefOn, onlyOn } = useFeatures();`
+export function useFeatures() {
+  return featureChecks(useSiteConfig()?.features);
 }
 
 // A page heading from the dashboard in the current locale. Each field is

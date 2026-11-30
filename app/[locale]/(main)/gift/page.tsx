@@ -18,7 +18,7 @@ export default async function GiftPage() {
   const settings = await getBusinessSettings();
 
   return (
-    <FeatureGate feature="gifts">
+    <FeatureGate href="/gift">
       <Container className="max-w-332 mt-21.25 py-10 md:py-15">
         <BusinessSettingsProvider value={settings}>
           <GiftBuilder />

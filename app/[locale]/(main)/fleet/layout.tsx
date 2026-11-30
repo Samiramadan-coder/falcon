@@ -4,5 +4,5 @@ import FeatureGate from "@/components/reusable/feature-gate";
 export default function FleetLayout({
   children,
 }: LayoutProps<"/[locale]/fleet">) {
-  return <FeatureGate feature="hourlyFlights">{children}</FeatureGate>;
+  return <FeatureGate href="/fleet">{children}</FeatureGate>;
 }

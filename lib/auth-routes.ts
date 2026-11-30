@@ -38,8 +38,9 @@ export const CALLBACK_URL_PARAM = "callbackUrl";
 // run for; used to send the user back after signing in again.
 export const PATHNAME_HEADER = "x-pathname";
 
-// Segment by segment, so "/booking" doesn't match "/bookings".
-function matchesRoute(pathname: string, route: string) {
+// Segment by segment, so "/booking" doesn't match "/bookings". Also used by
+// the feature route map (lib/site-features.ts).
+export function matchesRoute(pathname: string, route: string) {
   const want = route.split("/");
   const have = pathname.split("/");
   if (have.length < want.length) return false;

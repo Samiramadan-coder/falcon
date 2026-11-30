@@ -4,5 +4,5 @@ import FeatureGate from "@/components/reusable/feature-gate";
 export default function AcademyLayout({
   children,
 }: LayoutProps<"/[locale]/academy">) {
-  return <FeatureGate feature="academy">{children}</FeatureGate>;
+  return <FeatureGate href="/academy">{children}</FeatureGate>;
 }

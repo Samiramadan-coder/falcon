@@ -4,5 +4,5 @@ import FeatureGate from "@/components/reusable/feature-gate";
 export default function GalleryLayout({
   children,
 }: LayoutProps<"/[locale]/gallery">) {
-  return <FeatureGate feature="gallery">{children}</FeatureGate>;
+  return <FeatureGate href="/gallery">{children}</FeatureGate>;
 }

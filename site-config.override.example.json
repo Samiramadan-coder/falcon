@@ -1,0 +1,52 @@
+{
+  "features": {
+    "hourlyFlights": {
+      "enabled": true
+    },
+    "selfFly": {
+      "enabled": true
+    },
+    "trialFlights": {
+      "enabled": true
+    },
+    "onlineBooking": {
+      "enabled": true
+    },
+    "academy": {
+      "enabled": true
+    },
+    "membership": {
+      "enabled": true
+    },
+    "events": {
+      "enabled": true
+    },
+    "gifts": {
+      "enabled": true
+    },
+    "giftRedeem": {
+      "enabled": true
+    },
+    "business": {
+      "enabled": true
+    },
+    "wallet": {
+      "enabled": true
+    },
+    "gallery": {
+      "enabled": true
+    },
+    "liveWeather": {
+      "enabled": true
+    },
+    "reviews": {
+      "enabled": true
+    },
+    "contactForm": {
+      "enabled": true
+    },
+    "quickBooking": {
+      "enabled": true
+    }
+  }
+}

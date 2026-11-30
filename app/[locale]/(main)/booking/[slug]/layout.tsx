@@ -15,7 +15,7 @@ export default async function AircraftBookingLayout({
   ]);
 
   return (
-    <FeatureGate feature="hourlyFlights">
+    <FeatureGate href="/booking">
       <BusinessSettingsProvider value={settings}>
         <BookingHoldRelease slug={slug} />
         {children}

@@ -41,3 +41,5 @@ yarn-error.log*
 next-env.d.ts
 
 certificates
+# local site-config copy for testing feature switches (EFA-73)
+site-config.override.json

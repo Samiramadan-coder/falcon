@@ -4,5 +4,5 @@ import FeatureGate from "@/components/reusable/feature-gate";
 export default function EventsLayout({
   children,
 }: LayoutProps<"/[locale]/events">) {
-  return <FeatureGate feature="events">{children}</FeatureGate>;
+  return <FeatureGate href="/events">{children}</FeatureGate>;
 }

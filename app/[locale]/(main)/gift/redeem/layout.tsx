@@ -4,5 +4,5 @@ import FeatureGate from "@/components/reusable/feature-gate";
 export default function GiftRedeemLayout({
   children,
 }: LayoutProps<"/[locale]/gift/redeem">) {
-  return <FeatureGate feature="giftRedeem">{children}</FeatureGate>;
+  return <FeatureGate href="/gift/redeem">{children}</FeatureGate>;
 }

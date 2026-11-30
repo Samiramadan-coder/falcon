@@ -110,10 +110,10 @@
       "book": "Book now",
       "empty": "No flights in this category right now.",
       "detail": {
-      "nextFlight": "Next flight {when}",
-      "noFlightsSoon": "No seats in the next 2 weeks",
-      "nextDeparture": "Next departure",
-      "nextDepartureValue": "{when} (UAE time) · {count, plural, one {# seat left} other {# seats left}}",
+        "nextFlight": "Next flight {when}",
+        "noFlightsSoon": "No seats in the next 2 weeks",
+        "nextDeparture": "Next departure",
+        "nextDepartureValue": "{when} (UAE time) · {count, plural, one {# seat left} other {# seats left}}",
         "category": "{category} route",
         "duration": "Duration",
         "seats": "Seats",
@@ -1633,11 +1633,19 @@
   "FeatureUnavailable": {
     "title": "Temporarily unavailable",
     "description": "This service is paused for now. Please check back soon, or contact us for help.",
-    "home": "Back to home"
+    "home": "Back to home",
+    "contact": "Contact us",
+    "call": "Call <ltr>{phone}</ltr>",
+    "contactToBook": "Contact us to book"
   },
   "Announcement": {
     "label": "Announcement",
     "learnMore": "Learn more",
     "dismiss": "Dismiss announcement"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist or has moved.",
+    "home": "Back to home"
   }
 }

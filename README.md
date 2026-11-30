@@ -18,6 +18,18 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
+## Testing feature switches locally
+
+The 16 feature switches come from `GET /v1/site-config?channel=web`. To turn them off without touching the shared staging config, use a local copy (development only; ignored by `next build` / production):
+
+1. `cp site-config.override.example.json site-config.override.json` (git-ignored).
+2. Add `SITE_CONFIG_OVERRIDE=site-config.override.json` to `.env.local` and restart `npm run dev`.
+3. Set a switch to `"enabled": false` and reload. The file is read on every request.
+
+The file is laid over the live config, so it only needs the parts you change. It can also hold any other part of the config (`navigation`, `home_sections`…) or a full saved response, which is then used even while the API is down.
+
+What a switch does is set in `lib/site-features.ts`: `routeFeatures` maps pages to switches (a link to a closed page is hidden everywhere, and opening it directly gives the 404 "unavailable" page), and `personalRoutes` lists a member's own pages, which stay open.
+
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
 ## Learn More
