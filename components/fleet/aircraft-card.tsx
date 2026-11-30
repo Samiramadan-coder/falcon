@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowRight, Plane } from "lucide-react";
 import { aircraftHref } from "@/constants/fleet";
 import { getLocale, getTranslations } from "next-intl/server";
+import { getFeatures } from "@/lib/site-config";
 
 const tagClassName =
   "h-auto border-border bg-foreground/5 px-3 py-1 text-[13px] font-normal text-foreground-2";
@@ -28,9 +29,16 @@ export default async function AircraftCard({
   // Load the cover right away; for cards in the first row, above the fold.
   eager?: boolean;
 }) {
-  const t = await getTranslations();
-  const locale = (await getLocale()) as Locale;
-  const seats = Math.max(aircraft.seats_with_pilot, aircraft.seats_self_fly);
+  const [t, locale, { isFeatureOn }] = await Promise.all([
+    getTranslations(),
+    getLocale() as Promise<Locale>,
+    getFeatures(),
+  ]);
+  const selfFly = aircraft.self_fly_allowed && isFeatureOn("selfFly");
+  const seats = Math.max(
+    aircraft.seats_with_pilot,
+    selfFly ? aircraft.seats_self_fly : 0,
+  );
   // The cover is the image with the lowest sort_order.
   const cover = aircraft.images.toSorted(
     (a, b) => a.sort_order - b.sort_order,
@@ -68,7 +76,7 @@ export default async function AircraftCard({
           >
             {t(`Pages.Fleet.filters.${aircraft.category}`)}
           </Badge>
-          {aircraft.self_fly_allowed && (
+          {selfFly && (
             <Badge className="absolute inset-e-4 top-4 h-auto px-3.5 py-1.5 text-[13px] font-semibold">
               {t("Pages.Fleet.selfFly")}
             </Badge>

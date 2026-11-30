@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
-import { getFeatureCheck } from "@/lib/site-config";
+import { getFeatures } from "@/lib/site-config";
 import { Link } from "@/i18n/navigation";
 import { aboutOffers } from "@/constants/about";
 import * as motion from "motion/react-client";
@@ -8,11 +8,8 @@ import { fadeUp } from "@/lib/motion";
 import SectionHeading from "@/components/reusable/section-heading";
 
 export default async function AboutOffers() {
-  const [t, enabled] = await Promise.all([
-    getTranslations(),
-    getFeatureCheck(),
-  ]);
-  const offers = aboutOffers.filter(({ feature }) => enabled(feature));
+  const [t, { onlyOn }] = await Promise.all([getTranslations(), getFeatures()]);
+  const offers = onlyOn(aboutOffers);
   if (offers.length === 0) return null;
 
   return (

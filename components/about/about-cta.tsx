@@ -1,15 +1,15 @@
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
-import { getFeatureCheck } from "@/lib/site-config";
+import { getFeatures } from "@/lib/site-config";
 import PillLink from "@/components/reusable/pill-link";
 import * as motion from "motion/react-client";
 import { fadeUp } from "@/lib/motion";
 import runway from "@/public/images/hz-runway.jpg";
 
 export default async function AboutCta() {
-  const [t, enabled] = await Promise.all([
+  const [t, { isHrefOn }] = await Promise.all([
     getTranslations(),
-    getFeatureCheck(),
+    getFeatures(),
   ]);
 
   return (
@@ -37,7 +37,7 @@ export default async function AboutCta() {
         </h2>
 
         <div className="flex flex-wrap gap-3 md:shrink-0">
-          {enabled("hourlyFlights") && (
+          {isHrefOn("/fleet") && (
             <PillLink href="/fleet">{t("Pages.About.cta.book")}</PillLink>
           )}
           <PillLink href="/contact" variant="ghost">

@@ -9,6 +9,7 @@ import { cn, formatAmount } from "@/lib/utils";
 import type { Locale } from "@/i18n/routing";
 import { aircraftHref } from "@/constants/fleet";
 import PillLink from "@/components/reusable/pill-link";
+import { getFeatures } from "@/lib/site-config";
 import SectionHeading from "@/components/reusable/section-heading";
 import {
   loadForSection,
@@ -50,12 +51,15 @@ export default async function HomeFleet({
 }: {
   section?: HomeSectionContent;
 }) {
-  const [t, locale, fleet, settings] = await Promise.all([
+  const [t, locale, fleet, settings, { isFeatureOn }] = await Promise.all([
     getTranslations(),
     getLocale() as Promise<Locale>,
     loadForSection("fleet", () => getFleet()),
     getBusinessSettings(),
+    getFeatures(),
   ]);
+  // Self-Fly isn't mentioned at all while it's switched off.
+  const selfFly = isFeatureOn("selfFly");
   const shown = pickBySlug(fleet ?? [], section?.items.aircraft);
   if (shown.length === 0) return null;
 
@@ -120,11 +124,13 @@ export default async function HomeFleet({
                     label={t("Pages.Home.fleet.withPilot")}
                     unavailableLabel={t("Pages.Home.fleet.unavailable")}
                   />
-                  <ModeBadge
-                    available={item.self_fly_allowed}
-                    label={t("Pages.Home.fleet.selfFly")}
-                    unavailableLabel={t("Pages.Home.fleet.unavailable")}
-                  />
+                  {selfFly && (
+                    <ModeBadge
+                      available={item.self_fly_allowed}
+                      label={t("Pages.Home.fleet.selfFly")}
+                      unavailableLabel={t("Pages.Home.fleet.unavailable")}
+                    />
+                  )}
                 </ul>
 
                 <div className="mt-auto flex items-end justify-between gap-4 border-t border-border pt-5">

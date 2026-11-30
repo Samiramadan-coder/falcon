@@ -8,6 +8,7 @@ import HomeButtons from "./home-buttons";
 import type { HomeSectionContent } from "@/lib/home-sections";
 import { dashboardImage } from "@/lib/images";
 import LtrNumbers from "@/components/reusable/ltr-numbers";
+import { getFeatures } from "@/lib/site-config";
 import runway from "@/public/images/hz-runway.jpg";
 
 // The dashboard's final_call: its title and buttons, plus our call button.
@@ -17,13 +18,17 @@ export default async function HomeCta({
   section?: HomeSectionContent;
 }) {
   const locale = (await getLocale()) as Locale;
-  const [t, contact] = await Promise.all([
+  const [t, contact, { onlyOn }] = await Promise.all([
     getTranslations(),
     getContact(locale),
+    getFeatures(),
   ]);
-  const buttons = section?.buttons ?? [
-    { href: "/fleet", label: t("Pages.Home.cta.book"), style: "primary" },
-  ];
+  // The call button always stays, so the row is never empty.
+  const buttons = onlyOn(
+    section?.buttons ?? [
+      { href: "/fleet", label: t("Pages.Home.cta.book"), style: "primary" },
+    ],
+  );
   const ltr = (chunks: React.ReactNode) => (
     <span dir="ltr" className="inline-block">
       {chunks}

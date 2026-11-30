@@ -2,16 +2,15 @@ import "server-only";
 
 import { unstable_rethrow } from "next/navigation";
 import type { Locale } from "@/i18n/routing";
-import { getSiteConfig, visibleLinks } from "@/lib/site-config";
-import { isFeatureEnabled } from "@/lib/site-features";
-import type { HomeSection } from "@/types/site-config";
+import { getFeatures, getSiteConfig } from "@/lib/site-config";
+import type { FeatureKey, HomeSection } from "@/types/site-config";
 
 export type HomeButton = { href: string; label: string; style: string };
 
 // A section's content in the current locale. Text fields are undefined when
 // the dashboard leaves them empty, so components fall back with `?? ours`.
 // `buttons` is undefined for "use ours" and [] for "none left" (every
-// button's feature is off).
+// button's page is switched off). Run ours through onlyOn() too.
 export type HomeSectionContent = {
   key: string;
   type: HomeSection["type"];
@@ -39,20 +38,40 @@ const fallbackTypes: HomeSection["type"][] = [
   "final_call",
 ];
 
+// The switch each type closes with, on top of the one the dashboard sets on
+// the section (often null). gift_wallet and proof check theirs per part.
+const typeFeatures: Partial<Record<HomeSection["type"], FeatureKey>> = {
+  quick_booking: "quickBooking",
+  weather: "liveWeather",
+  fleet: "hourlyFlights",
+  trial_routes: "trialFlights",
+  academy: "academy",
+  membership: "membership",
+  events: "events",
+};
+
 // The home page sections to show, in the dashboard's order: hidden ones and
 // ones whose feature is off are left out.
 export async function getHomeSections(
   locale: Locale,
 ): Promise<HomeSectionContent[]> {
-  const config = await getSiteConfig();
+  const [config, { isFeatureOn, onlyOn }] = await Promise.all([
+    getSiteConfig(),
+    getFeatures(),
+  ]);
+  const typeOn = (type: HomeSection["type"]) =>
+    isFeatureOn(typeFeatures[type] ?? null);
+
   if (!config?.home_sections?.length) {
-    return fallbackTypes.map((type) => ({ key: type, type, items: {} }));
+    return fallbackTypes
+      .filter(typeOn)
+      .map((type) => ({ key: type, type, items: {} }));
   }
 
   return config.home_sections
     .filter(
       (section) =>
-        section.visible && isFeatureEnabled(config.features, section.feature),
+        section.visible && isFeatureOn(section.feature) && typeOn(section.type),
     )
     .map((section) => ({
       key: section.key,
@@ -61,7 +80,7 @@ export async function getHomeSections(
       title: section.title?.[locale] || undefined,
       subtitle: section.subtitle?.[locale] || undefined,
       buttons: section.buttons
-        ? visibleLinks(config, section.buttons).map((button) => ({
+        ? onlyOn(section.buttons).map((button) => ({
             href: button.href,
             label: button.label[locale],
             style: button.style,

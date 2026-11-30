@@ -27,7 +27,7 @@ import MobileNavLink from "./mobile-nav-link";
 import LocaleSwitcher from "./locale-switcher";
 import { Button } from "@/components/ui/button";
 import { getLocale, getTranslations } from "next-intl/server";
-import { getSiteConfig, visibleLinks } from "@/lib/site-config";
+import { getFeatures, getSiteConfig } from "@/lib/site-config";
 
 const barClassName =
   "mx-auto flex h-[85px] w-full max-w-480 shrink-0 items-center justify-between gap-6 px-5 md:px-14";
@@ -37,20 +37,22 @@ export default async function Header({
 }: {
   announcement: ActiveAnnouncement | null;
 }) {
-  const [t, locale, config] = await Promise.all([
+  const [t, locale, config, { onlyOn }] = await Promise.all([
     getTranslations("Header"),
     getLocale() as Promise<Locale>,
     getSiteConfig(),
+    getFeatures(),
   ]);
 
-  const navLinks = visibleLinks(
-    config,
-    config?.navigation.header_links ?? [],
-  ).map((link) => ({ href: link.href, label: link.label[locale] }));
+  // Links whose feature, or whose page (routeFeatures), is switched off are
+  // left out.
+  const navLinks = onlyOn(config?.navigation.header_links ?? []).map(
+    (link) => ({ href: link.href, label: link.label[locale] }),
+  );
 
   // The dashboard's /sign-in button becomes the account slot (the avatar
   // once signed in); the rest render as they come.
-  const buttons = visibleLinks(config, config?.navigation.header_buttons ?? []);
+  const buttons = onlyOn(config?.navigation.header_buttons ?? []);
   const signInButton = buttons.find((button) => button.href === "/sign-in");
   const signIn: SignInSlot = !config
     ? undefined
@@ -99,15 +101,17 @@ export default async function Header({
           <Logo size={104} />
         </div>
 
-        <nav aria-label={t("mainNav")} className="hidden xl:block">
-          <ul className="flex items-center gap-7">
-            {navLinks.map((link) => (
-              <li key={link.href}>
-                <NavLink href={link.href} label={link.label} />
-              </li>
-            ))}
-          </ul>
-        </nav>
+        {navLinks.length > 0 && (
+          <nav aria-label={t("mainNav")} className="hidden xl:block">
+            <ul className="flex items-center gap-7">
+              {navLinks.map((link) => (
+                <li key={link.href}>
+                  <NavLink href={link.href} label={link.label} />
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
 
         <div className="hidden shrink-0 items-center gap-5 xl:flex">
           <LocaleSwitcher />
@@ -152,20 +156,22 @@ export default async function Header({
             </div>
 
             <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5">
-              <nav
-                aria-label={t("mainNav")}
-                className="mx-auto w-full max-w-120"
-              >
-                <ul>
-                  {navLinks.map((link) => (
-                    <li key={link.href} className="border-b border-border">
-                      <SheetClose asChild>
-                        <MobileNavLink href={link.href} label={link.label} />
-                      </SheetClose>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
+              {navLinks.length > 0 && (
+                <nav
+                  aria-label={t("mainNav")}
+                  className="mx-auto w-full max-w-120"
+                >
+                  <ul>
+                    {navLinks.map((link) => (
+                      <li key={link.href} className="border-b border-border">
+                        <SheetClose asChild>
+                          <MobileNavLink href={link.href} label={link.label} />
+                        </SheetClose>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              )}
 
               <div className="mx-auto mt-auto flex w-full max-w-120 flex-wrap items-center justify-around gap-3 py-8">
                 {renderButtons("mobile", true)}

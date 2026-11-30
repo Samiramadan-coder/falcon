@@ -1,19 +1,19 @@
 import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import { getTranslations } from "next-intl/server";
-import { getFeatureCheck } from "@/lib/site-config";
+import { getFeatures } from "@/lib/site-config";
 
 const statClassName =
   "block rounded-2xl border border-border bg-card px-5 py-4.5 transition-colors";
 
 // Static until the wallet, bookings and documents APIs are wired up.
 export default async function ProfileStats() {
-  const [t, enabled] = await Promise.all([
+  const [t, { isHrefOn }] = await Promise.all([
     getTranslations("Pages.More.stats"),
-    getFeatureCheck(),
+    getFeatures(),
   ]);
   // The wallet cards link to /wallet only while it's switched on.
-  const walletHref = enabled("wallet") ? "/wallet" : undefined;
+  const walletHref = isHrefOn("/wallet") ? "/wallet" : undefined;
 
   const stats: {
     label: string;

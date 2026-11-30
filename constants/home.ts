@@ -27,10 +27,11 @@ export const runwayHeadings: Record<string, string> = {
 };
 
 // Quick booking. Each key maps to `Pages.Home.booking.experiences.<key>`;
-// `guests` is the most passengers that experience takes.
+// `guests` is the most passengers that experience takes. Each one is left
+// out while its page (or `feature`) is switched off.
 export const bookingExperiences = [
   { key: "pilot", href: "/fleet", guests: 1 },
-  { key: "selffly", href: "/fleet", guests: 2 },
+  { key: "selffly", href: "/fleet", guests: 2, feature: "selfFly" },
   { key: "trial", href: "/trial-flights", guests: 3 },
   { key: "academy", href: "/academy", guests: 1 },
 ] as const;

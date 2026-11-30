@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { Locale } from "@/i18n/routing";
 import { getTrialRoute } from "@/lib/trial-routes";
 import { getLocale, getTranslations } from "next-intl/server";
+import { getFeatures } from "@/lib/site-config";
 import { scenicFlightBookingHref } from "@/constants/flights";
 import { getTrialRouteAvailability } from "@/lib/api/availability";
 import RouteStats, {
@@ -34,12 +35,15 @@ export default async function TrialRoutePage({
   params,
 }: PageProps<"/[locale]/trial-flights/[slug]">) {
   const { slug } = await params;
-  const t = await getTranslations("Pages.TrialFlights");
-  const locale = (await getLocale()) as Locale;
-  const [route, availability] = await Promise.all([
-    getTrialRoute(slug),
-    getTrialRouteAvailability(slug),
-  ]);
+  const [t, tUnavailable, locale, route, availability, { isHrefOn }] =
+    await Promise.all([
+      getTranslations("Pages.TrialFlights"),
+      getTranslations("FeatureUnavailable"),
+      getLocale() as Promise<Locale>,
+      getTrialRoute(slug),
+      getTrialRouteAvailability(slug),
+      getFeatures(),
+    ]);
   // The next 14 days. If the call fails the page still renders, with the
   // weekly schedule in place of live seats.
   const next = availability.ok ? availability.data.next_departure : undefined;
@@ -64,9 +68,12 @@ export default async function TrialRoutePage({
     href: "/trial-flights",
     label: t("detail.backToTrialFlights"),
   };
+  // With online booking switched off, the button sends to the contact page.
+  const bookingHref = scenicFlightBookingHref(route.slug);
+  const canBook = isHrefOn(bookingHref);
   const booking = {
     price: route.seat_price,
-    href: scenicFlightBookingHref(route.slug),
+    href: canBook ? bookingHref : "/contact",
   };
   const images = route.images.toSorted((a, b) => a.sort_order - b.sort_order);
 
@@ -94,7 +101,9 @@ export default async function TrialRoutePage({
           {...booking}
           unit={t("detail.perSeat")}
           note={t("detail.nextStep")}
-          label={t("detail.startBooking")}
+          label={
+            canBook ? t("detail.startBooking") : tUnavailable("contactToBook")
+          }
           back={back}
         />
       }
@@ -102,7 +111,7 @@ export default async function TrialRoutePage({
         <DetailBookingBar
           {...booking}
           unit={t("detail.perSeatShort")}
-          label={t("detail.bookNow")}
+          label={canBook ? t("detail.bookNow") : tUnavailable("contactToBook")}
         />
       }
     >

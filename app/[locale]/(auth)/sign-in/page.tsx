@@ -6,7 +6,7 @@ import {
 
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { getFeatureCheck } from "@/lib/site-config";
+import { getFeatures } from "@/lib/site-config";
 import AuthCard from "@/components/auth/auth-card";
 import AuthPrompt from "@/components/auth/auth-prompt";
 import SignInForm from "@/components/auth/sign-in-form";
@@ -23,12 +23,15 @@ export default async function SignInPage({
 }: {
   searchParams: CallbackSearchParams;
 }) {
-  const [t, enabled] = await Promise.all([
+  const [t, { isHrefOn }] = await Promise.all([
     getTranslations("Auth.SignIn"),
-    getFeatureCheck(),
+    getFeatures(),
   ]);
   const callbackUrl = readCallbackUrl((await searchParams).callbackUrl);
-  const signUpHref = { pathname: "/sign-up", query: callbackQuery(callbackUrl) };
+  const signUpHref = {
+    pathname: "/sign-up",
+    query: callbackQuery(callbackUrl),
+  };
 
   return (
     <AuthCard
@@ -38,9 +41,17 @@ export default async function SignInPage({
     >
       <SignInSignUpSwitcher callbackUrl={callbackUrl} />
       <SignInForm callbackUrl={callbackUrl} />
-      <AuthPrompt text={t("noAccount")} linkLabel={t("register")} href={signUpHref} />
-      {enabled("giftRedeem") && (
-        <AuthPrompt text={t("gift")} linkLabel={t("redeemGift")} href="/gift/redeem" />
+      <AuthPrompt
+        text={t("noAccount")}
+        linkLabel={t("register")}
+        href={signUpHref}
+      />
+      {isHrefOn("/gift/redeem") && (
+        <AuthPrompt
+          text={t("gift")}
+          linkLabel={t("redeemGift")}
+          href="/gift/redeem"
+        />
       )}
     </AuthCard>
   );

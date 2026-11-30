@@ -30,16 +30,27 @@ function Chevron() {
 // The glass booking bar in the hero.
 // TODO: send the visitor straight into the matching booking flow once those
 // pages exist; for now it opens the listing page with the choice in the URL.
-export default function QuickBooking() {
+export default function QuickBooking({
+  experiences,
+}: {
+  // The choices to offer (the ones whose page is open), at least one.
+  experiences: BookingExperience[];
+}) {
   const t = useTranslations();
   const router = useRouter();
   const today = useToday();
-  const [experience, setExperience] = useState<BookingExperience>("pilot");
+  const options = bookingExperiences.filter((item) =>
+    experiences.includes(item.key),
+  );
+  const [experience, setExperience] = useState<BookingExperience>(
+    options[0].key,
+  );
   const [date, setDate] = useState("");
   const [time, setTime] = useState<string>(bookingTimeSlots[0]);
   const [guests, setGuests] = useState(1);
 
-  const selected = bookingExperiences.find((item) => item.key === experience)!;
+  const selected =
+    options.find((item) => item.key === experience) ?? options[0];
 
   return (
     <form
@@ -70,7 +81,7 @@ export default function QuickBooking() {
           }}
           className={fieldClassName}
         >
-          {bookingExperiences.map((item) => (
+          {options.map((item) => (
             <option key={item.key} value={item.key} className={optionClassName}>
               {t(`Pages.Home.booking.experiences.${item.key}`)}
             </option>

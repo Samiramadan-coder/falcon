@@ -9,6 +9,8 @@ import heroSky from "@/public/images/hz-hero-sky.jpg";
 import HeroPlane from "./hero-plane";
 import CompassStrip from "./compass-strip";
 import QuickBooking from "./quick-booking";
+import { getFeatures } from "@/lib/site-config";
+import { bookingExperiences } from "@/constants/home";
 
 // Fades in after the headline has risen.
 const fadeLate = {
@@ -26,15 +28,21 @@ export default async function HomeHero({
   section?: HomeSectionContent;
   showQuickBooking: boolean;
 }) {
-  const t = await getTranslations();
-  const buttons = section?.buttons ?? [
-    { href: "/fleet", label: t("Pages.Home.hero.book"), style: "primary" },
-    {
-      href: "/trial-flights",
-      label: t("Pages.Home.hero.trialFlights"),
-      style: "secondary",
-    },
-  ];
+  const [t, { onlyOn }] = await Promise.all([getTranslations(), getFeatures()]);
+  // The choices whose page is open; the bar goes when none is left.
+  const experiences = showQuickBooking
+    ? onlyOn(bookingExperiences).map((item) => item.key)
+    : [];
+  const buttons = onlyOn(
+    section?.buttons ?? [
+      { href: "/fleet", label: t("Pages.Home.hero.book"), style: "primary" },
+      {
+        href: "/trial-flights",
+        label: t("Pages.Home.hero.trialFlights"),
+        style: "secondary",
+      },
+    ],
+  );
 
   return (
     <section
@@ -103,9 +111,9 @@ export default async function HomeHero({
           <CompassStrip />
         </motion.div>
 
-        {showQuickBooking && (
+        {experiences.length > 0 && (
           <motion.div {...fadeLate} className="mt-8 md:mt-0">
-            <QuickBooking />
+            <QuickBooking experiences={experiences} />
           </motion.div>
         )}
       </div>

@@ -11,6 +11,7 @@ import { HOME_COURSE_COUNT, traineeJourney } from "@/constants/home";
 import HomeButtons from "./home-buttons";
 import { loadForSection, type HomeSectionContent } from "@/lib/home-sections";
 import { dashboardImage } from "@/lib/images";
+import { getFeatures } from "@/lib/site-config";
 import academyHero from "@/public/images/academy-hero.png";
 
 // Sits on the light "paper" band of the home page.
@@ -19,25 +20,28 @@ export default async function HomeAcademy({
 }: {
   section?: HomeSectionContent;
 }) {
-  const [t, locale, courses] = await Promise.all([
+  const [t, locale, courses, { onlyOn }] = await Promise.all([
     getTranslations(),
     getLocale() as Promise<Locale>,
     // The list drops out if the API fails; the rest of the section stays.
     loadForSection("courses", getCourses),
+    getFeatures(),
   ]);
   const shownCourses = (courses ?? []).slice(0, HOME_COURSE_COUNT);
-  const buttons = section?.buttons ?? [
-    {
-      href: "/academy",
-      label: t("Pages.Home.academy.explore"),
-      style: "primary",
-    },
-    {
-      href: "/contact",
-      label: t("Pages.Home.academy.talk"),
-      style: "secondary",
-    },
-  ];
+  const buttons = onlyOn(
+    section?.buttons ?? [
+      {
+        href: "/academy",
+        label: t("Pages.Home.academy.explore"),
+        style: "primary",
+      },
+      {
+        href: "/contact",
+        label: t("Pages.Home.academy.talk"),
+        style: "secondary",
+      },
+    ],
+  );
 
   return (
     <section

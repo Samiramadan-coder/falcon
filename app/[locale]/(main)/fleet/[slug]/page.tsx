@@ -8,6 +8,7 @@ import { getAircraft } from "@/lib/fleet";
 import type { Locale } from "@/i18n/routing";
 import { aircraftBookingHref } from "@/constants/fleet";
 import { getLocale, getTranslations } from "next-intl/server";
+import { getFeatures } from "@/lib/site-config";
 import DetailHero from "@/components/reusable/detail/detail-hero";
 import AircraftSpecs from "@/components/fleet/detail/aircraft-specs";
 import DetailLayout from "@/components/reusable/detail/detail-layout";
@@ -33,16 +34,24 @@ export default async function AircraftPage({
   params,
 }: PageProps<"/[locale]/fleet/[slug]">) {
   const { slug } = await params;
-  const t = await getTranslations("Pages.Fleet");
-  const locale = (await getLocale()) as Locale;
-  const aircraft = await getAircraft(slug);
+  const [t, tUnavailable, locale, aircraft, { isFeatureOn, isHrefOn }] =
+    await Promise.all([
+      getTranslations("Pages.Fleet"),
+      getTranslations("FeatureUnavailable"),
+      getLocale() as Promise<Locale>,
+      getAircraft(slug),
+      getFeatures(),
+    ]);
 
   const name = aircraft.name[locale];
   const available = aircraft.status === "available";
   const back = { href: "/fleet", label: t("detail.backToFleet") };
+  // With online booking switched off, the button sends to the contact page.
+  const bookingHref = aircraftBookingHref(aircraft.slug);
+  const canBook = isHrefOn(bookingHref);
   const booking = {
     price: aircraft.hourly_price,
-    href: aircraftBookingHref(aircraft.slug),
+    href: canBook ? bookingHref : "/contact",
     vat: t("beforeVat"),
   };
   const images = aircraft.images.toSorted(
@@ -69,7 +78,9 @@ export default async function AircraftPage({
           {...booking}
           unit={t("perHour")}
           note={t("detail.nextStep")}
-          label={t("detail.startBooking")}
+          label={
+            canBook ? t("detail.startBooking") : tUnavailable("contactToBook")
+          }
           back={back}
         />
       }
@@ -77,7 +88,7 @@ export default async function AircraftPage({
         <DetailBookingBar
           {...booking}
           unit={t("detail.perHourShort")}
-          label={t("detail.bookNow")}
+          label={canBook ? t("detail.bookNow") : tUnavailable("contactToBook")}
         />
       }
     >
@@ -86,7 +97,7 @@ export default async function AircraftPage({
         title={t("detail.highlights")}
         items={aircraft.highlights.map((highlight) => highlight[locale])}
       />
-      {aircraft.self_fly_allowed && (
+      {aircraft.self_fly_allowed && isFeatureOn("selfFly") && (
         <AircraftRequirements requirements={aircraft.self_fly_requirements} />
       )}
       {images.length > 1 && (

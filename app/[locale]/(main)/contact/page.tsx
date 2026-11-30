@@ -5,7 +5,7 @@ import Container from "@/components/reusable/container";
 import DashboardPageHeading from "@/components/main/dashboard-page-heading";
 import * as motion from "motion/react-client";
 import { fadeUp } from "@/lib/motion";
-import { getFeatureCheck } from "@/lib/site-config";
+import { getFeatures } from "@/lib/site-config";
 import ContactForm from "@/components/contact/contact-form";
 import ContactDetails from "@/components/contact/contact-details";
 import ContactMap from "@/components/contact/contact-map";
@@ -19,12 +19,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactPage() {
-  const [t, enabled] = await Promise.all([
+  const [t, { isFeatureOn }] = await Promise.all([
     getTranslations(),
-    getFeatureCheck(),
+    getFeatures(),
   ]);
   // With the form switched off, the details stand alone.
-  const showForm = enabled("contactForm");
+  const showForm = isFeatureOn("contactForm");
 
   return (
     <Container className="max-w-332 mt-21.25 flex flex-col gap-20 py-10 md:gap-30 md:py-15">

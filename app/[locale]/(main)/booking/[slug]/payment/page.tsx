@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getAircraft } from "@/lib/fleet";
 import type { Locale } from "@/i18n/routing";
-import { getFeatureCheck } from "@/lib/site-config";
+import { getFeatures } from "@/lib/site-config";
 import { requireCurrentUser } from "@/lib/api/sessions";
 import { aircraftBookingReviewHref } from "@/constants/booking";
 import { toBookingAircraft } from "@/lib/booking-data";
@@ -33,12 +33,12 @@ export default async function BookingPaymentPage({
   const { slug } = await params;
   const t = await getTranslations("Pages.Booking");
   const locale = (await getLocale()) as Locale;
-  const [detail, , enabled] = await Promise.all([
+  const [detail, , { isFeatureOn }] = await Promise.all([
     getAircraft(slug),
     requireCurrentUser(),
-    getFeatureCheck(),
+    getFeatures(),
   ]);
-  const aircraft = toBookingAircraft(detail, locale, enabled("selfFly"));
+  const aircraft = toBookingAircraft(detail, locale, isFeatureOn("selfFly"));
 
   return (
     <Container className="max-w-340 mt-21.25 pb-32 pt-8 min-[900px]:pb-16">

@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import LanguageSwitcher from "./language-switcher";
 import { getTranslations } from "next-intl/server";
-import { getFeatureCheck } from "@/lib/site-config";
+import { getFeatures } from "@/lib/site-config";
 import { ChevronIcon, LanguageIcon } from "./account-icons";
 import { accountMenu, type AccountMenuItem } from "@/constants/profile";
 
@@ -64,12 +64,12 @@ async function LanguageCard() {
 }
 
 export default async function AccountMenu() {
-  const enabled = await getFeatureCheck();
+  const { isHrefOn } = await getFeatures();
 
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-3.5">
       {accountMenu
-        .filter((item) => enabled(item.feature ?? null))
+        .filter((item) => !item.href || isHrefOn(item.href))
         .map((item) => (
           <MenuCard key={item.key} item={item} />
         ))}

@@ -4,7 +4,7 @@ import Logo from "@/components/reusable/logo";
 import type { Locale } from "@/i18n/routing";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getContact, getSocialLinks } from "@/lib/contact";
-import { getSiteConfig, visibleLinks } from "@/lib/site-config";
+import { getFeatures, getSiteConfig } from "@/lib/site-config";
 
 const headingClassName =
   "mb-6 font-big-shoulders text-[26px] leading-none font-bold";
@@ -13,26 +13,40 @@ const linkClassName = "transition-colors hover:text-primary";
 
 export default async function Footer() {
   const locale = (await getLocale()) as Locale;
-  const [t, config, contact, socialLinks] = await Promise.all([
+  const [t, config, contact, socialLinks, { onlyOn }] = await Promise.all([
     getTranslations(),
     getSiteConfig(),
     getContact(locale),
     getSocialLinks(),
+    getFeatures(),
   ]);
 
   const footer = config?.footer;
+  // A column left with no links (every page in it switched off) goes too.
   const columns = (footer?.columns ?? [])
     .map((column) => ({
       title: column.title[locale],
-      links: visibleLinks(config, column.links),
+      links: onlyOn(column.links),
     }))
     .filter((column) => column.links.length > 0);
-  const legalLinks = visibleLinks(config, footer?.legal_links ?? []);
+  const legalLinks = onlyOn(footer?.legal_links ?? []);
 
   return (
     <footer className="border-t border-border bg-background">
       <div className="mx-auto max-w-332 px-5 pt-16 pb-10">
-        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.25fr] lg:gap-8">
+        <div
+          // One track per column left, between the brand and the address.
+          className="grid gap-12 sm:grid-cols-2 lg:grid-cols-(--footer-cols) lg:gap-8"
+          style={
+            {
+              "--footer-cols": [
+                "1.4fr",
+                ...columns.map(() => "1fr"),
+                "1.25fr",
+              ].join(" "),
+            } as React.CSSProperties
+          }
+        >
           <div>
             <div className="w-37">
               <Logo size={148} />
@@ -95,17 +109,19 @@ export default async function Footer() {
               t("Footer.copyright", { year: new Date().getFullYear() })}
           </p>
 
-          <nav aria-label={t("Footer.legal")}>
-            <ul className="flex flex-wrap gap-x-5 gap-y-2">
-              {legalLinks.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className={linkClassName}>
-                    {link.label[locale]}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          {legalLinks.length > 0 && (
+            <nav aria-label={t("Footer.legal")}>
+              <ul className="flex flex-wrap gap-x-5 gap-y-2">
+                {legalLinks.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className={linkClassName}>
+                      {link.label[locale]}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
         </div>
       </div>
     </footer>

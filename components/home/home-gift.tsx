@@ -9,7 +9,7 @@ import { toAed } from "@/lib/business-settings-shared";
 import { samplePoints } from "@/constants/home";
 import PillLink from "@/components/reusable/pill-link";
 import type { HomeSectionContent } from "@/lib/home-sections";
-import { getFeatureCheck } from "@/lib/site-config";
+import { getFeatures } from "@/lib/site-config";
 import { dashboardImage } from "@/lib/images";
 import { cn } from "@/lib/utils";
 import desertSunset from "@/public/images/exp-desert-sunset.png";
@@ -18,19 +18,19 @@ const chipClassName =
   "inline-flex rounded-full border px-4 py-2 text-[15px] font-bold transition-colors";
 
 // Gift vouchers on the left, the Falcon Points wallet teaser on the right.
-// Each half drops out while its feature (gifts, wallet) is switched off.
+// Each half drops out while its page (/gift, /wallet) is switched off.
 export default async function HomeGift({
   section,
 }: {
   section?: HomeSectionContent;
 }) {
-  const [t, enabled, settings] = await Promise.all([
+  const [t, { isHrefOn }, settings] = await Promise.all([
     getTranslations(),
-    getFeatureCheck(),
+    getFeatures(),
     getBusinessSettings(),
   ]);
-  const showGift = enabled("gifts");
-  const showWallet = enabled("wallet");
+  const showGift = isHrefOn("/gift");
+  const showWallet = isHrefOn("/wallet");
   if (!showGift && !showWallet) return null;
 
   const progress = Math.round(
@@ -87,7 +87,7 @@ export default async function HomeGift({
                   </Link>
                 </li>
               ))}
-              {enabled("trialFlights") && (
+              {isHrefOn("/trial-flights") && (
                 <li>
                   <Link
                     href="/trial-flights"

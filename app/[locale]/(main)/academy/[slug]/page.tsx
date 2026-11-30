@@ -10,6 +10,7 @@ import type { Locale } from "@/i18n/routing";
 import * as motion from "motion/react-client";
 import { courseEnrollHref } from "@/constants/academy";
 import { getLocale, getTranslations } from "next-intl/server";
+import { getFeatures } from "@/lib/site-config";
 import CourseHero from "@/components/academy/detail/course-hero";
 import CoursePart from "@/components/academy/detail/course-part";
 import CourseHeading from "@/components/academy/detail/course-heading";
@@ -36,19 +37,26 @@ export default async function CoursePage({
   params,
 }: PageProps<"/[locale]/academy/[slug]">) {
   const { slug } = await params;
-  const t = await getTranslations("Pages.Academy");
-  const locale = (await getLocale()) as Locale;
-  const course = await getCourse(slug);
+  const [t, tUnavailable, locale, course, { isHrefOn }] = await Promise.all([
+    getTranslations("Pages.Academy"),
+    getTranslations("FeatureUnavailable"),
+    getLocale() as Promise<Locale>,
+    getCourse(slug),
+    getFeatures(),
+  ]);
 
   const pathway = course.kind === "membership_pathway";
   const cover = course.images.toSorted(
     (a, b) => a.sort_order - b.sort_order,
   )[0];
+  // With online booking switched off, the button sends to the contact page.
+  const enrollHref = courseEnrollHref(course.slug);
+  const canEnroll = isHrefOn(enrollHref);
   const booking = {
     price: course.price,
     currency: t("currency"),
-    href: courseEnrollHref(course.slug),
-    label: t("detail.enroll"),
+    href: canEnroll ? enrollHref : "/contact",
+    label: canEnroll ? t("detail.enroll") : tUnavailable("contactToBook"),
   };
   const modules = (type: "theory" | "practical") =>
     course.modules

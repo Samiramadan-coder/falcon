@@ -10,7 +10,6 @@ import {
   CertificatesIcon,
   NotificationsIcon,
 } from "@/components/more/account-icons";
-import type { FeatureKey } from "@/types/site-config";
 
 export type AccountMenuItem = {
   key:
@@ -26,20 +25,20 @@ export type AccountMenuItem = {
     | "about"
     | "terms";
   icon: () => React.ReactNode;
+  // Hidden while this page is switched off in the dashboard
+  // (routeFeatures); the member's own records (personalRoutes) never are.
   href?: string;
-  // Hidden while this feature is switched off in the dashboard.
-  feature?: FeatureKey;
 };
 
 export const accountMenu: readonly AccountMenuItem[] = [
   { key: "bookings", icon: BookingsIcon, href: "/my-bookings" },
-  { key: "wallet", icon: WalletIcon, href: "/wallet", feature: "wallet" },
+  { key: "wallet", icon: WalletIcon, href: "/wallet" },
   { key: "certificates", icon: CertificatesIcon },
   { key: "documents", icon: DocumentsIcon },
   { key: "notifications", icon: NotificationsIcon },
   { key: "invoices", icon: InvoicesIcon },
   { key: "profile", icon: InvoicesIcon, href: "/profile" },
-  { key: "gallery", icon: GalleryIcon, href: "/gallery", feature: "gallery" },
+  { key: "gallery", icon: GalleryIcon, href: "/gallery" },
   { key: "help", icon: HelpIcon, href: "/contact" },
   { key: "about", icon: AboutIcon, href: "/about" },
   { key: "terms", icon: TermsIcon, href: "/legal/terms" },

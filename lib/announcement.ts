@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { Locale } from "@/i18n/routing";
-import { getSiteConfig } from "@/lib/site-config";
+import { getFeatures, getSiteConfig } from "@/lib/site-config";
 
 export type ActiveAnnouncement = {
   // Changes whenever the text or dates do, so a dismissed announcement comes
@@ -44,7 +44,11 @@ export function parseDubaiTime(value: string) {
 export async function getActiveAnnouncement(
   locale: Locale,
 ): Promise<ActiveAnnouncement | null> {
-  const announcement = (await getSiteConfig())?.announcement;
+  const [config, { isHrefOn }] = await Promise.all([
+    getSiteConfig(),
+    getFeatures(),
+  ]);
+  const announcement = config?.announcement;
   if (!announcement?.enabled) return null;
 
   const text = announcement.text[locale]?.trim();
@@ -56,7 +60,9 @@ export async function getActiveAnnouncement(
   if (ends_at && parseDubaiTime(ends_at) <= now) return null;
 
   const { link } = announcement;
-  const href = typeof link === "string" ? link : (link?.href ?? null);
+  const linkHref = typeof link === "string" ? link : (link?.href ?? null);
+  // A link to a page that is switched off goes; the text stays.
+  const href = linkHref && isHrefOn(linkHref) ? linkHref : null;
   const linkLabel =
     link && typeof link === "object" ? (link.label?.[locale] ?? null) : null;
 

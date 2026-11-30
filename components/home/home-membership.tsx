@@ -8,6 +8,7 @@ import { getBusinessSettings } from "@/lib/business-settings";
 import { toAed } from "@/lib/business-settings-shared";
 import HomeButtons from "./home-buttons";
 import type { HomeSectionContent } from "@/lib/home-sections";
+import { getFeatures } from "@/lib/site-config";
 
 // Sits on the light "paper" band of the home page, after the academy.
 export default async function HomeMembership({
@@ -15,18 +16,21 @@ export default async function HomeMembership({
 }: {
   section?: HomeSectionContent;
 }) {
-  const [t, settings] = await Promise.all([
+  const [t, settings, { onlyOn }] = await Promise.all([
     getTranslations(),
     getBusinessSettings(),
+    getFeatures(),
   ]);
   const { membership } = settings;
-  const buttons = section?.buttons ?? [
-    {
-      href: "/membership",
-      label: t("Pages.Home.membership.apply"),
-      style: "primary",
-    },
-  ];
+  const buttons = onlyOn(
+    section?.buttons ?? [
+      {
+        href: "/membership",
+        label: t("Pages.Home.membership.apply"),
+        style: "primary",
+      },
+    ],
+  );
   const price = (amount: number) =>
     t("Pages.Home.membership.price", { amount: formatAmount(amount) });
   const strong = (chunks: React.ReactNode) => (
@@ -36,7 +40,9 @@ export default async function HomeMembership({
   return (
     <section
       id="membership"
-      className="grid scroll-mt-24 items-center gap-12 border-t border-ink/15 pt-18 md:pt-30 lg:grid-cols-2 lg:gap-16"
+      // The rule parts it from the academy above; first on the band (the
+      // academy switched off) it would be a stray line, so it goes.
+      className="grid scroll-mt-24 items-center gap-12 border-ink/15 not-first:border-t not-first:pt-18 md:not-first:pt-30 lg:grid-cols-2 lg:gap-16"
     >
       <motion.div {...fadeUp()} className="flex flex-col gap-8">
         <div className="flex flex-col gap-5">
