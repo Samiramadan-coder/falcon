@@ -205,7 +205,7 @@ export default function BookingPayment({
   const minutes = Math.floor((secondsLeft ?? 0) / 60);
   const seconds = String((secondsLeft ?? 0) % 60).padStart(2, "0");
 
-  // "450 AED × 1 hr" for the flight, "Pilot fee 150 AED × 1 hr" for the
+  // "450.00 AED × 1 hr" for the flight, "Pilot fee 150.00 AED × 1 hr" for the
   // pilot, the API's own label for anything else (e.g. add-ons).
   const lineLabel = (line: NonNullable<typeof price>["lines"][number]) => {
     const per = t("form.hours", { count: line.quantity });
