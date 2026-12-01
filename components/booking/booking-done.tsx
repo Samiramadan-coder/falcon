@@ -47,7 +47,7 @@ export default function BookingDone({ booking }: { booking: Booking }) {
     [
       t("payment"),
       t(
-        `methods.${booking.payment.method === "pay_on_arrival" ? "pay_on_arrival" : "other"}`,
+        `methods.${booking.payment.method === "pay_on_arrival" || booking.payment.method === "wallet" ? booking.payment.method : "other"}`,
       ),
     ],
     [t("total"), money(booking.price.total, booking.price.currency)],

@@ -21,6 +21,8 @@ import {
   type PaymentMethod,
 } from "@/lib/api/bookings";
 import { getSlotHold } from "@/lib/api/slot-holds";
+import { getWallet } from "@/lib/api/wallet";
+import type { Money } from "@/types/fleet";
 import {
   clearBookingDraft,
   forgetBookingHold,
@@ -118,6 +120,40 @@ function MethodOption({
   );
 }
 
+type WalletState =
+  | { status: "loading" }
+  | { status: "error" }
+  | { status: "ready"; balance: Money };
+
+// The member's wallet balance (GET /v1/me/wallet), loaded once the step opens
+// and again on demand (retry, or after a wallet booking fails).
+function useWalletBalance(enabled: boolean) {
+  const [state, setState] = useState<WalletState>({ status: "loading" });
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (!enabled) return;
+    let cancelled = false;
+    getWallet().then((result) => {
+      if (cancelled) return;
+      setState(
+        result.ok
+          ? { status: "ready", balance: result.data.balance }
+          : { status: "error" },
+      );
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled, attempt]);
+
+  const reload = () => {
+    setState({ status: "loading" });
+    setAttempt((count) => count + 1);
+  };
+  return { state, reload };
+}
+
 // Step 3: the booking summary with the server's price (and an optional
 // coupon), how to pay, the terms, and confirm. Confirming turns the hold from
 // the review step into a booking (POST /v1/bookings).
@@ -152,6 +188,9 @@ export default function BookingPayment({
     draft?.values,
     coupon,
   );
+  // The wallet option follows the wallet feature, like the /wallet page.
+  const walletOn = isFeatureOn("wallet");
+  const { state: wallet, reload: reloadWallet } = useWalletBalance(walletOn);
 
   // The saved hold may be stale (released elsewhere, expired early): check it
   // with the server (GET /v1/slot-holds/{id}) and take its expiry. A failed
@@ -207,6 +246,30 @@ export default function BookingPayment({
   const minutes = Math.floor((secondsLeft ?? 0) / 60);
   const seconds = String((secondsLeft ?? 0) % 60).padStart(2, "0");
 
+  // The wallet can pay only once both the balance and the price are known, in
+  // the same currency, and the balance covers the whole total: there's no
+  // split with another method.
+  const balance = wallet.status === "ready" ? wallet.balance : null;
+  const walletCovers =
+    !!balance &&
+    !!price &&
+    balance.currency === price.currency &&
+    balance.amount >= price.total;
+  const walletShort = !!balance && !!price && !walletCovers;
+  // A coupon removed after picking the wallet can push the total past the
+  // balance: the wallet then stops counting as picked.
+  const selected = method === "wallet" && !walletCovers ? null : method;
+  const walletNote =
+    wallet.status === "loading"
+      ? t("payment.wallet.loading")
+      : wallet.status === "error"
+        ? t("payment.wallet.unavailable")
+        : walletShort
+          ? t("payment.wallet.tooLow")
+          : t("payment.wallet.balance", {
+              balance: money(wallet.balance.amount, wallet.balance.currency),
+            });
+
   // "450.00 AED × 1 hr" for the flight, "Pilot fee 150.00 AED × 1 hr" for the
   // pilot, the API's own label for anything else (e.g. add-ons).
   const lineLabel = (line: NonNullable<typeof price>["lines"][number]) => {
@@ -244,7 +307,7 @@ export default function BookingPayment({
   };
 
   const confirm = async () => {
-    if (!method) return;
+    if (!selected) return;
     setConfirming(true);
     const result = await createBooking({
       holdId: hold.id,
@@ -257,13 +320,15 @@ export default function BookingPayment({
         weightKg: traveller.weightKg ? Number(traveller.weightKg) : null,
       })),
       waiverAccepted: values.waiver,
-      paymentMethod: method,
+      paymentMethod: selected,
       coupon,
     });
     setConfirming(false);
 
     if (!result.ok) {
       toast.error(result.message);
+      // The balance may have changed since the step opened.
+      if (selected === "wallet") reloadWallet();
       return;
     }
     setBooking(result.data);
@@ -275,16 +340,19 @@ export default function BookingPayment({
     icon: LucideIcon;
     title: string;
     note: string;
-    // TODO(EFA-33): enable the wallet once its API exists.
     available: boolean;
   }[] = [
-    {
-      key: "wallet",
-      icon: Wallet,
-      title: t("payment.methods.wallet"),
-      note: t("payment.comingSoon"),
-      available: false,
-    },
+    ...(walletOn
+      ? [
+          {
+            key: "wallet" as const,
+            icon: Wallet,
+            title: t("payment.methods.wallet"),
+            note: walletNote,
+            available: walletCovers,
+          },
+        ]
+      : []),
     // Not listed at all until the backend turns online payment on, so
     // customers aren't promised an option that may not come. Even then it
     // can't be picked: nothing takes the payment yet.
@@ -497,7 +565,8 @@ export default function BookingPayment({
           aria-label={t("payment.method")}
           className={cn(
             "grid grid-cols-1 gap-2.5",
-            methods.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2",
+            methods.length === 3 && "sm:grid-cols-3",
+            methods.length === 2 && "sm:grid-cols-2",
           )}
         >
           {methods.map((option) => (
@@ -506,13 +575,56 @@ export default function BookingPayment({
               icon={option.icon}
               title={option.title}
               note={option.note}
-              active={method === option.key}
+              active={selected === option.key}
               disabled={!option.available}
               onSelect={() => setMethod(option.key)}
             />
           ))}
         </div>
-        {method === "pay_on_arrival" && (
+        {walletShort && balance && price && (
+          <p
+            role="status"
+            className="flex items-start gap-2 rounded-[14px] border border-border bg-foreground/5 px-4 py-3 text-[14px]"
+          >
+            <Info
+              className="mt-0.5 size-4 shrink-0 text-primary"
+              aria-hidden="true"
+            />
+            {t("payment.wallet.tooLowNote", {
+              balance: money(balance.amount, balance.currency),
+              total,
+            })}
+          </p>
+        )}
+        {wallet.status === "error" && walletOn && (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-destructive/50 bg-destructive/10 px-4 py-3 text-[14px]"
+          >
+            <p>{t("payment.wallet.error")}</p>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={reloadWallet}
+              className="cursor-pointer rounded-full"
+            >
+              {t("form.retry")}
+            </Button>
+          </div>
+        )}
+        {selected === "wallet" && balance && price && (
+          <p className="flex items-start gap-2 rounded-[14px] border border-border bg-foreground/5 px-4 py-3 text-[14px]">
+            <Info
+              className="mt-0.5 size-4 shrink-0 text-primary"
+              aria-hidden="true"
+            />
+            {t("payment.wallet.payNote", {
+              total,
+              left: money(balance.amount - price.total, balance.currency),
+            })}
+          </p>
+        )}
+        {selected === "pay_on_arrival" && (
           <p className="flex items-start gap-2 rounded-[14px] border border-border bg-foreground/5 px-4 py-3 text-[14px]">
             <Info
               className="mt-0.5 size-4 shrink-0 text-primary"
@@ -566,11 +678,15 @@ export default function BookingPayment({
         type="button"
         onClick={confirm}
         loading={confirming}
-        disabled={!terms || !method || !price}
+        disabled={!terms || !selected || !price}
         label={
-          method === "pay_on_arrival" && price
-            ? t("payment.confirmOnArrival", { total })
-            : t("payment.confirm")
+          !price
+            ? t("payment.confirm")
+            : selected === "pay_on_arrival"
+              ? t("payment.confirmOnArrival", { total })
+              : selected === "wallet"
+                ? t("payment.confirmWallet", { total })
+                : t("payment.confirm")
         }
         className="h-14"
       />

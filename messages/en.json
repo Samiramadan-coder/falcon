@@ -1328,6 +1328,15 @@
         },
         "comingSoon": "Coming soon",
         "atReception": "At the reception desk",
+        "wallet": {
+          "loading": "Checking your balance…",
+          "balance": "Balance: {balance}",
+          "tooLow": "Balance too low",
+          "unavailable": "Balance unavailable",
+          "tooLowNote": "Your wallet balance is {balance}, which doesn't cover this booking's {total}.",
+          "error": "We couldn't load your wallet balance.",
+          "payNote": "We'll take {total} from your wallet when you confirm. {left} will be left."
+        },
         "payOnArrivalNote": "You'll pay {total} at the reception desk on the day of your flight.",
         "haveCoupon": "Have a coupon code?",
         "couponLabel": "Coupon code",
@@ -1340,6 +1349,7 @@
         "acceptTerms": "Please accept the terms to continue.",
         "confirm": "Confirm booking",
         "confirmOnArrival": "Confirm · pay {total} on arrival",
+        "confirmWallet": "Confirm · pay {total} from wallet",
         "heldFor": "Your time slot is held for {time}.",
         "expired": "Your hold on this time slot has run out. Go back to the review to hold it again.",
         "noHold": "Your time slot isn't held any more. Go back to the review to hold it again.",
@@ -1355,6 +1365,7 @@
         "payment": "Payment",
         "methods": {
           "pay_on_arrival": "Pay on arrival",
+          "wallet": "Paid from wallet",
           "other": "Paid"
         },
         "total": "Total",
