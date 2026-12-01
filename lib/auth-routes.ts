@@ -86,6 +86,17 @@ export function readCallbackUrl(
 export const callbackTarget = (callbackUrl?: string) =>
   callbackUrl ? stripLocale(callbackUrl) : HOME_PATH;
 
+// The language to open after signing in. Going back to a page keeps the
+// language it was in, so an Arabic visitor stays in Arabic mid-booking
+// (EFA-33). Otherwise the site opens in the language saved on the account.
+export function callbackLocale(
+  callbackUrl: string | undefined,
+  accountLocale: Locale | undefined,
+): Locale | undefined {
+  if (!callbackUrl) return accountLocale;
+  return splitLocale(callbackUrl.split(/[?#]/)[0]).locale;
+}
+
 // Spread into a link's query so the callback survives moving between auth
 // pages (sign in → sign up → verify, sign in → reset password).
 export const callbackQuery = (callbackUrl?: string): Record<string, string> =>

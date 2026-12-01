@@ -18,7 +18,11 @@ import { signIn } from "@/lib/api/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import LabeledField from "@/components/reusable/labeled-field";
-import { callbackQuery, callbackTarget } from "@/lib/auth-routes";
+import {
+  callbackLocale,
+  callbackQuery,
+  callbackTarget,
+} from "@/lib/auth-routes";
 import {
   signInSchema,
   type SignInInput,
@@ -58,9 +62,8 @@ export default function SignInForm({ callbackUrl }: { callbackUrl?: string }) {
           return;
         }
 
-        // Open the site in the language saved on the account.
         router.replace(callbackTarget(callbackUrl), {
-          locale: savedLocale(result.data.language),
+          locale: callbackLocale(callbackUrl, savedLocale(result.data.language)),
         });
         return;
       }
