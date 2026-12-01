@@ -12,7 +12,7 @@ import type { Locale } from "@/i18n/routing";
 import * as motion from "motion/react-client";
 import { cn, formatAmount } from "@/lib/utils";
 import { getFeatures } from "@/lib/site-config";
-import { aircraftHref } from "@/constants/fleet";
+import { aircraftBookingHref, aircraftHref } from "@/constants/fleet";
 import PillLink from "@/components/reusable/pill-link";
 import { getBusinessSettings } from "@/lib/business-settings";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -52,16 +52,23 @@ export default async function HomeFleet({
 }: {
   section?: HomeSectionContent;
 }) {
-  const [t, locale, fleet, settings, { isFeatureOn }] = await Promise.all([
-    getTranslations(),
-    getLocale() as Promise<Locale>,
-    loadForSection("fleet", () => getFleet()),
-    getBusinessSettings(),
-    getFeatures(),
-  ]);
+  const [t, locale, fleet, settings, { isFeatureOn, isHrefOn }] =
+    await Promise.all([
+      getTranslations(),
+      getLocale() as Promise<Locale>,
+      loadForSection("fleet", () => getFleet()),
+      getBusinessSettings(),
+      getFeatures(),
+    ]);
 
   // Self-Fly isn't mentioned at all while it's switched off.
   const selfFly = isFeatureOn("selfFly");
+  // Book starts the booking flow, like the aircraft page. With online booking
+  // switched off it opens the aircraft page, which offers to get in touch.
+  const bookHref = (slug: string) => {
+    const href = aircraftBookingHref(slug);
+    return isHrefOn(href) ? href : aircraftHref(slug);
+  };
   const shown = pickBySlug(fleet ?? [], section?.items.aircraft);
   if (shown.length === 0) return null;
 
@@ -152,7 +159,7 @@ export default async function HomeFleet({
                     </p>
                   </div>
                   <PillLink
-                    href={aircraftHref(item.slug)}
+                    href={bookHref(item.slug)}
                     className="px-4.5 py-2.5 text-sm"
                   >
                     {t("Pages.Home.fleet.book")}
