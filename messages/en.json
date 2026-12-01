@@ -813,12 +813,20 @@
           "trial": "Trial route seat",
           "academy": "Academy course"
         },
+        "aircraft": "Aircraft",
+        "route": "Route",
         "date": "Date",
         "time": "Time",
-        "sunrise": "Sunrise, {time}",
+        "pickDateFirst": "Pick a date first",
+        "loadingTimes": "Loading…",
+        "noTimes": "None that day",
+        "timesLater": "Choose on the next step",
         "guests": "Guests",
         "passengers": "{count, plural, one {# passenger} other {# passengers}}",
-        "submit": "Check availability"
+        "submit": "Check availability",
+        "dateRequired": "Pick a date to check availability.",
+        "academyNote": "Pick a course and get in touch on the academy page.",
+        "academySubmit": "See courses"
       },
       "fleet": {
         "title": "Book the aircraft.\nBy the hour.",

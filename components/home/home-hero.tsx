@@ -1,16 +1,25 @@
 import Image from "next/image";
 import * as motion from "motion/react-client";
-import { getTranslations } from "next-intl/server";
-import type { HomeSectionContent } from "@/lib/home-sections";
+import { getLocale, getTranslations } from "next-intl/server";
+import type { Locale } from "@/i18n/routing";
+import { loadForSection, type HomeSectionContent } from "@/lib/home-sections";
 import { dashboardImage } from "@/lib/images";
 import { drift, rise } from "@/lib/motion";
 import HomeButtons from "./home-buttons";
 import heroSky from "@/public/images/hz-hero-sky.jpg";
 import HeroPlane from "./hero-plane";
 import CompassStrip from "./compass-strip";
-import QuickBooking from "./quick-booking";
+import QuickBooking, {
+  type QuickBookingChoice,
+  type QuickBookingItem,
+} from "./quick-booking";
 import { getFeatures } from "@/lib/site-config";
+import { getFleet } from "@/lib/fleet";
+import { getTrialRoutes } from "@/lib/trial-routes";
+import type { FeatureChecks } from "@/lib/site-features";
 import { bookingExperiences } from "@/constants/home";
+import { aircraftBookingHref, aircraftHref } from "@/constants/fleet";
+import { scenicFlightBookingHref, scenicFlightHref } from "@/constants/flights";
 
 // Fades in after the headline has risen.
 const fadeLate = {
@@ -18,6 +27,82 @@ const fadeLate = {
   animate: { opacity: 1 },
   transition: { duration: 0.7, ease: "easeOut", delay: 1 },
 } as const;
+
+// What the quick booking bar offers: each experience whose page is open,
+// with the aircraft (or trial routes) it can be booked on. An experience
+// whose list fails to load, or has nothing to book, is left out.
+async function quickBookingChoices({
+  onlyOn,
+  isHrefOn,
+}: FeatureChecks): Promise<QuickBookingChoice[]> {
+  const open = onlyOn(bookingExperiences).map((item) => item.key);
+  const wants = (key: QuickBookingChoice["key"]) => open.includes(key);
+  const [locale, fleet, routes] = await Promise.all([
+    getLocale() as Promise<Locale>,
+    wants("pilot") || wants("selffly")
+      ? loadForSection("quick booking fleet", () => getFleet())
+      : null,
+    wants("trial")
+      ? loadForSection("quick booking routes", () => getTrialRoutes())
+      : null,
+  ]);
+
+  // Straight into the booking flow; with online booking switched off, the
+  // item's own page, which offers to get in touch.
+  const target = (booking: string, page: string) =>
+    isHrefOn(booking)
+      ? { href: booking, bookable: true }
+      : { href: page, bookable: false };
+
+  const aircraftItems = (pilot: "with_pilot" | "self_fly") =>
+    (fleet ?? [])
+      .filter((aircraft) =>
+        pilot === "with_pilot"
+          ? aircraft.pilot_allowed && aircraft.seats_with_pilot > 0
+          : aircraft.self_fly_allowed && aircraft.seats_self_fly > 0,
+      )
+      .map((aircraft): QuickBookingItem => ({
+        slug: aircraft.slug,
+        trialRoute: null,
+        name: aircraft.name[locale],
+        seats:
+          pilot === "with_pilot"
+            ? aircraft.seats_with_pilot
+            : aircraft.seats_self_fly,
+        hours: aircraft.min_hours,
+        pilot,
+        ...target(
+          aircraftBookingHref(aircraft.slug),
+          aircraftHref(aircraft.slug),
+        ),
+      }));
+
+  const items: Record<QuickBookingChoice["key"], QuickBookingItem[] | null> = {
+    pilot: aircraftItems("with_pilot"),
+    selffly: aircraftItems("self_fly"),
+    trial: (routes ?? []).map((route) => ({
+      slug: route.aircraft.slug,
+      trialRoute: route.slug,
+      name: route.name[locale],
+      seats: route.seats,
+      // Unused: a route's departures don't depend on the length.
+      hours: 1,
+      pilot: null,
+      ...target(
+        scenicFlightBookingHref(route.slug),
+        scenicFlightHref(route.slug),
+      ),
+    })),
+    // Nothing to pick: the bar opens the academy page.
+    academy: null,
+  };
+
+  return open.flatMap((key): QuickBookingChoice[] => {
+    const list = items[key];
+    if (list === null) return [{ key, items: [] }];
+    return list.length > 0 ? [{ key, items: list }] : [];
+  });
+}
 
 // The dashboard's hero section; quick booking sits inside it when its own
 // section is on.
@@ -28,11 +113,10 @@ export default async function HomeHero({
   section?: HomeSectionContent;
   showQuickBooking: boolean;
 }) {
-  const [t, { onlyOn }] = await Promise.all([getTranslations(), getFeatures()]);
-  // The choices whose page is open; the bar goes when none is left.
-  const experiences = showQuickBooking
-    ? onlyOn(bookingExperiences).map((item) => item.key)
-    : [];
+  const [t, features] = await Promise.all([getTranslations(), getFeatures()]);
+  const { onlyOn } = features;
+  // The bar goes when it has nothing left to offer.
+  const choices = showQuickBooking ? await quickBookingChoices(features) : [];
   const buttons = onlyOn(
     section?.buttons ?? [
       { href: "/fleet", label: t("Pages.Home.hero.book"), style: "primary" },
@@ -111,9 +195,9 @@ export default async function HomeHero({
           <CompassStrip />
         </motion.div>
 
-        {experiences.length > 0 && (
+        {choices.length > 0 && (
           <motion.div {...fadeLate} className="mt-8 md:mt-0">
-            <QuickBooking experiences={experiences} />
+            <QuickBooking choices={choices} />
           </motion.div>
         )}
       </div>

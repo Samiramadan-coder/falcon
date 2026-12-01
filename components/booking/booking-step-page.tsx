@@ -22,6 +22,7 @@ import BookingForm from "./booking-form";
 import BookingReview from "./booking-review";
 import BookingPayment from "./booking-payment";
 import BookingSteps from "./booking-steps";
+import type { BookingPrefill } from "@/lib/booking-search-params";
 
 // What is being booked: an aircraft by the hour (/booking/[slug]) or a trial
 // flight (/trial-flights/[slug]/book). Both run the same three steps; a trial
@@ -88,9 +89,12 @@ export async function bookingStepMetadata(
 export default async function BookingStepPage({
   source,
   step,
+  prefill = {},
 }: {
   source: BookingSource;
   step: BookingStep;
+  // Step 1 only: picks made before the flow (the home page's quick booking).
+  prefill?: BookingPrefill;
 }) {
   const t = await getTranslations("Pages.Booking");
   const locale = (await getLocale()) as Locale;
@@ -157,6 +161,7 @@ export default async function BookingStepPage({
             aircraft={aircraft}
             addOns={bookingAddOns}
             showMembershipLink={promoteMembership}
+            prefill={prefill}
             lead={{
               fullName: user.name,
               phone: user.mobile,

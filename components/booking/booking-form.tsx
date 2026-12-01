@@ -24,6 +24,7 @@ import { useToday } from "@/hooks/use-today";
 import type { Money } from "@/types/fleet";
 import { NOTES_MAX } from "@/constants/booking";
 import { getBookingPricing } from "@/lib/booking-pricing";
+import type { BookingPrefill } from "@/lib/booking-search-params";
 import { useBusinessSettings } from "@/components/reusable/business-settings-provider";
 import {
   bookingSchema,
@@ -126,6 +127,7 @@ export default function BookingForm({
   addOns,
   lead,
   showMembershipLink,
+  prefill = {},
 }: {
   aircraft: BookingAircraft;
   // From GET /v1/add-ons; the card is left out when there are none.
@@ -134,6 +136,9 @@ export default function BookingForm({
   showMembershipLink: boolean;
   // Prefilled from the signed-in user's profile.
   lead: { fullName: string; phone: string; dateOfBirth: string | null };
+  // Picks made before the flow; ones this aircraft can't take are dropped,
+  // and TimeSlots clears a time that isn't available.
+  prefill?: BookingPrefill;
 }) {
   const t = useTranslations();
   const router = useRouter();
@@ -147,17 +152,28 @@ export default function BookingForm({
   };
   const { limits } = aircraft;
 
+  const seatsFor = (mode: PilotMode) =>
+    mode === "with_pilot" ? limits.seatsWithPilot : limits.seatsSelfFly;
+  const initialPilot =
+    prefill.pilot && aircraft.modes.includes(prefill.pilot)
+      ? prefill.pilot
+      : aircraft.modes[0];
+  const initialPassengers = Math.min(
+    prefill.passengers ?? 1,
+    Math.max(1, seatsFor(initialPilot)),
+  );
+
   const schema = useMemo(() => bookingSchema(t, limits), [t, limits]);
   const form = useForm<BookingValues>({
     resolver: zodResolver(schema),
     // onInvalid picks what to show, in page order.
     shouldFocusError: false,
     defaultValues: {
-      date: "",
-      time: "",
+      date: prefill.date ?? "",
+      time: prefill.time ?? "",
       hours: limits.minHours,
-      pilot: aircraft.modes[0],
-      passengers: 1,
+      pilot: initialPilot,
+      passengers: initialPassengers,
       addOns: [],
       notes: "",
       travellers: [
@@ -166,6 +182,7 @@ export default function BookingForm({
           name: lead.fullName,
           dateOfBirth: lead.dateOfBirth ?? "",
         },
+        ...Array.from({ length: initialPassengers - 1 }, emptyTraveller),
       ],
       phone: lead.phone,
       waiver: false,
@@ -212,8 +229,6 @@ export default function BookingForm({
     }
   };
 
-  const seatsFor = (mode: PilotMode) =>
-    mode === "with_pilot" ? limits.seatsWithPilot : limits.seatsSelfFly;
   const seats = seatsFor(pilot);
   const totals = getBookingPricing({
     hourlyPrice: aircraft.hourlyPrice,

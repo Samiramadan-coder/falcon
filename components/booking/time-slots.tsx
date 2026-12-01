@@ -24,7 +24,7 @@ const dayPartOf = (time: string): DayPart => {
 };
 
 // One day's departures, whichever endpoint they came from.
-type DayAvailability = {
+export type DayAvailability = {
   status: "open" | "closed";
   closed_reason: string | null;
   slots: AvailabilitySlot[];
@@ -37,8 +37,9 @@ type Loaded =
 // An aircraft's slots for the day and duration
 // (GET /v1/availability/aircraft/{key}), or a trial route's departures that
 // day (GET /v1/availability/trial-routes/{key}, from = to = date). A
-// departure with no seats left reads as unavailable.
-async function loadDay(
+// departure with no seats left reads as unavailable. Also used by the home page's
+// quick booking bar.
+export async function loadDay(
   slug: string,
   trialRoute: string | null,
   date: string,

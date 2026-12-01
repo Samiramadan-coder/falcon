@@ -26,28 +26,18 @@ export const runwayHeadings: Record<string, string> = {
   "330": "RWY 33",
 };
 
-// Quick booking. Each key maps to `Pages.Home.booking.experiences.<key>`;
-// `guests` is the most passengers that experience takes. Each one is left
-// out while its page (or `feature`) is switched off.
+// Quick booking. Each key maps to `Pages.Home.booking.experiences.<key>`.
+// Each one is left out while its page (or `feature`) is switched off. The
+// aircraft, routes, seats and departure times all come from the API
+// (HomeHero, QuickBooking).
 export const bookingExperiences = [
-  { key: "pilot", href: "/fleet", guests: 1 },
-  { key: "selffly", href: "/fleet", guests: 2, feature: "selfFly" },
-  { key: "trial", href: "/trial-flights", guests: 3 },
-  { key: "academy", href: "/academy", guests: 1 },
+  { key: "pilot", href: "/fleet" },
+  { key: "selffly", href: "/fleet", feature: "selfFly" },
+  { key: "trial", href: "/trial-flights" },
+  { key: "academy", href: "/academy" },
 ] as const;
 
 export type BookingExperience = (typeof bookingExperiences)[number]["key"];
-
-// Daily departure slots; the first one is labelled as the sunrise flight.
-export const bookingTimeSlots = [
-  "07:00",
-  "08:30",
-  "10:00",
-  "11:30",
-  "14:00",
-  "15:30",
-  "17:00",
-] as const;
 
 // Each key maps to `Pages.Home.runway.steps.<key>`; `left` places the marker
 // along the runway photo.
