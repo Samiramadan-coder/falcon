@@ -33,6 +33,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import { useBusinessSettings } from "@/components/reusable/business-settings-provider";
+import { useFeatures } from "@/components/reusable/site-config-provider";
 import type { BookingAircraft } from "./booking-form";
 import BookingDone from "./booking-done";
 import { useBookingQuote } from "./use-booking-quote";
@@ -130,6 +131,7 @@ export default function BookingPayment({
   const locale = useLocale() as Locale;
   const money = useMoney();
   const settings = useBusinessSettings();
+  const { isFeatureOn } = useFeatures();
   const draft = useBookingDraft(aircraft.basePath);
   const hold: SlotHold | undefined = draft?.hold;
   const secondsLeft = useSecondsLeft(hold?.expires_at);
@@ -273,7 +275,7 @@ export default function BookingPayment({
     icon: LucideIcon;
     title: string;
     note: string;
-    // TODO(EFA-33): enable wallet and card once their APIs exist.
+    // TODO(EFA-33): enable the wallet once its API exists.
     available: boolean;
   }[] = [
     {
@@ -283,13 +285,21 @@ export default function BookingPayment({
       note: t("payment.comingSoon"),
       available: false,
     },
-    {
-      key: "card",
-      icon: CreditCard,
-      title: t("payment.methods.card"),
-      note: t("payment.comingSoon"),
-      available: false,
-    },
+    // Not listed at all until the backend turns online payment on, so
+    // customers aren't promised an option that may not come. Even then it
+    // can't be picked: nothing takes the payment yet.
+    // TODO(EFA-112): make it selectable once the card payment flow exists.
+    ...(isFeatureOn("onlinePayment")
+      ? [
+          {
+            key: "card" as const,
+            icon: CreditCard,
+            title: t("payment.methods.card"),
+            note: t("payment.comingSoon"),
+            available: false,
+          },
+        ]
+      : []),
     {
       key: "pay_on_arrival",
       icon: Banknote,
@@ -485,7 +495,10 @@ export default function BookingPayment({
         <div
           role="radiogroup"
           aria-label={t("payment.method")}
-          className="grid grid-cols-1 gap-2.5 sm:grid-cols-3"
+          className={cn(
+            "grid grid-cols-1 gap-2.5",
+            methods.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2",
+          )}
         >
           {methods.map((option) => (
             <MethodOption

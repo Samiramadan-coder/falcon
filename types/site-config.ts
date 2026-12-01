@@ -17,7 +17,9 @@ export type FeatureKey =
   | "liveWeather"
   | "reviews"
   | "contactForm"
-  | "quickBooking";
+  | "quickBooking"
+  // Card payment at checkout. Off until the API sends it (EFA-112).
+  | "onlinePayment";
 
 export type Feature = {
   enabled: boolean;

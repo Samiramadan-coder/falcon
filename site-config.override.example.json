@@ -47,6 +47,9 @@
     },
     "quickBooking": {
       "enabled": true
+    },
+    "onlinePayment": {
+      "enabled": false
     }
   }
 }

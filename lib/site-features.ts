@@ -12,10 +12,14 @@ const requires: Partial<Record<FeatureKey, readonly FeatureKey[]>> = {
   selfFly: ["hourlyFlights", "membership"],
 };
 
+// Features that would offer something not built yet: they stay off until
+// the API sends them switched on.
+const offUntilSent: ReadonlySet<FeatureKey> = new Set(["onlinePayment"]);
+
 const ownSwitch = (features: Features, key: FeatureKey) =>
-  // Unknown keys and a missing config count as on, so a flag the API
+  // Other unknown keys and a missing config count as on, so a flag the API
   // doesn't send yet never hides anything.
-  features?.[key]?.enabled ?? true;
+  features?.[key]?.enabled ?? !offUntilSent.has(key);
 
 export function isFeatureOn(features: Features, key: FeatureKey | null) {
   if (!key) return true;
