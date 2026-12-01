@@ -11,9 +11,11 @@ const TIME_PATTERN = /^\d{2}:\d{2}$/;
 
 // ?date=2026-12-24&time=09:00&passengers=2&pilot=self_fly on a booking flow's
 // details step (/booking/[slug]/details, /trial-flights/[slug]/book/details),
-// set by the home page's quick booking bar. Each one only fills in the form:
-// BookingForm drops values the aircraft can't take, and the time is cleared
-// if that slot isn't available.
+// set by the home page's quick booking bar. Each one only fills in the form,
+// and a shared or saved link can carry anything: BookingStepPage drops
+// Self-Fly for a user who may not fly it, BookingForm drops values the
+// aircraft can't take and a date the calendar doesn't offer, and the time is
+// cleared if that slot isn't available.
 export const bookingSearchParams = {
   date: parseAsString,
   time: parseAsString,

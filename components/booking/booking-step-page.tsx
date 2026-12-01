@@ -14,7 +14,7 @@ import {
 } from "@/constants/booking";
 import { getFeatures } from "@/lib/site-config";
 import { requireCurrentUser } from "@/lib/api/sessions";
-import { shouldPromoteMembership } from "@/lib/membership";
+import { getMyMembership, shouldPromoteMembership } from "@/lib/membership";
 import { toBookingAddOns, toBookingAircraft } from "@/lib/booking-data";
 import Container from "@/components/reusable/container";
 import BackLink from "@/components/reusable/detail/back-link";
@@ -104,12 +104,15 @@ export default async function BookingStepPage({
     { isFeatureOn },
     addOns,
     promoteMembership,
+    membership,
   ] = await Promise.all([
     loadSource(source, locale),
     requireCurrentUser(),
     getFeatures(),
     step === "payment" ? Promise.resolve([]) : getAddOns(),
     step === "details" ? shouldPromoteMembership() : Promise.resolve(false),
+    // Cached per request, so this shares shouldPromoteMembership's call.
+    step === "details" ? getMyMembership() : Promise.resolve(null),
   ]);
   const aircraft = toBookingAircraft(
     detail,
@@ -118,6 +121,13 @@ export default async function BookingStepPage({
     flow,
   );
   const bookingAddOns = toBookingAddOns(addOns, locale);
+  // A link asking for Self-Fly is ignored unless the API says this user may
+  // fly it (an active membership and the documents); the hold and the
+  // booking would refuse it anyway.
+  const formPrefill =
+    prefill.pilot === "self_fly" && !membership?.self_fly.eligible
+      ? { ...prefill, pilot: undefined }
+      : prefill;
 
   const back =
     step === "details"
@@ -161,7 +171,7 @@ export default async function BookingStepPage({
             aircraft={aircraft}
             addOns={bookingAddOns}
             showMembershipLink={promoteMembership}
-            prefill={prefill}
+            prefill={formPrefill}
             lead={{
               fullName: user.name,
               phone: user.mobile,

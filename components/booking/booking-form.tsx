@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import {
   ArrowRight,
   PersonStanding,
@@ -24,6 +24,7 @@ import { useToday } from "@/hooks/use-today";
 import type { Money } from "@/types/fleet";
 import { NOTES_MAX } from "@/constants/booking";
 import { getBookingPricing } from "@/lib/booking-pricing";
+import { isBookableDate } from "@/lib/booking-dates";
 import type { BookingPrefill } from "@/lib/booking-search-params";
 import { useBusinessSettings } from "@/components/reusable/business-settings-provider";
 import {
@@ -136,15 +137,17 @@ export default function BookingForm({
   showMembershipLink: boolean;
   // Prefilled from the signed-in user's profile.
   lead: { fullName: string; phone: string; dateOfBirth: string | null };
-  // Picks made before the flow; ones this aircraft can't take are dropped,
-  // and TimeSlots clears a time that isn't available.
+  // Picks made before the flow; ones this aircraft (or, for Self-Fly, this
+  // user) can't take are dropped, a date the calendar doesn't offer is
+  // cleared, and TimeSlots clears a time that isn't available.
   prefill?: BookingPrefill;
 }) {
   const t = useTranslations();
   const router = useRouter();
   const today = useToday();
   const money = useMoney();
-  const { tax, booking, cancellation } = useBusinessSettings();
+  const settings = useBusinessSettings();
+  const { tax, booking, cancellation } = settings;
   // Only some notices use these; next-intl ignores the rest.
   const noticeValues = {
     minutes: booking.check_in_minutes_before,
@@ -204,6 +207,19 @@ export default function BookingForm({
     control,
     name: ["date", "hours", "pilot", "passengers", "addOns"],
   });
+
+  // A shared or saved link can carry any date: keep it only if the calendar
+  // offers it. Today is known only in the browser, so this runs after the
+  // first render, and leaves alone a date picked since.
+  useEffect(() => {
+    if (!today || !prefill.date || form.getValues("date") !== prefill.date) {
+      return;
+    }
+    if (!isBookableDate(prefill.date, today, settings)) {
+      setValue("date", "");
+      setValue("time", "");
+    }
+  }, [today, prefill.date, settings, form, setValue]);
 
   // Re-check once the form has been submitted so errors clear as you fix them.
   const set = <K extends keyof BookingValues>(
