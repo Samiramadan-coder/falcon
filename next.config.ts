@@ -12,8 +12,9 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
     agentUpgrade: "security",
-    // Profile photos go up to 4MB; the default limit is 1MB.
-    serverActions: { bodySizeLimit: "5mb" },
+    // Profile photos go up to 4MB and membership documents up to 10MB; the
+    // default limit is 1MB.
+    serverActions: { bodySizeLimit: "11mb" },
   },
   turbopack: {
     rules: {

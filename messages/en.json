@@ -229,6 +229,99 @@
       },
       "faq": {
         "title": "Frequently asked questions"
+      },
+      "application": {
+        "metaTitle": "Apply for Membership",
+        "title": "Membership application",
+        "steps": {
+          "qualifications": "Qualifications",
+          "documents": "Documents",
+          "review": "Review",
+          "payment": "Payment"
+        },
+        "actions": {
+          "next": "Next",
+          "back": "Back"
+        },
+        "qualifications": {
+          "hasLicence": "Do you hold a pilot licence?",
+          "yes": "Yes",
+          "no": "No",
+          "authority": "Issuing authority",
+          "licenceType": "Licence type",
+          "category": "Aircraft category",
+          "selectAll": "(select all that apply)",
+          "flightHours": "Total flight hours"
+        },
+        "pathway": {
+          "title": "Suggested pathway",
+          "note": "Plus the {fee} security clearance and administration fee, paid when you submit your application. The final pathway is assigned by Emirates Falcons after reviewing your documents."
+        },
+        "documents": {
+          "identity": "Emirates ID or passport",
+          "documentType": "Document type",
+          "documentNumber": "Document number",
+          "expiry": "Expiry date",
+          "file": "File",
+          "upload": "Click to upload a file (image or PDF)",
+          "licence": "Pilot licence",
+          "licenceNumber": "Licence number",
+          "savedNote": "Every document you upload is also saved to Documents & License.",
+          "licenceType": "Licence type on this document",
+          "licenceExpiry": "Expiry date (if it has one)"
+        },
+        "review": {
+          "edit": "Edit",
+          "licence": "Pilot licence",
+          "expires": "expires {date}",
+          "confirm": "I confirm that all the information and documents provided are correct."
+        },
+        "payment": {
+          "summary": "Application fee",
+          "feeLabel": "Security clearance and administration fee",
+          "feeNote": "Paid once and non-refundable. Not charged again when you enroll in your pathway.",
+          "vat": "VAT",
+          "total": "Total due",
+          "payAtClub": "Pay the fee at the club reception after you submit. Staff approve your application once it is paid.",
+          "submit": "Submit application",
+          "submitting": "Submitting…"
+        },
+        "done": {
+          "title": "Application submitted",
+          "description": "Administration will review your documents and assign your pathway. We will notify you when there is an update.",
+          "back": "Back to membership",
+          "feeDue": "Your application fee of {amount} is now due. Pay it at the club reception and staff will review your documents and assign your pathway."
+        },
+        "options": {
+          "authority": {
+            "gcaa": "GCAA (UAE)",
+            "faa": "FAA",
+            "easa": "EASA"
+          },
+          "licenceType": {
+            "lsa": "LSA",
+            "ppl": "PPL",
+            "cpl": "CPL",
+            "atpl": "ATPL"
+          },
+          "category": {
+            "lightSport": "Light Sport Aircraft (aeroplane)",
+            "gyrocopter": "Gyrocopter",
+            "paramotor": "Paramotor"
+          },
+          "idType": {
+            "emiratesId": "Emirates ID",
+            "passport": "Passport"
+          }
+        },
+        "validation": {
+          "required": "This field is required",
+          "expired": "This document has expired",
+          "hours": "Enter a valid number of hours",
+          "confirm": "Please confirm that the information is correct",
+          "fileType": "Upload a JPG, PNG, HEIC or PDF file",
+          "fileSize": "The file must be 10 MB or smaller"
+        }
       }
     },
     "Events": {

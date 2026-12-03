@@ -21,6 +21,8 @@ export const PROTECTED_ROUTES: readonly string[] = [
   // Enrolling in a course; the course list and course pages stay public
   // (server-rendered for SEO, EFA-120).
   "/academy/*/enroll",
+  // Applying for membership; the membership page stays public.
+  "/membership/apply",
 ];
 
 // Signed-in visitors are sent to the home page (or back to callbackUrl).
