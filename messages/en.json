@@ -1130,6 +1130,10 @@
           "title": "Invoices",
           "description": "All your tax invoices"
         },
+        "refunds": {
+          "title": "Refunds",
+          "description": "Refunds of your bookings and their status"
+        },
         "profile": {
           "title": "Profile",
           "description": "Personal details and password"
@@ -1624,6 +1628,101 @@
         "redeem": "Redeem a gift"
       },
       "book": "Book this flight"
+    },
+    "Invoices": {
+      "title": "Invoices",
+      "description": "All your tax invoices, issued once a booking is paid in full.",
+      "booking": "Booking",
+      "paid": "Paid",
+      "pdf": "PDF",
+      "pdfLabel": "Open invoice {number} as PDF",
+      "empty": "You have no invoices yet. One is issued for every booking once it is paid in full.",
+      "toBookings": "Go to my bookings"
+    },
+    "Refunds": {
+      "title": "Refunds",
+      "description": "Follow every refund of your bookings, from request to completion.",
+      "booking": "Booking",
+      "requestedOn": "Requested {date}",
+      "to": "To {destination}",
+      "fee": "Cancellation fee",
+      "decidedOn": "Decided on",
+      "reason": "Your reason",
+      "decision": "Our note",
+      "empty": "You have no refunds.",
+      "statuses": {
+        "pending": "Pending",
+        "card_refund_pending": "Refunding to card",
+        "completed": "Completed",
+        "rejected": "Rejected"
+      },
+      "destinations": {
+        "wallet": "wallet",
+        "card": "card",
+        "cash": "cash"
+      }
+    },
+    "Wallet": {
+      "title": "Wallet & Points",
+      "description": "Your balance, your points and every record of what you paid, in one place.",
+      "tabs": {
+        "label": "Wallet or points",
+        "wallet": "Wallet",
+        "points": "Points"
+      },
+      "balance": "Current Balance",
+      "redeemGift": "Redeem a gift",
+      "sendGift": "Send a gift",
+      "records": {
+        "title": "Your records",
+        "invoices": {
+          "title": "Invoices",
+          "description": "Tax invoices for your bookings"
+        },
+        "refunds": {
+          "title": "Refunds",
+          "description": "Refunds and their status"
+        },
+        "gifts": {
+          "title": "My Gifts",
+          "description": "Vouchers you sent and received"
+        }
+      },
+      "points": {
+        "balance": "Points Balance",
+        "tier": "{tier} tier",
+        "worth": "Worth {value}",
+        "progressLabel": "Progress to {tier}",
+        "toNextTier": "{count} more points to reach {tier}",
+        "history": "Points History",
+        "expiring": "{count} points expire on {date}",
+        "filterLabel": "Show movements",
+        "all": "All",
+        "entryExpires": "{count} expire {date}",
+        "balanceAfter": "Balance: {count}",
+        "empty": "No points yet. You earn points on every paid booking.",
+        "types": {
+          "earn": "Earned",
+          "redeem": "Redeemed",
+          "expire": "Expired",
+          "reverse": "Refunded",
+          "adjust": "Adjusted",
+          "return": "Returned"
+        },
+        "rules": {
+          "title": "How to Earn",
+          "earn": "Paid bookings",
+          "earnValue": "{count, plural, one {# point} other {# points}} per AED spent",
+          "worth": "Points value",
+          "worthValue": "{count} points = 1 AED",
+          "minRedeem": "Minimum to redeem",
+          "minRedeemValue": "{count} points",
+          "expiry": "Points expire",
+          "expiryValue": "{count, plural, one {# month} other {# months}} after earning",
+          "neverExpire": "Never",
+          "note": "Points are added once a booking is paid in full, on the amount before VAT."
+        }
+      }
     }
   },
   "Auth": {

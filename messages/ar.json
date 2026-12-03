@@ -1130,6 +1130,10 @@
           "title": "الفواتير",
           "description": "جميع فواتيرك الضريبية"
         },
+        "refunds": {
+          "title": "المبالغ المستردة",
+          "description": "استرداد مبالغ حجوزاتك وحالتها"
+        },
         "profile": {
           "title": "الملف الشخصي",
           "description": "البيانات الشخصية وكلمة المرور"
@@ -1624,6 +1628,101 @@
         "redeem": "استرداد هدية"
       },
       "book": "احجز هذه الرحلة"
+    },
+    "Invoices": {
+      "title": "الفواتير",
+      "description": "جميع فواتيرك الضريبية، تصدر عند سداد الحجز بالكامل.",
+      "booking": "حجز",
+      "paid": "مدفوعة",
+      "pdf": "PDF",
+      "pdfLabel": "فتح الفاتورة {number} بصيغة PDF",
+      "empty": "لا توجد لديك فواتير بعد. تصدر فاتورة لكل حجز عند سداده بالكامل.",
+      "toBookings": "الذهاب إلى حجوزاتي"
+    },
+    "Refunds": {
+      "title": "المبالغ المستردة",
+      "description": "تابع كل عملية استرداد لحجوزاتك، من الطلب حتى الإتمام.",
+      "booking": "الحجز",
+      "requestedOn": "طُلب في {date}",
+      "to": "إلى {destination}",
+      "fee": "رسوم الإلغاء",
+      "decidedOn": "تاريخ القرار",
+      "reason": "سببك",
+      "decision": "ملاحظتنا",
+      "empty": "لا توجد لديك مبالغ مستردة.",
+      "statuses": {
+        "pending": "قيد المراجعة",
+        "card_refund_pending": "جارٍ الاسترداد إلى البطاقة",
+        "completed": "مكتمل",
+        "rejected": "مرفوض"
+      },
+      "destinations": {
+        "wallet": "المحفظة",
+        "card": "البطاقة",
+        "cash": "نقدًا"
+      }
+    },
+    "Wallet": {
+      "title": "المحفظة والنقاط",
+      "description": "رصيدك ونقاطك وكل سجلات مدفوعاتك في مكان واحد.",
+      "tabs": {
+        "label": "المحفظة أو النقاط",
+        "wallet": "المحفظة",
+        "points": "النقاط"
+      },
+      "balance": "الرصيد الحالي",
+      "redeemGift": "استبدال هدية",
+      "sendGift": "إرسال هدية",
+      "records": {
+        "title": "سجلاتك",
+        "invoices": {
+          "title": "الفواتير",
+          "description": "الفواتير الضريبية لحجوزاتك"
+        },
+        "refunds": {
+          "title": "المبالغ المستردة",
+          "description": "عمليات الاسترداد وحالتها"
+        },
+        "gifts": {
+          "title": "هداياي",
+          "description": "القسائم التي أرسلتها واستلمتها"
+        }
+      },
+      "points": {
+        "balance": "رصيد النقاط",
+        "tier": "فئة {tier}",
+        "worth": "بقيمة {value}",
+        "progressLabel": "التقدم نحو {tier}",
+        "toNextTier": "{count} نقطة إضافية للوصول إلى {tier}",
+        "history": "سجل النقاط",
+        "expiring": "تنتهي صلاحية {count} نقطة في {date}",
+        "filterLabel": "عرض الحركات",
+        "all": "الكل",
+        "entryExpires": "تنتهي {count} نقطة في {date}",
+        "balanceAfter": "الرصيد: {count}",
+        "empty": "لا توجد نقاط بعد. تكسب نقاطًا على كل حجز مدفوع.",
+        "types": {
+          "earn": "مكتسبة",
+          "redeem": "مستبدلة",
+          "expire": "منتهية",
+          "reverse": "مستردة",
+          "adjust": "معدّلة",
+          "return": "مُعادة"
+        },
+        "rules": {
+          "title": "كيف تكسب النقاط",
+          "earn": "الحجوزات المدفوعة",
+          "earnValue": "{count, plural, one {نقطة واحدة} two {نقطتان} few {# نقاط} many {# نقطة} other {# نقطة}} لكل درهم",
+          "worth": "قيمة النقاط",
+          "worthValue": "{count} نقطة = 1 درهم",
+          "minRedeem": "الحد الأدنى للاستبدال",
+          "minRedeemValue": "{count} نقطة",
+          "expiry": "انتهاء صلاحية النقاط",
+          "expiryValue": "بعد {count, plural, one {شهر واحد} two {شهرين} few {# أشهر} many {# شهرًا} other {# شهر}} من اكتسابها",
+          "neverExpire": "لا تنتهي",
+          "note": "تُضاف النقاط عند سداد الحجز بالكامل، على المبلغ قبل ضريبة القيمة المضافة."
+        }
+      }
     }
   },
   "Auth": {

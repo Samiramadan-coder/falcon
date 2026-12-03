@@ -23,6 +23,7 @@ export type AccountMenuItem = {
     | "documents"
     | "notifications"
     | "invoices"
+    | "refunds"
     | "profile"
     | "gallery"
     | "help"
@@ -51,7 +52,8 @@ export const accountMenu: readonly AccountMenuItem[] = [
   { key: "certificates", icon: CertificatesIcon },
   { key: "documents", icon: DocumentsIcon },
   { key: "notifications", icon: NotificationsIcon },
-  { key: "invoices", icon: InvoicesIcon },
+  { key: "invoices", icon: InvoicesIcon, href: "/invoices" },
+  { key: "refunds", icon: WalletIcon, href: "/refunds" },
   { key: "profile", icon: InvoicesIcon, href: "/profile" },
   { key: "gallery", icon: GalleryIcon, href: "/gallery" },
   { key: "help", icon: HelpIcon, href: "/contact" },

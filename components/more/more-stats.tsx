@@ -1,19 +1,38 @@
+import { unstable_rethrow } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { getFeatures } from "@/lib/site-config";
+import { getWallet } from "@/lib/api/wallet";
+import { getMyPoints } from "@/lib/account";
 
 const statClassName =
   "block rounded-2xl border border-border bg-card px-5 py-4.5 transition-colors";
 
-// Static until the wallet, bookings and documents APIs are wired up.
+// A balance the page can do without: "—" if it fails to load. The sign-in
+// redirect of an expired session still goes through.
+const orNull = <T,>(promise: Promise<T>) =>
+  promise.catch((error) => {
+    unstable_rethrow(error);
+    return null;
+  });
+
+// Upcoming bookings and the license stay static until those APIs are wired.
 export default async function ProfileStats() {
-  const [t, { isHrefOn }] = await Promise.all([
+  const [t, { isHrefOn }, locale, wallet, points] = await Promise.all([
     getTranslations("Pages.More.stats"),
     getFeatures(),
+    getLocale(),
+    orNull(getWallet()),
+    orNull(getMyPoints()),
   ]);
   // The wallet cards link to /wallet only while it's switched on.
-  const walletHref = isHrefOn("/wallet") ? "/wallet" : undefined;
+  const walletOn = isHrefOn("/wallet");
+  const number = (value: number, fraction = 0) =>
+    new Intl.NumberFormat(locale, {
+      numberingSystem: "latn",
+      maximumFractionDigits: fraction,
+    }).format(value);
 
   const stats: {
     label: string;
@@ -23,13 +42,17 @@ export default async function ProfileStats() {
   }[] = [
     {
       label: t("wallet"),
-      value: t("walletValue", { amount: 0 }),
-      href: walletHref,
+      value: wallet?.ok
+        ? t("walletValue", {
+            amount: number(wallet.data.balance.amount / 100, 2),
+          })
+        : "—",
+      href: walletOn ? "/wallet" : undefined,
     },
     {
       label: t("points"),
-      value: t("pointsValue", { count: 0 }),
-      href: walletHref,
+      value: points ? t("pointsValue", { count: number(points.balance) }) : "—",
+      href: walletOn ? "/wallet?tab=points" : undefined,
     },
     {
       label: t("upcoming"),
