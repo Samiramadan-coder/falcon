@@ -66,14 +66,6 @@ export const HOME_COURSE_COUNT = 4;
 // How many upcoming events the home page shows.
 export const HOME_EVENT_COUNT = 3;
 
-// TODO: replace the sample with the signed-in member's wallet once it exists.
-export const samplePoints = {
-  tier: "silver",
-  next: "gold",
-  points: 3200,
-  target: 5000,
-} as const;
-
 // Each key maps to `Pages.Home.proof.stats.<key>`; values read the same in
 // both languages.
 export const proofStats = [

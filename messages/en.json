@@ -1040,12 +1040,11 @@
       "points": {
         "title": "Every flight earns points",
         "description": "Pay from your Falcons wallet, earn Falcon Points on flights, courses and events, and turn them into wallet credit.",
-        "progress": "{tier} member, {points} of {target} points to {next}",
-        "tiers": {
-          "silver": "Silver",
-          "gold": "Gold",
-          "platinum": "Platinum"
-        },
+        "balance": "Wallet balance",
+        "points": "Falcon Points",
+        "tier": "{tier} tier",
+        "toNextTier": "{count} more points to reach {tier}",
+        "progressLabel": "Progress to {tier}",
         "wallet": "Open my wallet"
       },
       "proof": {
@@ -1722,6 +1721,40 @@
           "neverExpire": "Never",
           "note": "Points are added once a booking is paid in full, on the amount before VAT."
         }
+      },
+      "topUp": {
+        "title": "Top up",
+        "deskNote": "Top-ups are recorded by our team at the club desk for now. Card top-up is coming soon.",
+        "range": "From {min} to {max} per top-up",
+        "amountLabel": "Amount (AED)",
+        "presetsLabel": "Suggested amounts",
+        "submit": "Top up {amount}",
+        "submitIdle": "Top up",
+        "outOfRange": "Enter an amount from {min} to {max}."
+      },
+      "ledger": {
+        "title": "Wallet History",
+        "filterLabel": "Show movements",
+        "all": "All",
+        "from": "From",
+        "to": "To",
+        "clear": "Clear filters",
+        "empty": "No wallet movements yet.",
+        "emptyFiltered": "No movements match these filters.",
+        "error": "We couldn't load your wallet history. Please refresh the page.",
+        "balanceAfter": "Balance: {amount}",
+        "types": {
+          "top_up": "Top-up",
+          "payment": "Payment",
+          "refund": "Refund",
+          "adjustment": "Adjustment"
+        }
+      },
+      "checkout": {
+        "paid": "Your top-up of {amount} is in your wallet.",
+        "pending": "We're waiting for the payment to be confirmed. This page updates on its own.",
+        "failed": "The top-up didn't go through: {reason}",
+        "failedGeneric": "The top-up didn't go through. You can try again."
       }
     }
   },

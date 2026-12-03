@@ -1,0 +1,46 @@
+"use client";
+
+import { useFormatter, useLocale } from "next-intl";
+import { EVENT_TIME_ZONE } from "@/constants/events";
+
+// Shared look of the /wallet cards.
+export const cardClassName =
+  "flex flex-col gap-5 rounded-[22px] border border-border bg-card p-5 sm:p-6";
+
+export const cardTitleClassName = "text-[15px] font-semibold text-primary";
+
+export const bigNumberClassName =
+  "font-big-shoulders text-[64px] leading-none font-extrabold text-hz-sand md:text-[80px]";
+
+// Rows on a darker panel inside a card, as in "How to Earn".
+export const panelClassName =
+  "flex flex-col divide-y divide-border overflow-hidden rounded-xl bg-background/60";
+
+export const panelRowClassName =
+  "flex items-center justify-between gap-4 px-4 py-3.5 text-[14px]";
+
+// A filter or amount chip; add the active classes when picked.
+export const chipClassName =
+  "cursor-pointer rounded-full border border-border px-3.5 py-1.5 text-[13px] font-semibold text-foreground-2 transition-colors hover:border-primary/50";
+
+// Latin digits in both languages, like the site's prices.
+export function useNumber() {
+  const locale = useLocale();
+  return (value: number, fraction = 0) =>
+    new Intl.NumberFormat(locale, {
+      numberingSystem: "latn",
+      maximumFractionDigits: fraction,
+    }).format(value);
+}
+
+export function useDate() {
+  const format = useFormatter();
+  // YYYY-MM-DD as that day; full timestamps on the club's clock.
+  return (date: string) =>
+    date.length === 10
+      ? format.dateTime(new Date(`${date}T00:00:00`), { dateStyle: "medium" })
+      : format.dateTime(new Date(date), {
+          dateStyle: "medium",
+          timeZone: EVENT_TIME_ZONE,
+        });
+}

@@ -2,57 +2,46 @@
 
 import { useState } from "react";
 import { ChevronRight, Clock, FileText, Gift, RotateCcw } from "lucide-react";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { getDirection, type Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
-import type { Wallet } from "@/types/wallet";
+import type {
+  Checkout,
+  Wallet,
+  WalletEntriesFilter,
+  WalletEntry,
+} from "@/types/wallet";
 import type { Points, PointsEntry } from "@/types/account";
-import { EVENT_TIME_ZONE } from "@/constants/events";
 import { walletTabs, type WalletTab } from "@/constants/wallet";
 import { buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useMoney } from "@/components/booking/use-money";
 import { useFeatures } from "@/components/reusable/site-config-provider";
+import WalletLedger from "./wallet-ledger";
+import WalletTopUp from "./wallet-top-up";
+import WalletCheckoutNotice from "./wallet-checkout-notice";
+import {
+  bigNumberClassName,
+  cardClassName,
+  cardTitleClassName,
+  chipClassName,
+  panelClassName,
+  panelRowClassName,
+  useDate,
+  useNumber,
+} from "./wallet-ui";
 
-const cardClassName =
-  "flex flex-col gap-5 rounded-[22px] border border-border bg-card p-5 sm:p-6";
+export type WalletData = {
+  wallet: Wallet;
+  // null when the ledger failed to load.
+  entries: WalletEntry[] | null;
+  filter: WalletEntriesFilter;
+  // The card top-up the member just came back from, if any.
+  checkout: Checkout | null;
+};
 
-const cardTitleClassName = "text-[15px] font-semibold text-primary";
-
-const bigNumberClassName =
-  "font-big-shoulders text-[64px] leading-none font-extrabold text-hz-sand md:text-[80px]";
-
-// Rows on a darker panel inside a card, as in "How to Earn".
-const panelClassName =
-  "flex flex-col divide-y divide-border overflow-hidden rounded-xl bg-background/60";
-
-const panelRowClassName =
-  "flex items-center justify-between gap-4 px-4 py-3.5 text-[14px]";
-
-// Latin digits in both languages, like the site's prices.
-function useNumber() {
-  const locale = useLocale();
-  return (value: number, fraction = 0) =>
-    new Intl.NumberFormat(locale, {
-      numberingSystem: "latn",
-      maximumFractionDigits: fraction,
-    }).format(value);
-}
-
-function useDate() {
-  const format = useFormatter();
-  // YYYY-MM-DD as that day; full timestamps on the club's clock.
-  return (date: string) =>
-    date.length === 10
-      ? format.dateTime(new Date(`${date}T00:00:00`), { dateStyle: "medium" })
-      : format.dateTime(new Date(date), {
-          dateStyle: "medium",
-          timeZone: EVENT_TIME_ZONE,
-        });
-}
-
-function WalletPanel({ wallet }: { wallet: Wallet }) {
+function WalletPanel({ wallet, entries, filter, checkout }: WalletData) {
   const t = useTranslations("Pages.Wallet");
   const number = useNumber();
   const { isHrefOn } = useFeatures();
@@ -66,6 +55,8 @@ function WalletPanel({ wallet }: { wallet: Wallet }) {
 
   return (
     <div className="flex flex-col gap-5">
+      {checkout && <WalletCheckoutNotice checkout={checkout} />}
+
       <section className={cardClassName}>
         <h2 className={cardTitleClassName}>{t("balance")}</h2>
         <p className="flex items-baseline gap-3" dir="ltr">
@@ -101,6 +92,10 @@ function WalletPanel({ wallet }: { wallet: Wallet }) {
           </div>
         )}
       </section>
+
+      <WalletTopUp topUp={wallet.top_up} />
+
+      <WalletLedger entries={entries} filter={filter} />
 
       <section className={cardClassName}>
         <h2 className={cardTitleClassName}>{t("records.title")}</h2>
@@ -285,7 +280,7 @@ function PointsHistory({
                   aria-pressed={filter === type}
                   onClick={() => setFilter(type)}
                   className={cn(
-                    "cursor-pointer rounded-full border border-border px-3.5 py-1.5 text-[13px] font-semibold text-foreground-2 transition-colors hover:border-primary/50",
+                    chipClassName,
                     filter === type &&
                       "border-primary bg-primary/10 text-primary",
                   )}
@@ -356,12 +351,12 @@ function PointsHistory({
 export default function WalletPoints({
   wallet,
   points,
-  entries,
+  pointsEntries,
   initialTab,
 }: {
-  wallet: Wallet;
+  wallet: WalletData;
   points: Points;
-  entries: PointsEntry[];
+  pointsEntries: PointsEntry[];
   initialTab: WalletTab;
 }) {
   const t = useTranslations("Pages.Wallet");
@@ -389,13 +384,13 @@ export default function WalletPoints({
       </TabsList>
 
       <TabsContent value="wallet">
-        <WalletPanel wallet={wallet} />
+        <WalletPanel {...wallet} />
       </TabsContent>
 
       <TabsContent value="points" className="flex flex-col gap-5">
         <PointsBalance points={points} />
         <HowToEarn rules={points.rules} />
-        <PointsHistory points={points} entries={entries} />
+        <PointsHistory points={points} entries={pointsEntries} />
       </TabsContent>
     </Tabs>
   );

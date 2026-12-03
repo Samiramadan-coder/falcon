@@ -4,9 +4,13 @@ import Container from "@/components/reusable/container";
 import PageHeading from "@/components/main/page-heading";
 import WalletPoints from "@/components/wallet/wallet-points";
 import { accountPageClassName } from "@/components/reusable/account-list";
-import { getWallet } from "@/lib/api/wallet";
+import { getCheckout, getWallet, getWalletEntries } from "@/lib/api/wallet";
 import { getMyPoints, getMyPointsEntries } from "@/lib/account";
 import { walletTabs, type WalletTab } from "@/constants/wallet";
+import {
+  walletEntryTypes,
+  type WalletEntriesFilter,
+} from "@/types/wallet";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Pages.Wallet");
@@ -14,19 +18,39 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
+const one = (value: string | string[] | undefined) =>
+  Array.isArray(value) ? value[0] : value;
+
+const isDay = (value: string | undefined) =>
+  value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined;
+
 // Signed-in only (PROTECTED_ROUTES); error.tsx shows if a fetch fails.
+// ?type=&from=&to= filter the wallet ledger; ?checkout= is a card top-up the
+// gateway sent the member back from.
 export default async function WalletPage({
   searchParams,
 }: PageProps<"/[locale]/wallet">) {
-  const [t, { tab }, wallet, points, entries] = await Promise.all([
-    getTranslations("Pages.Wallet"),
-    searchParams,
-    getWallet(),
-    getMyPoints(),
-    getMyPointsEntries(),
-  ]);
+  const query = await searchParams;
+  const type = one(query.type);
+  const filter: WalletEntriesFilter = {
+    type: walletEntryTypes.find((value) => value === type),
+    from: isDay(one(query.from)),
+    to: isDay(one(query.to)),
+  };
+  const checkoutId = one(query.checkout);
+
+  const [t, wallet, entries, checkout, points, pointsEntries] =
+    await Promise.all([
+      getTranslations("Pages.Wallet"),
+      getWallet(),
+      getWalletEntries(filter),
+      checkoutId ? getCheckout(checkoutId) : null,
+      getMyPoints(),
+      getMyPointsEntries(),
+    ]);
   if (!wallet.ok) throw new Error(wallet.message);
 
+  const tab = one(query.tab);
   const initialTab =
     walletTabs.find((value) => value === tab) ?? ("wallet" as WalletTab);
 
@@ -40,9 +64,14 @@ export default async function WalletPage({
 
       <div className="mt-8">
         <WalletPoints
-          wallet={wallet.data}
+          wallet={{
+            wallet: wallet.data,
+            entries: entries.ok ? entries.data : null,
+            filter,
+            checkout: checkout?.ok ? checkout.data : null,
+          }}
           points={points}
-          entries={entries}
+          pointsEntries={pointsEntries}
           initialTab={initialTab}
         />
       </div>
