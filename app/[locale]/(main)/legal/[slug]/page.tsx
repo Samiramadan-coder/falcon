@@ -4,6 +4,7 @@ import type { Locale } from "@/i18n/routing";
 import Container from "@/components/reusable/container";
 import PageHeading from "@/components/main/page-heading";
 import { getContentPage } from "@/lib/pages";
+import { dashboardMetadata } from "@/lib/seo";
 import { isLegalSlug } from "@/constants/legal";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
@@ -19,10 +20,11 @@ export async function generateMetadata({
   const locale = (await getLocale()) as Locale;
   const page = await loadPage(slug);
 
-  return {
+  // The dashboard's seo[slug] wins where set; the page's own text otherwise.
+  return dashboardMetadata(slug, {
     title: page.title[locale],
-    description: page.intro?.[locale],
-  };
+    description: page.intro?.[locale] || undefined,
+  });
 }
 
 export default async function LegalPage({
