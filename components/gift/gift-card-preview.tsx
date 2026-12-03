@@ -1,21 +1,26 @@
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { cn, formatAmount } from "@/lib/utils";
 import { giftConfig } from "@/constants/gift";
-import { getScenicFlight } from "@/constants/flights";
+import type { Locale } from "@/i18n/routing";
 import type { GiftValues } from "@/lib/validations/gift";
+import type { GiftRouteOption } from "@/types/gift";
 
 // The voucher as the recipient will see it; re-renders as the form changes.
 export default function GiftCardPreview({
   values,
+  route,
   code,
 }: {
   values: GiftValues;
+  route: GiftRouteOption | undefined;
   code?: string;
 }) {
   const t = useTranslations();
+  const locale = useLocale() as Locale;
   const isValue = values.type === "value";
-  const flight = getScenicFlight(values.flightKey);
+  // Routes without a photo keep the value voucher's.
+  const image = (!isValue && route?.cover) || giftConfig.valueImage;
   const recipient = values.recipientName.trim();
   const sender = values.senderName.trim();
   const message = values.message.trim();
@@ -26,11 +31,12 @@ export default function GiftCardPreview({
       className="relative m-0 flex aspect-1200/750 w-full min-w-0 overflow-hidden rounded-[28px] border border-primary bg-background"
     >
       <Image
-        src={isValue ? giftConfig.valueImage : flight.image}
+        src={image}
         alt=""
         fill
         sizes="(min-width: 1024px) 520px, 100vw"
-        placeholder="blur"
+        // Only our own photos come with a blur.
+        placeholder={typeof image === "string" ? "empty" : "blur"}
         className="object-cover rtl:-scale-x-100"
       />
       <div
@@ -57,7 +63,8 @@ export default function GiftCardPreview({
                   amount:
                     values.amountAed > 0 ? formatAmount(values.amountAed) : "—",
                 })
-              : t(`ScenicFlights.${flight.key}.name`)}
+              : (route?.name[locale] ??
+                t("Pages.GiftAFlight.preview.trialFlight"))}
           </p>
           <p className="text-[14px] font-semibold text-primary">
             {isValue

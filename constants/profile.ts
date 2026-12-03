@@ -3,6 +3,7 @@ import {
   AboutIcon,
   TermsIcon,
   WalletIcon,
+  GiftsIcon,
   GalleryIcon,
   BookingsIcon,
   InvoicesIcon,
@@ -17,6 +18,7 @@ export type AccountMenuItem = {
     | "membership"
     | "bookings"
     | "wallet"
+    | "gifts"
     | "certificates"
     | "documents"
     | "notifications"
@@ -45,6 +47,7 @@ export const membershipMenuItem: AccountMenuItem = {
 export const accountMenu: readonly AccountMenuItem[] = [
   { key: "bookings", icon: BookingsIcon, href: "/my-bookings" },
   { key: "wallet", icon: WalletIcon, href: "/wallet" },
+  { key: "gifts", icon: GiftsIcon, href: "/my-gifts" },
   { key: "certificates", icon: CertificatesIcon },
   { key: "documents", icon: DocumentsIcon },
   { key: "notifications", icon: NotificationsIcon },

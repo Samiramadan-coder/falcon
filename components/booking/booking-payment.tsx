@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import {
   Banknote,
   CreditCard,
+  Gift,
   Info,
   Timer,
   Wallet,
@@ -21,8 +22,10 @@ import {
   type PaymentMethod,
 } from "@/lib/api/bookings";
 import { getSlotHold } from "@/lib/api/slot-holds";
-import { getWallet } from "@/lib/api/wallet";
-import type { Money } from "@/types/fleet";
+import { useWalletBalance } from "@/hooks/use-wallet-balance";
+import { useBookingCredits } from "@/hooks/use-booking-credits";
+import { findBookingCredit } from "@/lib/gift-credit";
+import { todayIso } from "@/lib/validations/gift";
 import {
   clearBookingDraft,
   forgetBookingHold,
@@ -120,40 +123,6 @@ function MethodOption({
   );
 }
 
-type WalletState =
-  | { status: "loading" }
-  | { status: "error" }
-  | { status: "ready"; balance: Money };
-
-// The member's wallet balance (GET /v1/me/wallet), loaded once the step opens
-// and again on demand (retry, or after a wallet booking fails).
-function useWalletBalance(enabled: boolean) {
-  const [state, setState] = useState<WalletState>({ status: "loading" });
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    if (!enabled) return;
-    let cancelled = false;
-    getWallet().then((result) => {
-      if (cancelled) return;
-      setState(
-        result.ok
-          ? { status: "ready", balance: result.data.balance }
-          : { status: "error" },
-      );
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [enabled, attempt]);
-
-  const reload = () => {
-    setState({ status: "loading" });
-    setAttempt((count) => count + 1);
-  };
-  return { state, reload };
-}
-
 // Step 3: the booking summary with the server's price (and an optional
 // coupon), how to pay, the terms, and confirm. Confirming turns the hold from
 // the review step into a booking (POST /v1/bookings).
@@ -180,6 +149,10 @@ export default function BookingPayment({
   const [method, setMethod] = useState<PaymentMethod | null>(
     settings.booking.pay_on_arrival ? "pay_on_arrival" : null,
   );
+  // Until the member picks a method, a gift credit for this flight is picked
+  // for them.
+  const [methodPicked, setMethodPicked] = useState(false);
+  const credits = useBookingCredits();
   const [terms, setTerms] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [booking, setBooking] = useState<Booking | null>(null);
@@ -256,9 +229,30 @@ export default function BookingPayment({
     balance.currency === price.currency &&
     balance.amount >= price.total;
   const walletShort = !!balance && !!price && !walletCovers;
+  // A redeemed experience voucher for exactly this flight pays for all of it.
+  const credit = findBookingCredit(
+    credits,
+    {
+      trialRoute: aircraft.trial?.route ?? null,
+      aircraftId: aircraft.id,
+      passengers: values.passengers,
+      hours: values.hours,
+      withPilot: values.pilot === "with_pilot",
+      addOns: values.addOns,
+    },
+    todayIso(),
+  );
+  const giftCredit = credit.usable;
+  const chosen = !methodPicked && giftCredit ? "gift_credit" : method;
   // A coupon removed after picking the wallet can push the total past the
-  // balance: the wallet then stops counting as picked.
-  const selected = method === "wallet" && !walletCovers ? null : method;
+  // balance, and going back to change the passengers can leave the credit
+  // unfit: that method then stops counting as picked.
+  const selected =
+    (chosen === "wallet" && !walletCovers) ||
+    (chosen === "gift_credit" && !giftCredit)
+      ? null
+      : chosen;
+  const creditPays = selected === "gift_credit" && !!giftCredit;
   const walletNote =
     wallet.status === "loading"
       ? t("payment.wallet.loading")
@@ -321,7 +315,8 @@ export default function BookingPayment({
       })),
       waiverAccepted: values.waiver,
       paymentMethod: selected,
-      coupon,
+      giftCreditId: creditPays ? giftCredit.id : undefined,
+      coupon: creditPays ? undefined : coupon,
     });
     setConfirming(false);
 
@@ -342,6 +337,21 @@ export default function BookingPayment({
     note: string;
     available: boolean;
   }[] = [
+    // Listed only when the member has a credit for this route or aircraft;
+    // greyed out, saying what it is for, while the booking doesn't match it.
+    ...(credit.forThisFlight
+      ? [
+          {
+            key: "gift_credit" as const,
+            icon: Gift,
+            title: t("payment.methods.gift_credit"),
+            note: giftCredit
+              ? t("payment.giftCredit.covers")
+              : t("payment.giftCredit.otherFlight"),
+            available: !!giftCredit,
+          },
+        ]
+      : []),
     ...(walletOn
       ? [
           {
@@ -492,7 +502,8 @@ export default function BookingPayment({
           </div>
         )}
 
-        {coupon ? (
+        {/* A gift credit can't be combined with a coupon. */}
+        {creditPays ? null : coupon ? (
           <p className="flex flex-wrap items-center gap-2 text-[14px]">
             {t("payment.couponApplied", { code: coupon })}
             <button
@@ -566,7 +577,7 @@ export default function BookingPayment({
           className={cn(
             "grid grid-cols-1 gap-2.5",
             methods.length === 3 && "sm:grid-cols-3",
-            methods.length === 2 && "sm:grid-cols-2",
+            (methods.length === 2 || methods.length === 4) && "sm:grid-cols-2",
           )}
         >
           {methods.map((option) => (
@@ -577,7 +588,11 @@ export default function BookingPayment({
               note={option.note}
               active={selected === option.key}
               disabled={!option.available}
-              onSelect={() => setMethod(option.key)}
+              onSelect={() => {
+                setMethodPicked(true);
+                setMethod(option.key);
+                if (option.key === "gift_credit") setCoupon(undefined);
+              }}
             />
           ))}
         </div>
@@ -635,6 +650,36 @@ export default function BookingPayment({
               : t("payment.atReception")}
           </p>
         )}
+        {creditPays && (
+          <p className="flex items-start gap-2 rounded-[14px] border border-border bg-foreground/5 px-4 py-3 text-[14px]">
+            <Info
+              className="mt-0.5 size-4 shrink-0 text-primary"
+              aria-hidden="true"
+            />
+            {t("payment.giftCredit.note", {
+              code: giftCredit.voucher_code,
+              total: total || "—",
+            })}
+          </p>
+        )}
+        {credit.forThisFlight && !giftCredit && (
+          <p
+            role="status"
+            className="flex items-start gap-2 rounded-[14px] border border-border bg-foreground/5 px-4 py-3 text-[14px]"
+          >
+            <Info
+              className="mt-0.5 size-4 shrink-0 text-primary"
+              aria-hidden="true"
+            />
+            {aircraft.trial
+              ? t("payment.giftCredit.wrongSeats", {
+                  count: credit.forThisFlight.seats ?? 1,
+                })
+              : t("payment.giftCredit.wrongHours", {
+                  count: credit.forThisFlight.hours ?? 1,
+                })}
+          </p>
+        )}
       </section>
 
       <section className="flex items-start gap-3 rounded-[20px] border border-border bg-card px-5 py-4 text-[15px]">
@@ -686,7 +731,9 @@ export default function BookingPayment({
               ? t("payment.confirmOnArrival", { total })
               : selected === "wallet"
                 ? t("payment.confirmWallet", { total })
-                : t("payment.confirm")
+                : creditPays
+                  ? t("payment.confirmGiftCredit")
+                  : t("payment.confirm")
         }
         className="h-14"
       />

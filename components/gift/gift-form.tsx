@@ -3,11 +3,12 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import { Minus, Plane, Plus, Wallet } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useWatch, type UseFormReturn } from "react-hook-form";
 import { cn, formatAmount } from "@/lib/utils";
 import { giftConfig } from "@/constants/gift";
-import { getScenicFlight, scenicFlights } from "@/constants/flights";
+import type { Locale } from "@/i18n/routing";
+import type { GiftRouteOption } from "@/types/gift";
 import { useToday } from "@/hooks/use-today";
 import { todayIso, type GiftValues } from "@/lib/validations/gift";
 import { Input } from "@/components/ui/input";
@@ -24,16 +25,23 @@ const legendClassName = "mb-4 text-[15px] font-medium text-primary";
 const counterClassName =
   "inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-border outline-none hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-primary/55 disabled:cursor-not-allowed disabled:opacity-40";
 
+// The most seats one voucher can hold: the route's aircraft, within our cap.
+const maxSeatsFor = (route: GiftRouteOption | undefined) =>
+  Math.max(1, Math.min(route?.seats ?? 1, giftConfig.maxSeats));
+
 export default function GiftForm({
   form,
+  routes,
   onSubmit,
 }: {
   form: UseFormReturn<GiftValues>;
+  routes: GiftRouteOption[];
   onSubmit: (values: GiftValues) => void;
 }) {
   const t = useTranslations();
+  const locale = useLocale() as Locale;
   const today = useToday();
-  const { gifts } = useBusinessSettings();
+  const { gifts, tax } = useBusinessSettings();
   const presets = useMemo(() => gifts.value_presets.map(toAed), [gifts]);
   const minAmountAed = toAed(gifts.value_min);
   const maxAmountAed = toAed(gifts.value_max);
@@ -45,19 +53,26 @@ export default function GiftForm({
     handleSubmit,
     formState: { errors, isSubmitted },
   } = form;
-  const [type, amountAed, flightKey, seats, message, deliveryMode, deliverOn] =
-    useWatch({
-      control,
-      name: [
-        "type",
-        "amountAed",
-        "flightKey",
-        "seats",
-        "message",
-        "deliveryMode",
-        "deliverOn",
-      ],
-    });
+  const [
+    type,
+    amountAed,
+    trialRouteId,
+    seats,
+    message,
+    deliveryMode,
+    deliverOn,
+  ] = useWatch({
+    control,
+    name: [
+      "type",
+      "amountAed",
+      "trialRouteId",
+      "seats",
+      "message",
+      "deliveryMode",
+      "deliverOn",
+    ],
+  });
   // The free-text amount, kept apart from the presets so picking a preset
   // clears it.
   const [otherAmount, setOtherAmount] = useState(() =>
@@ -70,7 +85,8 @@ export default function GiftForm({
 
   const price = (amount: number) =>
     t("Pages.GiftAFlight.price", { amount: formatAmount(amount) });
-  const flight = getScenicFlight(flightKey);
+  const route = routes.find((option) => option.id === trialRouteId);
+  const maxSeats = maxSeatsFor(route);
 
   return (
     <form
@@ -182,36 +198,53 @@ export default function GiftForm({
             aria-label={t("Pages.GiftAFlight.form.routeLabel")}
             className="grid grid-cols-1 gap-3 sm:grid-cols-2"
           >
-            {scenicFlights.map((option) => (
+            {routes.map((option) => (
               <OptionCard
-                key={option.key}
-                active={flightKey === option.key}
-                onSelect={() => set("flightKey", option.key)}
+                key={option.id}
+                active={trialRouteId === option.id}
+                onSelect={() => {
+                  set("trialRouteId", option.id);
+                  // A smaller aircraft can't hold the seats picked before.
+                  set("seats", Math.min(seats, maxSeatsFor(option)));
+                }}
                 className="flex items-center gap-3 rounded-[20px] p-3 pe-12"
               >
-                <span className="relative size-16 shrink-0 overflow-hidden rounded-[14px] border border-border">
-                  <Image
-                    src={option.image}
-                    alt=""
-                    fill
-                    sizes="64px"
-                    className="object-cover"
-                  />
+                <span className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-[14px] border border-border bg-foreground/5">
+                  {option.cover ? (
+                    <Image
+                      src={option.cover}
+                      alt=""
+                      fill
+                      sizes="64px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <Plane
+                      className="size-6 text-foreground-2"
+                      aria-hidden="true"
+                    />
+                  )}
                 </span>
                 <span className="flex min-w-0 flex-col gap-0.5">
                   <span className="truncate text-[15px] font-bold">
-                    {t(`ScenicFlights.${option.key}.name`)}
+                    {option.name[locale]}
                   </span>
                   <span className="text-[13px] text-foreground-2">
                     {t("Pages.GiftAFlight.form.flightMeta", {
-                      minutes: option.durationMin,
-                      price: price(option.pricePerSeatAed),
+                      minutes: option.durationMinutes,
+                      price: price(toAed(option.seatPrice)),
                     })}
                   </span>
                 </span>
               </OptionCard>
             ))}
           </div>
+          {routes.length === 0 && (
+            <p className="rounded-[20px] border border-dashed border-border p-4 text-[14px] text-foreground-2">
+              {t("Pages.GiftAFlight.form.noRoutes")}
+            </p>
+          )}
+          <FieldError className="text-[14px]" errors={[errors.trialRouteId]} />
 
           <div className="flex items-center justify-between gap-4 rounded-[20px] border border-border bg-card p-4">
             <div className="flex flex-col">
@@ -219,9 +252,14 @@ export default function GiftForm({
                 {t("Pages.GiftAFlight.form.seatsLabel")}
               </span>
               <span className="text-[13px] text-foreground-2">
-                {t("Pages.GiftAFlight.form.beforeVat", {
-                  price: price(flight.pricePerSeatAed * seats),
-                })}
+                {t(
+                  tax.prices_include_vat
+                    ? "Pages.GiftAFlight.form.includingVat"
+                    : "Pages.GiftAFlight.form.beforeVat",
+                  {
+                    price: price(route ? toAed(route.seatPrice) * seats : 0),
+                  },
+                )}
               </span>
             </div>
             <div
@@ -247,10 +285,8 @@ export default function GiftForm({
               <button
                 type="button"
                 aria-label={t("Pages.GiftAFlight.form.moreSeats")}
-                disabled={seats >= giftConfig.maxSeats}
-                onClick={() =>
-                  set("seats", Math.min(giftConfig.maxSeats, seats + 1))
-                }
+                disabled={seats >= maxSeats}
+                onClick={() => set("seats", Math.min(maxSeats, seats + 1))}
                 className={counterClassName}
               >
                 <Plus className="size-4.5" aria-hidden="true" />

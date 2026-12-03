@@ -376,10 +376,18 @@
     "GiftRedeem": {
       "eyebrow": "Redeem a gift",
       "title": "You have a gift",
-      "description": "Enter your gift code (EFA-GV-XXXXXX) or a company voucher code (EFA-B-XXXX-XXXX). Wallet credit is added right away, and a flight voucher opens the booking.",
+      "description": "Enter your gift code (EFA-GV-XXXXXX). Wallet credit is added right away, and a flight voucher becomes a booking credit for that flight.",
       "codeLabel": "Gift code",
       "submit": "Redeem gift",
-      "emptyPreview": "Your gift card appears here once you enter a valid code. Gifts are valid for {months, plural, one {# month} other {# months}} from purchase."
+      "emptyPreview": "Your gift card appears here once you enter a valid code. Gifts are valid for {months, plural, one {# month} other {# months}} from purchase.",
+      "signIn": "Sign in to redeem",
+      "signInNote": "Gifts are redeemed to your account. You come back here with the code filled in.",
+      "from": "A gift from {name}",
+      "valueDone": "The amount is now in your wallet, ready for any flight or booking.",
+      "creditDone": "Saved as a booking credit for this flight. Use it by {date}.",
+      "toWallet": "Go to wallet",
+      "toCredits": "See my booking credits",
+      "another": "Redeem another code"
     },
     "GiftAFlight": {
       "subtitle": "Gift a flight",
@@ -430,14 +438,17 @@
           }
         },
         "deliverOn": "Delivery date",
-        "submit": "Continue to payment"
+        "submit": "Continue to payment",
+        "noRoutes": "No trial flights can be gifted right now. A value voucher still works for any flight.",
+        "includingVat": "{price} including VAT"
       },
       "validation": {
         "amount": "Enter an amount between AED {min} and {max}.",
         "recipientName": "Enter the recipient name.",
         "recipientEmail": "Enter a valid email address.",
         "senderName": "Enter your name.",
-        "deliverOn": "Choose a delivery date from today onwards."
+        "deliverOn": "Choose a delivery date from today onwards.",
+        "route": "Choose a trial flight."
       },
       "preview": {
         "label": "Gift card preview",
@@ -468,7 +479,12 @@
         "sentNow": "Sent as soon as you pay.",
         "pay": "Pay {amount}",
         "processing": "Processing…",
-        "error": "We could not complete your payment. Please try again."
+        "payment": "Payment",
+        "signInNote": "Sign in to pay for the gift, then come back here to send it.",
+        "signIn": "Sign in to pay",
+        "walletOff": "Gifts are paid from the wallet, which is not available right now. Please try again later.",
+        "fromWallet": "Pay from wallet",
+        "walletTooLow": "Your balance of {balance} doesn’t cover {total}. <topUp>Top up your wallet</topUp> and come back."
       },
       "done": {
         "codeHeading": "Voucher code",
@@ -476,7 +492,10 @@
         "copy": "Copy code",
         "copied": "Copied",
         "emailNote": "We email the voucher to {email} on {date}.",
-        "another": "Gift another flight"
+        "another": "Gift another flight",
+        "paid": "Paid from your wallet: {total}",
+        "emailSent": "We have emailed the voucher to {email}.",
+        "myGifts": "See my gifts"
       }
     },
     "Contact": {
@@ -1142,6 +1161,10 @@
         "waiver": {
           "title": "Liability Waiver",
           "description": "The waiver signed before every flight"
+        },
+        "gifts": {
+          "title": "My Gifts",
+          "description": "Vouchers you sent and received, booking credits"
         }
       }
     },
@@ -1417,7 +1440,8 @@
         "methods": {
           "wallet": "Pay from wallet",
           "card": "Pay by card",
-          "pay_on_arrival": "Pay on arrival"
+          "pay_on_arrival": "Pay on arrival",
+          "gift_credit": "Gift credit"
         },
         "comingSoon": "Coming soon",
         "atReception": "At the reception desk",
@@ -1446,7 +1470,15 @@
         "heldFor": "Your time slot is held for {time}.",
         "expired": "Your hold on this time slot has run out. Go back to the review to hold it again.",
         "noHold": "Your time slot isn't held any more. Go back to the review to hold it again.",
-        "backToReview": "Back to review"
+        "backToReview": "Back to review",
+        "giftCredit": {
+          "covers": "Covers this whole flight",
+          "otherFlight": "For this flight, with other details",
+          "note": "Your gift credit {code} pays for this flight ({total}). Nothing to pay, and cancelling gives the credit back.",
+          "wrongSeats": "Your gift credit for this flight is for {count, plural, one {# seat} other {# seats}}. Go back and book exactly that many to use it.",
+          "wrongHours": "Your gift credit for this aircraft is for {count, plural, one {# hour} other {# hours}} with a Falcons pilot and no add-ons. Go back and book exactly that to use it."
+        },
+        "confirmGiftCredit": "Confirm · use gift credit"
       },
       "done": {
         "title": "Booking confirmed",
@@ -1459,7 +1491,8 @@
         "methods": {
           "pay_on_arrival": "Pay on arrival",
           "wallet": "Paid from wallet",
-          "other": "Paid"
+          "other": "Paid",
+          "gift_credit": "Paid with gift credit"
         },
         "total": "Total",
         "account": "Go to my account",
@@ -1544,6 +1577,53 @@
         "phone": "Phone",
         "email": "Email"
       }
+    },
+    "MyGifts": {
+      "title": "My Gifts",
+      "subtitle": "Gift vouchers",
+      "tabs": {
+        "label": "Gifts",
+        "sent": "Sent",
+        "received": "Received",
+        "credits": "Booking credits"
+      },
+      "kinds": {
+        "value": "Value voucher",
+        "experience": "Experience voucher"
+      },
+      "products": {
+        "trial": "Trial flight",
+        "hourly": "Hourly flight with a pilot"
+      },
+      "statuses": {
+        "scheduled": "Scheduled",
+        "active": "Active",
+        "redeemed": "Redeemed",
+        "expired": "Expired",
+        "void": "Void",
+        "available": "Available",
+        "used": "Used"
+      },
+      "to": "To",
+      "from": "From",
+      "code": "Code",
+      "sentOn": "Sent",
+      "sendsOn": "Sends on",
+      "redeemedOn": "Redeemed",
+      "expiresOn": "Valid until",
+      "paid": "Paid",
+      "usedOn": "Used",
+      "useBy": "Use by",
+      "booking": "Booking",
+      "creditNote": "Book this exact flight with the credit; add-ons and coupons don’t apply.",
+      "empty": {
+        "sent": "You haven’t sent any gifts yet.",
+        "received": "No gifts here yet. Got a code? Redeem it to add it to your account.",
+        "credits": "Redeeming an experience voucher gives you a booking credit for its flight.",
+        "buy": "Gift a flight",
+        "redeem": "Redeem a gift"
+      },
+      "book": "Book this flight"
     }
   },
   "Auth": {

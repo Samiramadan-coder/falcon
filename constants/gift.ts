@@ -7,3 +7,7 @@ export const giftConfig = {
   maxSeats: 8,
   valueImage: desertSunset,
 } as const;
+
+// The /my-gifts tabs, picked with ?tab=.
+export const myGiftsTabs = ["sent", "received", "credits"] as const;
+export type MyGiftsTab = (typeof myGiftsTabs)[number];

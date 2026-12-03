@@ -4,6 +4,7 @@ import Container from "@/components/reusable/container";
 import PageHeading from "@/components/main/page-heading";
 import GiftRedeemForm from "@/components/gift/gift-redeem-form";
 import { getBusinessSettings } from "@/lib/business-settings";
+import { getCurrentUser } from "@/lib/api/sessions";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Pages.GiftRedeem");
@@ -11,10 +12,15 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("eyebrow") };
 }
 
-export default async function GiftRedeemPage() {
-  const [t, settings] = await Promise.all([
+// `?code=` comes from the gift email and back from signing in.
+export default async function GiftRedeemPage({
+  searchParams,
+}: PageProps<"/[locale]/gift/redeem">) {
+  const [t, settings, user, { code }] = await Promise.all([
     getTranslations("Pages.GiftRedeem"),
     getBusinessSettings(),
+    getCurrentUser(),
+    searchParams,
   ]);
 
   return (
@@ -27,14 +33,13 @@ export default async function GiftRedeemPage() {
         animated
       />
 
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,480px)_minmax(0,1fr)] lg:gap-14">
-        <GiftRedeemForm />
-
-        {/* The gift card preview goes here once a valid code is entered. */}
-        <p className="max-w-[44ch] text-[15px] leading-relaxed text-foreground-2/80">
-          {t("emptyPreview", { months: settings.gifts.validity_months })}
-        </p>
-      </div>
+      <GiftRedeemForm
+        signedIn={!!user}
+        initialCode={typeof code === "string" ? code.slice(0, 32) : ""}
+        emptyText={t("emptyPreview", {
+          months: settings.gifts.validity_months,
+        })}
+      />
     </Container>
   );
 }

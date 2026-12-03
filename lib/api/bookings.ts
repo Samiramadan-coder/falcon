@@ -55,7 +55,10 @@ export type BookingPassengerInput = {
   weightKg: number | null;
 };
 
-export type PaymentMethod = "pay_on_arrival" | "wallet" | "card";
+// gift_credit spends a redeemed experience voucher (giftCreditId) on exactly
+// the flight it was for.
+export type PaymentMethod =
+  "pay_on_arrival" | "wallet" | "card" | "gift_credit";
 
 export type CreateBookingInput = {
   holdId: number;
@@ -64,6 +67,8 @@ export type CreateBookingInput = {
   passengers: BookingPassengerInput[];
   waiverAccepted: boolean;
   paymentMethod: PaymentMethod;
+  // With paymentMethod gift_credit: the booking credit to spend.
+  giftCreditId?: number;
   // A code checked with validateCoupon. Not in the documented body yet.
   // TODO(EFA-33): confirm POST /v1/bookings takes it.
   coupon?: string;
@@ -86,7 +91,13 @@ export async function createBooking(
       })),
       waiver_accepted: input.waiverAccepted,
       payment_method: input.paymentMethod,
-      ...(input.coupon ? { coupon: input.coupon } : {}),
+      ...(input.paymentMethod === "gift_credit" && input.giftCreditId
+        ? { gift_credit_id: input.giftCreditId }
+        : {}),
+      // The API refuses a coupon with a gift credit.
+      ...(input.coupon && input.paymentMethod !== "gift_credit"
+        ? { coupon: input.coupon }
+        : {}),
     });
     return data.booking;
   });

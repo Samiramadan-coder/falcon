@@ -1,50 +1,206 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { ArrowRight, Gift as GiftIcon, Plane, Wallet } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+import { redeemGift } from "@/lib/api/gift";
+import { SIGN_IN_PATH, callbackQuery } from "@/lib/auth-routes";
+import type { RedeemGiftResponse } from "@/types/gift";
 import { Input } from "@/components/ui/input";
+import { buttonVariants } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import LabeledField, {
   controlClassName,
 } from "@/components/reusable/labeled-field";
+import { useGiftLabel } from "./use-gift-label";
 
-// Gift code entry. Layout only for now.
-// TODO: look the code up and redeem it once the gift endpoints exist
-// (wallet credit → added to the wallet, flight voucher → opens booking;
-// signed-out visitors go to sign in and come back here).
-export default function GiftRedeemForm() {
+const linkClassName =
+  "font-semibold text-primary underline underline-offset-4 hover:no-underline";
+
+type Redeemed = RedeemGiftResponse["data"];
+
+// What the code turned into: wallet credit, or a booking credit for exactly
+// the flight on the voucher.
+function RedeemedGift({
+  redeemed,
+  onAnother,
+}: {
+  redeemed: Redeemed;
+  onAnother: () => void;
+}) {
   const t = useTranslations("Pages.GiftRedeem");
-  const [code, setCode] = useState("");
+  const format = useFormatter();
+  const label = useGiftLabel();
+  const { gift, booking_credit: credit } = redeemed;
+  const isValue = gift.kind === "value";
+  const Icon = isValue ? Wallet : Plane;
+  const message = gift.message?.trim();
 
   return (
-    <form
-      noValidate
-      onSubmit={(event) => event.preventDefault()}
-      className="flex min-w-0 flex-col gap-5"
+    <section
+      aria-live="polite"
+      className="flex flex-col gap-4 rounded-[28px] border border-primary/60 bg-card p-6 md:p-8"
     >
-      <LabeledField id="gift-code" label={t("codeLabel")}>
-        <Input
-          id="gift-code"
-          dir="ltr"
-          value={code}
-          onChange={(event) => setCode(event.target.value)}
-          placeholder="EFA-GV-XXXXXX / EFA-B-XXXX-XXXX"
-          autoComplete="off"
-          autoCapitalize="characters"
-          spellCheck={false}
-          className={cn(
-            controlClassName,
-            "h-14 rounded-2xl text-start font-mono text-[18px] tracking-[0.08em] uppercase md:text-[18px] placeholder:tracking-normal placeholder:normal-case",
-          )}
-        />
-      </LabeledField>
+      <span className="flex size-12 items-center justify-center rounded-full bg-primary/12">
+        <Icon className="size-6 text-primary" aria-hidden="true" />
+      </span>
+      <h2 className="font-big-shoulders text-[30px] font-extrabold leading-tight rtl:leading-[1.3]">
+        {label.gift(gift)}
+      </h2>
+      <p className="text-[15px] text-foreground-2">
+        {t("from", { name: gift.sender_name })}
+      </p>
+      {message && (
+        <p className="text-pretty wrap-break-word text-[15px] leading-relaxed">
+          “{message}”
+        </p>
+      )}
 
-      <SubmitBtn disabled={code.trim().length === 0}>
-        {t("submit")}
-        <ArrowRight className="size-4.5 rtl:rotate-180" aria-hidden />
-      </SubmitBtn>
-    </form>
+      <p className="rounded-[14px] border border-border bg-foreground/5 px-4 py-3 text-[14px]">
+        {isValue
+          ? t("valueDone")
+          : t("creditDone", {
+              date: format.dateTime(
+                new Date(`${credit?.expires_on ?? gift.expires_on}T00:00:00`),
+                { dateStyle: "medium" },
+              ),
+            })}
+      </p>
+
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <Link
+          href={isValue ? "/wallet" : "/my-gifts?tab=credits"}
+          className={cn(
+            buttonVariants(),
+            "h-12 rounded-full px-6 text-[15px] font-bold",
+          )}
+        >
+          {isValue ? t("toWallet") : t("toCredits")}
+        </Link>
+        <button
+          type="button"
+          onClick={onAnother}
+          className={cn(linkClassName, "cursor-pointer text-[15px]")}
+        >
+          {t("another")}
+        </button>
+      </div>
+    </section>
+  );
+}
+
+// Gift code entry (POST /v1/gifts/redeem). Signed-out visitors are sent to
+// sign in and come back here with the code still filled in.
+export default function GiftRedeemForm({
+  signedIn,
+  initialCode,
+  emptyText,
+}: {
+  signedIn: boolean;
+  initialCode: string;
+  emptyText: string;
+}) {
+  const t = useTranslations("Pages.GiftRedeem");
+  const [code, setCode] = useState(initialCode);
+  const [error, setError] = useState<string>();
+  const [redeeming, setRedeeming] = useState(false);
+  const [redeemed, setRedeemed] = useState<Redeemed | null>(null);
+  const trimmed = code.trim();
+
+  const redeem = async () => {
+    if (!trimmed) return;
+    setRedeeming(true);
+    setError(undefined);
+    const result = await redeemGift(trimmed);
+    setRedeeming(false);
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+    setRedeemed(result.data);
+  };
+
+  const another = () => {
+    setRedeemed(null);
+    setCode("");
+  };
+
+  const callback = trimmed
+    ? `/gift/redeem?code=${encodeURIComponent(trimmed)}`
+    : "/gift/redeem";
+
+  return (
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,480px)_minmax(0,1fr)] lg:gap-14">
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          redeem();
+        }}
+        className="flex min-w-0 flex-col gap-5"
+      >
+        <LabeledField id="gift-code" label={t("codeLabel")}>
+          <Input
+            id="gift-code"
+            dir="ltr"
+            value={code}
+            onChange={(event) => {
+              setCode(event.target.value);
+              setError(undefined);
+            }}
+            placeholder="EFA-GV-XXXXXX"
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            aria-invalid={!!error}
+            aria-describedby={error ? "gift-code-error" : undefined}
+            className={cn(
+              controlClassName,
+              "h-14 rounded-2xl text-start font-mono text-[18px] tracking-[0.08em] uppercase md:text-[18px] placeholder:tracking-normal placeholder:normal-case",
+            )}
+          />
+        </LabeledField>
+        <FieldError
+          id="gift-code-error"
+          className="-mt-2 text-[14px]"
+          errors={[{ message: error }]}
+        />
+
+        {signedIn ? (
+          <SubmitBtn disabled={!trimmed} loading={redeeming}>
+            {t("submit")}
+            <ArrowRight className="size-4.5 rtl:rotate-180" aria-hidden />
+          </SubmitBtn>
+        ) : (
+          <>
+            <Link
+              href={{ pathname: SIGN_IN_PATH, query: callbackQuery(callback) }}
+              className={cn(
+                buttonVariants(),
+                "h-14 rounded-full text-base font-bold",
+              )}
+            >
+              {t("signIn")}
+            </Link>
+            <p className="text-[14px] text-foreground-2">{t("signInNote")}</p>
+          </>
+        )}
+      </form>
+
+      {redeemed ? (
+        <RedeemedGift redeemed={redeemed} onAnother={another} />
+      ) : (
+        <div className="flex max-w-[44ch] items-start gap-3 text-[15px] leading-relaxed text-foreground-2/80">
+          <GiftIcon
+            className="mt-1 size-5 shrink-0 text-primary"
+            aria-hidden="true"
+          />
+          <p>{emptyText}</p>
+        </div>
+      )}
+    </div>
   );
 }

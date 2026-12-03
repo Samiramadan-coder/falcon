@@ -3,41 +3,36 @@
 import { useState } from "react";
 import { Check, Copy, Info } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { formatAmount } from "@/lib/utils";
-import { getScenicFlight } from "@/constants/flights";
-import { todayIso, type GiftValues } from "@/lib/validations/gift";
-import type { CreatedGift } from "@/lib/api/gift";
+import { Link } from "@/i18n/navigation";
+import type { Gift } from "@/types/gift";
+import { useMoney } from "@/components/booking/use-money";
+import { useGiftLabel } from "./use-gift-label";
 
+// YYYY-MM-DD read as a local date, so it doesn't shift a day in any zone.
+const fromIsoDate = (date: string) => new Date(`${date}T00:00:00`);
+
+// The bought voucher as the API returns it: code, what it is, what was paid,
+// and when it is emailed.
 export default function GiftDone({
-  values,
   gift,
   onAnother,
 }: {
-  values: GiftValues;
-  gift: CreatedGift;
+  gift: Gift;
   onAnother: () => void;
 }) {
   const t = useTranslations();
   const format = useFormatter();
+  const money = useMoney();
+  const label = useGiftLabel();
   const [copied, setCopied] = useState(false);
 
-  const formatDate = (date: Date) =>
-    format.dateTime(date, { dateStyle: "medium" });
-  const deliverOn =
-    values.deliveryMode === "date" ? values.deliverOn : todayIso();
-  const description =
-    values.type === "value"
-      ? t("Pages.GiftAFlight.summary.valueVoucher", {
-          amount: formatAmount(values.amountAed),
-        })
-      : `${t(`ScenicFlights.${getScenicFlight(values.flightKey).key}.name`)} · ${t(
-          "Pages.GiftAFlight.seats",
-          { count: values.seats },
-        )}`;
+  const formatDate = (date: string) =>
+    format.dateTime(fromIsoDate(date), { dateStyle: "medium" });
+  const code = gift.code ?? "";
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(gift.code);
+      await navigator.clipboard.writeText(code);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -58,14 +53,21 @@ export default function GiftDone({
           dir="ltr"
           className="text-start font-big-shoulders text-[40px] font-extrabold leading-none text-primary rtl:text-right"
         >
-          {gift.code}
+          {code}
         </p>
         <p className="text-[15px] text-foreground-2">
           {t("Pages.GiftAFlight.done.validUntil", {
-            gift: description,
-            date: formatDate(gift.expiresAt),
+            gift: label.gift(gift),
+            date: formatDate(gift.expires_on),
           })}
         </p>
+        {gift.price && (
+          <p className="text-[15px] text-foreground-2">
+            {t("Pages.GiftAFlight.done.paid", {
+              total: money(gift.price.total.amount, gift.price.total.currency),
+            })}
+          </p>
+        )}
       </section>
 
       <button
@@ -91,20 +93,32 @@ export default function GiftDone({
           aria-hidden="true"
         />
         <p className="text-[14px] leading-relaxed text-foreground-2">
-          {t("Pages.GiftAFlight.done.emailNote", {
-            email: values.recipientEmail,
-            date: formatDate(new Date(`${deliverOn}T00:00:00`)),
-          })}
+          {gift.status === "scheduled"
+            ? t("Pages.GiftAFlight.done.emailNote", {
+                email: gift.recipient.email,
+                date: formatDate(gift.send_on),
+              })
+            : t("Pages.GiftAFlight.done.emailSent", {
+                email: gift.recipient.email,
+              })}
         </p>
       </div>
 
-      <button
-        type="button"
-        onClick={onAnother}
-        className="inline-flex h-14 w-fit cursor-pointer items-center rounded-full bg-primary px-8 text-[16px] font-bold text-primary-foreground transition-[filter] hover:brightness-110"
-      >
-        {t("Pages.GiftAFlight.done.another")}
-      </button>
+      <div className="flex flex-wrap items-center gap-4">
+        <button
+          type="button"
+          onClick={onAnother}
+          className="inline-flex h-14 w-fit cursor-pointer items-center rounded-full bg-primary px-8 text-[16px] font-bold text-primary-foreground transition-[filter] hover:brightness-110"
+        >
+          {t("Pages.GiftAFlight.done.another")}
+        </button>
+        <Link
+          href="/my-gifts"
+          className="text-[15px] font-semibold text-primary underline underline-offset-4 hover:no-underline"
+        >
+          {t("Pages.GiftAFlight.done.myGifts")}
+        </Link>
+      </div>
     </div>
   );
 }

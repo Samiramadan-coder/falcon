@@ -1,29 +1,31 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
-import { useTranslations } from "next-intl";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { getErrorMessage } from "@/lib/utils";
-import { scenicFlights } from "@/constants/flights";
-import { createGift, type CreatedGift } from "@/lib/api/gift";
-import { giftSchema, type GiftValues } from "@/lib/validations/gift";
-import PageHeading from "@/components/main/page-heading";
-import { usePageHeader } from "@/components/reusable/site-config-provider";
-import { useBusinessSettings } from "@/components/reusable/business-settings-provider";
-import { toAed } from "@/lib/business-settings-shared";
-import GiftCardPreview from "./gift-card-preview";
 import GiftDone from "./gift-done";
 import GiftForm from "./gift-form";
+import { buyGift } from "@/lib/api/gift";
 import GiftSummary from "./gift-summary";
+import { useTranslations } from "next-intl";
+import GiftCardPreview from "./gift-card-preview";
+import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { toAed } from "@/lib/business-settings-shared";
+import PageHeading from "@/components/main/page-heading";
+import type { Gift, GiftRouteOption } from "@/types/gift";
+import { useMemo, useRef, useState } from "react";
+import { giftSchema, type GiftValues } from "@/lib/validations/gift";
+import { usePageHeader } from "@/components/reusable/site-config-provider";
+import { useBusinessSettings } from "@/components/reusable/business-settings-provider";
 
 type Step = "form" | "payment" | "done";
 
-// Starts on the middle preset.
-const getDefaultValues = (presetsAed: number[]): GiftValues => ({
+// Starts on the middle preset and the first route.
+const getDefaultValues = (
+  presetsAed: number[],
+  routes: GiftRouteOption[],
+): GiftValues => ({
   type: "value",
   amountAed: presetsAed[Math.floor(presetsAed.length / 2)] ?? 0,
-  flightKey: scenicFlights[0].key,
+  trialRouteId: routes[0]?.id ?? 0,
   seats: 1,
   recipientName: "",
   recipientEmail: "",
@@ -34,15 +36,21 @@ const getDefaultValues = (presetsAed: number[]): GiftValues => ({
   deliverOn: "",
 });
 
-// Build the gift → review and pay → get the voucher code, with a live card
-// preview alongside every step.
-export default function GiftBuilder() {
+// Build the gift → review and pay from the wallet (POST /v1/gifts) → get the
+// voucher code, with a live card preview alongside every step.
+export default function GiftBuilder({
+  routes,
+  signedIn,
+}: {
+  routes: GiftRouteOption[];
+  signedIn: boolean;
+}) {
   const t = useTranslations();
   const { gifts } = useBusinessSettings();
   const schema = useMemo(() => giftSchema(t, gifts), [t, gifts]);
   const defaultValues = useMemo(
-    () => getDefaultValues(gifts.value_presets.map(toAed)),
-    [gifts],
+    () => getDefaultValues(gifts.value_presets.map(toAed), routes),
+    [gifts, routes],
   );
   const form = useForm<GiftValues>({
     resolver: zodResolver(schema),
@@ -50,11 +58,17 @@ export default function GiftBuilder() {
   });
   const values = useWatch({ control: form.control }) as GiftValues;
   const [step, setStep] = useState<Step>("form");
-  const [gift, setGift] = useState<CreatedGift | null>(null);
+  const [gift, setGift] = useState<Gift | null>(null);
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState<string>();
+  // One key per visit to the payment step: retrying the same gift (say after
+  // a timeout) can't buy it twice, editing it makes a new one.
+  const idempotencyKey = useRef<string>("");
+  const route = routes.find((option) => option.id === values.trialRouteId);
 
   const goTo = (next: Step) => {
+    if (next === "payment") idempotencyKey.current = crypto.randomUUID();
+    setPayError(undefined);
     setStep(next);
     window.scrollTo({ top: 0 });
   };
@@ -62,14 +76,14 @@ export default function GiftBuilder() {
   const pay = async () => {
     setPaying(true);
     setPayError(undefined);
-    try {
-      setGift(await createGift(form.getValues(), gifts.validity_months));
-      goTo("done");
-    } catch (error) {
-      setPayError(getErrorMessage(error, t("Pages.GiftAFlight.summary.error")));
-    } finally {
-      setPaying(false);
+    const result = await buyGift(form.getValues(), idempotencyKey.current);
+    setPaying(false);
+    if (!result.ok) {
+      setPayError(result.message);
+      return;
     }
+    setGift(result.data);
+    goTo("done");
   };
 
   const startOver = () => {
@@ -107,24 +121,37 @@ export default function GiftBuilder() {
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-14">
         <div className="order-2 min-w-0 lg:order-1">
           {step === "form" && (
-            <GiftForm form={form} onSubmit={() => goTo("payment")} />
+            <GiftForm
+              form={form}
+              routes={routes}
+              onSubmit={() => goTo("payment")}
+            />
           )}
+
           {step === "payment" && (
             <GiftSummary
               values={values}
+              route={route}
+              signedIn={signedIn}
               paying={paying}
               error={payError}
               onBack={() => goTo("form")}
               onPay={pay}
             />
           )}
+
           {step === "done" && gift && (
-            <GiftDone values={values} gift={gift} onAnother={startOver} />
+            <GiftDone gift={gift} onAnother={startOver} />
           )}
         </div>
 
         <div className="order-1 flex min-w-0 flex-col gap-4 lg:sticky lg:top-24 lg:order-2 lg:self-start">
-          <GiftCardPreview values={values} code={gift?.code} />
+          <GiftCardPreview
+            values={values}
+            route={route}
+            code={gift?.code ?? undefined}
+          />
+
           {step !== "done" && (
             <p className="text-[13px] text-foreground-2/80">
               {t("Pages.GiftAFlight.preview.live")}

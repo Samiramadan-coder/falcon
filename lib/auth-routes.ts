@@ -23,6 +23,9 @@ export const PROTECTED_ROUTES: readonly string[] = [
   "/academy/*/enroll",
   // Applying for membership; the membership page stays public.
   "/membership/apply",
+  // The member's gift vouchers and booking credits. Buying (/gift) and
+  // redeeming (/gift/redeem) stay public and ask to sign in at the last step.
+  "/my-gifts",
 ];
 
 // Signed-in visitors are sent to the home page (or back to callbackUrl).

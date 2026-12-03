@@ -21,7 +21,8 @@ export const giftSchema = (t: T, gifts: BusinessSettings["gifts"]) =>
 
       amountAed: z.number(),
 
-      flightKey: z.string(),
+      // A trial route from GET /v1/trial-routes; 0 while none is picked.
+      trialRouteId: z.number().int(),
 
       seats: z.number().int().min(1).max(giftConfig.maxSeats),
 
@@ -62,6 +63,14 @@ export const giftSchema = (t: T, gifts: BusinessSettings["gifts"]) =>
             min: formatAmount(minAmountAed),
             max: formatAmount(maxAmountAed),
           }),
+        });
+      }
+
+      if (values.type === "experience" && values.trialRouteId <= 0) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["trialRouteId"],
+          message: t("Pages.GiftAFlight.validation.route"),
         });
       }
 
