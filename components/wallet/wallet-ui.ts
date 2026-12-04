@@ -23,12 +23,15 @@ export const panelRowClassName =
 export const chipClassName =
   "cursor-pointer rounded-full border border-border px-3.5 py-1.5 text-[13px] font-semibold text-foreground-2 transition-colors hover:border-primary/50";
 
-// Latin digits in both languages, like the site's prices.
+// Latin digits in both languages, like the site's prices. A whole value
+// shows bare ("9,370"); otherwise all `fraction` digits ("9,370.50", never
+// "9,370.5"), as money always has two decimals.
 export function useNumber() {
   const locale = useLocale();
   return (value: number, fraction = 0) =>
     new Intl.NumberFormat(locale, {
       numberingSystem: "latn",
+      minimumFractionDigits: Number.isInteger(value) ? 0 : fraction,
       maximumFractionDigits: fraction,
     }).format(value);
 }

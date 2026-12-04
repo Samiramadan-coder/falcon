@@ -1,7 +1,10 @@
 import "server-only";
 
+import { getFormatter, getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { getSiteConfig } from "@/lib/site-config";
+import { getBusinessSettings } from "@/lib/business-settings";
+import { openingHoursRows } from "@/lib/opening-hours";
 import { fallbackContact } from "@/constants/contact";
 import {
   fallbackSocialLinks,
@@ -54,7 +57,6 @@ export type Contact = {
   email: string;
   // Localized; null while the API is down, so callers keep their own copy.
   address: string | null;
-  hours: string | null;
   links: {
     phone: string;
     email: string;
@@ -100,6 +102,25 @@ function mapEmbedHref(mapUrl: string, address: string | undefined) {
     : null;
 }
 
+// The opening hours as { days, time } rows in the visitor's language:
+// "Saturday to Thursday" / "06:00 to 19:00", then "Friday" / "Closed".
+// Built from the business settings, not the site config's contact.hours:
+// that is one line of free text that leaves out the closed days.
+export async function getOpeningHours() {
+  const [t, format, settings] = await Promise.all([
+    getTranslations("Pages.Contact.details.openingHours"),
+    getFormatter(),
+    getBusinessSettings(),
+  ]);
+  const range = ([from, to]: string[]) =>
+    to ? t("range", { from, to }) : from;
+
+  return openingHoursRows(settings.hours, format).map((row) => ({
+    days: row.days ? range(row.days) : t("everyDay"),
+    time: row.time ? range(row.time) : t("closed"),
+  }));
+}
+
 // The club's contact details from the site config, with the links built
 // from them. Falls back to fallbackContact if the API is down.
 export async function getContact(locale: Locale): Promise<Contact> {
@@ -113,7 +134,6 @@ export async function getContact(locale: Locale): Promise<Contact> {
     phone,
     email,
     address: contact?.address[locale] ?? null,
-    hours: contact?.hours[locale] ?? null,
     links: {
       phone: `tel:${phone.replace(/\s/g, "")}`,
       email: `mailto:${email}`,

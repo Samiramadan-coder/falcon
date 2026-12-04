@@ -15,7 +15,10 @@ import DashboardPageHeading from "@/components/main/dashboard-page-heading";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
 
-  return dashboardMetadata("contact", { title: t("Header.contact") });
+  return dashboardMetadata("contact", {
+    title: t("Header.contact"),
+    description: t("Pages.Contact.description"),
+  });
 }
 
 export default async function ContactPage() {

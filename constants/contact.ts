@@ -25,6 +25,3 @@ export const contactSubjects = [
 ] as const;
 
 export type ContactSubject = (typeof contactSubjects)[number];
-
-// Each key maps to `Pages.Contact.details.openingHours.<key>`.
-export const openingHours = ["weekdays", "friday"] as const;

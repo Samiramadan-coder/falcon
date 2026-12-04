@@ -3,7 +3,11 @@ import { Link } from "@/i18n/navigation";
 import Logo from "@/components/reusable/logo";
 import type { Locale } from "@/i18n/routing";
 import { getLocale, getTranslations } from "next-intl/server";
-import { getContact, getSocialLinks } from "@/lib/contact";
+import {
+  getContact,
+  getOpeningHours,
+  getSocialLinks,
+} from "@/lib/contact";
 import { getFeatures, getSiteConfig } from "@/lib/site-config";
 import { legalSlugs } from "@/constants/legal";
 
@@ -14,13 +18,15 @@ const linkClassName = "transition-colors hover:text-primary";
 
 export default async function Footer() {
   const locale = (await getLocale()) as Locale;
-  const [t, config, contact, socialLinks, { onlyOn }] = await Promise.all([
-    getTranslations(),
-    getSiteConfig(),
-    getContact(locale),
-    getSocialLinks(),
-    getFeatures(),
-  ]);
+  const [t, config, contact, hours, socialLinks, { onlyOn }] =
+    await Promise.all([
+      getTranslations(),
+      getSiteConfig(),
+      getContact(locale),
+      getOpeningHours(),
+      getSocialLinks(),
+      getFeatures(),
+    ]);
 
   const footer = config?.footer;
   // A column left with no links (every page in it switched off) goes too.
@@ -103,7 +109,13 @@ export default async function Footer() {
             <h2 className={headingClassName}>{t("Footer.visit")}</h2>
             <address className="flex flex-col items-start gap-4 text-[15px] not-italic">
               <p>{contact.address ?? t("Footer.address")}</p>
-              <p>{contact.hours ?? t("Footer.hours")}</p>
+              <p>
+                {hours.map((row) => (
+                  <span key={row.days} className="block">
+                    {t("Footer.hoursRow", row)}
+                  </span>
+                ))}
+              </p>
               <a href={contact.links.phone} dir="ltr" className={linkClassName}>
                 {contact.phone}
               </a>

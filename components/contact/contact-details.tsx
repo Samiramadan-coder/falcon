@@ -1,8 +1,7 @@
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
-import { getContact } from "@/lib/contact";
-import { openingHours } from "@/constants/contact";
+import { getContact, getOpeningHours } from "@/lib/contact";
 import PanelCard from "@/components/reusable/panel-card";
 
 const linkClassName =
@@ -41,9 +40,10 @@ function DetailItem({
 
 export default async function ContactDetails() {
   const locale = (await getLocale()) as Locale;
-  const [t, contact] = await Promise.all([
+  const [t, contact, hours] = await Promise.all([
     getTranslations(),
     getContact(locale),
+    getOpeningHours(),
   ]);
 
   return (
@@ -98,23 +98,17 @@ export default async function ContactDetails() {
         </DetailItem>
 
         <DetailItem icon={<Clock />} label={t("Pages.Contact.details.hours")}>
-          {contact.hours ? (
-            <p className="text-[17px]">{contact.hours}</p>
-          ) : (
-            <dl className="flex flex-col gap-1">
-              {openingHours.map((key) => (
-                <div
-                  key={key}
-                  className="flex flex-wrap justify-between gap-x-6 gap-y-0.5 text-[17px]"
-                >
-                  <dt>{t(`Pages.Contact.details.openingHours.${key}.day`)}</dt>
-                  <dd className="text-foreground-2">
-                    {t(`Pages.Contact.details.openingHours.${key}.time`)}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          )}
+          <dl className="flex flex-col gap-1">
+            {hours.map((row) => (
+              <div
+                key={row.days}
+                className="flex flex-wrap justify-between gap-x-6 gap-y-0.5 text-[17px]"
+              >
+                <dt>{row.days}</dt>
+                <dd className="text-foreground-2">{row.time}</dd>
+              </div>
+            ))}
+          </dl>
         </DetailItem>
       </ul>
     </PanelCard>

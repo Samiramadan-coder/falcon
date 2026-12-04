@@ -28,7 +28,7 @@
     "wallet": "Wallet and points",
     "gallery": "Gallery",
     "address": "Block 802, Al Shaqq, Nahil Road (E95, Exit 34), Al Ain",
-    "hours": "Saturday to Thursday, 06:00 to 19:00",
+    "hoursRow": "{days}: {time}",
     "copyright": "© {year} Emirates Falcons Aviation"
   },
   "Pages": {
@@ -546,14 +546,9 @@
         "addressValue": "Block 802, Al Shaqq, Nahil Road E95 Exit 34, Al Ain City, Abu Dhabi, UAE",
         "hours": "Opening hours",
         "openingHours": {
-          "weekdays": {
-            "day": "Saturday to Thursday",
-            "time": "06:00 to 19:00"
-          },
-          "friday": {
-            "day": "Friday",
-            "time": "Closed"
-          }
+          "range": "{from} to {to}",
+          "closed": "Closed",
+          "everyDay": "Every day"
         }
       },
       "map": {
@@ -1279,6 +1274,7 @@
     },
     "Legal": {
       "lastUpdated": "Last updated {date}",
+      "onThisPage": "On this page",
       "notFound": {
         "title": "Page not found",
         "description": "This page doesn't exist, or it has been removed.",
@@ -1724,7 +1720,7 @@
       },
       "topUp": {
         "title": "Top up",
-        "deskNote": "Top-ups are recorded by our team at the club desk for now. Card top-up is coming soon.",
+        "deskNote": "Top-ups are recorded by our team at the club desk.",
         "range": "From {min} to {max} per top-up",
         "amountLabel": "Amount (AED)",
         "presetsLabel": "Suggested amounts",

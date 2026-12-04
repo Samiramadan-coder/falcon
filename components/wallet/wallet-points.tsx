@@ -301,10 +301,19 @@ function PointsHistory({
                 >
                   <div className="flex min-w-0 flex-col gap-1">
                     <span className="text-[14px] font-semibold">
-                      {entry.reason || typeLabel(entry.type)}
+                      {/* Only a staff adjustment's reason is shown: the API
+                          writes the rest in English. */}
+                      {(entry.type === "adjust" && entry.reason) ||
+                        typeLabel(entry.type)}
                     </span>
                     <span className="text-[13px] text-foreground-2">
                       {date(entry.created_at)}
+                      {entry.reference ? (
+                        <>
+                          {" · "}
+                          <span dir="ltr">{entry.reference}</span>
+                        </>
+                      ) : null}
                       {/* Points from this credit still in the balance. */}
                       {entry.remaining && entry.expires_at
                         ? ` · ${t("entryExpires", {

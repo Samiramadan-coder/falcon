@@ -13,7 +13,10 @@ import AboutValues from "@/components/about/about-values";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
 
-  return dashboardMetadata("about", { title: t("Header.about") });
+  return dashboardMetadata("about", {
+    title: t("Header.about"),
+    description: t("Pages.About.hero.description"),
+  });
 }
 
 export default function AboutPage() {

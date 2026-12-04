@@ -136,7 +136,11 @@ export default function WalletLedger({
                 >
                   <div className="flex min-w-0 flex-col gap-1">
                     <span className="text-[14px] font-semibold">
-                      {entry.reason || typeLabel(entry.type)}
+                      {/* The API writes reason in English for system
+                          entries; only a staff adjustment's reason is the
+                          staff's own words, so the rest show the type. */}
+                      {(entry.type === "adjustment" && entry.reason) ||
+                        typeLabel(entry.type)}
                     </span>
                     <span className="text-[13px] text-foreground-2">
                       {date(entry.created_at)}
