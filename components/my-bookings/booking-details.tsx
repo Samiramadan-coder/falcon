@@ -1,20 +1,20 @@
+import { cn } from "@/lib/utils";
+import ReviewForm from "./review-form";
 import type { ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
-import type { DateTimeFormatOptions } from "next-intl";
-import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import ReviewStars from "./review-stars";
+import { formatMoney } from "@/lib/money";
 import type { Locale } from "@/i18n/routing";
 import type { Booking } from "@/types/bookings";
 import { EVENT_TIME_ZONE } from "@/constants/events";
-import { formatMoney } from "@/lib/money";
-import { cn } from "@/lib/utils";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import BoardingPassQr from "@/components/booking/boarding-pass-qr";
+import type { DateTimeFormatOptions } from "next-intl";
 import BookingStatusBadge from "./booking-status-badge";
-import ReviewForm from "./review-form";
-import ReviewStars from "./review-stars";
 import { bookedMinutes, bookedName } from "./booking-display";
+import BoardingPassQr from "@/components/booking/boarding-pass-qr";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 function Section({
   title,

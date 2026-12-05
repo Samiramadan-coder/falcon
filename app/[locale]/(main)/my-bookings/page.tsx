@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
+import { getMyBookings } from "@/lib/my-bookings";
 import { getTranslations } from "next-intl/server";
 import Container from "@/components/reusable/container";
 import { AccountEmpty } from "@/components/reusable/account-list";
-import MyBookingsHeading from "@/components/my-bookings/my-bookings-heading";
-import { getMyBookings } from "@/lib/my-bookings";
-import { loadMyBookingsSearchParams } from "@/lib/my-bookings-search-params";
-import MyBookingsEmpty from "@/components/my-bookings/my-bookings-empty";
 import MyBookingsTabs from "@/components/my-bookings/my-bookings-tabs";
+import MyBookingsEmpty from "@/components/my-bookings/my-bookings-empty";
 import MyBookingsTable from "@/components/my-bookings/my-bookings-table";
+import MyBookingsHeading from "@/components/my-bookings/my-bookings-heading";
+import { loadMyBookingsSearchParams } from "@/lib/my-bookings-search-params";
 import MyBookingsPagination from "@/components/my-bookings/my-bookings-pagination";
 
 export async function generateMetadata(): Promise<Metadata> {

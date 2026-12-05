@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
+import { getMyBooking } from "@/lib/my-bookings";
 import { getTranslations } from "next-intl/server";
 import Container from "@/components/reusable/container";
 import BookingDetails from "@/components/my-bookings/booking-details";
-import { getMyBooking } from "@/lib/my-bookings";
 
 type Props = { params: Promise<{ reference: string }> };
 

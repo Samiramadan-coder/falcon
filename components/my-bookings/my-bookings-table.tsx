@@ -1,11 +1,3 @@
-import { ChevronRight } from "lucide-react";
-import type { DateTimeFormatOptions } from "next-intl";
-import { getFormatter, getLocale, getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
-import type { Locale } from "@/i18n/routing";
-import type { Booking } from "@/types/bookings";
-import { EVENT_TIME_ZONE } from "@/constants/events";
-import { formatMoney } from "@/lib/money";
 import {
   Table,
   TableBody,
@@ -14,8 +6,17 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+
+import { Link } from "@/i18n/navigation";
+import { formatMoney } from "@/lib/money";
+import { ChevronRight } from "lucide-react";
+import type { Locale } from "@/i18n/routing";
+import type { Booking } from "@/types/bookings";
+import { EVENT_TIME_ZONE } from "@/constants/events";
+import type { DateTimeFormatOptions } from "next-intl";
 import BookingStatusBadge from "./booking-status-badge";
 import { bookedMinutes, bookedName } from "./booking-display";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
 const columns = [
   "reference",
