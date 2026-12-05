@@ -10,7 +10,9 @@ import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import BoardingPassQr from "@/components/booking/boarding-pass-qr";
 import BookingStatusBadge from "./booking-status-badge";
+import { bookedMinutes, bookedName } from "./booking-display";
 
 function Section({
   title,
@@ -146,8 +148,7 @@ export default async function BookingDetails({
               rows={[
                 [
                   t("columns.service"),
-                  booking.aircraft?.name[locale] ??
-                    label("types", booking.type),
+                  bookedName(booking, locale) ?? label("types", booking.type),
                 ],
                 [t("columns.date"), clock(booking.starts_at, fullDate)],
                 [
@@ -158,17 +159,25 @@ export default async function BookingDetails({
                     {clock(booking.ends_at, hourMinute)}
                   </span>,
                 ],
-                [t("columns.duration"), t("hours", { count: booking.hours })],
+                [
+                  t("columns.duration"),
+                  booking.hours !== null
+                    ? t("hours", { count: booking.hours })
+                    : t("minutes", { count: bookedMinutes(booking) }),
+                ],
                 [t("columns.seats"), booking.seats],
                 [
                   t("details.pilot"),
+                  // Null on a trial flight, always flown by a Falcons pilot.
                   t(
-                    booking.with_pilot
-                      ? "details.withPilot"
-                      : "details.selfFly",
+                    booking.with_pilot === false
+                      ? "details.selfFly"
+                      : "details.withPilot",
                   ),
                 ],
                 [t("details.arriveBy"), clock(pass.arrive_by, hourMinute)],
+                [t("details.meetingPoint"), pass.meeting_point?.[locale]],
+                [t("details.gate"), pass.gate],
                 [
                   t("details.checkedIn"),
                   pass.checked_in_at && clock(pass.checked_in_at, dateTime),
@@ -227,6 +236,27 @@ export default async function BookingDetails({
         </div>
 
         <div className="flex flex-col gap-5">
+          {/* Only while there is a flight to check in for. */}
+          {pass.qr &&
+            !booking.cancelled_at &&
+            !booking.completed_at &&
+            !pass.checked_in_at && (
+              <Section title={t("details.boardingPass")}>
+                <div className="flex flex-col items-center gap-3 text-center">
+                  <BoardingPassQr
+                    qr={pass.qr}
+                    label={t("details.qrLabel", {
+                      reference: booking.reference,
+                    })}
+                    size={180}
+                  />
+                  <p className="text-sm text-foreground-2">
+                    {t("details.qrHint")}
+                  </p>
+                </div>
+              </Section>
+            )}
+
           <Section title={t("details.price")}>
             <div className="flex flex-col gap-3">
               <Rows

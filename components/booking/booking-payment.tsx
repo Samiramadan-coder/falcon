@@ -157,7 +157,7 @@ export default function BookingPayment({
   const [confirming, setConfirming] = useState(false);
   const [booking, setBooking] = useState<Booking | null>(null);
   const { state: quote, retry } = useBookingQuote(
-    aircraft.id,
+    aircraft,
     draft?.values,
     coupon,
   );
@@ -267,6 +267,13 @@ export default function BookingPayment({
   // "450.00 AED × 1 hr" for the flight, "Pilot fee 150.00 AED × 1 hr" for the
   // pilot, the API's own label for anything else (e.g. add-ons).
   const lineLabel = (line: NonNullable<typeof price>["lines"][number]) => {
+    // A trial flight: "2 seats × 550.00 AED".
+    if (line.key === "seats") {
+      return t("summary.seats", {
+        count: line.quantity,
+        price: amount(line.unit_price),
+      });
+    }
     const per = t("form.hours", { count: line.quantity });
     if (line.key === "flight") return `${amount(line.unit_price)} × ${per}`;
     if (line.key === "pilot")
@@ -281,7 +288,7 @@ export default function BookingPayment({
     setCouponError(undefined);
     const result = await validateCoupon({
       code,
-      product: "hourly",
+      product: aircraft.trial ? "trial" : "hourly",
       amount: price.subtotal,
     });
     setCheckingCoupon(false);
@@ -400,7 +407,14 @@ export default function BookingPayment({
 
       <section className={cardClassName}>
         <h2 className={headingClassName}>{t("payment.summary")}</h2>
-        <p className="text-[16px] font-bold">{aircraft.name}</p>
+        <p className="text-[16px] font-bold">
+          {aircraft.trial
+            ? t("payment.trialName", {
+                route: aircraft.trial.name,
+                aircraft: aircraft.name,
+              })
+            : aircraft.name}
+        </p>
 
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           <Fact

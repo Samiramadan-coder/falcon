@@ -1380,6 +1380,8 @@
       },
       "summary": {
         "perHour": "{price} / hour",
+        "perSeat": "{price} / seat",
+        "seats": "{count, plural, one {# seat} other {# seats}} × {price}",
         "flight": "{count, plural, one {Flight (# hr)} other {Flight (# hrs)}}",
         "pilotFee": "Pilot fee",
         "subtotal": "Subtotal",
@@ -1410,6 +1412,9 @@
         "type": "Type",
         "rate": "Rate",
         "ratePerHour": "{price}/hr",
+        "ratePerSeat": "{price}/seat",
+        "trialFlight": "Trial flight",
+        "route": "Route",
         "pilot": "Pilot",
         "flightDetails": "Flight details",
         "date": "Date",
@@ -1430,6 +1435,7 @@
         "heading": "Payment",
         "back": "Back to review",
         "summary": "Booking summary",
+        "trialName": "{route} · {aircraft}",
         "departure": "Departure",
         "pilotModes": {
           "with_pilot": "Falcons pilot",
@@ -1483,9 +1489,14 @@
         "title": "Booking confirmed",
         "text": "Show this reference at the reception desk when you arrive.",
         "reference": "Booking reference",
+        "qrHint": "Show this QR at reception to check in.",
+        "qrLabel": "Boarding pass QR code for booking {reference}",
         "aircraft": "Aircraft",
+        "route": "Trial flight",
         "when": "Flight",
         "arriveBy": "Arrive by",
+        "meetingPoint": "Meeting point",
+        "gate": "Gate",
         "payment": "Payment",
         "methods": {
           "pay_on_arrival": "Pay on arrival",
@@ -1495,7 +1506,14 @@
         },
         "total": "Total",
         "account": "Go to my account",
-        "bookAnother": "Book another flight"
+        "bookAnother": "Book another flight",
+        "calendar": {
+          "add": "Add to calendar",
+          "google": "Google Calendar",
+          "newTab": " (opens in a new tab)",
+          "title": "Flight: {name}",
+          "description": "Booking reference: {reference}\nArrive at the hangar by {time}."
+        }
       }
     },
     "MyBookings": {
@@ -1511,6 +1529,7 @@
         "total": "Total"
       },
       "hours": "{count, plural, one {# hour} other {# hours}}",
+      "minutes": "{count, plural, one {# minute} other {# minutes}}",
       "types": {
         "hourly": "Flight",
         "trial": "Trial flight",
@@ -1544,6 +1563,11 @@
         "withPilot": "Falcons pilot",
         "selfFly": "Self-Fly",
         "arriveBy": "Arrive by",
+        "boardingPass": "Boarding pass",
+        "meetingPoint": "Meeting point",
+        "gate": "Gate",
+        "qrHint": "Show this QR at reception to check in.",
+        "qrLabel": "Boarding pass QR code for booking {reference}",
         "checkedIn": "Checked in",
         "completedOn": "Completed",
         "passengers": "Passengers",

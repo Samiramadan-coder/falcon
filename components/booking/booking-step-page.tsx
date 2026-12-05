@@ -55,9 +55,12 @@ async function loadSource({ kind, slug }: BookingSource, locale: Locale) {
     flow: {
       basePath: trialBookingBase(slug),
       trial: {
+        id: route.id,
         route: route.slug,
+        name: route.name[locale],
         minutes: route.duration_minutes,
         seats: route.seats,
+        seatPrice: route.seat_price,
       },
     },
     origin: { href: scenicFlightHref(route.slug), name: route.name[locale] },
@@ -109,7 +112,10 @@ export default async function BookingStepPage({
     loadSource(source, locale),
     requireCurrentUser(),
     getFeatures(),
-    step === "payment" ? Promise.resolve([]) : getAddOns(),
+    // Add-ons are for hourly flights only.
+    step === "payment" || source.kind === "trial"
+      ? Promise.resolve([])
+      : getAddOns(),
     step === "details" ? shouldPromoteMembership() : Promise.resolve(false),
     // Cached per request, so this shares shouldPromoteMembership's call.
     step === "details" ? getMyMembership() : Promise.resolve(null),

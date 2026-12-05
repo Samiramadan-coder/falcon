@@ -4,8 +4,8 @@ import Image from "next/image";
 import { Plane } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import type { Money } from "@/types/fleet";
 import SubmitBtn from "@/components/reusable/submit-btn";
+import type { BookingAircraft } from "./booking-form";
 import { useMoney } from "./use-money";
 
 export const BOOKING_FORM_ID = "booking-details-form";
@@ -81,16 +81,12 @@ function Row({
 // The sticky price card beside the content from 900px up. While `pending`
 // (e.g. the quote is loading) the figures are dimmed.
 export function BookingSummaryCard({
-  name,
-  image,
-  hourlyPrice,
+  aircraft,
   totals,
   action,
   pending = false,
 }: {
-  name: string;
-  image?: string;
-  hourlyPrice: Money;
+  aircraft: BookingAircraft;
   totals: SummaryTotals;
   action: SummaryAction;
   pending?: boolean;
@@ -98,6 +94,16 @@ export function BookingSummaryCard({
   const t = useTranslations("Pages.Booking.summary");
   const money = useMoney();
   const price = (amount: number) => money(amount, totals.currency);
+  const { image, trial, hourlyPrice } = aircraft;
+  // A trial flight is sold by the seat on its route.
+  const name = trial ? trial.name : aircraft.name;
+  const rate = trial
+    ? t("perSeat", {
+        price: money(trial.seatPrice.amount, trial.seatPrice.currency),
+      })
+    : t("perHour", {
+        price: money(hourlyPrice.amount, hourlyPrice.currency),
+      });
 
   return (
     <aside className="hidden rounded-[26px] border border-border bg-card p-6 min-[900px]:sticky min-[900px]:top-26.25 min-[900px]:block">
@@ -119,11 +125,7 @@ export function BookingSummaryCard({
           <p className="truncate font-big-shoulders text-[24px] font-extrabold leading-tight">
             {name}
           </p>
-          <p className="text-[13px] text-foreground-2">
-            {t("perHour", {
-              price: money(hourlyPrice.amount, hourlyPrice.currency),
-            })}
-          </p>
+          <p className="text-[13px] text-foreground-2">{rate}</p>
         </div>
       </div>
 

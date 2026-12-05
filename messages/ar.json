@@ -1380,6 +1380,8 @@
       },
       "summary": {
         "perHour": "{price} / ساعة",
+        "perSeat": "{price} / مقعد",
+        "seats": "{count, plural, one {مقعد واحد} two {مقعدان} few {# مقاعد} many {# مقعدًا} other {# مقعد}} × {price}",
         "flight": "{count, plural, one {الرحلة (ساعة واحدة)} two {الرحلة (ساعتان)} few {الرحلة (# ساعات)} other {الرحلة (# ساعة)}}",
         "pilotFee": "رسوم الطيار",
         "subtotal": "المجموع الفرعي",
@@ -1410,6 +1412,9 @@
         "type": "النوع",
         "rate": "السعر",
         "ratePerHour": "{price}/ساعة",
+        "ratePerSeat": "{price}/مقعد",
+        "trialFlight": "رحلة تجريبية",
+        "route": "المسار",
         "pilot": "الطيار",
         "flightDetails": "تفاصيل الرحلة",
         "date": "التاريخ",
@@ -1430,6 +1435,7 @@
         "heading": "الدفع",
         "back": "العودة إلى المراجعة",
         "summary": "ملخص الحجز",
+        "trialName": "{route} · {aircraft}",
         "departure": "الإقلاع",
         "pilotModes": {
           "with_pilot": "طيار من الصقور",
@@ -1483,8 +1489,13 @@
         "title": "تم تأكيد الحجز",
         "text": "اعرض رقم الحجز هذا في مكتب الاستقبال عند وصولك.",
         "reference": "رقم الحجز",
+        "qrHint": "اعرض رمز QR هذا في الاستقبال لتسجيل الحضور.",
+        "qrLabel": "رمز QR لبطاقة الصعود للحجز {reference}",
         "aircraft": "الطائرة",
+        "route": "الرحلة التجريبية",
         "when": "الرحلة",
+        "meetingPoint": "نقطة التجمع",
+        "gate": "البوابة",
         "arriveBy": "احضر قبل",
         "payment": "الدفع",
         "methods": {
@@ -1495,7 +1506,14 @@
         },
         "total": "الإجمالي",
         "account": "الذهاب إلى حسابي",
-        "bookAnother": "احجز رحلة أخرى"
+        "bookAnother": "احجز رحلة أخرى",
+        "calendar": {
+          "add": "أضف إلى التقويم",
+          "google": "تقويم Google",
+          "newTab": " (يفتح في نافذة جديدة)",
+          "title": "رحلة: {name}",
+          "description": "رقم الحجز: {reference}\nاحضر إلى الحظيرة قبل {time}."
+        }
       }
     },
     "MyBookings": {
@@ -1511,6 +1529,7 @@
         "total": "الإجمالي"
       },
       "hours": "{count, plural, one {ساعة واحدة} two {ساعتان} few {# ساعات} other {# ساعة}}",
+      "minutes": "{count, plural, one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
       "types": {
         "hourly": "رحلة طيران",
         "trial": "رحلة تجريبية",
@@ -1544,6 +1563,11 @@
         "withPilot": "طيار من الصقور",
         "selfFly": "قيادة ذاتية",
         "arriveBy": "الوصول قبل",
+        "boardingPass": "بطاقة الصعود",
+        "meetingPoint": "نقطة التجمع",
+        "gate": "البوابة",
+        "qrHint": "اعرض رمز QR هذا في الاستقبال لتسجيل الحضور.",
+        "qrLabel": "رمز QR لبطاقة الصعود للحجز {reference}",
         "checkedIn": "تسجيل الوصول",
         "completedOn": "اكتملت",
         "passengers": "الركاب",

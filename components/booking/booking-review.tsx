@@ -6,7 +6,7 @@ import { RotateCw } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { createAircraftSlotHold } from "@/lib/api/slot-holds";
+import { createSlotHold } from "@/lib/api/slot-holds";
 import { bookingStepHref } from "@/constants/booking";
 import { getBookingPricing, quoteTotals } from "@/lib/booking-pricing";
 import { saveBookingHold, useBookingDraft } from "@/lib/booking-draft";
@@ -16,6 +16,7 @@ import type { BookingAddOn, BookingAircraft } from "./booking-form";
 import { BookingSummaryBar, BookingSummaryCard } from "./booking-summary";
 import { useMoney } from "./use-money";
 import { useBookingQuote } from "./use-booking-quote";
+import { holdInputFor, holdMatches } from "./booking-request";
 
 const cardClassName =
   "flex flex-col gap-4 rounded-[26px] border border-border bg-card p-5 sm:p-6";
@@ -64,7 +65,7 @@ export default function BookingReview({
   const draft = useBookingDraft(aircraft.basePath);
   const router = useRouter();
   const [holding, setHolding] = useState(false);
-  const { state: quote, retry } = useBookingQuote(aircraft.id, draft?.values);
+  const { state: quote, retry } = useBookingQuote(aircraft, draft?.values);
 
   // Still reading sessionStorage.
   if (draft === undefined) {
@@ -86,7 +87,11 @@ export default function BookingReview({
   }
 
   const { values } = draft;
+  const { trial } = aircraft;
   const picked = addOns.filter((addOn) => values.addOns.includes(addOn.id));
+  const seatPrice = trial
+    ? money(trial.seatPrice.amount, trial.seatPrice.currency)
+    : "";
   // The browser's sum stands in (dimmed) until the server's quote arrives.
   const totals =
     quote.status === "ready"
@@ -97,6 +102,16 @@ export default function BookingReview({
           hours: values.hours,
           pilot: values.pilot,
           addOns: picked,
+          seats: trial
+            ? {
+                price: trial.seatPrice,
+                count: values.passengers,
+                label: t("summary.seats", {
+                  count: values.passengers,
+                  price: seatPrice,
+                }),
+              }
+            : undefined,
           tax,
           labels: {
             flight: t("summary.flight", { count: values.hours }),
@@ -118,26 +133,13 @@ export default function BookingReview({
     // Back from payment with the same slot still held: keep that hold
     // instead of taking a second one.
     const held = draft.hold;
-    if (
-      held &&
-      held.date === values.date &&
-      held.time.slice(0, 5) === values.time &&
-      held.hours === values.hours &&
-      held.with_pilot === (values.pilot === "with_pilot") &&
-      Date.parse(held.expires_at) > Date.now()
-    ) {
+    if (held && holdMatches(held, aircraft, values)) {
       router.push(bookingStepHref(aircraft.basePath, "payment"));
       return;
     }
 
     setHolding(true);
-    const result = await createAircraftSlotHold({
-      aircraftId: aircraft.id,
-      date: values.date,
-      time: values.time,
-      hours: values.hours,
-      withPilot: values.pilot === "with_pilot",
-    });
+    const result = await createSlotHold(holdInputFor(aircraft, values));
 
     if (!result.ok) {
       setHolding(false);
@@ -177,30 +179,34 @@ export default function BookingReview({
             </Button>
           </div>
         )}
-        <ReviewCard
-          title={t("review.aircraft")}
-          rows={[
-            [t("review.type"), aircraft.name],
-            [
-              t("review.rate"),
-              t("review.ratePerHour", {
-                price: money(
-                  aircraft.hourlyPrice.amount,
-                  aircraft.hourlyPrice.currency,
-                ),
-              }),
-            ],
-            // A trial flight always has a Falcons pilot.
-            ...(aircraft.trial
-              ? []
-              : [
-                  [
-                    t("review.pilot"),
-                    t(`form.modes.${values.pilot}.title`),
-                  ] as [string, string],
-                ]),
-          ]}
-        />
+        {trial ? (
+          // Sold by the seat; always flown by a Falcons pilot.
+          <ReviewCard
+            title={t("review.trialFlight")}
+            rows={[
+              [t("review.route"), trial.name],
+              [t("review.aircraft"), aircraft.name],
+              [t("review.rate"), t("review.ratePerSeat", { price: seatPrice })],
+            ]}
+          />
+        ) : (
+          <ReviewCard
+            title={t("review.aircraft")}
+            rows={[
+              [t("review.type"), aircraft.name],
+              [
+                t("review.rate"),
+                t("review.ratePerHour", {
+                  price: money(
+                    aircraft.hourlyPrice.amount,
+                    aircraft.hourlyPrice.currency,
+                  ),
+                }),
+              ],
+              [t("review.pilot"), t(`form.modes.${values.pilot}.title`)],
+            ]}
+          />
+        )}
         <ReviewCard
           title={t("review.flightDetails")}
           rows={[
@@ -256,9 +262,7 @@ export default function BookingReview({
       </div>
 
       <BookingSummaryCard
-        name={aircraft.name}
-        image={aircraft.image}
-        hourlyPrice={aircraft.hourlyPrice}
+        aircraft={aircraft}
         totals={totals}
         action={continueAction}
         pending={quote.status === "loading"}

@@ -11,17 +11,23 @@ export type QuoteLine = {
   amount: number;
 };
 
+// The aircraft of an hourly booking, or the route of a trial flight.
+export type BookedAircraft = { id: number; slug: string; name: Translated };
+export type BookedTrialRoute = { id: number; slug: string; name: Translated };
+
 // POST /v1/bookings/quote: the server's price for a booking.
 export type BookingQuote = {
-  type: "hourly" | (string & {});
-  aircraft: { id: number; slug: string; name: Translated } | null;
-  // Always null for hourly bookings.
-  trial_route: unknown;
+  type: "hourly" | "trial" | (string & {});
+  // Null for a trial flight.
+  aircraft: BookedAircraft | null;
+  // Null for an hourly booking.
+  trial_route: BookedTrialRoute | null;
   // ISO 8601 with the +04:00 offset.
   starts_at: string;
   ends_at: string;
-  hours: number;
-  with_pilot: boolean;
+  // Null for a trial flight.
+  hours: number | null;
+  with_pilot: boolean | null;
   seats: number;
   price: {
     lines: QuoteLine[];
@@ -52,16 +58,17 @@ export type BookingQuoteResponse = {
 // leaves out add-ons and coupons; the quote has the full price.
 export type SlotHold = {
   id: number;
-  type: "aircraft" | (string & {});
+  type: "aircraft" | "trial_route" | (string & {});
   active: boolean;
-  aircraft: { id: number; slug: string; name: Translated } | null;
-  trial_route: unknown;
+  aircraft: BookedAircraft | null;
+  trial_route: BookedTrialRoute | null;
   date: string;
   time: string;
   starts_at: string;
   ends_at: string;
-  hours: number;
-  with_pilot: boolean;
+  // Null for a trial flight.
+  hours: number | null;
+  with_pilot: boolean | null;
   seats: number | null;
   price: { subtotal: number; vat: number; total: number; currency: string };
   // ISO 8601 (UTC).
@@ -77,18 +84,21 @@ export type SlotHoldResponse = {
 
 // POST /v1/bookings: the booking made from a hold.
 export type Booking = {
-  // e.g. "EFA-FL-00008".
+  // e.g. "EFA-FL-00008" (hourly) or "EFA-TR-00001" (trial).
   reference: string;
-  type: "hourly" | (string & {});
+  type: "hourly" | "trial" | (string & {});
   status: "confirmed" | (string & {});
-  aircraft: { id: number; slug: string; name: Translated } | null;
-  trial_route: unknown;
+  // Null for a trial flight.
+  aircraft: BookedAircraft | null;
+  // Null for an hourly booking.
+  trial_route: BookedTrialRoute | null;
   date: string;
   time: string;
   starts_at: string;
   ends_at: string;
-  hours: number;
-  with_pilot: boolean;
+  // Null for a trial flight.
+  hours: number | null;
+  with_pilot: boolean | null;
   seats: number;
   contact: { name: string; phone: string; email: string };
   passengers: {
@@ -107,10 +117,15 @@ export type Booking = {
     paid_at: string | null;
   };
   boarding_pass: {
-    qr: string;
-    // ISO 8601 with the +04:00 offset.
+    // The text to draw as a QR code; null once the booking is over.
+    qr: string | null;
+    // ISO 8601 with the +04:00 offset: the start less
+    // booking.check_in_minutes_before.
     arrive_by: string;
     checked_in_at: string | null;
+    // The route's or aircraft's meeting point, else the airfield address.
+    meeting_point?: Translated | null;
+    gate?: string | null;
   };
   notes: string | null;
   channel: string;

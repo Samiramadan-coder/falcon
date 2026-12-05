@@ -5,17 +5,19 @@ import type { PilotMode } from "@/lib/validations/booking";
 import type { BusinessSettings } from "@/types/business-settings";
 import type { SummaryTotals } from "@/components/booking/booking-summary";
 
-// The browser's estimate for an aircraft booking while the form is filled
-// in, in minor units like the API. The review step shows the server's quote
-// instead (quoteTotals). VAT follows the dashboard: added on top, or already
-// inside the prices (then it is only broken out, and the total stays the
-// subtotal).
+// The browser's estimate while the form is filled in, in minor units like
+// the API: an aircraft by the hour, or with `seats`, a trial route's seats
+// (seats × seat price, as the API prices it). The review step shows the
+// server's quote instead (quoteTotals). VAT follows the dashboard: added on
+// top, or already inside the prices (then it is only broken out, and the
+// total stays the subtotal).
 export function getBookingPricing({
   hourlyPrice,
   pilotFeePerHour,
   hours,
   pilot,
   addOns,
+  seats,
   tax,
   labels,
 }: {
@@ -25,26 +27,40 @@ export function getBookingPricing({
   pilot: PilotMode;
   // The picked extras, each charged once per booking.
   addOns: { id: number; name: string; price: Money }[];
+  // A trial flight: replaces the flight, the pilot and the add-ons.
+  seats?: { price: Money; count: number; label: string };
   tax: BusinessSettings["tax"];
   labels: { flight: string; pilot: string };
 }): SummaryTotals {
-  const lines = [
-    { key: "flight", label: labels.flight, amount: hourlyPrice.amount * hours },
-    ...(pilot === "with_pilot"
-      ? [
-          {
-            key: "pilot",
-            label: labels.pilot,
-            amount: pilotFeePerHour.amount * hours,
-          },
-        ]
-      : []),
-    ...addOns.map(({ id, name, price }) => ({
-      key: `add_on:${id}`,
-      label: name,
-      amount: price.amount,
-    })),
-  ];
+  const lines = seats
+    ? [
+        {
+          key: "seats",
+          label: seats.label,
+          amount: seats.price.amount * seats.count,
+        },
+      ]
+    : [
+        {
+          key: "flight",
+          label: labels.flight,
+          amount: hourlyPrice.amount * hours,
+        },
+        ...(pilot === "with_pilot"
+          ? [
+              {
+                key: "pilot",
+                label: labels.pilot,
+                amount: pilotFeePerHour.amount * hours,
+              },
+            ]
+          : []),
+        ...addOns.map(({ id, name, price }) => ({
+          key: `add_on:${id}`,
+          label: name,
+          amount: price.amount,
+        })),
+      ];
   const subtotal = lines.reduce((sum, line) => sum + line.amount, 0);
   const rate = tax.vat_rate_percent / 100;
   const vat = Math.round(
@@ -52,7 +68,7 @@ export function getBookingPricing({
   );
 
   return {
-    currency: hourlyPrice.currency,
+    currency: seats?.price.currency ?? hourlyPrice.currency,
     lines,
     discount: 0,
     subtotal,

@@ -4,29 +4,38 @@ import { api } from "./client";
 import { NotFoundError, runAction, type ActionResult } from "./errors";
 import type { SlotHold, SlotHoldResponse } from "@/types/bookings";
 
-export type AircraftSlotHoldInput = {
-  aircraftId: number;
+export type SlotHoldInput = {
   // Y-m-d, UAE date.
   date: string;
-  // "HH:mm", from the availability slots.
+  // "HH:mm", a slot start or a trial departure.
   time: string;
-  hours: number;
-  withPilot: boolean;
-};
+} & (
+  | { type: "aircraft"; aircraftId: number; hours: number; withPilot: boolean }
+  | { type: "trial_route"; trialRouteId: number; seats: number }
+);
 
-// Holds an aircraft slot for the signed-in user while they pay
-// (POST /v1/slot-holds, members only). POST /v1/bookings takes its id.
-export async function createAircraftSlotHold(
-  input: AircraftSlotHoldInput,
+// Holds an aircraft slot, or seats on a trial departure, for the signed-in
+// user while they pay (POST /v1/slot-holds, members only). POST /v1/bookings
+// takes its id.
+export async function createSlotHold(
+  input: SlotHoldInput,
 ): Promise<ActionResult<SlotHold>> {
   return runAction(async () => {
     const { data } = await api.post<SlotHoldResponse>("/v1/slot-holds", {
-      type: "aircraft",
-      aircraft_id: input.aircraftId,
       date: input.date,
       time: input.time,
-      hours: input.hours,
-      with_pilot: input.withPilot,
+      ...(input.type === "aircraft"
+        ? {
+            type: "aircraft",
+            aircraft_id: input.aircraftId,
+            hours: input.hours,
+            with_pilot: input.withPilot,
+          }
+        : {
+            type: "trial_route",
+            trial_route_id: input.trialRouteId,
+            seats: input.seats,
+          }),
     });
     return data.hold;
   });

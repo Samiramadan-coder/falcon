@@ -14,6 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import BookingStatusBadge from "./booking-status-badge";
+import { bookedMinutes, bookedName } from "./booking-display";
 
 const columns = [
   "reference",
@@ -76,7 +77,7 @@ export default async function MyBookingsTable({
               </TableCell>
               <TableCell className="px-5 py-4">
                 <div className="font-semibold">
-                  {booking.aircraft?.name[locale] ?? typeLabel(booking.type)}
+                  {bookedName(booking, locale) ?? typeLabel(booking.type)}
                 </div>
                 <div className="text-sm text-foreground-2">
                   {typeLabel(booking.type)}
@@ -97,7 +98,9 @@ export default async function MyBookingsTable({
                 </div>
               </TableCell>
               <TableCell className="px-5 py-4">
-                {t("hours", { count: booking.hours })}
+                {booking.hours !== null
+                  ? t("hours", { count: booking.hours })
+                  : t("minutes", { count: bookedMinutes(booking) })}
               </TableCell>
               <TableCell className="px-5 py-4">{booking.seats}</TableCell>
               <TableCell className="px-5 py-4">

@@ -67,10 +67,21 @@ export type BookingAircraft = {
   // saved draft, so an aircraft and a trial flight never share one.
   basePath: string;
   // Set when booking a trial flight. Its departures then come from
-  // GET /v1/availability/trial-routes/{route} instead of the aircraft's, and
-  // the flight's length and the pilot are fixed: only the date, time and
-  // passengers are picked.
-  trial: { route: string; minutes: number; seats: number } | null;
+  // GET /v1/availability/trial-routes/{route} instead of the aircraft's, it
+  // is held, priced and booked as seats on the route (one per passenger),
+  // and the flight's length and the pilot are fixed: only the date, time and
+  // passengers are picked. No add-ons: the API takes them on hourly flights
+  // only.
+  trial: {
+    id: number;
+    // The slug.
+    route: string;
+    // The route's name, in the page's language.
+    name: string;
+    minutes: number;
+    seats: number;
+    seatPrice: Money;
+  } | null;
   name: string;
   image?: string;
   hourlyPrice: Money;
@@ -252,6 +263,19 @@ export default function BookingForm({
     hours,
     pilot,
     addOns: addOns.filter((addOn) => picked.includes(addOn.id)),
+    seats: aircraft.trial
+      ? {
+          price: aircraft.trial.seatPrice,
+          count: passengers,
+          label: t("Pages.Booking.summary.seats", {
+            count: passengers,
+            price: money(
+              aircraft.trial.seatPrice.amount,
+              aircraft.trial.seatPrice.currency,
+            ),
+          }),
+        }
+      : undefined,
     tax,
     labels: {
       flight: t("Pages.Booking.summary.flight", { count: hours }),
@@ -640,9 +664,7 @@ export default function BookingForm({
       </form>
 
       <BookingSummaryCard
-        name={aircraft.name}
-        image={aircraft.image}
-        hourlyPrice={aircraft.hourlyPrice}
+        aircraft={aircraft}
         totals={totals}
         action={continueAction}
       />

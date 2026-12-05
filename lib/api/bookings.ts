@@ -11,34 +11,49 @@ import type {
   CouponCheckResponse,
 } from "@/types/bookings";
 
-export type HourlyQuoteInput = {
-  aircraftId: number;
+// What is being priced: an aircraft by the hour, or seats on a trial route.
+export type QuoteInput = {
   // Y-m-d, UAE date.
   date: string;
-  // "HH:mm", from the availability slots.
+  // "HH:mm", a slot start or a departure.
   time: string;
-  hours: number;
-  withPilot: boolean;
-  addOns: number[];
   coupon?: string;
-};
+} & (
+  | {
+      type: "hourly";
+      aircraftId: number;
+      hours: number;
+      withPilot: boolean;
+      addOns: number[];
+    }
+  | { type: "trial"; trialRouteId: number; seats: number }
+);
 
-// The server's price for an hourly aircraft booking (POST /v1/bookings/quote,
-// members only). The review step shows this rather than the browser's sum.
-export async function getHourlyQuote(
-  input: HourlyQuoteInput,
+// The server's price for a booking (POST /v1/bookings/quote). The review
+// and payment steps show this rather than the browser's sum, and the
+// booking stores the same calculation.
+export async function getBookingQuote(
+  input: QuoteInput,
 ): Promise<ActionResult<BookingQuote>> {
   return runAction(async () => {
     const { data } = await api.post<BookingQuoteResponse>(
       "/v1/bookings/quote",
       {
-        type: "hourly",
-        aircraft_id: input.aircraftId,
         date: input.date,
         time: input.time,
-        hours: input.hours,
-        with_pilot: input.withPilot,
-        add_ons: input.addOns,
+        ...(input.type === "hourly"
+          ? {
+              type: "hourly",
+              aircraft_id: input.aircraftId,
+              hours: input.hours,
+              with_pilot: input.withPilot,
+              add_ons: input.addOns,
+            }
+          : {
+              type: "trial",
+              trial_route_id: input.trialRouteId,
+              seats: input.seats,
+            }),
         ...(input.coupon ? { coupon: input.coupon } : {}),
       },
     );
@@ -69,8 +84,8 @@ export type CreateBookingInput = {
   paymentMethod: PaymentMethod;
   // With paymentMethod gift_credit: the booking credit to spend.
   giftCreditId?: number;
-  // A code checked with validateCoupon. Not in the documented body yet.
-  // TODO(EFA-33): confirm POST /v1/bookings takes it.
+  // A code checked with validateCoupon; the booking refuses one that
+  // doesn't apply.
   coupon?: string;
 };
 
@@ -107,7 +122,7 @@ export async function createBooking(
 // applied (POST /v1/coupons/validate, public).
 export async function validateCoupon(input: {
   code: string;
-  product: "hourly";
+  product: "hourly" | "trial";
   amount: number;
 }): Promise<ActionResult<CouponCheck>> {
   return runAction(async () => {

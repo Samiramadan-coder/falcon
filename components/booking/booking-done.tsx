@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheck } from "lucide-react";
+import { CalendarPlus, CircleCheck } from "lucide-react";
 import {
   useFormatter,
   useLocale,
@@ -11,22 +11,52 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { EVENT_TIME_ZONE } from "@/constants/events";
 import type { Booking } from "@/types/bookings";
+import {
+  downloadIcs,
+  googleCalendarHref,
+  type CalendarEvent,
+} from "@/lib/calendar";
+import { useSiteConfig } from "@/components/reusable/site-config-provider";
+import { Button } from "@/components/ui/button";
+import BoardingPassQr from "./boarding-pass-qr";
 import { useMoney } from "./use-money";
 
-// After POST /v1/bookings: the reference to show at the airfield, when to
-// arrive, and what is still to pay.
-// TODO(EFA-33): show the boarding pass QR (booking.boarding_pass.qr).
+// After POST /v1/bookings: the reference and boarding pass QR to show at the
+// airfield, when to arrive, and what is still to pay.
 export default function BookingDone({ booking }: { booking: Booking }) {
   const t = useTranslations("Pages.Booking.done");
+  const tFooter = useTranslations("Footer");
   const format = useFormatter();
   const locale = useLocale() as Locale;
   const money = useMoney();
+  const pass = booking.boarding_pass;
+  // Where to go: the route's or aircraft's meeting point, else the airfield.
+  const siteAddress = useSiteConfig()?.contact.address[locale];
+  const meetingPoint =
+    pass.meeting_point?.[locale] || siteAddress || tFooter("address");
   // Shown on the club's clock, wherever the browser is.
   const clock = (iso: string, options: DateTimeFormatOptions) =>
     format.dateTime(new Date(iso), { ...options, timeZone: EVENT_TIME_ZONE });
+  const hourMinute = { hour: "2-digit", minute: "2-digit" } as const;
+
+  // A trial flight has its route and no aircraft.
+  const trial = booking.trial_route;
+  const name = (trial ?? booking.aircraft)?.name[locale] ?? "";
+  const calendarEvent: CalendarEvent = {
+    uid: `${booking.reference}@emiratesfalcons`,
+    title: t("calendar.title", { name }),
+    description: t("calendar.description", {
+      reference: booking.reference,
+      time: clock(pass.arrive_by, hourMinute),
+    }),
+    location: meetingPoint,
+    startsAt: booking.starts_at,
+    endsAt: booking.ends_at,
+    remindAt: booking.boarding_pass.arrive_by,
+  };
 
   const rows: [string, string][] = [
-    [t("aircraft"), booking.aircraft?.name[locale] ?? ""],
+    [trial ? t("route") : t("aircraft"), name],
     [
       t("when"),
       clock(booking.starts_at, {
@@ -37,13 +67,9 @@ export default function BookingDone({ booking }: { booking: Booking }) {
         minute: "2-digit",
       }),
     ],
-    [
-      t("arriveBy"),
-      clock(booking.boarding_pass.arrive_by, {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-    ],
+    [t("arriveBy"), clock(pass.arrive_by, hourMinute)],
+    [t("meetingPoint"), meetingPoint],
+    ...(pass.gate ? [[t("gate"), pass.gate] as [string, string]] : []),
     [
       t("payment"),
       t(
@@ -66,14 +92,28 @@ export default function BookingDone({ booking }: { booking: Booking }) {
         <p className="text-[15px] text-foreground-2">{t("text")}</p>
       </div>
 
-      <div className="flex flex-col gap-1 rounded-[14px] border border-primary/40 bg-primary/10 px-4 py-3">
-        <span className="text-[12px] text-foreground-2">{t("reference")}</span>
-        <span
-          dir="ltr"
-          className="font-big-shoulders text-[28px] font-extrabold tracking-wide text-primary rtl:text-end"
-        >
-          {booking.reference}
-        </span>
+      <div className="flex flex-col items-center gap-4 rounded-[14px] border border-primary/40 bg-primary/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex w-full flex-col gap-1 sm:w-auto">
+          <span className="text-[12px] text-foreground-2">
+            {t("reference")}
+          </span>
+          <span
+            dir="ltr"
+            className="font-big-shoulders text-[28px] font-extrabold tracking-wide text-primary rtl:text-end"
+          >
+            {booking.reference}
+          </span>
+          {pass.qr && (
+            <span className="text-[13px] text-foreground-2">{t("qrHint")}</span>
+          )}
+        </div>
+        {pass.qr && (
+          <BoardingPassQr
+            qr={pass.qr}
+            label={t("qrLabel", { reference: booking.reference })}
+            size={160}
+          />
+        )}
       </div>
 
       <dl className="flex flex-col gap-3 text-[15px]">
@@ -85,6 +125,29 @@ export default function BookingDone({ booking }: { booking: Booking }) {
         ))}
       </dl>
 
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          className="rounded-full px-4"
+          onClick={() => downloadIcs(calendarEvent, booking.reference)}
+        >
+          <CalendarPlus aria-hidden="true" />
+          {t("calendar.add")}
+        </Button>
+        <Button asChild variant="link" size="lg" className="px-2">
+          <a
+            href={googleCalendarHref(calendarEvent)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t("calendar.google")}
+            <span className="sr-only">{t("calendar.newTab")}</span>
+          </a>
+        </Button>
+      </div>
+
       <div className="flex flex-wrap gap-3 pt-1">
         <Link
           href="/more"
@@ -93,7 +156,7 @@ export default function BookingDone({ booking }: { booking: Booking }) {
           {t("account")}
         </Link>
         <Link
-          href="/fleet"
+          href={trial ? "/trial-flights" : "/fleet"}
           className="rounded-full border border-border px-6 py-3 text-[15px] font-semibold hover:border-foreground/40"
         >
           {t("bookAnother")}
