@@ -132,9 +132,35 @@ export type Booking = {
   cancelled_at: string | null;
   cancel_reason: string | null;
   completed_at: string | null;
+  // True once staff mark the flight completed, until it is reviewed.
   can_review: boolean;
-  review: unknown;
+  review: BookingReview | null;
   created_at: string;
+};
+
+// The customer's rating of a completed flight, about the aircraft (hourly)
+// or the trial route. Pending until staff publish it.
+export type BookingReview = {
+  id: number;
+  // 1–5.
+  rating: number;
+  comment: string | null;
+  author: string;
+  subject: {
+    type: "aircraft" | "trial_route" | (string & {});
+    id: number;
+    slug: string;
+    name: Translated;
+  };
+  status: "pending" | "published" | "hidden" | (string & {});
+  created_at: string;
+};
+
+// POST /v1/bookings/{reference}/review.
+export type BookingReviewResponse = {
+  success: boolean;
+  message: string;
+  data: { review: BookingReview };
 };
 
 export type BookingResponse = {

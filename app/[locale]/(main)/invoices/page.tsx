@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Container from "@/components/reusable/container";
-import PageHeading from "@/components/main/page-heading";
 import InvoiceList from "@/components/invoices/invoice-list";
+import InvoicesHeading from "@/components/invoices/invoices-heading";
 import { accountPageClassName } from "@/components/reusable/account-list";
 import { getMyInvoices } from "@/lib/account";
 
@@ -14,18 +14,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // Signed-in only (PROTECTED_ROUTES); error.tsx shows if the fetch fails.
 export default async function InvoicesPage() {
-  const [t, invoices] = await Promise.all([
-    getTranslations("Pages.Invoices"),
-    getMyInvoices(),
-  ]);
+  const invoices = await getMyInvoices();
 
   return (
     <Container className={accountPageClassName}>
-      <PageHeading
-        title={t("title")}
-        description={t("description")}
-        descriptionClassName="text-[15px]"
-      />
+      <InvoicesHeading />
 
       <div className="mt-8">
         <InvoiceList invoices={invoices} />

@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Container from "@/components/reusable/container";
-import PageHeading from "@/components/main/page-heading";
+import { AccountEmpty } from "@/components/reusable/account-list";
+import MyBookingsHeading from "@/components/my-bookings/my-bookings-heading";
 import { getMyBookings } from "@/lib/my-bookings";
+import { loadMyBookingsSearchParams } from "@/lib/my-bookings-search-params";
 import MyBookingsEmpty from "@/components/my-bookings/my-bookings-empty";
+import MyBookingsTabs from "@/components/my-bookings/my-bookings-tabs";
 import MyBookingsTable from "@/components/my-bookings/my-bookings-table";
+import MyBookingsPagination from "@/components/my-bookings/my-bookings-pagination";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Pages.MyBookings");
@@ -12,25 +16,36 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-// error.tsx shows if the fetch fails.
-export default async function Page() {
-  const t = await getTranslations("Pages.MyBookings");
-  const bookings = await getMyBookings();
+// Signed-in only (PROTECTED_ROUTES); error.tsx shows if the fetch fails.
+export default async function Page({
+  searchParams,
+}: PageProps<"/[locale]/my-bookings">) {
+  const { status, page } = await loadMyBookingsSearchParams(searchParams);
+  const [t, { data: bookings, meta }] = await Promise.all([
+    getTranslations("Pages.MyBookings"),
+    getMyBookings(status, page),
+  ]);
 
   return (
     <Container className="mt-21.25 container max-w-332 py-10 md:py-15">
-      <PageHeading
-        title={t("title")}
-        subtitle={t("subtitle")}
-        subtitleClassName="text-sm flex items-center gap-3 before:block before:h-px before:w-8 before:bg-current"
-      />
+      <MyBookingsHeading />
 
       <div className="mt-7">
-        {bookings.length ? (
-          <MyBookingsTable bookings={bookings} />
-        ) : (
-          <MyBookingsEmpty />
-        )}
+        <MyBookingsTabs>
+          {bookings.length ? (
+            <MyBookingsTable bookings={bookings} />
+          ) : status === "upcoming" ? (
+            <MyBookingsEmpty />
+          ) : (
+            <AccountEmpty>{t("empty.past")}</AccountEmpty>
+          )}
+
+          <MyBookingsPagination
+            status={status}
+            page={meta.current_page}
+            lastPage={meta.last_page}
+          />
+        </MyBookingsTabs>
       </div>
     </Container>
   );

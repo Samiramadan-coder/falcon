@@ -10,10 +10,11 @@ export const SIGN_IN_PATH = "/sign-in";
 export const HOME_PATH = "/";
 
 // Signed-out visitors are sent to sign in first.
-// TODO: add member-only pages here as they are built, e.g. "/bookings".
 export const PROTECTED_ROUTES: readonly string[] = [
   "/more",
   "/profile",
+  // The member's bookings and each one's boarding pass.
+  "/my-bookings",
   // Booking an aircraft; the fleet pages stay public.
   "/booking",
   // Booking a trial flight; the route pages stay public.

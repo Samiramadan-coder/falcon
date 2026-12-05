@@ -12,6 +12,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import BoardingPassQr from "@/components/booking/boarding-pass-qr";
 import BookingStatusBadge from "./booking-status-badge";
+import ReviewForm from "./review-form";
+import ReviewStars from "./review-stars";
 import { bookedMinutes, bookedName } from "./booking-display";
 
 function Section({
@@ -189,6 +191,34 @@ export default async function BookingDetails({
               ]}
             />
           </Section>
+
+          {/* Once staff mark the flight completed; a review is sent once. */}
+          {(booking.review || booking.can_review) && (
+            <Section title={t("review.title")}>
+              {booking.review ? (
+                <div className="flex flex-col gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <ReviewStars
+                      rating={booking.review.rating}
+                      label={t("review.stars", {
+                        count: booking.review.rating,
+                      })}
+                    />
+                    <span className="text-sm text-foreground-2">
+                      {label("review.statuses", booking.review.status)}
+                    </span>
+                  </div>
+                  {booking.review.comment && (
+                    <p className="whitespace-pre-line text-foreground-2">
+                      {booking.review.comment}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <ReviewForm reference={booking.reference} />
+              )}
+            </Section>
+          )}
 
           <Section title={t("details.passengers")}>
             <ul className="flex flex-col gap-4">

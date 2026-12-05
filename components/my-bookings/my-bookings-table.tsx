@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import type { DateTimeFormatOptions } from "next-intl";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
@@ -26,6 +27,11 @@ const columns = [
   "total",
 ] as const;
 
+const bookingHref = (booking: Booking) =>
+  `/my-bookings/${encodeURIComponent(booking.reference)}`;
+
+// A table from md up; a card per booking on phones, where seven columns
+// don't fit.
 export default async function MyBookingsTable({
   bookings,
 }: {
@@ -39,6 +45,7 @@ export default async function MyBookingsTable({
   const clock = (iso: string, options: DateTimeFormatOptions) =>
     format.dateTime(new Date(iso), { ...options, timeZone: EVENT_TIME_ZONE });
   const hourMinute = { hour: "2-digit", minute: "2-digit" } as const;
+  const day = { day: "numeric", month: "short", year: "numeric" } as const;
 
   // Falls back to the API's raw value for types not translated yet.
   const typeLabel = (type: string) => {
@@ -46,77 +53,120 @@ export default async function MyBookingsTable({
     return t.has(key) ? t(key) : type;
   };
 
-  return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-card">
-      <Table className="text-[15px]">
-        <TableHeader>
-          <TableRow className="hover:bg-transparent">
-            {columns.map((column) => (
-              <TableHead
-                key={column}
-                className="h-12 px-5 text-start text-sm font-semibold text-foreground-2 last:text-end"
-              >
-                {t(`columns.${column}`)}
-              </TableHead>
-            ))}
-          </TableRow>
-        </TableHeader>
+  const rows = bookings.map((booking) => ({
+    booking,
+    href: bookingHref(booking),
+    name: bookedName(booking, locale) ?? typeLabel(booking.type),
+    type: typeLabel(booking.type),
+    date: clock(booking.starts_at, day),
+    time: (
+      <span dir="ltr">
+        {clock(booking.starts_at, hourMinute)}
+        {" – "}
+        {clock(booking.ends_at, hourMinute)}
+      </span>
+    ),
+    duration:
+      booking.hours !== null
+        ? t("hours", { count: booking.hours })
+        : t("minutes", { count: bookedMinutes(booking) }),
+    total: formatMoney(booking.price.total, booking.price.currency, locale),
+  }));
 
-        <TableBody>
-          {bookings.map((booking) => (
-            // The reference link stretches over the row, so the whole row
-            // opens the booking.
-            <TableRow key={booking.reference} className="relative">
-              <TableCell className="px-5 py-4 font-semibold">
+  return (
+    <>
+      <ul className="flex flex-col gap-3 md:hidden">
+        {rows.map((row) => (
+          <li
+            key={row.booking.reference}
+            className="relative flex flex-col gap-3 rounded-2xl border border-border bg-card p-4"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 flex-col gap-1">
                 <Link
-                  href={`/my-bookings/${encodeURIComponent(booking.reference)}`}
-                  className="text-primary underline-offset-4 after:absolute after:inset-0 hover:underline"
+                  href={row.href}
+                  dir="ltr"
+                  className="text-sm font-semibold text-primary after:absolute after:inset-0 rtl:text-end"
                 >
-                  {booking.reference}
+                  {row.booking.reference}
                 </Link>
-              </TableCell>
-              <TableCell className="px-5 py-4">
-                <div className="font-semibold">
-                  {bookedName(booking, locale) ?? typeLabel(booking.type)}
-                </div>
-                <div className="text-sm text-foreground-2">
-                  {typeLabel(booking.type)}
-                </div>
-              </TableCell>
-              <TableCell className="px-5 py-4">
-                <div>
-                  {clock(booking.starts_at, {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                  })}
-                </div>
-                <div className="text-sm text-foreground-2" dir="ltr">
-                  {clock(booking.starts_at, hourMinute)}
-                  {" – "}
-                  {clock(booking.ends_at, hourMinute)}
-                </div>
-              </TableCell>
-              <TableCell className="px-5 py-4">
-                {booking.hours !== null
-                  ? t("hours", { count: booking.hours })
-                  : t("minutes", { count: bookedMinutes(booking) })}
-              </TableCell>
-              <TableCell className="px-5 py-4">{booking.seats}</TableCell>
-              <TableCell className="px-5 py-4">
-                <BookingStatusBadge status={booking.status} />
-              </TableCell>
-              <TableCell className="px-5 py-4 text-end font-semibold">
-                {formatMoney(
-                  booking.price.total,
-                  booking.price.currency,
-                  locale,
-                )}
-              </TableCell>
+                <span className="truncate text-[15px] font-semibold">
+                  {row.name}
+                </span>
+                <span className="text-sm text-foreground-2">{row.type}</span>
+              </div>
+              <BookingStatusBadge status={row.booking.status} />
+            </div>
+
+            <div className="flex items-end justify-between gap-3 border-t border-border pt-3 text-sm">
+              <div className="flex flex-col gap-0.5 text-foreground-2">
+                <span className="text-foreground">{row.date}</span>
+                <span>
+                  {row.time} · {row.duration} ·{" "}
+                  {t("seatsCount", { count: row.booking.seats })}
+                </span>
+              </div>
+              <span className="flex shrink-0 items-center gap-1 font-semibold">
+                <span dir="ltr">{row.total}</span>
+                <ChevronRight
+                  aria-hidden="true"
+                  className="size-4 text-foreground-2 rtl:rotate-180"
+                />
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <div className="hidden overflow-hidden rounded-2xl border border-border bg-card md:block">
+        <Table className="text-[15px]">
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              {columns.map((column) => (
+                <TableHead
+                  key={column}
+                  className="h-12 px-5 text-start text-sm font-semibold text-foreground-2 last:text-end"
+                >
+                  {t(`columns.${column}`)}
+                </TableHead>
+              ))}
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+          </TableHeader>
+
+          <TableBody>
+            {rows.map((row) => (
+              // The reference link stretches over the row, so the whole row
+              // opens the booking.
+              <TableRow key={row.booking.reference} className="relative">
+                <TableCell className="px-5 py-4 font-semibold">
+                  <Link
+                    href={row.href}
+                    className="text-primary underline-offset-4 after:absolute after:inset-0 hover:underline"
+                  >
+                    {row.booking.reference}
+                  </Link>
+                </TableCell>
+                <TableCell className="px-5 py-4">
+                  <div className="font-semibold">{row.name}</div>
+                  <div className="text-sm text-foreground-2">{row.type}</div>
+                </TableCell>
+                <TableCell className="px-5 py-4">
+                  <div>{row.date}</div>
+                  <div className="text-sm text-foreground-2">{row.time}</div>
+                </TableCell>
+                <TableCell className="px-5 py-4">{row.duration}</TableCell>
+                <TableCell className="px-5 py-4">{row.booking.seats}</TableCell>
+                <TableCell className="px-5 py-4">
+                  <BookingStatusBadge status={row.booking.status} />
+                </TableCell>
+                <TableCell className="px-5 py-4 text-end font-semibold">
+                  {row.total}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </>
   );
 }

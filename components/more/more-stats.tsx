@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { getFeatures } from "@/lib/site-config";
 import { getWallet } from "@/lib/api/wallet";
 import { getMyPoints } from "@/lib/account";
+import { getMyBookings } from "@/lib/my-bookings";
 
 const statClassName =
   "block rounded-2xl border border-border bg-card px-5 py-4.5 transition-colors";
@@ -17,15 +18,19 @@ const orNull = <T,>(promise: Promise<T>) =>
     return null;
   });
 
-// Upcoming bookings and the license stay static until those APIs are wired.
+// The license stays static until its API is wired.
 export default async function ProfileStats() {
-  const [t, { isHrefOn }, locale, wallet, points] = await Promise.all([
-    getTranslations("Pages.More.stats"),
-    getFeatures(),
-    getLocale(),
-    orNull(getWallet()),
-    orNull(getMyPoints()),
-  ]);
+  const [t, { isHrefOn }, locale, wallet, points, upcoming] = await Promise.all(
+    [
+      getTranslations("Pages.More.stats"),
+      getFeatures(),
+      getLocale(),
+      orNull(getWallet()),
+      orNull(getMyPoints()),
+      // Only the count is needed: meta.total of a one-row page.
+      orNull(getMyBookings("upcoming", 1, 1)),
+    ],
+  );
   // The wallet cards link to /wallet only while it's switched on.
   const walletOn = isHrefOn("/wallet");
   const number = (value: number, fraction = 0) =>
@@ -56,7 +61,8 @@ export default async function ProfileStats() {
     },
     {
       label: t("upcoming"),
-      value: "0",
+      value: upcoming ? number(upcoming.meta.total) : "—",
+      href: isHrefOn("/my-bookings") ? "/my-bookings" : undefined,
     },
     {
       label: t("license"),

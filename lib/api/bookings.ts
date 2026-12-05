@@ -7,6 +7,8 @@ import type {
   BookingQuote,
   BookingQuoteResponse,
   BookingResponse,
+  BookingReview,
+  BookingReviewResponse,
   CouponCheck,
   CouponCheckResponse,
 } from "@/types/bookings";
@@ -132,5 +134,22 @@ export async function validateCoupon(input: {
       { auth: false },
     );
     return data;
+  });
+}
+
+// Rates a completed flight, once per booking (POST /v1/bookings/{reference}/
+// review). Someone else's booking 404s; the API also answers 422
+// booking_not_completed and 409 review_exists, with a translated message.
+export async function reviewBooking(
+  reference: string,
+  input: { rating: number; comment: string },
+): Promise<ActionResult<BookingReview>> {
+  return runAction(async () => {
+    const comment = input.comment.trim();
+    const { data } = await api.post<BookingReviewResponse>(
+      `/v1/bookings/${encodeURIComponent(reference)}/review`,
+      { rating: input.rating, ...(comment ? { comment } : {}) },
+    );
+    return data.review;
   });
 }

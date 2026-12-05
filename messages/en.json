@@ -1543,13 +1543,14 @@
         "cancelled": "Cancelled"
       },
       "empty": {
-        "title": "No bookings yet",
+        "title": "No upcoming bookings",
         "description": "You haven't booked a flight or course yet. Start your journey with Emirates Falcons.",
         "actions": {
           "flight": "Book a Flight",
           "course": "Book a Course",
           "trial": "Book a Trial Flight"
-        }
+        },
+        "past": "No past bookings yet. Flights you have flown or cancelled will show here."
       },
       "details": {
         "metaTitle": "Booking {reference}",
@@ -1599,6 +1600,39 @@
         "name": "Name",
         "phone": "Phone",
         "email": "Email"
+      },
+      "tabs": {
+        "label": "Filter bookings",
+        "upcoming": "Upcoming",
+        "past": "Past"
+      },
+      "pagination": {
+        "label": "Bookings pages",
+        "previous": "Previous",
+        "next": "Next",
+        "page": "Page {page} of {total}"
+      },
+      "seatsCount": "{count, plural, one {# seat} other {# seats}}",
+      "review": {
+        "title": "Rate your flight",
+        "prompt": "How was your flight? Your review helps other pilots and passengers.",
+        "ratingLabel": "Your rating",
+        "stars": "{count, plural, one {# star} other {# stars}}",
+        "comment": "Comment (optional)",
+        "commentPlaceholder": "Tell us about the view, the aircraft or the crew",
+        "submit": "Send review",
+        "submitting": "Sending…",
+        "thanks": "Thank you. Your review will appear once it is approved.",
+        "error": "We couldn't send your review. Please try again.",
+        "validation": {
+          "rating": "Pick a rating from 1 to 5 stars.",
+          "comment": "Keep your comment under {max} characters."
+        },
+        "statuses": {
+          "pending": "Awaiting approval",
+          "published": "Published",
+          "hidden": "Not published"
+        }
       }
     },
     "MyGifts": {
