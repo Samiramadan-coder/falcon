@@ -5,7 +5,7 @@ import Image from "next/image";
 import { Minus, Plane, Plus, Wallet } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useWatch, type UseFormReturn } from "react-hook-form";
-import { cn, formatAmount } from "@/lib/utils";
+import { cn, formatAed, formatAmount } from "@/lib/utils";
 import { giftConfig } from "@/constants/gift";
 import type { Locale } from "@/i18n/routing";
 import type { GiftRouteOption } from "@/types/gift";
@@ -91,7 +91,7 @@ export default function GiftForm({
     setValue(name, value as never, { shouldValidate: isSubmitted });
 
   const price = (amount: number) =>
-    t("Pages.GiftAFlight.formPrice", { amount: formatAmount(amount) });
+    t("Pages.GiftAFlight.formPrice", { amount: formatAed(amount) });
   const route = routes.find((option) => option.id === trialRouteId);
   const maxSeats = maxSeatsFor(route);
 
@@ -167,7 +167,8 @@ export default function GiftForm({
               <Input
                 id="gift-amount"
                 type="number"
-                inputMode="numeric"
+                inputMode="decimal"
+                step={0.01}
                 min={minAmountAed}
                 max={maxAmountAed}
                 value={otherAmount}
@@ -178,7 +179,11 @@ export default function GiftForm({
                 }
                 onChange={(event) => {
                   setOtherAmount(event.target.value);
-                  set("amountAed", Math.floor(Number(event.target.value)) || 0);
+                  // The API takes fils, so keep them: 150.50 is AED 150.50.
+                  set(
+                    "amountAed",
+                    Math.round(Number(event.target.value) * 100) / 100 || 0,
+                  );
                 }}
                 className={pillControlClassName}
               />

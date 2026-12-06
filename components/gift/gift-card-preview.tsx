@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { cn, formatAmount } from "@/lib/utils";
+import { cn, formatAed } from "@/lib/utils";
 import { giftConfig } from "@/constants/gift";
 import type { Locale } from "@/i18n/routing";
 import type { GiftValues } from "@/lib/validations/gift";
@@ -61,7 +61,7 @@ export default function GiftCardPreview({
             {isValue
               ? t("Pages.GiftAFlight.price", {
                   amount:
-                    values.amountAed > 0 ? formatAmount(values.amountAed) : "—",
+                    values.amountAed > 0 ? formatAed(values.amountAed) : "—",
                 })
               : (route?.name[locale] ??
                 t("Pages.GiftAFlight.preview.trialFlight"))}

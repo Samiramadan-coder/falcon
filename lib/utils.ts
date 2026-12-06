@@ -10,3 +10,7 @@ export const formatAmount = (value: number, fractionDigits = 0) =>
     minimumFractionDigits: fractionDigits,
     maximumFractionDigits: fractionDigits,
   });
+
+// Whole dirhams without decimals, anything with fils to two places.
+export const formatAed = (value: number) =>
+  formatAmount(value, Number.isInteger(value) ? 0 : 2);
