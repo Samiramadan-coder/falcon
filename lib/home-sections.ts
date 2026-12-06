@@ -61,6 +61,7 @@ export type HomeSectionContent = {
 const fallbackTypes: HomeSection["type"][] = [
   "hero",
   "quick_booking",
+  "weather",
   "fleet",
   "trial_routes",
   "how_it_works",

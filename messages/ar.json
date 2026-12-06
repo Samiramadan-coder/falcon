@@ -912,6 +912,46 @@
         "trialFlights": "شاهد الرحلات التجريبية",
         "airfield": "مطار OMEF، المدرج 15/33"
       },
+      "weather": {
+        "title": "الطقس في العين الآن",
+        "wind": "الرياح {direction} بسرعة {speed} عقدة، الرؤية {visibility} كم",
+        "compass": {
+          "n": "شمالية",
+          "ne": "شمالية شرقية",
+          "e": "شرقية",
+          "se": "جنوبية شرقية",
+          "s": "جنوبية",
+          "sw": "جنوبية غربية",
+          "w": "غربية",
+          "nw": "شمالية غربية"
+        },
+        "overall": {
+          "good": "الطيران متاح",
+          "caution": "مراقبة الطقس",
+          "no_flying": "لا طيران"
+        },
+        "hours": "{h, plural, one {ساعة واحدة} two {ساعتين} few {# ساعات} other {# ساعة}}",
+        "slotsTitle": "مواعيد اليوم، ويُعاد فحص الطقس قبل كل رحلة بـ {hours}",
+        "slotStatus": {
+          "good": "متاح",
+          "caution": "مراقبة الطقس",
+          "no_flying": "مغلق",
+          "past": "مغلق"
+        },
+        "legend": "<good>الأخضر</good> متاح، <caution>الكهرماني</caution> مراقبة الطقس، الرمادي مغلق",
+        "categories": {
+          "lsa": "طائرة رياضية خفيفة",
+          "gyrocopter": "جيروكوبتر",
+          "paramotor": "باراموتور",
+          "powered_parachute": "مظلة بمحرك",
+          "drone": "طائرة مسيّرة"
+        },
+        "categoryStatus": {
+          "good": "متاح",
+          "caution": "مراقبة",
+          "no_flying": "مغلق"
+        }
+      },
       "booking": {
         "label": "حجز سريع",
         "experience": "التجربة",

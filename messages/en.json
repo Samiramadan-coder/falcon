@@ -912,6 +912,46 @@
         "trialFlights": "See trial flights",
         "airfield": "Airfield OMEF, runway 15/33"
       },
+      "weather": {
+        "title": "Weather in Al Ain now",
+        "wind": "Wind {direction} at {speed} kt, visibility {visibility} km",
+        "compass": {
+          "n": "N",
+          "ne": "NE",
+          "e": "E",
+          "se": "SE",
+          "s": "S",
+          "sw": "SW",
+          "w": "W",
+          "nw": "NW"
+        },
+        "overall": {
+          "good": "Flying",
+          "caution": "Weather watch",
+          "no_flying": "No-fly"
+        },
+        "hours": "{h} h",
+        "slotsTitle": "Today's slots, weather checked again {hours} before every flight",
+        "slotStatus": {
+          "good": "Available",
+          "caution": "Weather watch",
+          "no_flying": "Closed",
+          "past": "Closed"
+        },
+        "legend": "<good>Green</good> available, <caution>amber</caution> weather watch, grey closed",
+        "categories": {
+          "lsa": "Light Sport Aircraft",
+          "gyrocopter": "Gyrocopter",
+          "paramotor": "Paramotor",
+          "powered_parachute": "Powered parachute",
+          "drone": "Drone"
+        },
+        "categoryStatus": {
+          "good": "Open",
+          "caution": "Watch",
+          "no_flying": "Closed"
+        }
+      },
       "booking": {
         "label": "Quick booking",
         "experience": "Experience",

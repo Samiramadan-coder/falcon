@@ -12,6 +12,7 @@ import HomeRunway from "@/components/home/home-runway";
 import HomeEvents from "@/components/home/home-events";
 import Container from "@/components/reusable/container";
 import HomeAcademy from "@/components/home/home-academy";
+import HomeWeather from "@/components/home/home-weather";
 import { getBusinessSettings } from "@/lib/business-settings";
 import { getLocale, getTranslations } from "next-intl/server";
 import HomeMembership from "@/components/home/home-membership";
@@ -33,8 +34,9 @@ export async function generateMetadata(): Promise<Metadata> {
 type Band = "full" | "paper" | "container";
 
 // Types renderSection draws. hero renders on its own and quick_booking
-// inside it; weather isn't built yet.
+// inside it.
 const sectionTypes = new Set([
+  "weather",
   "fleet",
   "trial_routes",
   "how_it_works",
@@ -59,6 +61,14 @@ function renderSection(
   settings: BusinessSettings,
 ) {
   switch (section.type) {
+    case "weather":
+      return (
+        <HomeWeather
+          section={section}
+          recheckHours={settings.weather.recheck_hours}
+        />
+      );
+
     case "fleet":
       return <HomeFleet section={section} />;
 
@@ -95,7 +105,6 @@ function renderSection(
     case "final_call":
       return <HomeCta section={section} />;
     // hero renders on its own below; quick_booking lives inside the hero.
-    // TODO: weather, once a forecast API is chosen.
     default:
       return null;
   }
