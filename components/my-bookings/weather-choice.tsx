@@ -11,6 +11,7 @@ import SubmitBtn from "@/components/reusable/submit-btn";
 import TimeSlots from "@/components/booking/time-slots";
 import BookingCalendar from "@/components/booking/booking-calendar";
 import { EVENT_TIME_ZONE } from "@/constants/events";
+import { TIME_24 } from "@/lib/time";
 import { chooseAfterWeather } from "@/lib/api/bookings";
 import type {
   Booking,
@@ -42,8 +43,7 @@ export default function WeatherChoice({
       day: "numeric",
       month: "short",
       year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
+      ...TIME_24,
       timeZone: EVENT_TIME_ZONE,
     });
 

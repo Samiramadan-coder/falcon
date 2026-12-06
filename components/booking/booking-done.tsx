@@ -10,6 +10,7 @@ import {
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { EVENT_TIME_ZONE } from "@/constants/events";
+import { TIME_24 } from "@/lib/time";
 import type { Booking } from "@/types/bookings";
 import {
   downloadIcs,
@@ -37,7 +38,6 @@ export default function BookingDone({ booking }: { booking: Booking }) {
   // Shown on the club's clock, wherever the browser is.
   const clock = (iso: string, options: DateTimeFormatOptions) =>
     format.dateTime(new Date(iso), { ...options, timeZone: EVENT_TIME_ZONE });
-  const hourMinute = { hour: "2-digit", minute: "2-digit" } as const;
 
   // A trial flight has its route and no aircraft.
   const trial = booking.trial_route;
@@ -47,7 +47,7 @@ export default function BookingDone({ booking }: { booking: Booking }) {
     title: t("calendar.title", { name }),
     description: t("calendar.description", {
       reference: booking.reference,
-      time: clock(pass.arrive_by, hourMinute),
+      time: clock(pass.arrive_by, TIME_24),
     }),
     location: meetingPoint,
     startsAt: booking.starts_at,
@@ -63,11 +63,10 @@ export default function BookingDone({ booking }: { booking: Booking }) {
         weekday: "long",
         day: "numeric",
         month: "long",
-        hour: "2-digit",
-        minute: "2-digit",
+        ...TIME_24,
       }),
     ],
-    [t("arriveBy"), clock(pass.arrive_by, hourMinute)],
+    [t("arriveBy"), clock(pass.arrive_by, TIME_24)],
     [t("meetingPoint"), meetingPoint],
     ...(pass.gate ? [[t("gate"), pass.gate] as [string, string]] : []),
     [

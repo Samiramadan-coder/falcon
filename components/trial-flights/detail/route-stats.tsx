@@ -1,5 +1,6 @@
 import type { Locale } from "@/i18n/routing";
 import { EVENT_TIME_ZONE } from "@/constants/events";
+import { TIME_24 } from "@/lib/time";
 import type { TrialRouteDetail } from "@/types/trial-routes";
 import type { TrialRouteDeparture } from "@/types/availability";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -21,19 +22,17 @@ const weekdayName = (day: number, locale: Locale) =>
     new Date(Date.UTC(2024, 0, day)),
   );
 
-// An "HH:mm" on the club's clock (Asia/Dubai), e.g. "6:30 AM". Built and
+// An "HH:mm" on the club's clock (Asia/Dubai), e.g. "06:30". Built and
 // formatted in UTC so neither the server's nor the visitor's zone shifts it.
 const departureTime = (time: string, locale: Locale) => {
   const [hours, minutes] = time.split(":").map(Number);
   return new Intl.DateTimeFormat(locale, {
-    hour: "numeric",
-    minute: "2-digit",
+    ...TIME_24,
     timeZone: "UTC",
-    numberingSystem: "latn",
   }).format(new Date(Date.UTC(2024, 0, 1, hours || 0, minutes || 0)));
 };
 
-// A departure's start on the club's clock, e.g. "Mon, 30 Nov, 6:00 AM".
+// A departure's start on the club's clock, e.g. "Mon, 30 Nov, 06:00".
 // starts_at carries the +04:00 offset, so this is the same for every visitor.
 export const departureStart = (
   departure: TrialRouteDeparture,
@@ -44,7 +43,7 @@ export const departureStart = (
     weekday: "short",
     day: "numeric",
     month: "short",
-    ...(withTime && { hour: "numeric", minute: "2-digit" }),
+    ...(withTime && TIME_24),
     timeZone: EVENT_TIME_ZONE,
     numberingSystem: "latn",
   }).format(new Date(departure.starts_at));

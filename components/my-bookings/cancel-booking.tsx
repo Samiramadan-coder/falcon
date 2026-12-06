@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/dialog";
 import { useMoney } from "@/components/booking/use-money";
 import { EVENT_TIME_ZONE } from "@/constants/events";
+import { TIME_24 } from "@/lib/time";
 import { cancelBooking, getCancellationPreview } from "@/lib/api/bookings";
 import type { CancellationPreview } from "@/types/bookings";
 
@@ -89,8 +90,7 @@ export default function CancelBooking({ reference }: { reference: string }) {
       day: "numeric",
       month: "short",
       year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
+      ...TIME_24,
       timeZone: EVENT_TIME_ZONE,
     });
 

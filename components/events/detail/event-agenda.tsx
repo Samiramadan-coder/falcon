@@ -1,8 +1,9 @@
 import type { ClubEvent } from "@/types/events";
 import type { Locale } from "@/i18n/routing";
 import { getFormatter, getLocale } from "next-intl/server";
+import { TIME_24 } from "@/lib/time";
 
-// "16:00" → "4:00 PM" (or the locale's form). The agenda times are already
+// "16:00" → "16:00" on the 24-hour clock (lib/time.ts). The agenda times are already
 // local, so they're formatted as UTC to keep them as sent.
 const toTime = (time: string) => {
   const [hours, minutes] = time.split(":").map(Number);
@@ -37,8 +38,7 @@ export default async function EventAgenda({
             >
               <time dateTime={item.time} className="min-w-19 text-primary">
                 {format.dateTime(toTime(item.time), {
-                  hour: "numeric",
-                  minute: "2-digit",
+                  ...TIME_24,
                   timeZone: "UTC",
                 })}
               </time>

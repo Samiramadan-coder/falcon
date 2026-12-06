@@ -10,6 +10,7 @@ import { formatMoney } from "@/lib/money";
 import type { Locale } from "@/i18n/routing";
 import type { Booking } from "@/types/bookings";
 import { EVENT_TIME_ZONE } from "@/constants/events";
+import { TIME_24 } from "@/lib/time";
 import { Separator } from "@/components/ui/separator";
 import type { DateTimeFormatOptions } from "next-intl";
 import BookingStatusBadge from "./booking-status-badge";
@@ -91,7 +92,6 @@ export default async function BookingDetails({
   // Shown on the club's clock, wherever the server runs.
   const clock = (iso: string, options: DateTimeFormatOptions) =>
     format.dateTime(new Date(iso), { ...options, timeZone: EVENT_TIME_ZONE });
-  const hourMinute = { hour: "2-digit", minute: "2-digit" } as const;
   const fullDate = {
     weekday: "long",
     day: "numeric",
@@ -102,7 +102,7 @@ export default async function BookingDetails({
     day: "numeric",
     month: "short",
     year: "numeric",
-    ...hourMinute,
+    ...TIME_24,
   } as const;
 
   // Falls back to the API's raw value for anything not translated yet.
@@ -197,9 +197,9 @@ export default async function BookingDetails({
                 [
                   t("details.time"),
                   <span key="time" dir="ltr">
-                    {clock(booking.starts_at, hourMinute)}
+                    {clock(booking.starts_at, TIME_24)}
                     {" – "}
-                    {clock(booking.ends_at, hourMinute)}
+                    {clock(booking.ends_at, TIME_24)}
                   </span>,
                 ],
                 [
@@ -218,7 +218,7 @@ export default async function BookingDetails({
                       : "details.withPilot",
                   ),
                 ],
-                [t("details.arriveBy"), clock(pass.arrive_by, hourMinute)],
+                [t("details.arriveBy"), clock(pass.arrive_by, TIME_24)],
                 [t("details.meetingPoint"), pass.meeting_point?.[locale]],
                 [t("details.gate"), pass.gate],
                 [

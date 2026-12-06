@@ -1,5 +1,6 @@
 import type { useFormatter } from "next-intl";
 import type { BusinessSettings } from "@/types/business-settings";
+import { TIME_24 } from "@/lib/time";
 
 type Formatter = ReturnType<typeof useFormatter>;
 
@@ -8,7 +9,7 @@ type Formatter = ReturnType<typeof useFormatter>;
 const UTC = "UTC";
 
 // Node's and the browser's ICU disagree on the spaces inside formatted times
-// (U+202F before "AM", U+2009 around the range dash, sometimes U+00A0), so a
+// (U+202F inside some formats, U+2009 around the range dash, sometimes U+00A0), so a
 // client component would render text that differs from the server HTML and
 // fail hydration. Plain spaces read the same and match on both sides.
 const plainSpaces = (text: string) =>
@@ -40,7 +41,7 @@ function orderedOpenDays(operatingDays: number[]) {
 }
 
 // The club's opening days and hours from the dashboard, in the visitor's
-// language: "Sat – Thu", "6:00 AM – 7:00 PM". `days` is null when it opens
+// language: "Sat – Thu", "06:00 – 19:00". `days` is null when it opens
 // every day of the week, so the caller can say so in its own words.
 export function formatOpeningHours(
   hours: BusinessSettings["hours"],
@@ -64,10 +65,8 @@ export function formatOpeningHours(
     timeDate(hours.open_time),
     timeDate(hours.close_time),
     {
-      hour: "numeric",
-      minute: "2-digit",
+      ...TIME_24,
       timeZone: UTC,
-      numberingSystem: "latn",
     },
   );
 
@@ -93,11 +92,8 @@ export function openingHoursRows(
   const time = (value: string) =>
     plainSpaces(
       format.dateTime(timeDate(value), {
-        hour: "2-digit",
-        minute: "2-digit",
-        hourCycle: "h23",
+        ...TIME_24,
         timeZone: UTC,
-        numberingSystem: "latn",
       }),
     );
 

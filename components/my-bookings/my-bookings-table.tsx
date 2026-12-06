@@ -13,6 +13,7 @@ import { ChevronRight } from "lucide-react";
 import type { Locale } from "@/i18n/routing";
 import type { Booking } from "@/types/bookings";
 import { EVENT_TIME_ZONE } from "@/constants/events";
+import { TIME_24 } from "@/lib/time";
 import type { DateTimeFormatOptions } from "next-intl";
 import BookingStatusBadge from "./booking-status-badge";
 import { bookedMinutes, bookedName } from "./booking-display";
@@ -45,7 +46,6 @@ export default async function MyBookingsTable({
   // Shown on the club's clock, wherever the server runs.
   const clock = (iso: string, options: DateTimeFormatOptions) =>
     format.dateTime(new Date(iso), { ...options, timeZone: EVENT_TIME_ZONE });
-  const hourMinute = { hour: "2-digit", minute: "2-digit" } as const;
   const day = { day: "numeric", month: "short", year: "numeric" } as const;
 
   // Falls back to the API's raw value for types not translated yet.
@@ -62,9 +62,9 @@ export default async function MyBookingsTable({
     date: clock(booking.starts_at, day),
     time: (
       <span dir="ltr">
-        {clock(booking.starts_at, hourMinute)}
+        {clock(booking.starts_at, TIME_24)}
         {" – "}
-        {clock(booking.ends_at, hourMinute)}
+        {clock(booking.ends_at, TIME_24)}
       </span>
     ),
     duration:

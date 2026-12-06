@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getEventStatus } from "@/lib/event-status";
 import { EVENT_TIME_ZONE } from "@/constants/events";
+import { TIME_24 } from "@/lib/time";
 import Container from "@/components/reusable/container";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import EventAgenda from "@/components/events/detail/event-agenda";
@@ -77,8 +78,7 @@ export default async function EventPage({
             <span className="flex items-center gap-1.5">
               <Clock className="size-3.5" aria-hidden="true" />
               {format.dateTimeRange(starts, ends, {
-                hour: "numeric",
-                minute: "2-digit",
+                ...TIME_24,
                 timeZone: EVENT_TIME_ZONE,
               })}
             </span>

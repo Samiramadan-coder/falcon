@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/routing";
 import type { ClubEvent } from "@/types/events";
 import { CalendarDays, Clock, MapPin } from "lucide-react";
 import { EVENT_TIME_ZONE, eventHref } from "@/constants/events";
+import { TIME_24 } from "@/lib/time";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
 export default async function EventCard({
@@ -72,8 +73,7 @@ export default async function EventCard({
                 new Date(event.starts_at),
                 new Date(event.ends_at),
                 {
-                  hour: "numeric",
-                  minute: "2-digit",
+                  ...TIME_24,
                   timeZone: EVENT_TIME_ZONE,
                 },
               )}
