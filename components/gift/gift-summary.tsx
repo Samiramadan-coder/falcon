@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { cn, formatAmount } from "@/lib/utils";
+import { cn, formatAed } from "@/lib/utils";
 import { FieldError } from "@/components/ui/field";
 import { getGiftPricing } from "@/lib/gift-pricing";
 import type { GiftRouteOption } from "@/types/gift";
@@ -101,11 +101,8 @@ export default function GiftSummary({
     vatRate: vatRate(settings),
     pricesIncludeVat: settings.tax.prices_include_vat,
   });
-  // Whole dirhams show without decimals, VAT keeps its fils.
   const price = (amount: number) =>
-    t("Pages.GiftAFlight.price", {
-      amount: formatAmount(amount, Number.isInteger(amount) ? 0 : 2),
-    });
+    t("Pages.GiftAFlight.price", { amount: formatAed(amount) });
   const total = price(pricing.total);
 
   const balance = wallet.status === "ready" ? wallet.balance : null;
@@ -115,7 +112,7 @@ export default function GiftSummary({
   const description =
     values.type === "value"
       ? t("Pages.GiftAFlight.summary.valueVoucher", {
-          amount: formatAmount(values.amountAed),
+          amount: formatAed(values.amountAed),
         })
       : `${route?.name[locale] ?? ""} · ${t("Pages.GiftAFlight.seats", {
           count: values.seats,
