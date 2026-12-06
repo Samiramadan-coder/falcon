@@ -1,12 +1,13 @@
 import { z } from "zod";
 import type { T } from "@/types/common";
 import { NOTES_MAX } from "@/constants/booking";
+import { ageOn } from "@/lib/passenger-age";
 
 const NAME_MIN = 2;
 const ID_MIN = 5;
 // Digits with an optional leading +, spaces and dashes allowed.
 const PHONE_PATTERN = /^\+?[\d\s-]{7,20}$/;
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+export const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 // Sanity bounds for a passenger's weight, in kg.
 export const WEIGHT_MIN_KG = 10;
 export const WEIGHT_MAX_KG = 250;
@@ -56,7 +57,12 @@ const passengerSchema = (t: T) =>
       ),
   });
 
-export const bookingSchema = (t: T, limits: BookingLimits) =>
+export const bookingSchema = (
+  t: T,
+  limits: BookingLimits,
+  // The youngest a passenger may be on the flight date; 0 for no limit.
+  minAge: number,
+) =>
   z
     .object({
       date: z.string().min(1, t("Pages.Booking.validation.date")),
@@ -91,6 +97,24 @@ export const bookingSchema = (t: T, limits: BookingLimits) =>
           code: "custom",
           path: ["passengers"],
           message: t("Pages.Booking.validation.passengers", { count: seats }),
+        });
+      }
+
+      // Each passenger's age on the flight date, once both dates are set.
+      if (minAge > 0 && DATE_PATTERN.test(values.date)) {
+        values.travellers.forEach((traveller, index) => {
+          if (
+            DATE_PATTERN.test(traveller.dateOfBirth) &&
+            ageOn(traveller.dateOfBirth, values.date) < minAge
+          ) {
+            ctx.addIssue({
+              code: "custom",
+              path: ["travellers", index, "dateOfBirth"],
+              message: t("Pages.Booking.validation.minAge", {
+                age: minAge,
+              }),
+            });
+          }
         });
       }
     });

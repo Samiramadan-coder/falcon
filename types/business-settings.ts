@@ -16,6 +16,12 @@ export type BusinessSettings = {
     check_in_minutes_before: number;
     payment_hold_minutes: number;
     pay_on_arrival: boolean;
+    // The youngest a passenger may be, in whole years on the flight date
+    // (lib/passenger-age.ts). 0 means no limit.
+    min_passenger_age: number;
+    // Passengers younger than this fly with a parent or guardian signing
+    // the waiver for them. 0 means never.
+    guardian_under_age: number;
   };
   hours: {
     // "HH:mm" on the club's clock.

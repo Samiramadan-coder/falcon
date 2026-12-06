@@ -12,7 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 import type { Booking, SlotHold } from "@/types/bookings";
@@ -29,6 +29,7 @@ import { todayIso } from "@/lib/validations/gift";
 import {
   clearBookingDraft,
   forgetBookingHold,
+  saveBookingDraft,
   saveBookingHold,
   useBookingDraft,
 } from "@/lib/booking-draft";
@@ -41,6 +42,7 @@ import { useBusinessSettings } from "@/components/reusable/business-settings-pro
 import { useFeatures } from "@/components/reusable/site-config-provider";
 import type { BookingAircraft } from "./booking-form";
 import BookingDone from "./booking-done";
+import { passengerErrorsFrom } from "./booking-request";
 import { useBookingQuote } from "./use-booking-quote";
 import { useMoney } from "./use-money";
 
@@ -138,6 +140,7 @@ export default function BookingPayment({
   const settings = useBusinessSettings();
   const { isFeatureOn } = useFeatures();
   const draft = useBookingDraft(aircraft.basePath);
+  const router = useRouter();
   const hold: SlotHold | undefined = draft?.hold;
   const secondsLeft = useSecondsLeft(hold?.expires_at);
 
@@ -328,6 +331,15 @@ export default function BookingPayment({
     setConfirming(false);
 
     if (!result.ok) {
+      // A passenger the API refused (too young…) is fixed in step 1, where
+      // the passengers are: it opens with these values and the error on that
+      // passenger. Step 1 gives the hold back once it has them.
+      const passengerErrors = passengerErrorsFrom(result.fieldErrors);
+      if (passengerErrors.length > 0) {
+        saveBookingDraft(aircraft.basePath, { values, hold, passengerErrors });
+        router.push(bookingStepHref(aircraft.basePath, "details"));
+        return;
+      }
       toast.error(result.message);
       // The balance may have changed since the step opened.
       if (selected === "wallet") reloadWallet();

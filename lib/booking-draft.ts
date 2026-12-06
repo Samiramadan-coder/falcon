@@ -1,7 +1,10 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import type { BookingValues } from "@/lib/validations/booking";
+import type {
+  BookingValues,
+  TravellerValues,
+} from "@/lib/validations/booking";
 import type { SlotHold } from "@/types/bookings";
 import { releaseSlotHold } from "@/lib/api/slot-holds";
 
@@ -12,7 +15,17 @@ import { releaseSlotHold } from "@/lib/api/slot-holds";
 export type BookingDraft = {
   values: BookingValues;
   hold?: SlotHold;
+  // Set when POST /v1/bookings refused a passenger (passenger_too_young…):
+  // step 1 opens with these values and shows each error on its passenger.
+  passengerErrors?: PassengerError[];
   savedAt: string;
+};
+
+export type PassengerError = {
+  // Into values.travellers, the lead at 0.
+  index: number;
+  field: keyof TravellerValues;
+  message: string;
 };
 
 const CHANGE_EVENT = "efa-booking-draft";

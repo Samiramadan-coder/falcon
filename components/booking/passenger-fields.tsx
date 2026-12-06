@@ -1,15 +1,19 @@
 "use client";
 
+import { ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { UseFormReturn } from "react-hook-form";
+import { useWatch, type UseFormReturn } from "react-hook-form";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { useToday } from "@/hooks/use-today";
+import { ageOn, passengerAgeRules } from "@/lib/passenger-age";
 import {
+  DATE_PATTERN,
   WEIGHT_MAX_KG,
   WEIGHT_MIN_KG,
   type BookingValues,
 } from "@/lib/validations/booking";
+import { useBusinessSettings } from "@/components/reusable/business-settings-provider";
 import { Input } from "@/components/ui/input";
 import LabeledField, {
   controlClassName,
@@ -31,32 +35,56 @@ export default function PassengerFields({
   form: UseFormReturn<BookingValues>;
   index: number;
 }) {
-  const t = useTranslations("Pages.Booking.form");
+  const t = useTranslations("Pages.Booking");
   const today = useToday();
+  const { minAge, guardianUnder } = passengerAgeRules(
+    useBusinessSettings().booking,
+  );
   const {
+    control,
     register,
     formState: { errors },
   } = form;
+  const [flightDate, dateOfBirth] = useWatch({
+    control,
+    name: ["date", `travellers.${index}.dateOfBirth`],
+  });
   const lead = index === 0;
   const fieldErrors = errors.travellers?.[index];
   const id = (name: string) => `booking-passenger-${index}-${name}`;
 
+  // Counted on the flight date, or today until one is picked. Too young
+  // shows as the date of birth's error instead (the form's schema).
+  const onDate = flightDate || today;
+  const age =
+    onDate && DATE_PATTERN.test(dateOfBirth)
+      ? ageOn(dateOfBirth, onDate)
+      : null;
+  const needsGuardian =
+    age !== null && age >= Math.max(minAge, 0) && age < guardianUnder;
+  // The minimum doubles as the error's text, so it steps aside for errors.
+  const showMinAge = minAge > 0 && !fieldErrors?.dateOfBirth;
+  const dobHints = [
+    showMinAge && id("dob-hint"),
+    needsGuardian && id("guardian"),
+  ].filter(Boolean);
+
   return (
     <fieldset className="flex flex-col gap-4 rounded-[18px] border border-border p-4 sm:p-5">
       <legend className="sr-only">
-        {lead ? t("leadPassenger") : t("passenger", { number: index + 1 })}
+        {lead ? t("form.leadPassenger") : t("form.passenger", { number: index + 1 })}
       </legend>
       <h3
         aria-hidden="true"
         className="font-big-shoulders text-[20px] font-extrabold"
       >
-        {lead ? t("leadPassenger") : t("passenger", { number: index + 1 })}
+        {lead ? t("form.leadPassenger") : t("form.passenger", { number: index + 1 })}
       </h3>
       {lead && (
         <p className="text-[14px]">
-          {t("fromProfile")}{" "}
+          {t("form.fromProfile")}{" "}
           <Link href="/profile" className={linkClassName}>
-            {t("editProfile")}
+            {t("form.editProfile")}
           </Link>
         </p>
       )}
@@ -64,7 +92,7 @@ export default function PassengerFields({
       <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2">
         <LabeledField
           id={id("name")}
-          label={t("fullName")}
+          label={t("form.fullName")}
           error={fieldErrors?.name}
         >
           <Input
@@ -77,13 +105,13 @@ export default function PassengerFields({
         </LabeledField>
         <LabeledField
           id={id("id-number")}
-          label={t("idNumber")}
+          label={t("form.idNumber")}
           error={fieldErrors?.idNumber}
         >
           <Input
             id={id("id-number")}
             autoComplete="off"
-            placeholder={t("idPlaceholder")}
+            placeholder={t("form.idPlaceholder")}
             aria-invalid={!!fieldErrors?.idNumber}
             aria-describedby={lead ? id("id-hint") : undefined}
             {...register(`travellers.${index}.idNumber`)}
@@ -94,13 +122,13 @@ export default function PassengerFields({
               id={id("id-hint")}
               className="text-[12px] leading-relaxed text-foreground-2"
             >
-              {t("idHint")}
+              {t("form.idHint")}
             </p>
           )}
         </LabeledField>
         <LabeledField
           id={id("dob")}
-          label={t("dateOfBirth")}
+          label={t("form.dateOfBirth")}
           error={fieldErrors?.dateOfBirth}
         >
           <Input
@@ -109,13 +137,34 @@ export default function PassengerFields({
             max={today || undefined}
             autoComplete={lead ? "bday" : "off"}
             aria-invalid={!!fieldErrors?.dateOfBirth}
+            aria-describedby={dobHints.join(" ") || undefined}
             {...register(`travellers.${index}.dateOfBirth`)}
             className={cn(inputClassName, "scheme-dark")}
           />
+          {showMinAge && (
+            <p
+              id={id("dob-hint")}
+              className="text-[12px] leading-relaxed text-foreground-2"
+            >
+              {t("validation.minAge", { age: minAge })}
+            </p>
+          )}
+          {needsGuardian && (
+            <p
+              id={id("guardian")}
+              className="flex items-start gap-1.5 text-[12px] leading-relaxed text-foreground"
+            >
+              <ShieldCheck
+                className="mt-0.5 size-3.5 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              {t("form.guardianWaiver")}
+            </p>
+          )}
         </LabeledField>
         <LabeledField
           id={id("weight")}
-          label={t("weight")}
+          label={t("form.weight")}
           error={fieldErrors?.weightKg}
         >
           <Input
@@ -124,7 +173,7 @@ export default function PassengerFields({
             inputMode="decimal"
             min={WEIGHT_MIN_KG}
             max={WEIGHT_MAX_KG}
-            placeholder={t("weightPlaceholder")}
+            placeholder={t("form.weightPlaceholder")}
             aria-invalid={!!fieldErrors?.weightKg}
             aria-describedby={id("weight-hint")}
             {...register(`travellers.${index}.weightKg`)}
@@ -134,13 +183,13 @@ export default function PassengerFields({
             id={id("weight-hint")}
             className="text-[12px] leading-relaxed text-foreground-2"
           >
-            {t("weightHint")}
+            {t("form.weightHint")}
           </p>
         </LabeledField>
         {lead && (
           <LabeledField
             id="booking-phone"
-            label={t("phone")}
+            label={t("form.phone")}
             error={errors.phone}
           >
             <Input

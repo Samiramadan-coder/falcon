@@ -1,6 +1,7 @@
 import type { QuoteInput } from "@/lib/api/bookings";
 import type { SlotHoldInput } from "@/lib/api/slot-holds";
 import type { BookingValues } from "@/lib/validations/booking";
+import type { PassengerError } from "@/lib/booking-draft";
 import type { SlotHold } from "@/types/bookings";
 import type { BookingAircraft } from "./booking-form";
 
@@ -68,4 +69,29 @@ export function holdMatches(
     : hold.type === "aircraft" &&
         hold.hours === values.hours &&
         hold.with_pilot === (values.pilot === "with_pilot");
+}
+
+// The API's names for a passenger's fields, as its 422 errors key them.
+const passengerFields: Record<string, PassengerError["field"]> = {
+  name: "name",
+  id_number: "idNumber",
+  date_of_birth: "dateOfBirth",
+  weight_kg: "weightKg",
+};
+const PASSENGER_ERROR_KEY = /^passengers\.(\d+)(?:\.(\w+))?$/;
+
+// The errors POST /v1/bookings gave for single passengers, e.g.
+// passengers.1.date_of_birth for passenger_too_young. One on the passenger
+// as a whole goes on their date of birth: the only rule it can be is the age.
+export function passengerErrorsFrom(fieldErrors?: Record<string, string>) {
+  return Object.entries(fieldErrors ?? {}).flatMap(
+    ([key, message]): PassengerError[] => {
+      const match = PASSENGER_ERROR_KEY.exec(key);
+      if (!match) return [];
+      const field = match[2]
+        ? passengerFields[match[2]]
+        : "dateOfBirth";
+      return field ? [{ index: Number(match[1]), field, message }] : [];
+    },
+  );
 }

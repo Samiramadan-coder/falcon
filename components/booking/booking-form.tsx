@@ -18,7 +18,8 @@ import {
 } from "react-hook-form";
 import { Link, useRouter } from "@/i18n/navigation";
 import { bookingStepHref } from "@/constants/booking";
-import { saveBookingDraft } from "@/lib/booking-draft";
+import { saveBookingDraft, useBookingDraft } from "@/lib/booking-draft";
+import { passengerAgeRules } from "@/lib/passenger-age";
 import { cn } from "@/lib/utils";
 import { useToday } from "@/hooks/use-today";
 import type { Money } from "@/types/fleet";
@@ -177,7 +178,11 @@ export default function BookingForm({
     Math.max(1, seatsFor(initialPilot)),
   );
 
-  const schema = useMemo(() => bookingSchema(t, limits), [t, limits]);
+  const { minAge } = passengerAgeRules(booking);
+  const schema = useMemo(
+    () => bookingSchema(t, limits, minAge),
+    [t, limits, minAge],
+  );
   const form = useForm<BookingValues>({
     resolver: zodResolver(schema),
     // onInvalid picks what to show, in page order.
@@ -231,6 +236,30 @@ export default function BookingForm({
       setValue("time", "");
     }
   }, [today, prefill.date, settings, form, setValue]);
+
+  // Back from the payment step because the API refused a passenger (too
+  // young…): start from the values sent, show each error on its passenger,
+  // and take that passenger's field into view. The errors are then dropped
+  // from the draft, so a reload doesn't show them again; that also gives the
+  // slot hold back, as any change made here needs the review step again.
+  const draft = useBookingDraft(aircraft.basePath);
+  useEffect(() => {
+    if (!draft?.passengerErrors?.length) return;
+    const { values, passengerErrors } = draft;
+    form.reset(values);
+    for (const { index, field, message } of passengerErrors) {
+      form.setError(`travellers.${index}.${field}`, {
+        type: "server",
+        message,
+      });
+    }
+    const [first] = passengerErrors;
+    // After the passenger boxes for the restored count have mounted.
+    requestAnimationFrame(() =>
+      form.setFocus(`travellers.${first.index}.${first.field}`),
+    );
+    saveBookingDraft(aircraft.basePath, { values });
+  }, [draft, form, aircraft.basePath]);
 
   // Re-check once the form has been submitted so errors clear as you fix them.
   const set = <K extends keyof BookingValues>(
@@ -350,6 +379,8 @@ export default function BookingForm({
                     field.onChange(value);
                     // The old time may not be offered on the new day.
                     set("time", "");
+                    // Ages are counted on the flight date.
+                    if (isSubmitted) void form.trigger("travellers");
                   }}
                 />
                 <FieldError

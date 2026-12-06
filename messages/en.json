@@ -1417,7 +1417,8 @@
         "dateOfBirth": "Date of birth",
         "weight": "Weight (kg)",
         "weightPlaceholder": "e.g. 75",
-        "weightHint": "Optional. Helps us balance the aircraft."
+        "weightHint": "Optional. Helps us balance the aircraft.",
+        "guardianWaiver": "A parent or guardian signs the waiver."
       },
       "summary": {
         "perHour": "{price} / hour",
@@ -1443,7 +1444,8 @@
         "phone": "Enter a valid phone number.",
         "waiver": "Accept the liability waiver to continue.",
         "dateOfBirth": "Enter a valid date of birth.",
-        "weight": "Enter a weight between {min} and {max} kg."
+        "weight": "Enter a weight between {min} and {max} kg.",
+        "minAge": "Passengers must be at least {age, plural, one {# year} other {# years}} old on the flight date."
       },
       "review": {
         "title": "Review your {name} booking",

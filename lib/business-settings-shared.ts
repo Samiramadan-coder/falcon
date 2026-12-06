@@ -21,6 +21,10 @@ export const DEFAULT_BUSINESS_SETTINGS: BusinessSettings = {
     check_in_minutes_before: 30,
     payment_hold_minutes: 10,
     pay_on_arrival: true,
+    // No age check in the browser while the API is down; POST /v1/bookings
+    // still applies the dashboard's.
+    min_passenger_age: 0,
+    guardian_under_age: 18,
   },
   hours: {
     open_time: "06:00",
