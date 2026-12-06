@@ -13,7 +13,7 @@ export default function HeroPlane() {
   return (
     <motion.div
       aria-hidden="true"
-      initial={{ opacity: 0, x: "35%" }}
+      initial={{ opacity: 0, x: "-35%" }}
       animate={{ opacity: 1, x: "0%" }}
       transition={{ duration: 1.6, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
       className="pointer-events-none relative z-1 my-3 me-6 w-[62vw] self-end md:absolute md:start-[46%] md:top-[190px] md:m-0 md:w-95 lg:w-110"
