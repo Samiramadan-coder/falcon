@@ -1,4 +1,4 @@
-import type { Translated } from "@/types/fleet";
+import type { Money, Translated } from "@/types/fleet";
 
 // One priced line, e.g. the flight, the pilot or an add-on. Amounts are in
 // minor units (fils).
@@ -135,7 +135,78 @@ export type Booking = {
   // True once staff mark the flight completed, until it is reviewed.
   can_review: boolean;
   review: BookingReview | null;
+  // Missing on bookings from before EFA-39.
+  weather?: BookingWeather | null;
   created_at: string;
+};
+
+// The last weather check before the flight, and what the customer picks
+// once it is cancelled for weather.
+export type BookingWeather = {
+  latest_check: {
+    window_hours: number;
+    status: string;
+    reasons: string[];
+    decision: string | null;
+    checked_at: string;
+  } | null;
+  cancelled_for_weather: boolean;
+  // Null unless the booking was cancelled for weather.
+  choice: WeatherChoiceState | null;
+};
+
+export type WeatherOption = "reschedule" | "wallet" | "refund";
+
+export type WeatherChoiceState = {
+  // True until a choice is made or the deadline passes.
+  open: boolean;
+  // reschedule drops out once it has been used on this booking.
+  options: WeatherOption[];
+  // ISO 8601: the cancellation plus weather.choice_hours.
+  deadline: string;
+  // Applied by the scheduler when nothing is chosen by the deadline.
+  default: WeatherOption;
+  chosen: WeatherOption | null;
+  chosen_by: "customer" | "default" | (string & {}) | null;
+  chosen_at: string | null;
+  rescheduled_at: string | null;
+};
+
+// GET /v1/me/bookings/{reference}/cancel-preview: what cancelling now does.
+// The cancel itself gives exactly this.
+export type CancellationPreview = {
+  reference: string;
+  // free_window: everything paid comes back; late: refund_percent of it.
+  rule: "free_window" | "late" | (string & {});
+  // ISO 8601: the last moment of the free window.
+  free_until: string | null;
+  refund_percent: number;
+  paid: Money;
+  fee: Money;
+  refund: Money;
+  // How it was paid; none when nothing comes back.
+  destination:
+    | "wallet"
+    | "card"
+    | "cash"
+    | "bank_transfer"
+    | "none"
+    | (string & {});
+  // completed for the wallet, pending for staff, null when nothing comes back.
+  refund_status: string | null;
+};
+
+export type CancellationPreviewResponse = {
+  success: boolean;
+  message: string;
+  data: { cancellation: CancellationPreview };
+};
+
+// POST /v1/me/bookings/{reference}/cancel.
+export type CancelBookingResponse = {
+  success: boolean;
+  message: string;
+  data: { booking: Booking; cancellation: CancellationPreview };
 };
 
 // The customer's rating of a completed flight, about the aircraft (hourly)

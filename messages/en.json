@@ -1541,7 +1541,10 @@
         "pending": "Pending",
         "confirmed": "Confirmed",
         "completed": "Completed",
-        "cancelled": "Cancelled"
+        "cancelled": "Cancelled",
+        "pending_payment": "Awaiting payment",
+        "checked_in": "Checked in",
+        "no_show": "No-show"
       },
       "empty": {
         "title": "No upcoming bookings",
@@ -1634,6 +1637,74 @@
           "published": "Published",
           "hidden": "Not published"
         }
+      },
+      "cancel": {
+        "manage": "Manage booking",
+        "policy": "Cancel for free up to the cut-off before your flight; a late cancel refunds only part of what you paid. See exactly what comes back before you confirm.",
+        "action": "Cancel booking",
+        "title": "Cancel this booking?",
+        "description": "Booking {reference}. The slot is released as soon as you confirm.",
+        "loading": "Working out your refund…",
+        "retry": "Try again",
+        "rules": {
+          "free_window": "You are within the free cancellation window: everything you paid comes back.",
+          "late": "Late cancellation: {percent}% of what you paid comes back."
+        },
+        "paid": "Paid",
+        "fee": "Cancellation fee",
+        "refund": "Refund",
+        "to": "Refunded to",
+        "destinations": {
+          "wallet": "Your wallet",
+          "card": "Your card",
+          "cash": "Cash",
+          "bank_transfer": "Bank transfer"
+        },
+        "walletNote": "The refund reaches your wallet straight away.",
+        "staffNote": "Our team processes the refund; follow it under Refunds.",
+        "nothingBack": "Nothing was paid, so there is nothing to refund.",
+        "nothingBackLate": "This late cancellation refunds nothing of what you paid.",
+        "freeUntil": "Free cancellation until {date}.",
+        "reason": "Reason (optional)",
+        "reasonPlaceholder": "e.g. Plans changed",
+        "keep": "Keep booking",
+        "confirm": "Cancel booking",
+        "confirming": "Cancelling…",
+        "done": "Your booking is cancelled."
+      },
+      "weather": {
+        "title": "Cancelled for weather",
+        "intro": "Your flight was cancelled because of the weather. It costs you nothing: choose what happens next.",
+        "deadline": "Choose by {date}. After that, we apply: {option}.",
+        "options": {
+          "reschedule": {
+            "title": "Reschedule",
+            "description": "Move to another free slot of the same flight, same price and payment, no fee. Once per booking."
+          },
+          "wallet": {
+            "title": "Credit to my wallet",
+            "description": "Everything you paid goes to your wallet at once, whatever the payment method."
+          },
+          "refund": {
+            "title": "Refund",
+            "description": "Everything you paid is refunded the way you paid; our team processes it."
+          }
+        },
+        "submit": "Confirm my choice",
+        "submitting": "Saving…",
+        "done": {
+          "reschedule": "Your flight is rescheduled.",
+          "wallet": "The amount is in your wallet.",
+          "refund": "Your refund request is open."
+        },
+        "chosen": {
+          "reschedule": "You rescheduled this flight.",
+          "wallet": "Everything paid was credited to your wallet.",
+          "refund": "Everything paid is being refunded the way you paid."
+        },
+        "chosenOn": "Chosen on {date}.",
+        "chosenByDefault": "No choice was made in time, so this was applied on {date}.",
+        "closed": "The time to choose has passed."
       }
     },
     "MyGifts": {

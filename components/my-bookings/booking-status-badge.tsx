@@ -7,6 +7,9 @@ const statusClassName: Record<string, string> = {
   pending: "bg-primary/12 text-primary",
   completed: "bg-sky-500/12 text-sky-400",
   cancelled: "bg-destructive/12 text-destructive",
+  pending_payment: "bg-primary/12 text-primary",
+  checked_in: "bg-emerald-500/12 text-emerald-400",
+  no_show: "bg-destructive/12 text-destructive",
 };
 
 export default async function BookingStatusBadge({

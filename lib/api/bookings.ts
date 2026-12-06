@@ -9,6 +9,9 @@ import type {
   BookingResponse,
   BookingReview,
   BookingReviewResponse,
+  CancelBookingResponse,
+  CancellationPreview,
+  CancellationPreviewResponse,
   CouponCheck,
   CouponCheckResponse,
 } from "@/types/bookings";
@@ -151,5 +154,60 @@ export async function reviewBooking(
       { rating: input.rating, ...(comment ? { comment } : {}) },
     );
     return data.review;
+  });
+}
+
+// What cancelling now would refund, and where to (GET /v1/me/bookings/
+// {reference}/cancel-preview). 422 booking_already_started or
+// booking_status_invalid once it can no longer be cancelled.
+export async function getCancellationPreview(
+  reference: string,
+): Promise<ActionResult<CancellationPreview>> {
+  return runAction(async () => {
+    const { data } = await api.get<CancellationPreviewResponse>(
+      `/v1/me/bookings/${encodeURIComponent(reference)}/cancel-preview`,
+      { cache: "no-store" },
+    );
+    return data.cancellation;
+  });
+}
+
+// Cancels a confirmed (or pending payment) booking before it starts, with
+// the refund the preview showed (POST /v1/me/bookings/{reference}/cancel).
+// A second cancel is refused, so there is only ever one refund.
+export async function cancelBooking(
+  reference: string,
+  reason: string,
+): Promise<ActionResult<CancellationPreview>> {
+  return runAction(async () => {
+    const trimmed = reason.trim();
+    const { data } = await api.post<CancelBookingResponse>(
+      `/v1/me/bookings/${encodeURIComponent(reference)}/cancel`,
+      trimmed ? { reason: trimmed } : {},
+    );
+    return data.cancellation;
+  });
+}
+
+export type WeatherChoiceInput =
+  | { choice: "reschedule"; date: string; time: string }
+  | { choice: "wallet" | "refund" };
+
+// What the customer wants after a weather cancellation, before the deadline
+// (POST /v1/me/bookings/{reference}/weather-choice): another slot of the
+// same aircraft or route (once per booking, no fee), everything back to the
+// wallet at once, or a refund the way it was paid.
+export async function chooseAfterWeather(
+  reference: string,
+  input: WeatherChoiceInput,
+): Promise<ActionResult<Booking>> {
+  return runAction(async () => {
+    const { data } = await api.post<BookingResponse>(
+      `/v1/me/bookings/${encodeURIComponent(reference)}/weather-choice`,
+      input.choice === "reschedule"
+        ? { choice: "reschedule", date: input.date, time: input.time }
+        : { choice: input.choice },
+    );
+    return data.booking;
   });
 }

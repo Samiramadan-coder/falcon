@@ -1,5 +1,7 @@
 import { cn } from "@/lib/utils";
 import ReviewForm from "./review-form";
+import CancelBooking from "./cancel-booking";
+import WeatherChoice from "./weather-choice";
 import type { ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -15,6 +17,19 @@ import { bookedMinutes, bookedName } from "./booking-display";
 import BoardingPassQr from "@/components/booking/boarding-pass-qr";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+const CANCELLABLE_STATUSES: string[] = ["confirmed", "pending_payment"];
+
+// The API also refuses a late cancel (booking_already_started); this only
+// hides the button where it could never work. A server component renders
+// once per request, so reading the clock here is stable.
+function isCancellable(booking: Booking) {
+  return (
+    CANCELLABLE_STATUSES.includes(booking.status) &&
+    !booking.cancelled_at &&
+    Date.parse(booking.starts_at) > Date.now()
+  );
+}
 
 function Section({
   title,
@@ -93,6 +108,9 @@ export default async function BookingDetails({
   };
 
   const { price, payment, boarding_pass: pass } = booking;
+  const weatherChoice = booking.weather?.choice ?? null;
+
+  const cancellable = isCancellable(booking);
 
   return (
     <div className="flex flex-col gap-7">
@@ -145,6 +163,12 @@ export default async function BookingDetails({
 
       <div className="grid items-start gap-5 lg:grid-cols-[1fr_24rem]">
         <div className="flex flex-col gap-5">
+          {weatherChoice && (
+            <Section title={t("weather.title")}>
+              <WeatherChoice booking={booking} choice={weatherChoice} />
+            </Section>
+          )}
+
           <Section title={t("details.flight")}>
             <Rows
               rows={[
@@ -286,6 +310,15 @@ export default async function BookingDetails({
                 </div>
               </Section>
             )}
+
+          {cancellable && (
+            <Section title={t("cancel.manage")}>
+              <div className="flex flex-col gap-4">
+                <p className="text-foreground-2">{t("cancel.policy")}</p>
+                <CancelBooking reference={booking.reference} />
+              </div>
+            </Section>
+          )}
 
           <Section title={t("details.price")}>
             <div className="flex flex-col gap-3">
