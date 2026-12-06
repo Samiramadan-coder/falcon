@@ -31,6 +31,10 @@ function isCancellable(booking: Booking) {
   );
 }
 
+// cancel_reason is free text when the customer cancels, but a system code
+// (a single snake_case token such as "weather") when the platform does.
+const SYSTEM_REASON = /^[a-z]+(?:_[a-z]+)*$/;
+
 function Section({
   title,
   children,
@@ -112,6 +116,19 @@ export default async function BookingDetails({
 
   const cancellable = isCancellable(booking);
 
+  // Never print a system code. Weather has its own section below when the
+  // customer has a choice to make; otherwise it gets its label here. Other
+  // codes are left out.
+  const reason = booking.cancel_reason?.trim() || null;
+  const cancelReason =
+    reason === null
+      ? null
+      : !SYSTEM_REASON.test(reason)
+        ? reason
+        : reason === "weather" && !weatherChoice
+          ? t("weather.title")
+          : null;
+
   return (
     <div className="flex flex-col gap-7">
       <Link
@@ -155,8 +172,8 @@ export default async function BookingDetails({
               date: clock(booking.cancelled_at, dateTime),
             })}
           </p>
-          {booking.cancel_reason && (
-            <p className="mt-1 text-foreground-2">{booking.cancel_reason}</p>
+          {cancelReason && (
+            <p className="mt-1 text-foreground-2">{cancelReason}</p>
           )}
         </div>
       )}
