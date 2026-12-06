@@ -6,6 +6,7 @@ import WalletPoints from "@/components/wallet/wallet-points";
 import { accountPageClassName } from "@/components/reusable/account-list";
 import { getCheckout, getWallet, getWalletEntries } from "@/lib/api/wallet";
 import { getMyPoints, getMyPointsEntries } from "@/lib/account";
+import { getMyGifts } from "@/lib/my-gifts";
 import { walletTabs, type WalletTab } from "@/constants/wallet";
 import {
   walletEntryTypes,
@@ -39,7 +40,7 @@ export default async function WalletPage({
   };
   const checkoutId = one(query.checkout);
 
-  const [t, wallet, entries, checkout, points, pointsEntries] =
+  const [t, wallet, entries, checkout, points, pointsEntries, gifts] =
     await Promise.all([
       getTranslations("Pages.Wallet"),
       getWallet(),
@@ -47,6 +48,11 @@ export default async function WalletPage({
       checkoutId ? getCheckout(checkoutId) : null,
       getMyPoints(),
       getMyPointsEntries(),
+      // The gifts card is extra: the wallet still shows if it fails.
+      Promise.all([getMyGifts("sent"), getMyGifts("received")]).then(
+        ([sent, received]) => ({ sent, received }),
+        () => null,
+      ),
     ]);
   if (!wallet.ok) throw new Error(wallet.message);
 
@@ -69,6 +75,7 @@ export default async function WalletPage({
             entries: entries.ok ? entries.data : null,
             filter,
             checkout: checkout?.ok ? checkout.data : null,
+            gifts,
           }}
           points={points}
           pointsEntries={pointsEntries}

@@ -396,6 +396,7 @@
       "paymentTitle": "Payment",
       "doneTitle": "Your gift is ready",
       "price": "AED {amount}",
+      "formPrice": "{amount} AED",
       "seats": "{count, plural, one {# seat} other {# seats}}",
       "form": {
         "typeLegend": "1. Choose the gift",
@@ -1718,7 +1719,7 @@
     },
     "Wallet": {
       "title": "Wallet & Points",
-      "description": "Your balance, your points and every record of what you paid, in one place.",
+      "description": "Top up your balance, check your points, and follow every transaction in one place.",
       "tabs": {
         "label": "Wallet or points",
         "wallet": "Wallet",
@@ -1726,22 +1727,6 @@
       },
       "balance": "Current Balance",
       "redeemGift": "Redeem a gift",
-      "sendGift": "Send a gift",
-      "records": {
-        "title": "Your records",
-        "invoices": {
-          "title": "Invoices",
-          "description": "Tax invoices for your bookings"
-        },
-        "refunds": {
-          "title": "Refunds",
-          "description": "Refunds and their status"
-        },
-        "gifts": {
-          "title": "My Gifts",
-          "description": "Vouchers you sent and received"
-        }
-      },
       "points": {
         "balance": "Points Balance",
         "tier": "{tier} tier",
@@ -1778,17 +1763,18 @@
         }
       },
       "topUp": {
-        "title": "Top up",
+        "title": "Top Up",
         "deskNote": "Top-ups are recorded by our team at the club desk.",
         "range": "From {min} to {max} per top-up",
-        "amountLabel": "Amount (AED)",
+        "amountLabel": "Amount",
         "presetsLabel": "Suggested amounts",
         "submit": "Top up {amount}",
         "submitIdle": "Top up",
-        "outOfRange": "Enter an amount from {min} to {max}."
+        "outOfRange": "Enter an amount from {min} to {max}.",
+        "customPlaceholder": "Or custom amount ({currency})"
       },
       "ledger": {
-        "title": "Wallet History",
+        "title": "Transactions",
         "filterLabel": "Show movements",
         "all": "All",
         "from": "From",
@@ -1810,6 +1796,15 @@
         "pending": "We're waiting for the payment to be confirmed. This page updates on its own.",
         "failed": "The top-up didn't go through: {reason}",
         "failedGeneric": "The top-up didn't go through. You can try again."
+      },
+      "viewPoints": "View points",
+      "gifts": {
+        "title": "My gifts",
+        "viewAll": "View all",
+        "send": "Send a gift",
+        "tabsLabel": "Gifts sent or received",
+        "sent": "Gifts sent ({count})",
+        "received": "Gifts received ({count})"
       }
     }
   },

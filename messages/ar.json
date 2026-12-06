@@ -396,6 +396,7 @@
       "paymentTitle": "الدفع",
       "doneTitle": "هديتك جاهزة",
       "price": "{amount} د.إ",
+      "formPrice": "{amount} د.إ",
       "seats": "{count, plural, one {مقعد واحد} two {مقعدان} few {# مقاعد} other {# مقعدًا}}",
       "form": {
         "typeLegend": "١. اختر نوع الهدية",
@@ -1718,7 +1719,7 @@
     },
     "Wallet": {
       "title": "المحفظة والنقاط",
-      "description": "رصيدك ونقاطك وكل سجلات مدفوعاتك في مكان واحد.",
+      "description": "اشحن رصيدك، وتابع نقاطك، وكل معاملاتك في مكان واحد.",
       "tabs": {
         "label": "المحفظة أو النقاط",
         "wallet": "المحفظة",
@@ -1726,22 +1727,6 @@
       },
       "balance": "الرصيد الحالي",
       "redeemGift": "استبدال هدية",
-      "sendGift": "إرسال هدية",
-      "records": {
-        "title": "سجلاتك",
-        "invoices": {
-          "title": "الفواتير",
-          "description": "الفواتير الضريبية لحجوزاتك"
-        },
-        "refunds": {
-          "title": "المبالغ المستردة",
-          "description": "عمليات الاسترداد وحالتها"
-        },
-        "gifts": {
-          "title": "هداياي",
-          "description": "القسائم التي أرسلتها واستلمتها"
-        }
-      },
       "points": {
         "balance": "رصيد النقاط",
         "tier": "فئة {tier}",
@@ -1781,14 +1766,15 @@
         "title": "شحن الرصيد",
         "deskNote": "يسجّل فريقنا عمليات الشحن في مكتب النادي.",
         "range": "من {min} إلى {max} لكل عملية شحن",
-        "amountLabel": "المبلغ (درهم)",
+        "amountLabel": "المبلغ",
         "presetsLabel": "مبالغ مقترحة",
         "submit": "اشحن {amount}",
         "submitIdle": "اشحن",
-        "outOfRange": "أدخل مبلغًا من {min} إلى {max}."
+        "outOfRange": "أدخل مبلغًا من {min} إلى {max}.",
+        "customPlaceholder": "أو مبلغ آخر ({currency})"
       },
       "ledger": {
-        "title": "سجل المحفظة",
+        "title": "المعاملات",
         "filterLabel": "عرض الحركات",
         "all": "الكل",
         "from": "من",
@@ -1810,6 +1796,15 @@
         "pending": "ننتظر تأكيد الدفع. ستتحدّث هذه الصفحة تلقائيًا.",
         "failed": "لم تكتمل عملية الشحن: {reason}",
         "failedGeneric": "لم تكتمل عملية الشحن. يمكنك المحاولة مرة أخرى."
+      },
+      "viewPoints": "عرض النقاط",
+      "gifts": {
+        "title": "هداياي",
+        "viewAll": "عرض الكل",
+        "send": "أرسل هدية",
+        "tabsLabel": "الهدايا المرسلة أو المستلمة",
+        "sent": "الهدايا المرسلة ({count})",
+        "received": "الهدايا المستلمة ({count})"
       }
     }
   },

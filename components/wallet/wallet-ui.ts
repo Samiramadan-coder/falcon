@@ -23,6 +23,13 @@ export const panelRowClassName =
 export const chipClassName =
   "cursor-pointer rounded-full border border-border px-3.5 py-1.5 text-[13px] font-semibold text-foreground-2 transition-colors hover:border-primary/50";
 
+// A two-way pill switch (Wallet / Points, Sent / Received).
+export const tabsListClassName =
+  "grid w-full grid-cols-2 gap-1 rounded-2xl border border-border bg-background/40 p-1 group-data-horizontal/tabs:h-auto";
+
+export const tabsTriggerClassName =
+  "cursor-pointer rounded-xl py-2.5 text-[14px] font-semibold text-foreground-2 data-active:bg-primary data-active:text-primary-foreground data-active:shadow-none";
+
 // Latin digits in both languages, like the site's prices. A whole value
 // shows bare ("9,370"); otherwise all `fraction` digits ("9,370.50", never
 // "9,370.5"), as money always has two decimals.

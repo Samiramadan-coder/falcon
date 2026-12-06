@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronRight, Clock, FileText, Gift, RotateCcw } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { getDirection, type Locale } from "@/i18n/routing";
@@ -13,14 +13,16 @@ import type {
   WalletEntry,
 } from "@/types/wallet";
 import type { Points, PointsEntry } from "@/types/account";
+import type { Gift } from "@/types/gift";
 import { walletTabs, type WalletTab } from "@/constants/wallet";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useMoney } from "@/components/booking/use-money";
 import { useFeatures } from "@/components/reusable/site-config-provider";
 import WalletLedger from "./wallet-ledger";
 import WalletTopUp from "./wallet-top-up";
 import WalletCheckoutNotice from "./wallet-checkout-notice";
+import WalletGifts from "./wallet-gifts";
 import {
   bigNumberClassName,
   cardClassName,
@@ -28,6 +30,8 @@ import {
   chipClassName,
   panelClassName,
   panelRowClassName,
+  tabsListClassName,
+  tabsTriggerClassName,
   useDate,
   useNumber,
 } from "./wallet-ui";
@@ -39,19 +43,28 @@ export type WalletData = {
   filter: WalletEntriesFilter;
   // The card top-up the member just came back from, if any.
   checkout: Checkout | null;
+  // The member's vouchers; null when they failed to load.
+  gifts: { sent: Gift[]; received: Gift[] } | null;
 };
 
-function WalletPanel({ wallet, entries, filter, checkout }: WalletData) {
+const actionClassName = "h-11 rounded-xl px-5 font-semibold";
+
+function WalletPanel({
+  wallet,
+  entries,
+  filter,
+  checkout,
+  gifts,
+  onShowPoints,
+}: WalletData & { onShowPoints: () => void }) {
   const t = useTranslations("Pages.Wallet");
   const number = useNumber();
   const { isHrefOn } = useFeatures();
   const { amount, currency } = wallet.balance;
-
-  const records = [
-    { href: "/invoices", icon: FileText, key: "invoices" },
-    { href: "/refunds", icon: RotateCcw, key: "refunds" },
-    { href: "/my-gifts", icon: Gift, key: "gifts" },
-  ] as const;
+  // Open straight away when a card top-up just failed, to try again.
+  const [topUpOpen, setTopUpOpen] = useState(
+    checkout !== null && checkout.status === "failed",
+  );
 
   return (
     <div className="flex flex-col gap-5">
@@ -65,67 +78,49 @@ function WalletPanel({ wallet, entries, filter, checkout }: WalletData) {
             {currency}
           </span>
         </p>
-        {(isHrefOn("/gift/redeem") || isHrefOn("/gift")) && (
-          <div className="flex flex-wrap gap-2.5">
-            {isHrefOn("/gift/redeem") && (
-              <Link
-                href="/gift/redeem"
-                className={cn(
-                  buttonVariants(),
-                  "h-11 rounded-xl px-5 font-semibold",
-                )}
-              >
-                {t("redeemGift")}
-              </Link>
-            )}
-            {isHrefOn("/gift") && (
-              <Link
-                href="/gift"
-                className={cn(
-                  buttonVariants({ variant: "outline" }),
-                  "h-11 rounded-xl px-5 font-semibold",
-                )}
-              >
-                {t("sendGift")}
-              </Link>
-            )}
-          </div>
-        )}
+        <div className="flex flex-wrap gap-2.5">
+          <Button
+            type="button"
+            aria-expanded={topUpOpen}
+            aria-controls="wallet-top-up"
+            onClick={() => setTopUpOpen((open) => !open)}
+            className={actionClassName}
+          >
+            {t("topUp.title")}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onShowPoints}
+            className={cn(actionClassName, "text-primary hover:text-primary")}
+          >
+            {t("viewPoints")}
+          </Button>
+          {isHrefOn("/gift/redeem") && (
+            <Link
+              href="/gift/redeem"
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                actionClassName,
+              )}
+            >
+              {t("redeemGift")}
+            </Link>
+          )}
+        </div>
       </section>
 
-      <WalletTopUp topUp={wallet.top_up} />
+      {topUpOpen && (
+        <div id="wallet-top-up">
+          <WalletTopUp topUp={wallet.top_up} />
+        </div>
+      )}
 
       <WalletLedger entries={entries} filter={filter} />
 
-      <section className={cardClassName}>
-        <h2 className={cardTitleClassName}>{t("records.title")}</h2>
-        <ul className={panelClassName}>
-          {records.map(({ href, icon: Icon, key }) => (
-            <li key={key}>
-              <Link
-                href={href}
-                className={cn(
-                  panelRowClassName,
-                  "transition-colors hover:bg-primary/5",
-                )}
-              >
-                <span className="flex items-center gap-3">
-                  <Icon className="size-4.5 text-primary" />
-                  <span className="flex flex-col">
-                    <span className="font-semibold">
-                      {t(`records.${key}.title`)}
-                    </span>
-                    <span className="text-[13px] text-foreground-2">
-                      {t(`records.${key}.description`)}
-                    </span>
-                  </span>
-                </span>
-                <ChevronRight className="size-4 text-foreground-2 rtl:rotate-180" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {gifts && isHrefOn("/my-gifts") && (
+        <WalletGifts sent={gifts.sent} received={gifts.received} />
+      )}
     </div>
   );
 }
@@ -257,7 +252,7 @@ function PointsHistory({
 
       {points.expiring_soon && points.expiring_soon.points > 0 && (
         <p className="flex items-center gap-2.5 rounded-xl border border-destructive/30 bg-destructive/8 px-4 py-3 text-[14px]">
-          <Clock className="size-4 shrink-0 text-destructive" />
+          <TriangleAlert className="size-4 shrink-0 text-destructive" />
           {t("expiring", {
             count: number(points.expiring_soon.points),
             date: date(points.expiring_soon.date),
@@ -370,22 +365,24 @@ export default function WalletPoints({
 }) {
   const t = useTranslations("Pages.Wallet");
   const locale = useLocale() as Locale;
+  const [tab, setTab] = useState<WalletTab>(initialTab);
 
   return (
     <Tabs
-      defaultValue={initialTab}
+      value={tab}
+      onValueChange={(value) => setTab(value as WalletTab)}
       dir={getDirection(locale)}
       className="gap-5"
     >
       <TabsList
         aria-label={t("tabs.label")}
-        className="grid w-full grid-cols-2 gap-1 rounded-2xl border border-border bg-transparent p-1 group-data-horizontal/tabs:h-auto"
+        className={tabsListClassName}
       >
         {walletTabs.map((tab) => (
           <TabsTrigger
             key={tab}
             value={tab}
-            className="cursor-pointer rounded-xl py-2.5 text-[14px] font-semibold text-foreground-2 data-active:bg-primary data-active:text-primary-foreground data-active:shadow-none"
+            className={tabsTriggerClassName}
           >
             {t(`tabs.${tab}`)}
           </TabsTrigger>
@@ -393,7 +390,13 @@ export default function WalletPoints({
       </TabsList>
 
       <TabsContent value="wallet">
-        <WalletPanel {...wallet} />
+        <WalletPanel
+          {...wallet}
+          onShowPoints={() => {
+            setTab("points");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+        />
       </TabsContent>
 
       <TabsContent value="points" className="flex flex-col gap-5">

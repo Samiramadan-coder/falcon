@@ -22,6 +22,13 @@ import { toAed } from "@/lib/business-settings-shared";
 import OptionCard from "./option-card";
 
 const legendClassName = "mb-4 text-[15px] font-medium text-primary";
+// The gift form uses pill controls: taller, rounder and a size smaller than
+// the shared LabeledField default.
+const pillControlClassName = cn(
+  controlClassName,
+  "h-14 rounded-full text-[16px] md:text-[16px]",
+);
+const fieldLabelClassName = "text-[14px] font-normal";
 const counterClassName =
   "inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-border outline-none hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-primary/55 disabled:cursor-not-allowed disabled:opacity-40";
 
@@ -84,7 +91,7 @@ export default function GiftForm({
     setValue(name, value as never, { shouldValidate: isSubmitted });
 
   const price = (amount: number) =>
-    t("Pages.GiftAFlight.price", { amount: formatAmount(amount) });
+    t("Pages.GiftAFlight.formPrice", { amount: formatAmount(amount) });
   const route = routes.find((option) => option.id === trialRouteId);
   const maxSeats = maxSeatsFor(route);
 
@@ -147,7 +154,7 @@ export default function GiftForm({
                   setOtherAmount("");
                   set("amountAed", preset);
                 }}
-                className="flex h-14 items-center justify-center rounded-2xl px-3"
+                className="flex h-14 items-center justify-center rounded-full px-3"
               >
                 <span className="text-[16px] font-bold">{price(preset)}</span>
               </OptionCard>
@@ -173,7 +180,7 @@ export default function GiftForm({
                   setOtherAmount(event.target.value);
                   set("amountAed", Math.floor(Number(event.target.value)) || 0);
                 }}
-                className={cn(controlClassName, "h-14 rounded-2xl")}
+                className={pillControlClassName}
               />
             </div>
           </div>
@@ -303,21 +310,23 @@ export default function GiftForm({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <LabeledField
             id="gift-recipient-name"
-            label={t("Pages.GiftAFlight.form.recipientName")}
+            labelClassName={fieldLabelClassName}
+          label={t("Pages.GiftAFlight.form.recipientName")}
             error={errors.recipientName}
           >
             <Input
               id="gift-recipient-name"
               autoComplete="off"
               aria-invalid={!!errors.recipientName}
-              className={controlClassName}
+              className={pillControlClassName}
               {...register("recipientName")}
             />
           </LabeledField>
 
           <LabeledField
             id="gift-recipient-email"
-            label={t("Pages.GiftAFlight.form.recipientEmail")}
+            labelClassName={fieldLabelClassName}
+          label={t("Pages.GiftAFlight.form.recipientEmail")}
             error={errors.recipientEmail}
           >
             <Input
@@ -326,35 +335,37 @@ export default function GiftForm({
               dir="ltr"
               autoComplete="off"
               aria-invalid={!!errors.recipientEmail}
-              className={cn(controlClassName, "text-start")}
+              className={cn(pillControlClassName, "text-start")}
               {...register("recipientEmail")}
             />
           </LabeledField>
 
           <LabeledField
             id="gift-recipient-phone"
-            label={t("Pages.GiftAFlight.form.recipientPhone")}
+            labelClassName={fieldLabelClassName}
+          label={t("Pages.GiftAFlight.form.recipientPhone")}
           >
             <Input
               id="gift-recipient-phone"
               type="tel"
               dir="ltr"
               autoComplete="off"
-              className={cn(controlClassName, "text-start")}
+              className={cn(pillControlClassName, "text-start")}
               {...register("recipientPhone")}
             />
           </LabeledField>
 
           <LabeledField
             id="gift-sender-name"
-            label={t("Pages.GiftAFlight.form.senderName")}
+            labelClassName={fieldLabelClassName}
+          label={t("Pages.GiftAFlight.form.senderName")}
             error={errors.senderName}
           >
             <Input
               id="gift-sender-name"
               autoComplete="name"
               aria-invalid={!!errors.senderName}
-              className={controlClassName}
+              className={pillControlClassName}
               {...register("senderName")}
             />
           </LabeledField>
@@ -362,6 +373,7 @@ export default function GiftForm({
 
         <LabeledField
           id="gift-message"
+          labelClassName={fieldLabelClassName}
           label={t("Pages.GiftAFlight.form.message")}
         >
           <textarea
@@ -369,8 +381,8 @@ export default function GiftForm({
             rows={3}
             maxLength={messageMax}
             className={cn(
-              controlClassName,
-              "h-auto resize-none py-3 leading-relaxed",
+              pillControlClassName,
+              "h-auto resize-none rounded-[28px] px-5 py-4 leading-relaxed",
             )}
             {...register("message")}
           />
@@ -415,7 +427,8 @@ export default function GiftForm({
         {deliveryMode === "date" && (
           <LabeledField
             id="gift-deliver-on"
-            label={t("Pages.GiftAFlight.form.deliverOn")}
+            labelClassName={fieldLabelClassName}
+          label={t("Pages.GiftAFlight.form.deliverOn")}
             error={errors.deliverOn}
           >
             <Input
@@ -423,7 +436,7 @@ export default function GiftForm({
               type="date"
               min={today || undefined}
               aria-invalid={!!errors.deliverOn}
-              className={cn(controlClassName, "sm:max-w-70")}
+              className={cn(pillControlClassName, "sm:max-w-70")}
               {...register("deliverOn")}
             />
           </LabeledField>

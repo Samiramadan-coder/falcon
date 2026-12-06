@@ -54,9 +54,13 @@ export default async function GiftPage() {
 
   return (
     <FeatureGate href="/gift">
-      <Container className="max-w-332 mt-21.25 py-10 md:py-15">
+      <Container className="max-w-332 mt-21.25 px-5 py-10 md:px-14 md:py-15">
         <BusinessSettingsProvider value={settings}>
-          <GiftBuilder routes={routes} signedIn={!!user} />
+          <GiftBuilder
+            routes={routes}
+            signedIn={!!user}
+            senderName={user?.name ?? ""}
+          />
         </BusinessSettingsProvider>
       </Container>
     </FeatureGate>

@@ -18,10 +18,11 @@ import { useBusinessSettings } from "@/components/reusable/business-settings-pro
 
 type Step = "form" | "payment" | "done";
 
-// Starts on the middle preset and the first route.
+// Starts on the middle preset and the first route, signed by the visitor.
 const getDefaultValues = (
   presetsAed: number[],
   routes: GiftRouteOption[],
+  senderName: string,
 ): GiftValues => ({
   type: "value",
   amountAed: presetsAed[Math.floor(presetsAed.length / 2)] ?? 0,
@@ -30,7 +31,7 @@ const getDefaultValues = (
   recipientName: "",
   recipientEmail: "",
   recipientPhone: "",
-  senderName: "",
+  senderName,
   message: "",
   deliveryMode: "now",
   deliverOn: "",
@@ -41,16 +42,19 @@ const getDefaultValues = (
 export default function GiftBuilder({
   routes,
   signedIn,
+  senderName,
 }: {
   routes: GiftRouteOption[];
   signedIn: boolean;
+  senderName: string;
 }) {
   const t = useTranslations();
   const { gifts } = useBusinessSettings();
   const schema = useMemo(() => giftSchema(t, gifts), [t, gifts]);
   const defaultValues = useMemo(
-    () => getDefaultValues(gifts.value_presets.map(toAed), routes),
-    [gifts, routes],
+    () =>
+      getDefaultValues(gifts.value_presets.map(toAed), routes, senderName),
+    [gifts, routes, senderName],
   );
   const form = useForm<GiftValues>({
     resolver: zodResolver(schema),
@@ -105,6 +109,7 @@ export default function GiftBuilder({
       <PageHeading
         key={step}
         subtitle={header.eyebrow ?? t("Header.giftAFlight")}
+        subtitleClassName="text-[14px] font-bold"
         title={titles[step]}
         description={
           step === "form"
