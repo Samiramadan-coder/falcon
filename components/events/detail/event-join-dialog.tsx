@@ -86,7 +86,9 @@ export default function EventJoinDialog({
     : Math.round((subtotal * options.vatRatePercent) / 100);
   const total = subtotal + vat;
   const walletShort =
-    method === "wallet" && walletBalance !== null && walletBalance.amount < total;
+    method === "wallet" &&
+    walletBalance !== null &&
+    walletBalance.amount < total;
   const cannotPay = !isFree && method === null;
 
   const setCount = (next: number) => {
@@ -325,11 +327,7 @@ export default function EventJoinDialog({
                   />
                 )}
                 <Separator />
-                <Row
-                  label={t("total")}
-                  value={money(total, currency)}
-                  strong
-                />
+                <Row label={t("total")} value={money(total, currency)} strong />
                 {options.pricesIncludeVat && (
                   <p className="text-[12px] text-foreground-2">
                     {t("vatIncluded")}
@@ -360,7 +358,7 @@ export default function EventJoinDialog({
               loading={submitting}
               label={submitLabel}
               loadingLabel={t("submitting")}
-              className="h-12 flex-[2] rounded-2xl text-[14px]"
+              className="h-12 flex-2 rounded-2xl text-[14px]"
             />
           </DialogFooter>
         </form>
