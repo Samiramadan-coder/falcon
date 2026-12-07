@@ -48,6 +48,13 @@ export const MembershipIcon = () => (
   </Icon>
 );
 
+export const TicketsIcon = () => (
+  <Icon>
+    <path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z" />
+    <path d="M14 6v2M14 11v2M14 16v2" />
+  </Icon>
+);
+
 export const CertificatesIcon = () => (
   <Icon>
     <circle cx="12" cy="8" r="5" />

@@ -105,13 +105,13 @@ export default function CancelBooking({ reference }: { reference: string }) {
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="gap-5 rounded-2xl border border-border bg-card p-6 sm:max-w-md">
+      <DialogContent className="gap-5 rounded-2xl border border-border bg-card p-6 text-card-foreground sm:max-w-md">
         {/* The close button sits top-right in both directions. */}
         <DialogHeader className="pr-8">
           <DialogTitle className="font-big-shoulders text-2xl font-extrabold">
             {t("title")}
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-foreground-2">
             {t("description", { reference })}
           </DialogDescription>
         </DialogHeader>

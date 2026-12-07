@@ -16,15 +16,13 @@ type Item = { id: number; card: React.ReactNode };
 
 // The cards are rendered on the server, already filtered by the API to the
 // tab and price in the URL. Picking either updates ?when= / ?type= and the
-// page reloads on the server. The page splits the results: events still to
-// come go in `upcoming`, the ones that ended in `past`.
+// page reloads on the server. Every tab uses the same card; an ended event
+// says so on its card.
 export default function EventsBrowser({
-  upcoming,
-  past,
+  events,
   empty,
 }: {
-  upcoming: Item[];
-  past: Item[];
+  events: Item[];
   empty: React.ReactNode;
 }) {
   const t = useTranslations();
@@ -100,19 +98,11 @@ export default function EventsBrowser({
           isPending && "pointer-events-none opacity-50",
         )}
       >
-        {upcoming.length === 0 && past.length === 0 && empty}
-
-        {upcoming.length > 0 && (
+        {events.length === 0 ? (
+          empty
+        ) : (
           <ul className="flex flex-col gap-5">
-            {upcoming.map((event) => (
-              <li key={event.id}>{event.card}</li>
-            ))}
-          </ul>
-        )}
-
-        {past.length > 0 && (
-          <ul className="grid gap-5 md:grid-cols-2">
-            {past.map((event) => (
+            {events.map((event) => (
               <li key={event.id}>{event.card}</li>
             ))}
           </ul>

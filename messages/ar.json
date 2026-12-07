@@ -344,6 +344,7 @@
       "free": "مجاناً",
       "price": "{amount} درهم",
       "viewJoin": "عرض والانضمام",
+      "viewEvent": "عرض الفعالية",
       "soldOut": "مكتمل",
       "badges": {
         "completed": "مكتمل",
@@ -363,8 +364,34 @@
         "ticketsPerMember": "{count, plural, one {تذكرة واحدة لكل عضو.} two {حتى تذكرتين لكل عضو.} few {حتى # تذاكر لكل عضو.} other {حتى # تذكرة لكل عضو.}}",
         "join": "انضم إلى الفعالية",
         "joinDialog": {
-          "description": "سيفتح التسجيل في التذاكر هنا قريبًا. ستختار تذاكرك وتؤكد مكانك في هذه الخطوة.",
-          "close": "حسنًا"
+          "description": "اختر تذاكرك وأكّد مكانك.",
+          "quantity": "التذاكر",
+          "quantityHint": "{count, plural, one {تذكرة واحدة كحد أقصى} two {تذكرتان كحد أقصى} few {حتى # تذاكر} other {حتى # تذكرة}} لحسابك.",
+          "decrease": "تذكرة أقل",
+          "increase": "تذكرة أخرى",
+          "attendees": "أسماء الحضور",
+          "attendeesHint": "اختياري. التذكرة التي تُترك فارغة تكون باسمك.",
+          "attendee": "التذكرة {number}",
+          "payment": "الدفع",
+          "methods": {
+            "wallet": "المحفظة",
+            "online": "البطاقة"
+          },
+          "walletBalance": "الرصيد {amount}",
+          "walletShort": "الرصيد لا يكفي لهذا المبلغ.",
+          "cardNote": "ستدفع في صفحة الدفع الآمنة.",
+          "noMethod": "الدفع الإلكتروني غير متاح حاليًا. يرجى التواصل معنا لحجز مكانك.",
+          "subtotal": "{count} × {price}",
+          "vat": "ضريبة القيمة المضافة ({rate}%)",
+          "vatIncluded": "الأسعار شاملة ضريبة القيمة المضافة.",
+          "total": "الإجمالي",
+          "free": "مجاني",
+          "submitFree": "{count, plural, one {تأكيد تذكرة واحدة} two {تأكيد تذكرتين} few {تأكيد # تذاكر} other {تأكيد # تذكرة}}",
+          "submitWallet": "ادفع {amount} من المحفظة",
+          "submitCard": "تابع لدفع {amount}",
+          "submitting": "جارٍ التأكيد…",
+          "cancel": "إلغاء",
+          "done": "تم تسجيلك. تذاكرك جاهزة."
         }
       },
       "notFound": {
@@ -1145,6 +1172,10 @@
           "title": "حجوزاتي",
           "description": "الرحلات، التجريبية، الدورات، الفعاليات"
         },
+        "tickets": {
+          "title": "تذاكري",
+          "description": "تذاكر الفعاليات والتسجيلات"
+        },
         "wallet": {
           "title": "المحفظة والنقاط",
           "description": "الرصيد، الشحن، النقاط، المعاملات"
@@ -1747,6 +1778,103 @@
         "chosenOn": "تم الاختيار في {date}.",
         "chosenByDefault": "لم يتم الاختيار في الوقت المحدد، فطُبّق هذا الخيار في {date}.",
         "closed": "انتهت مهلة الاختيار."
+      }
+    },
+    "Tickets": {
+      "title": "تذاكري",
+      "description": "تذاكر الفعاليات وتسجيلاتك. اعرض رمز QR الخاص بالتذكرة عند المدخل.",
+      "browse": "تصفح الفعاليات",
+      "tabs": {
+        "label": "التذاكر",
+        "upcoming": "القادمة",
+        "past": "السابقة",
+        "registrations": "التسجيلات"
+      },
+      "empty": {
+        "upcoming": "ليست لديك تذاكر قادمة.",
+        "past": "ليست لديك تذاكر سابقة.",
+        "registrations": "لم تسجّل في أي فعالية بعد."
+      },
+      "pagination": {
+        "label": "صفحات التذاكر",
+        "previous": "السابق",
+        "next": "التالي",
+        "page": "صفحة {page} من {total}"
+      },
+      "ticketCount": "{count, plural, one {تذكرة واحدة} two {تذكرتان} few {# تذاكر} other {# تذكرة}}",
+      "showQr": "اعرض رمز QR",
+      "statuses": {
+        "pending": "بانتظار الدفع",
+        "active": "فعّالة",
+        "cancelled": "ملغاة",
+        "pending_payment": "بانتظار الدفع",
+        "confirmed": "مؤكدة",
+        "checked_in": "تم الدخول"
+      },
+      "cancelReasons": {
+        "customer": "ألغيته أنت.",
+        "payment_timeout": "انتهت مهلة الدفع فأُتيحت المقاعد لغيرك.",
+        "account_deleted": "حُذف الحساب."
+      },
+      "details": {
+        "metaTitle": "التسجيل {reference}",
+        "back": "العودة إلى تذاكري",
+        "reference": "المرجع",
+        "registeredOn": "سُجّل في {date}",
+        "cancelledOn": "أُلغي في {date}",
+        "event": "الفعالية",
+        "date": "التاريخ",
+        "time": "الوقت",
+        "location": "الموقع",
+        "viewEvent": "عرض الفعالية",
+        "tickets": "التذاكر",
+        "qrLabel": "رمز QR للتذكرة {code}",
+        "qrHint": "اعرض هذا الرمز عند المدخل. تُمسح كل تذكرة مرة واحدة.",
+        "qrPending": "يظهر رمز QR هنا بعد تأكيد الدفع.",
+        "checkedIn": "تم الدخول {date}",
+        "price": "السعر",
+        "subtotal": "المجموع الفرعي",
+        "vat": "ضريبة القيمة المضافة ({rate}%)",
+        "vatIncluded": "الأسعار شاملة ضريبة القيمة المضافة.",
+        "total": "الإجمالي",
+        "payment": "الدفع",
+        "method": "الطريقة",
+        "status": "الحالة",
+        "methods": {
+          "free": "مجاني",
+          "wallet": "المحفظة",
+          "online": "البطاقة",
+          "cash": "نقدًا",
+          "card_terminal": "بطاقة في المكتب",
+          "bank_transfer": "تحويل بنكي"
+        },
+        "paymentStatuses": {
+          "free": "مجاني",
+          "unpaid": "غير مدفوع",
+          "paid": "مدفوع"
+        },
+        "paidOn": "تاريخ الدفع",
+        "invoice": "الفاتورة الضريبية",
+        "downloadInvoice": "تنزيل"
+      },
+      "pay": {
+        "action": "ادفع {amount} بالبطاقة",
+        "expires": "مقاعدك محجوزة حتى {time}. ادفع قبل ذلك وإلا أُتيحت لغيرك."
+      },
+      "cancel": {
+        "action": "إلغاء التسجيل",
+        "title": "إلغاء هذا التسجيل؟",
+        "description": "{count, plural, one {ستُلغى تذكرتك} two {ستُلغى التذكرتان} few {ستُلغى التذاكر الـ#} other {ستُلغى التذاكر الـ#}} لفعالية {event}. لا يمكن التراجع عن ذلك.",
+        "keep": "احتفظ به",
+        "confirm": "نعم، ألغِ",
+        "confirming": "جارٍ الإلغاء…",
+        "done": "أُلغي التسجيل."
+      },
+      "checkout": {
+        "paid": "تم استلام الدفع. تذاكرك مؤكدة.",
+        "pending": "جارٍ تأكيد الدفع…",
+        "failed": "لم تتم عملية الدفع: {reason}",
+        "failedGeneric": "لم تتم عملية الدفع. يمكنك المحاولة مرة أخرى."
       }
     },
     "MyGifts": {

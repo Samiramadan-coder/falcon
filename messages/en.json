@@ -344,6 +344,7 @@
       "free": "Free",
       "price": "{amount} AED",
       "viewJoin": "View & Join",
+      "viewEvent": "View Event",
       "soldOut": "Sold Out",
       "badges": {
         "completed": "Completed",
@@ -363,8 +364,34 @@
         "ticketsPerMember": "{count, plural, one {# ticket per member.} other {Up to # tickets per member.}}",
         "join": "Join Event",
         "joinDialog": {
-          "description": "Ticket registration opens here soon. You'll pick your tickets and confirm your place in this step.",
-          "close": "Got it"
+          "description": "Pick your tickets and confirm your place.",
+          "quantity": "Tickets",
+          "quantityHint": "{count, plural, one {Up to # ticket} other {Up to # tickets}} for your account.",
+          "decrease": "One ticket fewer",
+          "increase": "One ticket more",
+          "attendees": "Attendee names",
+          "attendeesHint": "Optional. A ticket left blank is in your name.",
+          "attendee": "Ticket {number}",
+          "payment": "Payment",
+          "methods": {
+            "wallet": "Wallet",
+            "online": "Card"
+          },
+          "walletBalance": "Balance {amount}",
+          "walletShort": "Not enough balance for this total.",
+          "cardNote": "You'll pay on the secure payment page.",
+          "noMethod": "Online payment isn't available right now. Please contact us to book your place.",
+          "subtotal": "{count} × {price}",
+          "vat": "VAT ({rate}%)",
+          "vatIncluded": "Prices include VAT.",
+          "total": "Total",
+          "free": "Free",
+          "submitFree": "{count, plural, one {Confirm # ticket} other {Confirm # tickets}}",
+          "submitWallet": "Pay {amount} from wallet",
+          "submitCard": "Continue to pay {amount}",
+          "submitting": "Confirming…",
+          "cancel": "Cancel",
+          "done": "You are registered. Your tickets are ready."
         }
       },
       "notFound": {
@@ -1145,6 +1172,10 @@
           "title": "My Bookings",
           "description": "Flights, trial flights, courses, events"
         },
+        "tickets": {
+          "title": "My Tickets",
+          "description": "Event tickets and registrations"
+        },
         "wallet": {
           "title": "Wallet & Points",
           "description": "Balance, top up, points, transactions"
@@ -1747,6 +1778,103 @@
         "chosenOn": "Chosen on {date}.",
         "chosenByDefault": "No choice was made in time, so this was applied on {date}.",
         "closed": "The time to choose has passed."
+      }
+    },
+    "Tickets": {
+      "title": "My Tickets",
+      "description": "Your event tickets and registrations. Show a ticket's QR code at the entrance.",
+      "browse": "Browse events",
+      "tabs": {
+        "label": "Tickets",
+        "upcoming": "Upcoming",
+        "past": "Past",
+        "registrations": "Registrations"
+      },
+      "empty": {
+        "upcoming": "You have no upcoming tickets.",
+        "past": "You have no past tickets.",
+        "registrations": "You haven't registered for any events yet."
+      },
+      "pagination": {
+        "label": "Ticket pages",
+        "previous": "Previous",
+        "next": "Next",
+        "page": "Page {page} of {total}"
+      },
+      "ticketCount": "{count, plural, one {# ticket} other {# tickets}}",
+      "showQr": "Show QR code",
+      "statuses": {
+        "pending": "Awaiting payment",
+        "active": "Active",
+        "cancelled": "Cancelled",
+        "pending_payment": "Awaiting payment",
+        "confirmed": "Confirmed",
+        "checked_in": "Checked in"
+      },
+      "cancelReasons": {
+        "customer": "You cancelled it.",
+        "payment_timeout": "The payment time ran out, so the seats were released.",
+        "account_deleted": "The account was deleted."
+      },
+      "details": {
+        "metaTitle": "Registration {reference}",
+        "back": "Back to my tickets",
+        "reference": "Reference",
+        "registeredOn": "Registered on {date}",
+        "cancelledOn": "Cancelled on {date}",
+        "event": "Event",
+        "date": "Date",
+        "time": "Time",
+        "location": "Location",
+        "viewEvent": "View event",
+        "tickets": "Tickets",
+        "qrLabel": "QR code for ticket {code}",
+        "qrHint": "Show this code at the entrance. Each ticket is scanned once.",
+        "qrPending": "The QR code shows here once the payment is confirmed.",
+        "checkedIn": "Checked in {date}",
+        "price": "Price",
+        "subtotal": "Subtotal",
+        "vat": "VAT ({rate}%)",
+        "vatIncluded": "Prices include VAT.",
+        "total": "Total",
+        "payment": "Payment",
+        "method": "Method",
+        "status": "Status",
+        "methods": {
+          "free": "Free",
+          "wallet": "Wallet",
+          "online": "Card",
+          "cash": "Cash",
+          "card_terminal": "Card at the desk",
+          "bank_transfer": "Bank transfer"
+        },
+        "paymentStatuses": {
+          "free": "Free",
+          "unpaid": "Unpaid",
+          "paid": "Paid"
+        },
+        "paidOn": "Paid on",
+        "invoice": "Tax invoice",
+        "downloadInvoice": "Download"
+      },
+      "pay": {
+        "action": "Pay {amount} by card",
+        "expires": "Your seats are held until {time}. Pay before then or they're released."
+      },
+      "cancel": {
+        "action": "Cancel registration",
+        "title": "Cancel this registration?",
+        "description": "{count, plural, one {Your ticket} other {All # tickets}} for {event} will be released. This can't be undone.",
+        "keep": "Keep it",
+        "confirm": "Yes, cancel",
+        "confirming": "Cancelling…",
+        "done": "Registration cancelled."
+      },
+      "checkout": {
+        "paid": "Payment received. Your tickets are confirmed.",
+        "pending": "Confirming your payment…",
+        "failed": "The payment didn't go through: {reason}",
+        "failedGeneric": "The payment didn't go through. You can try again."
       }
     },
     "MyGifts": {

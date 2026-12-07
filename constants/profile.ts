@@ -6,6 +6,7 @@ import {
   GiftsIcon,
   GalleryIcon,
   BookingsIcon,
+  TicketsIcon,
   InvoicesIcon,
   DocumentsIcon,
   CertificatesIcon,
@@ -17,6 +18,7 @@ export type AccountMenuItem = {
   key:
     | "membership"
     | "bookings"
+    | "tickets"
     | "wallet"
     | "gifts"
     | "certificates"
@@ -47,6 +49,7 @@ export const membershipMenuItem: AccountMenuItem = {
 
 export const accountMenu: readonly AccountMenuItem[] = [
   { key: "bookings", icon: BookingsIcon, href: "/my-bookings" },
+  { key: "tickets", icon: TicketsIcon, href: "/tickets" },
   { key: "wallet", icon: WalletIcon, href: "/wallet" },
   { key: "gifts", icon: GiftsIcon, href: "/my-gifts" },
   { key: "certificates", icon: CertificatesIcon },

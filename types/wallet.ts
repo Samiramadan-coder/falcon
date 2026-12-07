@@ -73,7 +73,12 @@ export type CheckoutStatus =
 // GET /v1/me/checkouts/{id}).
 export type Checkout = {
   id: string;
-  purpose: "booking" | "wallet_top_up" | "gift_voucher" | (string & {});
+  purpose:
+    | "booking"
+    | "wallet_top_up"
+    | "gift_voucher"
+    | "event_registration"
+    | (string & {});
   status: CheckoutStatus | (string & {});
   amount: Money;
   // The payment page to open.
@@ -82,6 +87,8 @@ export type Checkout = {
   paid_at: string | null;
   card: { brand: string; last4: string } | null;
   failure: { code: string; message: string } | null;
+  // What it pays for, e.g. { type: "event_registration", reference }.
+  paid_for: { type: string; reference: string } | null;
   payment_number: string | null;
   created_at: string;
 };

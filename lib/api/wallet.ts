@@ -1,10 +1,8 @@
 "use server";
 
-import { headers } from "next/headers";
 import { api } from "./client";
+import { siteUrl } from "./site-url";
 import { runAction, type ActionResult } from "./errors";
-import { getLocale } from "next-intl/server";
-import { routing } from "@/i18n/routing";
 import type {
   Checkout,
   CheckoutResponse,
@@ -47,15 +45,10 @@ export async function topUpWallet(
   amount: number,
 ): Promise<ActionResult<Checkout>> {
   return runAction(async () => {
-    const [requestHeaders, locale] = await Promise.all([headers(), getLocale()]);
-    const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
-    const protocol = requestHeaders.get("x-forwarded-proto") ?? "https";
-    const prefix = locale === routing.defaultLocale ? "" : `/${locale}`;
-
     const { data } = await api.post<CheckoutResponse>("/v1/me/wallet/top-up", {
       amount,
       payment_method: "card",
-      return_url: `${protocol}://${host}${prefix}/wallet`,
+      return_url: await siteUrl("/wallet"),
     });
     return data.checkout;
   });
