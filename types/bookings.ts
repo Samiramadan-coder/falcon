@@ -107,6 +107,10 @@ export type Booking = {
     date_of_birth: string | null;
     weight_kg: number | null;
     waiver_accepted_at: string | null;
+    // Under booking.guardian_under_age on the flight date (EFA-212): a
+    // parent or guardian signs the waiver. Optional: older bookings and
+    // responses from before EFA-212 don't carry it.
+    needs_guardian?: boolean;
   }[];
   add_ons: { id: number; name: Translated; price: number }[];
   price: Omit<BookingQuote["price"], "coupon" | "points">;

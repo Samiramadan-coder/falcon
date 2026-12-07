@@ -1652,6 +1652,7 @@
         "idNumber": "ID",
         "dateOfBirth": "Born",
         "weight": "{kg} kg",
+        "guardian": "A parent or guardian signs the waiver.",
         "notes": "Notes",
         "price": "Price",
         "discount": "Discount",

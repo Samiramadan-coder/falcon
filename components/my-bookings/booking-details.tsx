@@ -292,6 +292,11 @@ export default async function BookingDetails({
                       </span>
                     )}
                   </span>
+                  {passenger.needs_guardian && (
+                    <span className="text-sm text-foreground-2">
+                      {t("details.guardian")}
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>

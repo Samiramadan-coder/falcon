@@ -1,3 +1,4 @@
+import type { ActionFailure } from "@/lib/api/errors";
 import type { QuoteInput } from "@/lib/api/bookings";
 import type { SlotHoldInput } from "@/lib/api/slot-holds";
 import type { BookingValues } from "@/lib/validations/booking";
@@ -80,11 +81,23 @@ const passengerFields: Record<string, PassengerError["field"]> = {
 };
 const PASSENGER_ERROR_KEY = /^passengers\.(\d+)(?:\.(\w+))?$/;
 
-// The errors POST /v1/bookings gave for single passengers, e.g.
-// passengers.1.date_of_birth for passenger_too_young. One on the passenger
-// as a whole goes on their date of birth: the only rule it can be is the age.
-export function passengerErrorsFrom(fieldErrors?: Record<string, string>) {
-  return Object.entries(fieldErrors ?? {}).flatMap(
+// The errors POST /v1/bookings gave for single passengers.
+// - passenger_too_young (EFA-212): 422 { code, message, data: { index,
+//   min_age } }, index 0-based in the order sent = values.travellers. The
+//   API's message goes on that passenger's date of birth.
+// - Validation errors keyed passengers.1.id_number…; one on the passenger as
+//   a whole goes on their date of birth: the only rule it can be is the age.
+export function passengerErrorsFrom(
+  failure: Pick<ActionFailure, "message" | "fieldErrors" | "code" | "data">,
+): PassengerError[] {
+  if (failure.code === "passenger_too_young") {
+    const index = (failure.data as { index?: unknown } | undefined)?.index;
+    if (typeof index === "number" && Number.isInteger(index) && index >= 0) {
+      return [{ index, field: "dateOfBirth", message: failure.message }];
+    }
+  }
+
+  return Object.entries(failure.fieldErrors ?? {}).flatMap(
     ([key, message]): PassengerError[] => {
       const match = PASSENGER_ERROR_KEY.exec(key);
       if (!match) return [];

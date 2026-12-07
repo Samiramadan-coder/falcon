@@ -334,7 +334,7 @@ export default function BookingPayment({
       // A passenger the API refused (too young…) is fixed in step 1, where
       // the passengers are: it opens with these values and the error on that
       // passenger. Step 1 gives the hold back once it has them.
-      const passengerErrors = passengerErrorsFrom(result.fieldErrors);
+      const passengerErrors = passengerErrorsFrom(result);
       if (passengerErrors.length > 0) {
         saveBookingDraft(aircraft.basePath, { values, hold, passengerErrors });
         router.push(bookingStepHref(aircraft.basePath, "details"));

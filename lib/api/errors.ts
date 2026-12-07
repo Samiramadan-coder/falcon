@@ -11,6 +11,12 @@ export type ActionFailure = {
   ok: false;
   message: string;
   fieldErrors?: FieldErrors;
+  // The API's error code (e.g. "application_exists"), for flows that branch
+  // on it. Show `message`, not this.
+  code?: string;
+  // The error body's `data`, details some codes carry (e.g.
+  // passenger_too_young: { index, min_age }). Unknown shape: check it.
+  data?: unknown;
 };
 
 export type ActionResult<T = void> =
@@ -115,6 +121,16 @@ function backendMessage(body: unknown): string | undefined {
     : undefined;
 }
 
+function errorCode(body: unknown): string | undefined {
+  return isRecord(body) && typeof body.code === "string" && body.code
+    ? body.code
+    : undefined;
+}
+
+function errorData(body: unknown): unknown {
+  return isRecord(body) ? body.data : undefined;
+}
+
 function firstFieldErrors(body: unknown): FieldErrors {
   const fieldErrors: FieldErrors = {};
   if (!isRecord(body) || !isRecord(body.errors)) return fieldErrors;
@@ -176,10 +192,17 @@ export async function toActionResult(error: unknown): Promise<ActionFailure> {
       ok: false,
       message: error.message,
       fieldErrors: error.fieldErrors,
+      code: errorCode(error.body),
+      data: errorData(error.body),
     };
   }
   if (error instanceof ApiError) {
-    return { ok: false, message: error.message };
+    return {
+      ok: false,
+      message: error.message,
+      code: errorCode(error.body),
+      data: errorData(error.body),
+    };
   }
 
   console.error("[api] Unexpected error in Server Action", error);
