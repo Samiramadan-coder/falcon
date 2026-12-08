@@ -133,3 +133,11 @@ export const ChevronIcon = () => (
     <path d="M9 18l6-6-6-6" />
   </svg>
 );
+
+// A mortarboard, for the academy.
+export const CoursesIcon = () => (
+  <Icon>
+    <path d="M2 9.5 12 5l10 4.5-10 4.5L2 9.5Z" />
+    <path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5M22 9.5V15" />
+  </Icon>
+);

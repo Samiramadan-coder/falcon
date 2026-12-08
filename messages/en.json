@@ -923,12 +923,100 @@
         "backToAcademy": "Back to courses",
         "related": "You might also like",
         "viewCourse": "View course",
-        "price": "Price"
+        "price": "Price",
+        "apply": "Apply for this course"
       },
       "notFound": {
         "title": "Course not found",
         "description": "This course isn’t offered at the academy, or it’s no longer available.",
         "browse": "Browse the courses"
+      },
+      "apply": {
+        "metaTitle": "Apply · {course}",
+        "eyebrow": "Enrollment approval",
+        "title": "Approval required before enrollment",
+        "description": "Before you can enroll in and pay for this course, your application goes through an administrative approval. No course fees are charged until it's approved.",
+        "course": "{course} · course fee {price}",
+        "documentsTitle": "Required documents",
+        "documentsIntro": "We attach the documents on your account to the application. Upload any that are missing or out of date — Falcon verifies them during the review.",
+        "notes": "A note for the reviewers",
+        "optional": " (optional)",
+        "notesPlaceholder": "Your flying experience, or anything we should know",
+        "consent": "I confirm my details and documents are accurate, and I consent to Falcon conducting an administrative review.",
+        "consentRequired": "Please confirm before submitting.",
+        "submitPay": "Pay {amount} & submit for review",
+        "submitDesk": "Submit — pay the fee at the club",
+        "submitWaived": "Submit for review",
+        "submitting": "Submitting…",
+        "doneSubmitted": "Application submitted. We'll review it and let you know.",
+        "doneDesk": "Application saved. Pay the fee at the club to send it for review."
+      },
+      "approval": {
+        "steps": {
+          "fee": "Approval fee",
+          "review": "Administrative review",
+          "medical": "Medical check",
+          "approval": "Final approval",
+          "states": {
+            "done": "done",
+            "current": "current step",
+            "upcoming": "to come",
+            "failed": "not approved"
+          }
+        },
+        "fee": {
+          "title": "Administrative approval fee",
+          "amount": "Approval fee",
+          "vat": "VAT ({rate}%)",
+          "total": "Total",
+          "vatIncluded": "VAT is included in the price.",
+          "note": "A one-time fee, separate from the course fee. Non-refundable, including if the application is not approved.",
+          "waived": "As a member (or membership applicant), you don't pay the approval fee for this membership pathway course."
+        }
+      },
+      "documents": {
+        "kinds": {
+          "personal": "Emirates ID or passport",
+          "medical": "Medical certificate"
+        },
+        "number": {
+          "personal": "ID or passport number",
+          "medical": "Certificate number"
+        },
+        "expiry": "Expiry date",
+        "file": "Document (image or PDF)",
+        "choose": "Choose a file — JPG, PNG, HEIC or PDF, up to {max} MB",
+        "onFile": "On file",
+        "uploaded": "Uploaded — pending review",
+        "missing": "Not on file yet",
+        "notUsable": "The one on file was refused or has expired. Upload a new one.",
+        "expires": "expires {date}",
+        "replace": "Replace",
+        "keep": "Keep current",
+        "statuses": {
+          "pending": "Pending review",
+          "approved": "Approved"
+        },
+        "errors": {
+          "number": "Enter the document number.",
+          "expiry": "Enter the expiry date.",
+          "file": "Choose the document file.",
+          "fileType": "Use a JPG, PNG, HEIC or PDF file.",
+          "fileSize": "The file must be {max} MB or less."
+        }
+      },
+      "payment": {
+        "method": "Payment method",
+        "methods": {
+          "wallet": "Wallet",
+          "online": "Card",
+          "pay_at_desk": "At the club"
+        },
+        "walletBalance": "Balance: {amount}",
+        "walletShort": "Your wallet balance doesn't cover this. Top it up, or pick another method.",
+        "cardNote": "You'll pay on the secure card page, then come back here.",
+        "deskNote": "Pay at the club's desk; staff record it and the next step starts.",
+        "noMethod": "Online payment isn't available right now."
       }
     },
     "Home": {
@@ -1175,6 +1263,10 @@
         "tickets": {
           "title": "My Tickets",
           "description": "Event tickets and registrations"
+        },
+        "courses": {
+          "title": "My Courses",
+          "description": "Course applications and installments"
         },
         "wallet": {
           "title": "Wallet & Points",
@@ -2047,6 +2139,155 @@
         "tabsLabel": "Gifts sent or received",
         "sent": "Gifts sent ({count})",
         "received": "Gifts received ({count})"
+      }
+    },
+    "MyCourses": {
+      "title": "My Courses",
+      "description": "Your course applications, enrollments and installments.",
+      "tabs": {
+        "label": "Course records",
+        "applications": "Applications",
+        "enrollments": "Enrollments"
+      },
+      "empty": {
+        "applications": "You haven't applied for a course yet.",
+        "enrollments": "You aren't enrolled in a course yet."
+      },
+      "browse": "Browse the courses",
+      "back": "My courses",
+      "viewCourse": "View the course",
+      "feeWaived": "Fee waived",
+      "installmentsPaid": "{paid} of {count} paid",
+      "outstandingShort": "{amount} left",
+      "blocked": "On hold",
+      "statuses": {
+        "pending_payment": "Awaiting payment",
+        "submitted": "Under review",
+        "approved": "Approved",
+        "rejected": "Not approved",
+        "active": "Active",
+        "completed": "Completed",
+        "cancelled": "Cancelled",
+        "paid": "Paid",
+        "due": "Due",
+        "overdue": "Overdue"
+      },
+      "methods": {
+        "wallet": "Wallet",
+        "online": "Card",
+        "pay_at_desk": "At the club",
+        "cash": "Cash",
+        "card_terminal": "Card at the club",
+        "bank_transfer": "Bank transfer"
+      },
+      "documentKinds": {
+        "personal": "Emirates ID or passport",
+        "medical": "Medical certificate",
+        "licence": "Pilot licence"
+      },
+      "documentStatuses": {
+        "pending": "Pending review",
+        "approved": "Approved",
+        "rejected": "Refused"
+      },
+      "cancelReasons": {
+        "payment_timeout": "The first payment wasn't made in time"
+      },
+      "blockedReasons": {
+        "installment_overdue": "An installment is overdue. Pay it to book your next lesson and to receive your certificate.",
+        "enrollment_not_active": "This enrollment isn't active yet. Pay the first installment to start."
+      },
+      "vat": "VAT ({rate}%)",
+      "total": "Total",
+      "method": "Payment method",
+      "paidOn": "Paid on",
+      "invoice": "Tax invoice",
+      "expires": "expires {date}",
+      "checkout": {
+        "feePaid": "Payment received. Your application is now under review.",
+        "installmentPaid": "Payment received. Thank you!",
+        "pending": "Confirming your card payment…",
+        "failed": "The card payment didn't go through: {reason}",
+        "failedGeneric": "The card payment didn't go through. You can try again below."
+      },
+      "pay": {
+        "action": "Pay {amount}",
+        "paying": "Paying…",
+        "paid": "Payment received.",
+        "deskOnly": "Pay at the club's desk; staff will record it."
+      },
+      "application": {
+        "metaTitle": "Application {reference}",
+        "reference": "Application",
+        "submittedOn": "Submitted on {date}",
+        "createdOn": "Started on {date}",
+        "submission": "submission {number}",
+        "payTitle": "Pay the approval fee",
+        "payIntro": "Your application goes to review once the fee is paid.",
+        "payDesk": "Pay at the club's desk, or now from your wallet or by card.",
+        "checkoutExpires": "Your card payment stays open until {time}.",
+        "reviewTitle": "Under review",
+        "reviewBody": "Falcon is checking your application and documents. We'll notify you of the decision.",
+        "enrolled": "You're enrolled in this course.",
+        "enrollmentCancelled": "Your last enrollment was cancelled. You can enroll again below.",
+        "viewEnrollment": "View enrollment {reference}",
+        "rejectedTitle": "Your application wasn't approved",
+        "reason": "Reason: {reason}",
+        "fee": "Approval fee",
+        "feeAmount": "Approval fee",
+        "feeWaivedMembership": "Waived — you're a member or applying for membership.",
+        "nonRefundable": "Non-refundable, including if the application is not approved.",
+        "documents": "Documents attached",
+        "noDocuments": "No documents were attached.",
+        "notes": "Your note",
+        "history": "Decisions",
+        "historyEntry": "Submission {number}: {decision} · {date}"
+      },
+      "enroll": {
+        "title": "Enroll in the course",
+        "intro": "Your application is approved. Choose how many installments to pay the course in, and pay the first one.",
+        "installments": "Installments",
+        "fewer": "Fewer installments",
+        "more": "More installments",
+        "installmentsHint": "Up to {max}; one every {days} days, the first today.",
+        "subtotal": "Course price",
+        "vat": "VAT",
+        "total": "Total",
+        "later": "{count, plural, one {Then # installment of} other {Then # installments of}}",
+        "dueNow": "Due now",
+        "submit": "Pay {amount} & enroll",
+        "submitDesk": "Enroll — pay at the club",
+        "submitting": "Enrolling…",
+        "done": "You're enrolled!"
+      },
+      "resubmit": {
+        "intro": "Replace any document that was refused, then submit again. There's no second fee.",
+        "notes": "Note for the reviewers",
+        "action": "Submit again",
+        "submitting": "Submitting…",
+        "done": "Submitted again. We'll review it and let you know."
+      },
+      "enrollment": {
+        "metaTitle": "Enrollment {reference}",
+        "reference": "Enrollment",
+        "enrolledOn": "Enrolled on {date}",
+        "cancelledOn": "Cancelled on {date}",
+        "blockedTitle": "Training on hold",
+        "cancelledBody": "This enrollment was cancelled. You can enroll again from your approved application.",
+        "enrollAgain": "Enroll again",
+        "nextTitle": "Installment {number} of {count}",
+        "dueOn": "Due {date}",
+        "overdue": "Overdue since {date}",
+        "payDesk": "Pay at the club's desk, or now from your wallet or by card.",
+        "summary": "Course price",
+        "paid": "Paid",
+        "outstanding": "Outstanding",
+        "installments": "Installments",
+        "schedule": "Payment schedule",
+        "installment": "Installment {number} of {count}",
+        "amount": "Amount",
+        "due": "Due",
+        "viewApplication": "View the application"
       }
     }
   },

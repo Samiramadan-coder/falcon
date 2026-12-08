@@ -12,6 +12,7 @@ import * as motion from "motion/react-client";
 import { getContact } from "@/lib/contact";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getFeatures } from "@/lib/site-config";
+import { courseEnrollHref } from "@/constants/academy";
 import CourseHero from "@/components/academy/detail/course-hero";
 import CoursePart from "@/components/academy/detail/course-part";
 import CourseHeading from "@/components/academy/detail/course-heading";
@@ -36,7 +37,7 @@ export default async function CoursePage({
 }: PageProps<"/[locale]/academy/[slug]">) {
   const { slug } = await params;
   const locale = (await getLocale()) as Locale;
-  const [t, course, { isFeatureOn }, contact] = await Promise.all([
+  const [t, course, { isFeatureOn, isHrefOn }, contact] = await Promise.all([
     getTranslations("Pages.Academy"),
     getCourse(slug),
     getFeatures(),
@@ -47,17 +48,25 @@ export default async function CoursePage({
   const cover = course.images.toSorted(
     (a, b) => a.sort_order - b.sort_order,
   )[0];
-  // TODO(EFA-50): send to courseEnrollHref(course.slug), gated by isHrefOn,
-  // once enrolment is built. Until then applying goes through us: the contact
-  // page, or WhatsApp (else a call) while the contact form is off.
-  const booking = {
-    price: course.price,
-    currency: t("currency"),
-    href: isFeatureOn("contactForm")
-      ? "/contact"
-      : (contact.links.whatsapp ?? contact.links.phone),
-    label: t("detail.contactToApply"),
-  };
+  // Applying online (signing in first) while online booking is on; otherwise
+  // through us: the contact page, or WhatsApp (else a call) while the
+  // contact form is off.
+  const enrollHref = courseEnrollHref(course.slug);
+  const booking = isHrefOn(enrollHref)
+    ? {
+        price: course.price,
+        currency: t("currency"),
+        href: enrollHref,
+        label: t("detail.apply"),
+      }
+    : {
+        price: course.price,
+        currency: t("currency"),
+        href: isFeatureOn("contactForm")
+          ? "/contact"
+          : (contact.links.whatsapp ?? contact.links.phone),
+        label: t("detail.contactToApply"),
+      };
   const modules = (type: "theory" | "practical") =>
     course.modules
       .filter((module) => module.type === type)

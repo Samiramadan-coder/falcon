@@ -29,6 +29,8 @@ export const PROTECTED_ROUTES: readonly string[] = [
   "/my-gifts",
   // The customer's event tickets and registrations.
   "/tickets",
+  // The customer's course applications and enrollments.
+  "/my-courses",
   // The member's wallet and points, tax invoices and refunds.
   "/wallet",
   "/invoices",

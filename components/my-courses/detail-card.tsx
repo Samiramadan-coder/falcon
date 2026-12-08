@@ -1,0 +1,96 @@
+import type { ReactNode } from "react";
+import { ArrowLeft, Download } from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+// The cards of an application's and an enrollment's page, as on a ticket's.
+export function DetailCard({
+  title,
+  children,
+  className,
+}: {
+  title: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <Card
+      className={cn(
+        "gap-5 rounded-2xl py-6 text-[15px] ring-border [--card-spacing:--spacing(6)]",
+        className,
+      )}
+    >
+      <CardHeader>
+        <CardTitle className="font-big-shoulders text-xl font-extrabold">
+          {title}
+        </CardTitle>
+      </CardHeader>
+      <CardContent>{children}</CardContent>
+    </Card>
+  );
+}
+
+// Label on the start, value on the end. Rows with no value are left out.
+export function DetailRows({ rows }: { rows: [string, ReactNode][] }) {
+  return (
+    <dl className="flex flex-col gap-3">
+      {rows
+        .filter(([, value]) => value != null && value !== false && value !== "")
+        .map(([label, value]) => (
+          <div key={label} className="flex justify-between gap-4">
+            <dt className="text-foreground-2">{label}</dt>
+            <dd className="text-end font-semibold">{value}</dd>
+          </div>
+        ))}
+    </dl>
+  );
+}
+
+// A tax invoice number that downloads the PDF.
+export function InvoiceLink({ number }: { number: string }) {
+  return (
+    <a
+      href={`/api/invoices/${encodeURIComponent(number)}`}
+      className="inline-flex items-center gap-1.5 text-primary underline-offset-4 hover:underline"
+    >
+      <Download className="size-4" aria-hidden="true" />
+      <span dir="ltr">{number}</span>
+    </a>
+  );
+}
+
+export function BackLink({ href, label }: { href: string; label: string }) {
+  return (
+    <Link
+      href={href}
+      className="flex w-fit items-center gap-2 text-sm font-semibold text-foreground-2 hover:text-foreground"
+    >
+      <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
+      {label}
+    </Link>
+  );
+}
+
+// The highlighted box for what the customer should do next.
+export function ActionPanel({
+  tone = "primary",
+  children,
+}: {
+  tone?: "primary" | "success" | "danger" | "info";
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex flex-col gap-4 rounded-2xl border p-5",
+        tone === "primary" && "border-primary/30 bg-primary/8",
+        tone === "success" && "border-emerald-400/30 bg-emerald-400/8",
+        tone === "danger" && "border-destructive/30 bg-destructive/8",
+        tone === "info" && "border-sky-400/30 bg-sky-400/8",
+      )}
+    >
+      {children}
+    </div>
+  );
+}

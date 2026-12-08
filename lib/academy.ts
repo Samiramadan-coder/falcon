@@ -5,10 +5,23 @@ import { notFound } from "next/navigation";
 import { api } from "@/lib/api/client";
 import { NotFoundError } from "@/lib/api/errors";
 import type {
+  AcademyPayChoice,
+  ApplicationResponse,
+  ApplicationsResponse,
   Course,
+  CourseApplication,
   CourseListResponse,
   CourseResponse,
+  EnrollmentResponse,
+  EnrollmentsResponse,
 } from "@/types/academy";
+import type { MyMembership } from "@/types/membership";
+import { EVENT_TIME_ZONE } from "@/constants/events";
+import { getFeatures } from "@/lib/site-config";
+import type {
+  DocumentKind,
+  DocumentSlot,
+} from "@/components/academy/document-uploads";
 
 // Every course, in the API's sort_order. Cached per request, so the hero
 // stats and the course list share a single call.
@@ -31,3 +44,114 @@ export const getCourse = cache(async (slug: string): Promise<Course> => {
     throw error;
   }
 });
+
+export const MY_COURSES_PER_PAGE = 20;
+
+// One page of the signed-in customer's course applications, newest first
+// (GET /me/applications).
+export async function getMyApplications(
+  page = 1,
+): Promise<Pick<ApplicationsResponse, "data" | "meta">> {
+  const { data, meta } = await api.get<ApplicationsResponse>(
+    "/v1/me/applications",
+    { query: { page: Math.max(1, page), per_page: MY_COURSES_PER_PAGE } },
+  );
+  return { data, meta };
+}
+
+// One page of their enrollments, newest first, each with its installments
+// (GET /me/enrollments).
+export async function getMyEnrollments(
+  page = 1,
+): Promise<Pick<EnrollmentsResponse, "data" | "meta">> {
+  const { data, meta } = await api.get<EnrollmentsResponse>(
+    "/v1/me/enrollments",
+    { query: { page: Math.max(1, page), per_page: MY_COURSES_PER_PAGE } },
+  );
+  return { data, meta };
+}
+
+// The customer's application for a course, if any: the API keeps one per
+// customer and course (a rejected one is resubmitted, not replaced).
+export async function findMyApplicationFor(
+  courseId: number,
+): Promise<CourseApplication | null> {
+  // A customer applies to a handful of courses, so this is one page in
+  // practice.
+  for (let page = 1; ; page++) {
+    const { data, meta } = await getMyApplications(page);
+    const found = data.find((item) => item.course.id === courseId);
+    if (found) return found;
+    if (page >= meta.last_page) return null;
+  }
+}
+
+// One of their applications by reference, e.g. "EFA-AP-00001". Someone
+// else's or an unknown one 404s. Cached per request, so the layout,
+// generateMetadata and the page share a single call.
+export const getMyApplication = cache(async (reference: string) => {
+  try {
+    const { data } = await api.get<ApplicationResponse>(
+      `/v1/me/applications/${encodeURIComponent(reference)}`,
+    );
+    return data.application;
+  } catch (error) {
+    if (error instanceof NotFoundError) notFound();
+    throw error;
+  }
+});
+
+// One of their enrollments by reference, e.g. "EFA-EN-00001".
+export const getMyEnrollment = cache(async (reference: string) => {
+  try {
+    const { data } = await api.get<EnrollmentResponse>(
+      `/v1/me/enrollments/${encodeURIComponent(reference)}`,
+    );
+    return data.enrollment;
+  } catch (error) {
+    if (error instanceof NotFoundError) notFound();
+    throw error;
+  }
+});
+
+// The documents a course application attaches, with what's on file: the ID
+// always, the medical certificate when the course needs one. The API
+// attaches a document pending review or approved, and not expired.
+export function documentSlots(
+  documents: MyMembership["documents"] | null,
+  medicalRequired: boolean,
+): DocumentSlot[] {
+  // Today on the club's clock, as YYYY-MM-DD.
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: EVENT_TIME_ZONE,
+  }).format(new Date());
+  const kinds: DocumentKind[] = medicalRequired
+    ? ["personal", "medical"]
+    : ["personal"];
+
+  return kinds.map((kind) => {
+    const document = documents?.[kind] ?? null;
+    return {
+      kind,
+      current: document && {
+        status: document.status,
+        number: document.number,
+        expires_on: document.expires_on,
+        usable:
+          ["pending", "approved"].includes(document.status) &&
+          (!document.expires_on || document.expires_on >= today),
+      },
+    };
+  });
+}
+
+// How a customer can pay academy fees, as switched on: the wallet and a
+// card pay at once; the desk (enrolling and applying only) waits for staff.
+export async function academyPayMethods() {
+  const { isFeatureOn } = await getFeatures();
+  const online: Exclude<AcademyPayChoice, "pay_at_desk">[] = [
+    ...(isFeatureOn("wallet") ? (["wallet"] as const) : []),
+    ...(isFeatureOn("onlinePayment") ? (["online"] as const) : []),
+  ];
+  return { online, all: [...online, "pay_at_desk"] as AcademyPayChoice[] };
+}
