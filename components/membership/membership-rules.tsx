@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
-import { membershipRules } from "@/constants/membership";
 import MembershipSection from "./membership-section";
+import { membershipRules } from "@/constants/membership";
 
 export default async function MembershipRules() {
   const t = await getTranslations();
@@ -15,7 +15,7 @@ export default async function MembershipRules() {
           >
             <span
               aria-hidden="true"
-              className="absolute start-0 top-2.5 size-1.5 rounded-full bg-primary"
+              className="absolute inset-s-0 top-2.5 size-1.5 rounded-full bg-primary"
             />
             {t(`Pages.Membership.rules.items.${key}`)}
           </li>

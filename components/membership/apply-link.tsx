@@ -1,7 +1,7 @@
 import { Link } from "@/i18n/navigation";
 import { getTranslations } from "next-intl/server";
-import { membershipApplyHref } from "@/constants/membership";
 import { shouldPromoteMembership } from "@/lib/membership";
+import { membershipApplyHref } from "@/constants/membership";
 
 // Left out for active members, who have nothing to apply for.
 export default async function ApplyLink() {
@@ -9,6 +9,7 @@ export default async function ApplyLink() {
     getTranslations(),
     shouldPromoteMembership(),
   ]);
+
   if (!promoteMembership) return null;
 
   return (

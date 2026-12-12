@@ -4,13 +4,13 @@ import { dashboardMetadata } from "@/lib/seo";
 import * as motion from "motion/react-client";
 import { getTranslations } from "next-intl/server";
 import Container from "@/components/reusable/container";
-import DashboardPageHeading from "@/components/main/dashboard-page-heading";
 import ApplyLink from "@/components/membership/apply-link";
 import MembershipFaq from "@/components/membership/membership-faq";
 import MembershipFees from "@/components/membership/membership-fees";
 import MembershipRules from "@/components/membership/membership-rules";
 import MembershipSteps from "@/components/membership/membership-steps";
 import MembershipStatus from "@/components/membership/membership-status";
+import DashboardPageHeading from "@/components/main/dashboard-page-heading";
 import MembershipPathways from "@/components/membership/membership-pathways";
 
 export async function generateMetadata(): Promise<Metadata> {

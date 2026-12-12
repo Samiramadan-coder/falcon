@@ -1,11 +1,21 @@
 import { formatAmount } from "@/lib/utils";
 import { getTranslations } from "next-intl/server";
+import { cn } from "cn";
 import MembershipSection from "./membership-section";
 import { membershipPathways } from "@/constants/membership";
 import { getBusinessSettings } from "@/lib/business-settings";
 import { toAed } from "@/lib/business-settings-shared";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
-const cellClassName = "px-4.5 py-4 text-[14px] leading-normal";
+const cellClassName =
+  "h-auto px-4.5 py-4 text-start text-[14px] leading-normal";
 
 export default async function MembershipPathways() {
   const [t, settings] = await Promise.all([
@@ -22,42 +32,47 @@ export default async function MembershipPathways() {
         fee: price(toAed(settings.membership.application_fee)),
       })}
     >
-      <div className="overflow-x-auto rounded-2xl border border-border">
-        <table className="w-full min-w-130 border-collapse text-start">
-          <thead>
-            <tr className="bg-card">
+      <div className="overflow-hidden rounded-2xl border border-border">
+        <Table className="min-w-130">
+          <TableHeader>
+            <TableRow className="bg-card hover:bg-card">
               {(["pathway", "who", "price"] as const).map((column) => (
-                <th
+                <TableHead
                   key={column}
                   scope="col"
-                  className="px-4.5 py-3.5 text-start text-[14px] font-semibold text-primary"
+                  className="h-auto px-4.5 py-3.5 text-start text-[14px] font-semibold text-primary"
                 >
                   {t(`Pages.Membership.pathways.columns.${column}`)}
-                </th>
+                </TableHead>
               ))}
-            </tr>
-          </thead>
-          <tbody>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {membershipPathways.map(({ key, priceAed }) => (
-              <tr key={key} className="border-t border-border">
-                <th
+              <TableRow key={key} className="hover:bg-transparent">
+                <TableHead
                   scope="row"
-                  className={`${cellClassName} text-start font-semibold`}
+                  className={cn(cellClassName, "font-semibold whitespace-normal")}
                 >
                   {t(`Pages.Membership.pathways.items.${key}.name`)}
-                </th>
-                <td className={`${cellClassName} font-light text-foreground-2`}>
+                </TableHead>
+                <TableCell
+                  className={cn(
+                    cellClassName,
+                    "font-light whitespace-normal text-foreground-2",
+                  )}
+                >
                   {t(`Pages.Membership.pathways.items.${key}.who`)}
-                </td>
-                <td
-                  className={`${cellClassName} whitespace-nowrap font-semibold text-primary`}
+                </TableCell>
+                <TableCell
+                  className={cn(cellClassName, "font-semibold text-primary")}
                 >
                   {price(priceAed)}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
     </MembershipSection>
   );

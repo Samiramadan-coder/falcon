@@ -1,10 +1,10 @@
-import * as motion from "motion/react-client";
-import { getTranslations } from "next-intl/server";
 import { fadeUp } from "@/lib/motion";
 import { formatAmount } from "@/lib/utils";
-import { getBusinessSettings } from "@/lib/business-settings";
-import { toAed } from "@/lib/business-settings-shared";
+import * as motion from "motion/react-client";
+import { getTranslations } from "next-intl/server";
 import MembershipSection from "./membership-section";
+import { toAed } from "@/lib/business-settings-shared";
+import { getBusinessSettings } from "@/lib/business-settings";
 
 export default async function MembershipFees() {
   const [t, settings] = await Promise.all([
