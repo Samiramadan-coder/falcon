@@ -140,6 +140,7 @@ export default function BookingForm({
   addOns,
   lead,
   showMembershipLink,
+  canSelfFly,
   prefill = {},
 }: {
   aircraft: BookingAircraft;
@@ -147,6 +148,9 @@ export default function BookingForm({
   addOns: BookingAddOn[];
   // Off for active members; the Self-Fly note then stands alone.
   showMembershipLink: boolean;
+  // Whether the API lets this user fly Self-Fly (an active membership and
+  // the documents); otherwise its card is shown but can't be picked.
+  canSelfFly: boolean;
   // Prefilled from the signed-in user's profile.
   lead: { fullName: string; phone: string; dateOfBirth: string | null };
   // Picks made before the flow; ones this aircraft (or, for Self-Fly, this
@@ -169,10 +173,13 @@ export default function BookingForm({
 
   const seatsFor = (mode: PilotMode) =>
     mode === "with_pilot" ? limits.seatsWithPilot : limits.seatsSelfFly;
+  const canPick = (mode: PilotMode) => mode !== "self_fly" || canSelfFly;
   const initialPilot =
-    prefill.pilot && aircraft.modes.includes(prefill.pilot)
+    prefill.pilot &&
+    aircraft.modes.includes(prefill.pilot) &&
+    canPick(prefill.pilot)
       ? prefill.pilot
-      : aircraft.modes[0];
+      : (aircraft.modes.find(canPick) ?? aircraft.modes[0]);
   const initialPassengers = Math.min(
     prefill.passengers ?? 1,
     Math.max(1, seatsFor(initialPilot)),
@@ -245,7 +252,14 @@ export default function BookingForm({
   const draft = useBookingDraft(aircraft.basePath);
   useEffect(() => {
     if (!draft?.passengerErrors?.length) return;
-    const { values, passengerErrors } = draft;
+    const { passengerErrors } = draft;
+    // A membership may have lapsed since the draft was saved.
+    const values =
+      draft.values.pilot === "self_fly" &&
+      !canSelfFly &&
+      aircraft.modes.includes("with_pilot")
+        ? { ...draft.values, pilot: "with_pilot" as const }
+        : draft.values;
     form.reset(values);
     for (const { index, field, message } of passengerErrors) {
       form.setError(`travellers.${index}.${field}`, {
@@ -259,7 +273,7 @@ export default function BookingForm({
       form.setFocus(`travellers.${first.index}.${first.field}`),
     );
     saveBookingDraft(aircraft.basePath, { values });
-  }, [draft, form, aircraft.basePath]);
+  }, [draft, form, aircraft.basePath, aircraft.modes, canSelfFly]);
 
   // Re-check once the form has been submitted so errors clear as you fix them.
   const set = <K extends keyof BookingValues>(
@@ -482,6 +496,7 @@ export default function BookingForm({
                 const Icon =
                   mode === "with_pilot" ? UserRoundCheck : PersonStanding;
                 const active = pilot === mode;
+                const disabled = !canPick(mode);
 
                 return (
                   <button
@@ -489,6 +504,7 @@ export default function BookingForm({
                     type="button"
                     role="radio"
                     aria-checked={active}
+                    disabled={disabled}
                     onClick={() => {
                       set("pilot", mode);
                       const max = seatsFor(mode);
@@ -499,6 +515,8 @@ export default function BookingForm({
                       active
                         ? "border-primary bg-foreground/5"
                         : "border-border hover:border-foreground/30",
+                      disabled &&
+                        "cursor-not-allowed opacity-50 hover:border-border",
                     )}
                   >
                     <span className="flex items-center gap-2 text-[15px] font-bold">

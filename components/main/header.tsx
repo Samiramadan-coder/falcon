@@ -45,10 +45,13 @@ export default async function Header({
   ]);
 
   // Links whose feature, or whose page (routeFeatures), is switched off are
-  // left out.
-  const navLinks = onlyOn(config?.navigation.header_links ?? []).map(
+  // left out. Home always leads, unless the config already lists it.
+  const configLinks = onlyOn(config?.navigation.header_links ?? []).map(
     (link) => ({ href: link.href, label: link.label[locale] }),
   );
+  const navLinks = configLinks.some((link) => link.href === "/")
+    ? configLinks
+    : [{ href: "/", label: t("home") }, ...configLinks];
 
   // The dashboard's /sign-in button becomes the account slot (the avatar
   // once signed in); the rest render as they come.

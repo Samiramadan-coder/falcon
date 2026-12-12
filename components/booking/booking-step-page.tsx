@@ -177,6 +177,7 @@ export default async function BookingStepPage({
             aircraft={aircraft}
             addOns={bookingAddOns}
             showMembershipLink={promoteMembership}
+            canSelfFly={!!membership?.self_fly.eligible}
             prefill={formPrefill}
             lead={{
               fullName: user.name,
