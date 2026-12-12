@@ -80,9 +80,10 @@ export default async function HomeMembership({
       : [own[view]],
   );
   // Only the statuses that show a hint have one.
-  const hintKey =
-    needsMedical || status === "medical"
-      ? "medical"
+  const hintKey = needsMedical
+    ? "medical"
+    : status === "medical"
+      ? "medicalPending"
       : status === "active" || status === "rejected" || status === "notMember"
         ? null
         : status;

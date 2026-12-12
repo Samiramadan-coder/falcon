@@ -1241,6 +1241,7 @@
           "hints": {
             "underReview": "Administration is reviewing your documents.",
             "medical": "Upload your medical certificate to continue.",
+            "medicalPending": "Administration is reviewing your medical certificate.",
             "pathway": "Administration is assigning your pathway.",
             "pathwayInProgress": "Complete your pathway in the Academy.",
             "fee": "Pay the membership fee at the club to activate it.",
