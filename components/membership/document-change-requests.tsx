@@ -49,23 +49,35 @@ export default function DocumentChangeRequests({
   return (
     <div className="flex flex-col gap-3">
       {documents.map((document) => (
-        <ChangeRequestCard key={document.id} document={document} />
+        <DocumentUpload
+          key={document.id}
+          kind={document.kind}
+          document={document}
+        />
       ))}
     </div>
   );
 }
 
-function ChangeRequestCard({ document }: { document: MembershipDocument }) {
+// One document's upload form: a replacement for `document` when staff sent it
+// back, or a first upload (e.g. the medical certificate) without one.
+export function DocumentUpload({
+  kind,
+  document,
+}: {
+  kind: MembershipDocument["kind"];
+  document?: MembershipDocument;
+}) {
   const t = useTranslations("Pages.Membership.changes");
   const router = useRouter();
   const options = useApplicationOptions();
   const id = useId();
-  const { kind } = document;
   const isLicence = kind === "licence";
 
-  const [number, setNumber] = useState(document.number ?? "");
+  const [number, setNumber] = useState(document?.number ?? "");
+  const oldLicenceType = document?.licence_type ?? null;
   const [licenceType, setLicenceType] = useState<LicenceType | null>(
-    isLicenceType(document.licence_type) ? document.licence_type : null,
+    isLicenceType(oldLicenceType) ? oldLicenceType : null,
   );
   const [expiresOn, setExpiresOn] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -125,7 +137,7 @@ function ChangeRequestCard({ document }: { document: MembershipDocument }) {
     <form onSubmit={submit} noValidate className={cardClassName}>
       <div className="flex flex-col gap-2">
         <h3 className={cardTitleClassName}>{t(`kinds.${kind}`)}</h3>
-        {document.review_reason && (
+        {document?.review_reason && (
           <p className="rounded-xl border border-danger/30 bg-danger/5 px-4 py-3 text-[14px] leading-relaxed text-danger">
             {t("reason", { reason: document.review_reason })}
           </p>
@@ -233,7 +245,7 @@ function ChangeRequestCard({ document }: { document: MembershipDocument }) {
         disabled={busy}
         className="h-auto cursor-pointer self-start rounded-2xl px-6 py-3 text-[14px] font-semibold"
       >
-        {busy ? t("submitting") : t("submit")}
+        {busy ? t("submitting") : t(document ? "submit" : "upload")}
       </Button>
     </form>
   );

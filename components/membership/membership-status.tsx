@@ -1,6 +1,7 @@
 import { cn } from "cn";
 import { Check } from "lucide-react";
 import { rise } from "@/lib/motion";
+import { formatAmount } from "@/lib/utils";
 import * as motion from "motion/react-client";
 import { getTranslations } from "next-intl/server";
 import { membershipSteps } from "@/constants/membership";
@@ -9,21 +10,45 @@ import {
   getMyMembership,
   isMembershipActive,
 } from "@/lib/membership";
-import DocumentChangeRequests from "./document-change-requests";
+import DocumentChangeRequests, {
+  DocumentUpload,
+} from "./document-change-requests";
 import type { MembershipStage, MyMembership } from "@/types/membership";
 
 type MembershipStatus =
   | "notMember"
   | "underReview"
+  | "medical"
+  | "pathway"
+  | "pathwayInProgress"
+  | "fee"
   | "changesRequested"
   | "active"
   | "rejected"
   | "expired"
   | "suspended";
 
-// Stages shown as they are; every other inactive stage (application, medical,
-// pathway…) is still under review.
-const FINAL_STAGES = new Set<MembershipStage>([
+const ALL_DONE = membershipSteps.length;
+
+// Each stage's badge, and which of the membershipSteps it is on.
+const stages: Record<
+  MembershipStage,
+  { status: MembershipStatus; currentStep: number }
+> = {
+  application: { status: "underReview", currentStep: 0 },
+  medical: { status: "medical", currentStep: 1 },
+  pathway: { status: "pathway", currentStep: 2 },
+  pathway_in_progress: { status: "pathwayInProgress", currentStep: 3 },
+  fee: { status: "fee", currentStep: 4 },
+  active: { status: "active", currentStep: ALL_DONE },
+  rejected: { status: "rejected", currentStep: 0 },
+  expired: { status: "expired", currentStep: ALL_DONE },
+  suspended: { status: "suspended", currentStep: ALL_DONE },
+};
+
+// Stages that end the application; staff can't send documents back on them.
+const FINAL = new Set<MembershipStatus>([
+  "active",
   "rejected",
   "expired",
   "suspended",
@@ -32,68 +57,68 @@ const FINAL_STAGES = new Set<MembershipStage>([
 // Stages whose staff reason is worth showing to the member.
 const SHOW_REASON = new Set<MembershipStatus>(["rejected", "suspended"]);
 
-const statusStyles: Record<
-  MembershipStatus,
-  { pill: string; dot: string; currentStep: number }
-> = {
-  notMember: {
-    pill: "border-muted text-muted",
-    dot: "bg-muted",
-    currentStep: 0,
-  },
-  underReview: {
-    pill: "border-primary text-primary",
-    dot: "bg-primary",
-    currentStep: 0,
-  },
-  changesRequested: {
-    pill: "border-danger text-danger",
-    dot: "bg-danger",
-    currentStep: 0,
-  },
-  active: {
-    pill: "border-success text-success",
-    dot: "bg-success",
-    currentStep: membershipSteps.length,
-  },
-  rejected: {
-    pill: "border-danger text-danger",
-    dot: "bg-danger",
-    currentStep: 0,
-  },
-  expired: {
-    pill: "border-muted text-muted",
-    dot: "bg-muted",
-    currentStep: membershipSteps.length,
-  },
-  suspended: {
-    pill: "border-danger text-danger",
-    dot: "bg-danger",
-    currentStep: membershipSteps.length,
-  },
+const inProgress = { pill: "border-primary text-primary", dot: "bg-primary" };
+const danger = { pill: "border-danger text-danger", dot: "bg-danger" };
+const muted = { pill: "border-muted text-muted", dot: "bg-muted" };
+
+const statusStyles: Record<MembershipStatus, { pill: string; dot: string }> = {
+  notMember: muted,
+  underReview: inProgress,
+  medical: inProgress,
+  pathway: inProgress,
+  pathwayInProgress: inProgress,
+  fee: inProgress,
+  changesRequested: danger,
+  active: { pill: "border-success text-success", dot: "bg-success" },
+  rejected: danger,
+  expired: muted,
+  suspended: danger,
 };
 
 function membershipStatus(
   info: MyMembership | null,
   hasChangeRequests: boolean,
-): MembershipStatus {
+): { status: MembershipStatus; currentStep: number } {
   const stage = info?.membership?.stage;
-  if (!stage) return "notMember";
-  if (isMembershipActive(info)) return "active";
-  if (FINAL_STAGES.has(stage)) return stage as MembershipStatus;
-  // Still in review, but staff sent a document back.
-  return hasChangeRequests ? "changesRequested" : "underReview";
+  if (!stage) return { status: "notMember", currentStep: 0 };
+  if (isMembershipActive(info)) {
+    return { status: "active", currentStep: ALL_DONE };
+  }
+  const current = stages[stage] ?? stages.application;
+  // Staff sent a document back: the badge says so, the steps stay put.
+  if (hasChangeRequests && !FINAL.has(current.status)) {
+    return { ...current, status: "changesRequested" };
+  }
+  return current;
 }
 
 // The visitor's place in the membership steps; visitors read as non-members.
 export default async function MembershipStatus() {
   const [t, info] = await Promise.all([getTranslations(), getMyMembership()]);
   const changes = documentsNeedingChange(info);
-  const status = membershipStatus(info, changes.length > 0);
-  const { pill, dot, currentStep } = statusStyles[status];
+  const { status, currentStep } = membershipStatus(info, changes.length > 0);
+  const { pill, dot } = statusStyles[status];
   const reason = SHOW_REASON.has(status)
     ? info?.membership?.stage_reason
     : null;
+  // At the medical stage the member uploads the certificate here.
+  const needsMedical = status === "medical" && !info?.documents.medical;
+  // No online payment yet: staff record the fee paid at the club.
+  const due = status === "fee" ? info?.membership?.fee_due : null;
+  const dueAmount = due ? due.total / 100 : 0;
+  const hint =
+    status === "medical" && !needsMedical
+      ? t("Pages.Membership.status.states.medical.pendingHint")
+      : due
+        ? t("Pages.Membership.status.states.fee.dueHint", {
+            amount: t("Pages.Membership.price", {
+              amount: formatAmount(
+                dueAmount,
+                Number.isInteger(dueAmount) ? 0 : 2,
+              ),
+            }),
+          })
+        : t(`Pages.Membership.status.states.${status}.hint`);
 
   return (
     <motion.section
@@ -159,7 +184,7 @@ export default async function MembershipStatus() {
       </ol>
 
       <p className="text-[14px] leading-relaxed text-foreground-2">
-        {t(`Pages.Membership.status.states.${status}.hint`)}
+        {hint}
       </p>
 
       {reason && (
@@ -171,6 +196,8 @@ export default async function MembershipStatus() {
       {status === "changesRequested" && (
         <DocumentChangeRequests documents={changes} />
       )}
+
+      {needsMedical && <DocumentUpload kind="medical" />}
     </motion.section>
   );
 }

@@ -161,6 +161,24 @@
             "label": "Under review",
             "hint": "Administration is reviewing your documents and experience."
           },
+          "medical": {
+            "label": "Medical exam",
+            "hint": "Your application is approved. Upload your medical certificate below.",
+            "pendingHint": "Administration is reviewing your medical certificate."
+          },
+          "pathway": {
+            "label": "Pathway assignment",
+            "hint": "Administration is assigning the pathway that fits your experience."
+          },
+          "pathwayInProgress": {
+            "label": "Pathway in progress",
+            "hint": "Complete your assigned pathway in the Academy."
+          },
+          "fee": {
+            "label": "Fee due",
+            "hint": "Pay the membership fee to activate your membership.",
+            "dueHint": "Your membership fee of {amount} (VAT included) is due. Pay it at the club reception or by bank transfer, and administration activates your membership once it is recorded."
+          },
           "changesRequested": {
             "label": "Changes requested",
             "hint": "Administration asked you to update a document. Upload a new one below and your application goes back to review."
@@ -201,6 +219,7 @@
         "file": "New document (image or PDF)",
         "choose": "Choose a file: JPG, PNG, HEIC or PDF, up to {max} MB",
         "submit": "Upload new document",
+        "upload": "Upload document",
         "submitting": "Uploading…",
         "done": "Uploaded. It is pending review.",
         "errors": {
