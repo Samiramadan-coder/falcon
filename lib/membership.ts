@@ -4,6 +4,7 @@ import { cache } from "react";
 import { api } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
 import { getAuthToken } from "@/lib/api/auth-token";
+import { membershipSteps } from "@/constants/membership";
 import type {
   MembershipDocument,
   MembershipStage,
@@ -62,6 +63,78 @@ export function documentsNeedingChange(
     (document): document is MembershipDocument =>
       !!document && NEEDS_CHANGE.has(document.status),
   );
+}
+
+export type MembershipStatus =
+  | "notMember"
+  | "underReview"
+  | "medical"
+  | "pathway"
+  | "pathwayInProgress"
+  | "fee"
+  | "changesRequested"
+  | "active"
+  | "rejected"
+  | "expired"
+  | "suspended";
+
+const ALL_DONE = membershipSteps.length;
+
+// Each stage's badge, and which of the membershipSteps it is on.
+const stages: Record<
+  MembershipStage,
+  { status: MembershipStatus; currentStep: number }
+> = {
+  application: { status: "underReview", currentStep: 0 },
+  medical: { status: "medical", currentStep: 1 },
+  pathway: { status: "pathway", currentStep: 2 },
+  pathway_in_progress: { status: "pathwayInProgress", currentStep: 3 },
+  fee: { status: "fee", currentStep: 4 },
+  active: { status: "active", currentStep: ALL_DONE },
+  rejected: { status: "rejected", currentStep: 0 },
+  expired: { status: "expired", currentStep: ALL_DONE },
+  suspended: { status: "suspended", currentStep: ALL_DONE },
+};
+
+// Stages that end the application; staff can't send documents back on them.
+const FINAL = new Set<MembershipStatus>([
+  "active",
+  "rejected",
+  "expired",
+  "suspended",
+]);
+
+// Where the user stands: the badge, the step they are on, the documents staff
+// sent back, and whether the medical certificate is still to upload. Shared
+// by the membership page and the home page, so they always agree.
+export function getMembershipState(info: MyMembership | null): {
+  status: MembershipStatus;
+  currentStep: number;
+  changes: MembershipDocument[];
+  needsMedical: boolean;
+} {
+  const changes = documentsNeedingChange(info);
+  const stage = info?.membership?.stage;
+
+  let current: { status: MembershipStatus; currentStep: number };
+  if (!stage) {
+    current = { status: "notMember", currentStep: 0 };
+  } else if (isMembershipActive(info)) {
+    current = { status: "active", currentStep: ALL_DONE };
+  } else {
+    current = stages[stage] ?? stages.application;
+    // Staff sent a document back: the badge says so, the steps stay put.
+    if (changes.length > 0 && !FINAL.has(current.status)) {
+      current = { ...current, status: "changesRequested" };
+    }
+  }
+
+  return {
+    ...current,
+    changes,
+    // At the medical stage the member uploads the certificate.
+    needsMedical: current.status === "medical" && !info?.documents.medical,
+  };
 }
 
 // Whether to point this visitor at the membership page: visitors and

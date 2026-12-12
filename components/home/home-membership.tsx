@@ -1,15 +1,18 @@
-import { Plane } from "lucide-react";
 import * as motion from "motion/react-client";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { fadeUp } from "@/lib/motion";
 import { formatAmount } from "@/lib/utils";
-import { membershipPathways } from "@/constants/membership";
+import { membershipPathways, membershipSteps } from "@/constants/membership";
 import { getBusinessSettings } from "@/lib/business-settings";
 import { toAed } from "@/lib/business-settings-shared";
 import HomeButtons from "./home-buttons";
-import type { HomeSectionContent } from "@/lib/home-sections";
+import MembershipCard from "./membership-card";
+import type { HomeButton, HomeSectionContent } from "@/lib/home-sections";
 import { getFeatures } from "@/lib/site-config";
-import { shouldPromoteMembership } from "@/lib/membership";
+import { getCurrentUser } from "@/lib/api/sessions";
+import { getMembershipState, getMyMembership } from "@/lib/membership";
+
+type View = "promo" | "active" | "action" | "inactive" | "inProgress";
 
 // Sits on the light "paper" band of the home page, after the academy.
 export default async function HomeMembership({
@@ -17,26 +20,78 @@ export default async function HomeMembership({
 }: {
   section?: HomeSectionContent;
 }) {
-  const [t, settings, { onlyOn }, promoteMembership] = await Promise.all([
+  const [t, format, settings, { onlyOn }, info, user] = await Promise.all([
     getTranslations(),
+    getFormatter(),
     getBusinessSettings(),
     getFeatures(),
-    shouldPromoteMembership(),
+    getMyMembership(),
+    getCurrentUser(),
   ]);
   const { membership } = settings;
+  const { status, currentStep, needsMedical } = getMembershipState(info);
+
+  // Visitors and rejected applicants see the offer; everyone else sees where
+  // they stand.
+  const view: View =
+    status === "notMember" || status === "rejected"
+      ? "promo"
+      : status === "active"
+        ? "active"
+        : status === "changesRequested" || needsMedical
+          ? "action"
+          : status === "expired" || status === "suspended"
+            ? "inactive"
+            : "inProgress";
+
+  // Their own state replaces the dashboard's "apply" buttons with the one
+  // page that helps them.
+  const own: Record<Exclude<View, "promo">, HomeButton> = {
+    active: {
+      href: "/membership",
+      label: t("Pages.Home.membership.member.cta.view"),
+      style: "primary",
+    },
+    inactive: {
+      href: "/membership",
+      label: t("Pages.Home.membership.member.cta.view"),
+      style: "primary",
+    },
+    inProgress: {
+      href: "/membership",
+      label: t("Pages.Home.membership.member.cta.track"),
+      style: "primary",
+    },
+    action: {
+      href: "/more/documents",
+      label: t("Pages.Home.membership.member.cta.documents"),
+      style: "primary",
+    },
+  };
   const buttons = onlyOn(
-    section?.buttons ?? [
-      {
-        href: "/membership",
-        label: t("Pages.Home.membership.apply"),
-        style: "primary",
-      },
-    ],
-    // Active members have already joined, so "apply" buttons go.
-  ).filter(
-    (button) =>
-      promoteMembership || !button.href.match(/^\/membership(?:[/?#]|$)/),
+    view === "promo"
+      ? (section?.buttons ?? [
+          {
+            href: "/membership",
+            label: t("Pages.Home.membership.apply"),
+            style: "primary",
+          },
+        ])
+      : [own[view]],
   );
+  // Only the statuses that show a hint have one.
+  const hintKey =
+    needsMedical || status === "medical"
+      ? "medical"
+      : status === "active" || status === "rejected" || status === "notMember"
+        ? null
+        : status;
+  const validUntil = info?.membership?.valid_until;
+  const cardNumber = info?.membership?.card_number;
+  const day = (value: string) =>
+    format.dateTime(new Date(value.length === 10 ? `${value}T00:00:00` : value), {
+      dateStyle: "medium",
+    });
   const price = (amount: number) =>
     t("Pages.Home.membership.price", { amount: formatAmount(amount) });
   const strong = (chunks: React.ReactNode) => (
@@ -115,36 +170,77 @@ export default async function HomeMembership({
         )}
       </motion.div>
 
-      {/* A sample membership card, so visitors see what they get. */}
-      <motion.div
-        {...fadeUp(0.15)}
-        aria-hidden="true"
-        className="w-full max-w-160 justify-self-center lg:max-w-none"
-      >
-        <div className="relative flex aspect-[1.6/1] w-full flex-col justify-between overflow-hidden rounded-[26px] border border-primary/40 bg-[radial-gradient(120%_140%_at_100%_0%,#2c4a7c_0%,#13284b_55%,#0b1830_100%)] p-5 shadow-[0_32px_64px_rgba(20,36,58,0.4)] md:p-8">
-          <Plane
-            className="absolute -end-6 -top-6 size-48 rotate-45 text-primary/10 rtl:-rotate-45"
-            strokeWidth={1}
-          />
-          <p className="relative font-big-shoulders text-[20px] font-semibold leading-tight text-primary md:text-[26px] rtl:leading-[1.3]">
-            {t("Pages.Home.membership.card.title")}
+      {view === "promo" ? (
+        // A sample membership card, so visitors see what they get.
+        <MembershipCard
+          sample
+          title={t("Pages.Home.membership.card.title")}
+          name={t("Pages.Home.membership.card.name")}
+        >
+          <p>
+            <span dir="ltr">EFA-M-XXXXX</span>
+            {" · "}
+            {t("Pages.Home.membership.card.validUntil", {
+              date: t("Pages.Home.membership.card.validDate"),
+            })}
+            {" · "}
+            {t("Pages.Home.membership.card.approved")}
           </p>
-          <div className="relative flex flex-col gap-1">
-            <p className="font-big-shoulders text-[24px] font-semibold leading-tight text-foreground md:text-[32px] rtl:leading-[1.3]">
-              {t("Pages.Home.membership.card.name")}
-            </p>
-            <p className="text-[13px] leading-relaxed text-foreground-2">
-              <span dir="ltr">EFA-M-XXXXX</span>
-              {" · "}
-              {t("Pages.Home.membership.card.validUntil", {
-                date: t("Pages.Home.membership.card.validDate"),
+        </MembershipCard>
+      ) : view === "active" || view === "inactive" ? (
+        // The member's own card.
+        <MembershipCard
+          title={t("Pages.Home.membership.card.title")}
+          name={user?.name}
+          badge={
+            view === "inactive"
+              ? t(`Pages.Membership.status.states.${status}.label`)
+              : undefined
+          }
+        >
+          <p>
+            {cardNumber && <span dir="ltr">{cardNumber}</span>}
+            {cardNumber && validUntil && " · "}
+            {validUntil &&
+              t("Pages.Home.membership.card.validUntil", {
+                date: day(validUntil),
               })}
-              {" · "}
-              {t("Pages.Home.membership.card.approved")}
+            {view === "active" && info?.self_fly.eligible && (
+              <>
+                {" · "}
+                {t("Pages.Home.membership.card.approved")}
+              </>
+            )}
+          </p>
+          {view === "inactive" && hintKey && (
+            <p className="mt-1">
+              {t(`Pages.Home.membership.member.hints.${hintKey}`)}
             </p>
-          </div>
-        </div>
-      </motion.div>
+          )}
+        </MembershipCard>
+      ) : (
+        // The application's status.
+        <MembershipCard
+          title={t("Pages.Home.membership.member.applicationTitle")}
+          badge={
+            view === "action"
+              ? t("Pages.Home.membership.member.actionNeeded")
+              : t(`Pages.Membership.status.states.${status}.label`)
+          }
+        >
+          <p>
+            {t("Pages.Home.membership.member.step", {
+              current: Math.min(currentStep + 1, membershipSteps.length),
+              total: membershipSteps.length,
+            })}
+          </p>
+          {hintKey && (
+            <p className="mt-1">
+              {t(`Pages.Home.membership.member.hints.${hintKey}`)}
+            </p>
+          )}
+        </MembershipCard>
+      )}
     </section>
   );
 }
