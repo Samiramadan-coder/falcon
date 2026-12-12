@@ -1091,7 +1091,8 @@
         "description": "Take the controls of a light sport aircraft over the dunes, fly a sunrise route with our pilots, or train for your own licence at the Emirates Falcons airfield.",
         "book": "Book a flight",
         "trialFlights": "See trial flights",
-        "airfield": "Airfield OMEF, runway 15/33"
+        "airfield": "Airfield OMEF, runway 15/33",
+        "weather": "{temp}° · Wind {direction} {speed} kt"
       },
       "weather": {
         "title": "Weather in Al Ain now",

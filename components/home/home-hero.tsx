@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import Image from "next/image";
+import HeroWeather from "./hero-weather";
 import * as motion from "motion/react-client";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
@@ -183,12 +185,17 @@ export default async function HomeHero({
             </motion.div>
           </div>
 
-          <motion.p
+          <motion.div
             {...fadeLate}
-            className="text-[14px] leading-snug text-foreground-2/80 md:text-end"
+            className="flex flex-col gap-1.5 text-[14px] leading-snug text-foreground-2/80 md:items-end md:text-end"
           >
-            {t("Pages.Home.hero.airfield")}
-          </motion.p>
+            {features.isFeatureOn("liveWeather") && (
+              <Suspense fallback={null}>
+                <HeroWeather />
+              </Suspense>
+            )}
+            <p>{t("Pages.Home.hero.airfield")}</p>
+          </motion.div>
         </div>
 
         <motion.div {...fadeLate} className="mt-10 hidden md:block">
