@@ -64,9 +64,17 @@ export default function DocumentChangeRequests({
 export function DocumentUpload({
   kind,
   document,
+  className,
+  hideTitle,
+  onDone,
 }: {
   kind: MembershipDocument["kind"];
   document?: MembershipDocument;
+  // Replaces the card look, for a form that sits inside a card already.
+  className?: string;
+  // The surrounding card names the document and shows the staff note.
+  hideTitle?: boolean;
+  onDone?: () => void;
 }) {
   const t = useTranslations("Pages.Membership.changes");
   const router = useRouter();
@@ -128,21 +136,28 @@ export function DocumentUpload({
       toast.success(t("done"));
       // The new document is pending review; the status card reads it again.
       router.refresh();
+      onDone?.();
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <form onSubmit={submit} noValidate className={cardClassName}>
-      <div className="flex flex-col gap-2">
-        <h3 className={cardTitleClassName}>{t(`kinds.${kind}`)}</h3>
-        {document?.review_reason && (
-          <p className="rounded-xl border border-danger/30 bg-danger/5 px-4 py-3 text-[14px] leading-relaxed text-danger">
-            {t("reason", { reason: document.review_reason })}
-          </p>
-        )}
-      </div>
+    <form
+      onSubmit={submit}
+      noValidate
+      className={className ?? cardClassName}
+    >
+      {!hideTitle && (
+        <div className="flex flex-col gap-2">
+          <h3 className={cardTitleClassName}>{t(`kinds.${kind}`)}</h3>
+          {document?.review_reason && (
+            <p className="rounded-xl border border-danger/30 bg-danger/5 px-4 py-3 text-[14px] leading-relaxed text-danger">
+              {t("reason", { reason: document.review_reason })}
+            </p>
+          )}
+        </div>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <LabeledField

@@ -66,7 +66,7 @@ export const personalRoutes: readonly string[] = [
   "/my-gifts",
   "/my-courses",
   "/membership/card",
-  "/documents",
+  "/more/documents",
   "/business/portal",
 ];
 

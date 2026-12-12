@@ -2084,6 +2084,29 @@
       },
       "book": "احجز هذه الرحلة"
     },
+    "Documents": {
+      "metaTitle": "المستندات والرخصة",
+      "title": "المستندات والرخصة",
+      "description": "هويتك ورخصة الطيران والشهادة الطبية مع حالة مراجعة كل منها.",
+      "changesSummary": "طلبت منك الإدارة استبدال {count, plural, one {مستند واحد} two {مستندين} few {# مستندات} many {# مستندًا} other {# مستند}}.",
+      "licenceOptional": "اختياري: فقط إذا كنت تحمل رخصة طيران.",
+      "statuses": {
+        "missing": "لم يُرفع",
+        "pending": "قيد المراجعة",
+        "approved": "تم القبول",
+        "change_requested": "مطلوب تعديل",
+        "rejected": "مرفوض",
+        "expired": "منتهي الصلاحية"
+      },
+      "number": "الرقم: {number}",
+      "licenceType": "نوع الرخصة: {type}",
+      "expires": "ينتهي في {date}",
+      "uploaded": "رُفع في {date}",
+      "view": "عرض الملف",
+      "replace": "استبدال",
+      "cancel": "إلغاء",
+      "missingHint": "لم يتم رفع أي مستند بعد."
+    },
     "Invoices": {
       "title": "الفواتير",
       "description": "جميع فواتيرك الضريبية، تصدر عند سداد الحجز بالكامل.",

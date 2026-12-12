@@ -56,7 +56,7 @@ export const accountMenu: readonly AccountMenuItem[] = [
   { key: "wallet", icon: WalletIcon, href: "/wallet" },
   { key: "gifts", icon: GiftsIcon, href: "/my-gifts" },
   { key: "certificates", icon: CertificatesIcon },
-  { key: "documents", icon: DocumentsIcon },
+  { key: "documents", icon: DocumentsIcon, href: "/more/documents" },
   { key: "notifications", icon: NotificationsIcon },
   { key: "invoices", icon: InvoicesIcon, href: "/invoices" },
   { key: "refunds", icon: WalletIcon, href: "/refunds" },

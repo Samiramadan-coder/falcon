@@ -2084,6 +2084,29 @@
       },
       "book": "Book this flight"
     },
+    "Documents": {
+      "metaTitle": "Documents & License",
+      "title": "Documents & License",
+      "description": "Your ID, pilot licence and medical certificate, with their review status.",
+      "changesSummary": "Administration asked you to replace {count, plural, one {# document} other {# documents}}.",
+      "licenceOptional": "Optional: only if you hold a pilot licence.",
+      "statuses": {
+        "missing": "Not uploaded",
+        "pending": "Pending review",
+        "approved": "Approved",
+        "change_requested": "Change requested",
+        "rejected": "Rejected",
+        "expired": "Expired"
+      },
+      "number": "Number: {number}",
+      "licenceType": "Licence type: {type}",
+      "expires": "Expires {date}",
+      "uploaded": "Uploaded {date}",
+      "view": "View file",
+      "replace": "Replace",
+      "cancel": "Cancel",
+      "missingHint": "Nothing uploaded yet."
+    },
     "Invoices": {
       "title": "Invoices",
       "description": "All your tax invoices, issued once a booking is paid in full.",
