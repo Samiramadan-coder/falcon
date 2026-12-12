@@ -349,6 +349,7 @@
           "vat": "VAT",
           "total": "Total due",
           "payAtClub": "Pay the fee at the club reception after you submit. Staff approve your application once it is paid.",
+          "acceptFee": "I accept that the application fee of {amount} is non-refundable.",
           "submit": "Submit application",
           "submitting": "Submitting…"
         },
@@ -385,6 +386,7 @@
           "expired": "This document has expired",
           "hours": "Enter a valid number of hours",
           "confirm": "Please confirm that the information is correct",
+          "feeAccepted": "Please accept that the application fee is non-refundable.",
           "fileType": "Upload a JPG, PNG, HEIC or PDF file",
           "fileSize": "The file must be 10 MB or smaller"
         }

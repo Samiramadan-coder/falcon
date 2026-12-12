@@ -1,4 +1,5 @@
 import { AmountRow } from "./cards";
+import { ConfirmCheckbox } from "./fields";
 import { useTranslations } from "next-intl";
 import { useAed } from "./use-application-options";
 import {
@@ -28,6 +29,9 @@ export default function PaymentStep({ fee }: { fee: ApplicationFee }) {
       <p className="rounded-[14px] bg-primary/10 px-4 py-3 text-[13px] leading-relaxed">
         {t("payAtClub")}
       </p>
+      <ConfirmCheckbox name="feeAccepted" id="membership-fee-accept">
+        {t("acceptFee", { amount: aed(fee.amount) })}
+      </ConfirmCheckbox>
     </section>
   );
 }

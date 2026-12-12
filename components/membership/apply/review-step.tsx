@@ -1,10 +1,8 @@
 import { labelsOf, useApplicationOptions } from "./use-application-options";
 
-import { Controller, useFormContext, useWatch } from "react-hook-form";
-import { EditButton } from "./fields";
-import { errorClassName, type Values } from "./shared";
-import { FieldError } from "@/components/ui/field";
-import { Checkbox } from "@/components/ui/checkbox";
+import { useFormContext, useWatch } from "react-hook-form";
+import { ConfirmCheckbox, EditButton } from "./fields";
+import type { Values } from "./shared";
 import { useFormatter, useTranslations } from "next-intl";
 import { PathwayCard, ReviewCard, ReviewRows } from "./cards";
 
@@ -99,34 +97,9 @@ export default function ReviewStep({
         />
       </ReviewCard>
 
-      <Controller
-        control={control}
-        name="confirmed"
-        render={({ field, fieldState }) => (
-          <div className="flex flex-col gap-2">
-            <div className="flex items-start gap-3 text-[14px] leading-relaxed">
-              <Checkbox
-                id="membership-confirm"
-                ref={field.ref}
-                checked={field.value}
-                onCheckedChange={(checked) => {
-                  field.onChange(checked === true);
-                  field.onBlur();
-                }}
-                aria-invalid={!!fieldState.error}
-                className="mt-0.5 size-5"
-              />
-              <label htmlFor="membership-confirm" className="cursor-pointer">
-                {t("review.confirm")}
-              </label>
-            </div>
-            <FieldError
-              className={errorClassName}
-              errors={[fieldState.error]}
-            />
-          </div>
-        )}
-      />
+      <ConfirmCheckbox name="confirmed" id="membership-confirm">
+        {t("review.confirm")}
+      </ConfirmCheckbox>
     </div>
   );
 }

@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { FieldError } from "@/components/ui/field";
+import { Checkbox } from "@/components/ui/checkbox";
 import { MEMBERSHIP_FILE_ACCEPT } from "@/lib/membership-documents";
 
 // Pill buttons for one choice (`multiple` off) or several.
@@ -172,5 +173,47 @@ export function EditButton({
     >
       {label}
     </button>
+  );
+}
+
+// A required tick box bound to one of the form's boolean fields, with its
+// error underneath.
+export function ConfirmCheckbox({
+  name,
+  id,
+  children,
+}: {
+  name: "confirmed" | "feeAccepted";
+  id: string;
+  children: React.ReactNode;
+}) {
+  const { control } = useFormContext<Values>();
+
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field, fieldState }) => (
+        <div className="flex flex-col gap-2">
+          <div className="flex items-start gap-3 text-[14px] leading-relaxed">
+            <Checkbox
+              id={id}
+              ref={field.ref}
+              checked={field.value}
+              onCheckedChange={(checked) => {
+                field.onChange(checked === true);
+                field.onBlur();
+              }}
+              aria-invalid={!!fieldState.error}
+              className="mt-0.5 size-5"
+            />
+            <label htmlFor={id} className="cursor-pointer">
+              {children}
+            </label>
+          </div>
+          <FieldError className={errorClassName} errors={[fieldState.error]} />
+        </div>
+      )}
+    />
   );
 }

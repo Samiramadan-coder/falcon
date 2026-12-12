@@ -46,6 +46,8 @@ export const membershipApplicationSchema = (t: T) => {
       licenceFile: file,
 
       confirmed: z.boolean(),
+      // Payment: the application fee is non-refundable (business rule 4.2).
+      feeAccepted: z.boolean(),
     })
     .superRefine((values, ctx) => {
       const flag = (path: keyof typeof values, message = required) =>
@@ -101,6 +103,13 @@ export const membershipApplicationSchema = (t: T) => {
       // Review
       if (!values.confirmed)
         flag("confirmed", t("Pages.Membership.application.validation.confirm"));
+
+      // Payment
+      if (!values.feeAccepted)
+        flag(
+          "feeAccepted",
+          t("Pages.Membership.application.validation.feeAccepted"),
+        );
     });
 };
 
@@ -137,8 +146,8 @@ export const membershipStepFields = {
     "licenceFile",
   ],
   review: ["confirmed"],
-  // Nothing to fill: the fee is paid at the club.
-  payment: [],
+  // The fee itself is paid at the club; the applicant only accepts it.
+  payment: ["feeAccepted"],
 } as const satisfies Record<
   MembershipApplicationStep,
   readonly (keyof MembershipApplicationValues)[]
@@ -159,4 +168,5 @@ export const emptyMembershipApplication: MembershipApplicationValues = {
   licenceDocumentType: null,
   licenceFile: null,
   confirmed: false,
+  feeAccepted: false,
 };
