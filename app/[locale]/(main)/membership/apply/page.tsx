@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { getMyMembership } from "@/lib/membership";
+import { canApplyForMembership, getMyMembership } from "@/lib/membership";
 import Container from "@/components/reusable/container";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getBusinessSettings } from "@/lib/business-settings";
@@ -17,9 +17,6 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-// Stages from which a new application can start: the last one was refused.
-const CAN_REAPPLY = new Set(["rejected"]);
-
 export default async function MembershipApplyPage() {
   const [t, settings, info] = await Promise.all([
     getTranslations(),
@@ -28,14 +25,12 @@ export default async function MembershipApplyPage() {
   ]);
 
   // Members and applicants follow their membership on its page instead.
-  if (info?.membership && !CAN_REAPPLY.has(info.membership.stage)) {
+  if (!canApplyForMembership(info)) {
     return redirect({
       href: "/membership",
       locale: (await getLocale()) as Locale,
     });
   }
-
-  console.log(info);
 
   const amount = toAed(settings.membership.application_fee);
 

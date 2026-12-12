@@ -4,7 +4,12 @@ import { cache } from "react";
 import { api } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
 import { getAuthToken } from "@/lib/api/auth-token";
-import type { MyMembership, MyMembershipResponse } from "@/types/membership";
+import type {
+  MembershipDocument,
+  MembershipStage,
+  MyMembership,
+  MyMembershipResponse,
+} from "@/types/membership";
 
 // The signed-in user's membership, or null for visitors. Safe on public
 // pages: a rejected token gives null instead of a sign-in redirect. Cached
@@ -29,6 +34,33 @@ export function isMembershipActive(info: MyMembership | null): boolean {
   return (
     !!info?.membership &&
     !info.self_fly.reasons.includes("membership_not_active")
+  );
+}
+
+// Stages from which a new application can start: the last one was refused.
+const CAN_REAPPLY = new Set<MembershipStage>(["rejected"]);
+
+// Whether the apply form is open to this user: no membership yet, or the last
+// application was rejected.
+export function canApplyForMembership(info: MyMembership | null): boolean {
+  return !info?.membership || CAN_REAPPLY.has(info.membership.stage);
+}
+
+// Document statuses staff send back to the member, who uploads a new file.
+const NEEDS_CHANGE = new Set<MembershipDocument["status"]>([
+  "change_requested",
+  "rejected",
+]);
+
+// The current documents staff asked the member to replace, ID first.
+export function documentsNeedingChange(
+  info: MyMembership | null,
+): MembershipDocument[] {
+  if (!info) return [];
+  const { personal, licence, medical } = info.documents;
+  return [personal, licence, medical].filter(
+    (document): document is MembershipDocument =>
+      !!document && NEEDS_CHANGE.has(document.status),
   );
 }
 

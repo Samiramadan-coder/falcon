@@ -4,13 +4,34 @@ import { rise } from "@/lib/motion";
 import * as motion from "motion/react-client";
 import { getTranslations } from "next-intl/server";
 import { membershipSteps } from "@/constants/membership";
-import { getMyMembership, isMembershipActive } from "@/lib/membership";
+import {
+  documentsNeedingChange,
+  getMyMembership,
+  isMembershipActive,
+} from "@/lib/membership";
+import DocumentChangeRequests from "./document-change-requests";
+import type { MembershipStage, MyMembership } from "@/types/membership";
 
-type MembershipStatus = "notMember" | "underReview" | "active";
+type MembershipStatus =
+  | "notMember"
+  | "underReview"
+  | "changesRequested"
+  | "active"
+  | "rejected"
+  | "expired"
+  | "suspended";
 
-// TODO: tell the in-between states apart (medical, pathway, expired…) once
-// the API documents a non-null membership; until then any inactive record
-// counts as under review.
+// Stages shown as they are; every other inactive stage (application, medical,
+// pathway…) is still under review.
+const FINAL_STAGES = new Set<MembershipStage>([
+  "rejected",
+  "expired",
+  "suspended",
+]);
+
+// Stages whose staff reason is worth showing to the member.
+const SHOW_REASON = new Set<MembershipStatus>(["rejected", "suspended"]);
+
 const statusStyles: Record<
   MembershipStatus,
   { pill: string; dot: string; currentStep: number }
@@ -25,22 +46,54 @@ const statusStyles: Record<
     dot: "bg-primary",
     currentStep: 0,
   },
+  changesRequested: {
+    pill: "border-danger text-danger",
+    dot: "bg-danger",
+    currentStep: 0,
+  },
   active: {
     pill: "border-success text-success",
     dot: "bg-success",
     currentStep: membershipSteps.length,
   },
+  rejected: {
+    pill: "border-danger text-danger",
+    dot: "bg-danger",
+    currentStep: 0,
+  },
+  expired: {
+    pill: "border-muted text-muted",
+    dot: "bg-muted",
+    currentStep: membershipSteps.length,
+  },
+  suspended: {
+    pill: "border-danger text-danger",
+    dot: "bg-danger",
+    currentStep: membershipSteps.length,
+  },
 };
+
+function membershipStatus(
+  info: MyMembership | null,
+  hasChangeRequests: boolean,
+): MembershipStatus {
+  const stage = info?.membership?.stage;
+  if (!stage) return "notMember";
+  if (isMembershipActive(info)) return "active";
+  if (FINAL_STAGES.has(stage)) return stage as MembershipStatus;
+  // Still in review, but staff sent a document back.
+  return hasChangeRequests ? "changesRequested" : "underReview";
+}
 
 // The visitor's place in the membership steps; visitors read as non-members.
 export default async function MembershipStatus() {
   const [t, info] = await Promise.all([getTranslations(), getMyMembership()]);
-  const status: MembershipStatus = isMembershipActive(info)
-    ? "active"
-    : info?.membership
-      ? "underReview"
-      : "notMember";
+  const changes = documentsNeedingChange(info);
+  const status = membershipStatus(info, changes.length > 0);
   const { pill, dot, currentStep } = statusStyles[status];
+  const reason = SHOW_REASON.has(status)
+    ? info?.membership?.stage_reason
+    : null;
 
   return (
     <motion.section
@@ -108,6 +161,16 @@ export default async function MembershipStatus() {
       <p className="text-[14px] leading-relaxed text-foreground-2">
         {t(`Pages.Membership.status.states.${status}.hint`)}
       </p>
+
+      {reason && (
+        <p className="rounded-xl border border-danger/30 bg-danger/5 px-4 py-3 text-[14px] leading-relaxed text-danger">
+          {t("Pages.Membership.status.reason", { reason })}
+        </p>
+      )}
+
+      {status === "changesRequested" && (
+        <DocumentChangeRequests documents={changes} />
+      )}
     </motion.section>
   );
 }

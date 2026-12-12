@@ -162,5 +162,7 @@ html[data-announcement-dismissed] [data-announcement] {
   html {
     @apply font-hanken-grotesk;
     @apply bg-background;
+    /* The palette is dark everywhere: render native controls (date/time picker icons, scrollbars…) for dark. */
+    color-scheme: dark;
   }
 }

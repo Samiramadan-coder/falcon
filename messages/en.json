@@ -146,10 +146,12 @@
       "description": "Club membership is required by the GCAA and by the club for a pilot to rent club aircraft and fly Self-Fly. It is an annual subscription, renewed every year.",
       "title": "Club Membership",
       "apply": "Apply for membership",
+      "applyAgain": "Apply again",
       "price": "{amount} AED",
       "status": {
         "ariaLabel": "Your membership status",
         "title": "Your membership",
+        "reason": "Reason: {reason}",
         "states": {
           "notMember": {
             "label": "Not a member",
@@ -159,10 +161,54 @@
             "label": "Under review",
             "hint": "Administration is reviewing your documents and experience."
           },
+          "changesRequested": {
+            "label": "Changes requested",
+            "hint": "Administration asked you to update a document. Upload a new one below and your application goes back to review."
+          },
           "active": {
             "label": "Active",
             "hint": "Your membership is active. You can book Self-Fly flights."
+          },
+          "rejected": {
+            "label": "Rejected",
+            "hint": "Your application was not approved. You can update your documents and apply again."
+          },
+          "expired": {
+            "label": "Expired",
+            "hint": "Your membership has expired. Renew it to book Self-Fly flights again."
+          },
+          "suspended": {
+            "label": "Suspended",
+            "hint": "Your membership is suspended. Contact administration for details."
           }
+        }
+      },
+      "changes": {
+        "kinds": {
+          "personal": "Emirates ID or passport",
+          "licence": "Pilot licence",
+          "medical": "Medical certificate"
+        },
+        "reason": "Administration's note: {reason}",
+        "number": {
+          "personal": "Document number",
+          "licence": "Licence number",
+          "medical": "Certificate number"
+        },
+        "licenceType": "Licence type on this document",
+        "expiry": "Expiry date",
+        "expiryOptional": "Expiry date (if it has one)",
+        "file": "New document (image or PDF)",
+        "choose": "Choose a file: JPG, PNG, HEIC or PDF, up to {max} MB",
+        "submit": "Upload new document",
+        "submitting": "Uploading…",
+        "done": "Uploaded. It is pending review.",
+        "errors": {
+          "licenceType": "Choose the licence type.",
+          "expiry": "Enter the expiry date.",
+          "file": "Choose the document file.",
+          "fileType": "Use a JPG, PNG, HEIC or PDF file.",
+          "fileSize": "The file must be {max} MB or less."
         }
       },
       "steps": {
