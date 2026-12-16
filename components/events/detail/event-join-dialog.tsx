@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { CreditCard, Minus, Plus, Ticket, Wallet } from "lucide-react";
+import { Banknote, CreditCard, Minus, Plus, Ticket, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -25,7 +25,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-type Method = "wallet" | "online";
+type Method = "wallet" | "online" | "pay_on_arrival";
 
 export type JoinOptions = {
   // The event's slug (the API also takes the id).
@@ -42,7 +42,11 @@ export type JoinOptions = {
   walletBalance: Money | null;
 };
 
-const methodIcons = { wallet: Wallet, online: CreditCard } as const;
+const methodIcons = {
+  wallet: Wallet,
+  online: CreditCard,
+  pay_on_arrival: Banknote,
+} as const;
 
 // The registration popup for signed-in customers: how many tickets, a name
 // per ticket and, for paid events, wallet or card. Free events and wallet
@@ -150,7 +154,9 @@ export default function EventJoinDialog({
     ? t("submitFree", { count: quantity })
     : method === "online"
       ? t("submitCard", { amount: money(total, currency) })
-      : t("submitWallet", { amount: money(total, currency) });
+      : method === "pay_on_arrival"
+        ? t("submitArrival", { amount: money(total, currency) })
+        : t("submitWallet", { amount: money(total, currency) });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -251,7 +257,7 @@ export default function EventJoinDialog({
                 <div
                   role="radiogroup"
                   aria-labelledby="join-method-label"
-                  className="grid grid-cols-2 gap-2.5"
+                  className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2"
                 >
                   {methods.map((value) => {
                     const Icon = methodIcons[value];
@@ -299,6 +305,11 @@ export default function EventJoinDialog({
               )}
               {method === "online" && (
                 <p className="text-[13px] text-foreground-2">{t("cardNote")}</p>
+              )}
+              {method === "pay_on_arrival" && (
+                <p className="text-[13px] text-foreground-2">
+                  {t("arrivalNote", { total: money(total, currency) })}
+                </p>
               )}
               {walletShort && (
                 <p className="text-[13px] text-destructive">

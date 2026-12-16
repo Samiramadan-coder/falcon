@@ -83,6 +83,7 @@ export type EventPaymentMethod =
   | "free"
   | "wallet"
   | "online"
+  | "pay_on_arrival"
   | "cash"
   | "card_terminal"
   | "bank_transfer";

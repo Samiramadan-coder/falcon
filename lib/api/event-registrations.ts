@@ -15,7 +15,7 @@ import type {
 export type RegisterValues = {
   quantity: number;
   // Paid events only; the API ignores it for free ones.
-  paymentMethod?: "wallet" | "online";
+  paymentMethod?: "wallet" | "online" | "pay_on_arrival";
   // One name per ticket, in order. Left out, every ticket takes the account
   // name.
   attendees?: string[];

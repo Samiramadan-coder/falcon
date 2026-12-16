@@ -64,6 +64,8 @@ export type BusinessSettings = {
   };
   events: {
     max_tickets_per_member: number;
+    // Whether a paid event can be booked now and paid at the desk.
+    pay_on_arrival: boolean;
   };
   gifts: {
     value_min: Money;

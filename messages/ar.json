@@ -443,7 +443,8 @@
           "payment": "الدفع",
           "methods": {
             "wallet": "المحفظة",
-            "online": "البطاقة"
+            "online": "البطاقة",
+            "pay_on_arrival": "الدفع عند الوصول"
           },
           "walletBalance": "الرصيد {amount}",
           "walletShort": "الرصيد لا يكفي لهذا المبلغ.",
@@ -459,7 +460,9 @@
           "submitCard": "تابع لدفع {amount}",
           "submitting": "جارٍ التأكيد…",
           "cancel": "إلغاء",
-          "done": "تم تسجيلك. تذاكرك جاهزة."
+          "done": "تم تسجيلك. تذاكرك جاهزة.",
+          "arrivalNote": "ستدفع {total} في مكتب الاستقبال عند وصولك. مكانك محجوز وتذاكرك جاهزة الآن.",
+          "submitArrival": "تأكيد · ادفع {amount} عند الوصول"
         }
       },
       "notFound": {
@@ -2029,7 +2032,8 @@
           "online": "البطاقة",
           "cash": "نقدًا",
           "card_terminal": "بطاقة في المكتب",
-          "bank_transfer": "تحويل بنكي"
+          "bank_transfer": "تحويل بنكي",
+          "pay_on_arrival": "الدفع عند الوصول"
         },
         "paymentStatuses": {
           "free": "مجاني",
@@ -2038,7 +2042,8 @@
         },
         "paidOn": "تاريخ الدفع",
         "invoice": "الفاتورة الضريبية",
-        "downloadInvoice": "تنزيل"
+        "downloadInvoice": "تنزيل",
+        "payOnArrival": "ادفع {amount} في مكتب الاستقبال قبل تسجيل الدخول. ستُعتمد تذاكرك بعد تسجيل الدفع."
       },
       "pay": {
         "action": "ادفع {amount} بالبطاقة",

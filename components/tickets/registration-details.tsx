@@ -179,6 +179,14 @@ export default async function RegistrationDetails({
         </div>
       )}
 
+      {registration.status === "confirmed" &&
+        payment.method === "pay_on_arrival" &&
+        payment.status === "unpaid" && (
+          <p className="rounded-2xl border border-primary/30 bg-primary/8 p-5 text-[14px]">
+            {t("details.payOnArrival", { amount: money(price.total) })}
+          </p>
+        )}
+
       <Section title={t("details.event")}>
         <Rows
           rows={[

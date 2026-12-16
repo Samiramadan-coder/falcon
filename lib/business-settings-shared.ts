@@ -70,7 +70,7 @@ export const DEFAULT_BUSINESS_SETTINGS: BusinessSettings = {
     max_installments: 4,
     quiz_pass_percent: 80,
   },
-  events: { max_tickets_per_member: 10 },
+  events: { max_tickets_per_member: 10, pay_on_arrival: false },
   gifts: {
     value_min: aed(100),
     value_max: aed(10000),

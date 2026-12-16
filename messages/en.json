@@ -443,7 +443,8 @@
           "payment": "Payment",
           "methods": {
             "wallet": "Wallet",
-            "online": "Card"
+            "online": "Card",
+            "pay_on_arrival": "Pay on arrival"
           },
           "walletBalance": "Balance {amount}",
           "walletShort": "Not enough balance for this total.",
@@ -459,7 +460,9 @@
           "submitCard": "Continue to pay {amount}",
           "submitting": "Confirming…",
           "cancel": "Cancel",
-          "done": "You are registered. Your tickets are ready."
+          "done": "You are registered. Your tickets are ready.",
+          "arrivalNote": "You'll pay {total} at the desk when you arrive. Your place is held and your tickets are ready now.",
+          "submitArrival": "Confirm · pay {amount} on arrival"
         }
       },
       "notFound": {
@@ -2029,7 +2032,8 @@
           "online": "Card",
           "cash": "Cash",
           "card_terminal": "Card at the desk",
-          "bank_transfer": "Bank transfer"
+          "bank_transfer": "Bank transfer",
+          "pay_on_arrival": "Pay on arrival"
         },
         "paymentStatuses": {
           "free": "Free",
@@ -2038,7 +2042,8 @@
         },
         "paidOn": "Paid on",
         "invoice": "Tax invoice",
-        "downloadInvoice": "Download"
+        "downloadInvoice": "Download",
+        "payOnArrival": "Pay {amount} at the desk before check-in. Your tickets are valid once it's recorded."
       },
       "pay": {
         "action": "Pay {amount} by card",

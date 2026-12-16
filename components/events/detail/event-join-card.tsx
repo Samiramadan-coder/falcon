@@ -29,6 +29,9 @@ async function joinOptions(
     : [
         ...(isFeatureOn("wallet") ? (["wallet"] as const) : []),
         ...(isFeatureOn("onlinePayment") ? (["online"] as const) : []),
+        ...(settings.events.pay_on_arrival
+          ? (["pay_on_arrival"] as const)
+          : []),
       ];
   // Shown beside the wallet option; the API still checks it.
   const wallet = methods.includes("wallet") ? await getWallet() : null;
