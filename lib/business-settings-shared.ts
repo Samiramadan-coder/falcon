@@ -25,6 +25,9 @@ export const DEFAULT_BUSINESS_SETTINGS: BusinessSettings = {
     // still applies the dashboard's.
     min_passenger_age: 0,
     guardian_under_age: 18,
+    // Hidden while the API is down.
+    show_passenger_limits: false,
+    max_passenger_weight_kg: 0,
   },
   hours: {
     open_time: "06:00",

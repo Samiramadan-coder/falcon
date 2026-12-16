@@ -10,6 +10,7 @@ import type { Locale } from "@/i18n/routing";
 import { aircraftBookingHref } from "@/constants/fleet";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getFeatures } from "@/lib/site-config";
+import PassengerLimits from "@/components/reusable/passenger-limits";
 import DetailHero from "@/components/reusable/detail/detail-hero";
 import AircraftSpecs from "@/components/fleet/detail/aircraft-specs";
 import DetailLayout from "@/components/reusable/detail/detail-layout";
@@ -91,6 +92,7 @@ export default async function AircraftPage({
       }
     >
       <AircraftSpecs aircraft={aircraft} />
+      <PassengerLimits />
       <DetailHighlights
         title={t("detail.highlights")}
         items={aircraft.highlights.map((highlight) => highlight[locale])}

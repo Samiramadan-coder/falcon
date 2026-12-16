@@ -2601,6 +2601,10 @@
     "image": "الصورة {number}",
     "showImage": "عرض الصورة {number}"
   },
+  "PassengerLimits": {
+    "age": "أقل عمر {age, plural, one {سنة} two {سنتان} few {# سنوات} other {# سنة}}",
+    "weight": "أقصى وزن {kg} كجم"
+  },
   "FeatureUnavailable": {
     "title": "غير متاحة مؤقتًا",
     "description": "هذه الخدمة متوقفة حاليًا. يُرجى العودة لاحقًا، أو التواصل معنا للمساعدة.",

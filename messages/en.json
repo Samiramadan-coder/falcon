@@ -2601,6 +2601,10 @@
     "image": "Image {number}",
     "showImage": "Show image {number}"
   },
+  "PassengerLimits": {
+    "age": "Minimum age {age, plural, one {# year} other {# years}}",
+    "weight": "Maximum weight {kg} kg"
+  },
   "FeatureUnavailable": {
     "title": "Temporarily unavailable",
     "description": "This service is paused for now. Please check back soon, or contact us for help.",

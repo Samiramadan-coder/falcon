@@ -9,6 +9,7 @@ import { getTrialRouteAvailability } from "@/lib/api/availability";
 import RouteStats, {
   departureStart,
 } from "@/components/trial-flights/detail/route-stats";
+import PassengerLimits from "@/components/reusable/passenger-limits";
 import DetailHero from "@/components/reusable/detail/detail-hero";
 import DetailLayout from "@/components/reusable/detail/detail-layout";
 import { GalleryThumbnails } from "@/components/reusable/detail/detail-gallery";
@@ -114,6 +115,7 @@ export default async function TrialRoutePage({
       }
     >
       <RouteStats route={route} next={next} />
+      <PassengerLimits />
       <DetailHighlights
         title={t("detail.highlights")}
         items={route.highlights.map((highlight) => highlight[locale])}

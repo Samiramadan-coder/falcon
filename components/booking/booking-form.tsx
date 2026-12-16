@@ -19,7 +19,8 @@ import {
 import { Link, useRouter } from "@/i18n/navigation";
 import { bookingStepHref } from "@/constants/booking";
 import { saveBookingDraft, useBookingDraft } from "@/lib/booking-draft";
-import { passengerAgeRules } from "@/lib/passenger-age";
+import { passengerAgeRules, passengerLimits } from "@/lib/passenger-age";
+import PassengerLimitsLine from "@/components/reusable/passenger-limits-line";
 import { cn } from "@/lib/utils";
 import { useToday } from "@/hooks/use-today";
 import type { Money } from "@/types/fleet";
@@ -186,6 +187,7 @@ export default function BookingForm({
   );
 
   const { minAge } = passengerAgeRules(booking);
+  const passengerLimitsInfo = passengerLimits(booking);
   const schema = useMemo(
     () => bookingSchema(t, limits, minAge),
     [t, limits, minAge],
@@ -643,6 +645,9 @@ export default function BookingForm({
         </Card>
 
         <Card title={t("Pages.Booking.form.passengerDetails")}>
+          {passengerLimitsInfo && (
+            <PassengerLimitsLine limits={passengerLimitsInfo} />
+          )}
           {travellers.map((traveller, index) => (
             <PassengerFields key={traveller.id} form={form} index={index} />
           ))}

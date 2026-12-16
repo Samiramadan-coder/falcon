@@ -22,6 +22,12 @@ export type BusinessSettings = {
     // Passengers younger than this fly with a parent or guardian signing
     // the waiver for them. 0 means never.
     guardian_under_age: number;
+    // Whether the site shows the age and weight limits to customers. The
+    // minimum age is enforced either way.
+    show_passenger_limits: boolean;
+    // The heaviest passenger allowed, in kg. Shown only, never checked. 0
+    // means no limit.
+    max_passenger_weight_kg: number;
   };
   hours: {
     // "HH:mm" on the club's clock.

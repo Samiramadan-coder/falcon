@@ -22,6 +22,24 @@ export type PassengerAgeRules = {
   guardianUnder: number;
 };
 
+export type PassengerLimits = { minAge?: number; maxWeightKg?: number };
+
+// What the "Minimum age … · Maximum weight …" line shows. null: hide it
+// (switch off, or both values 0). A value of 0 leaves only its part out.
+// Only the display: the age check runs whatever the switch says.
+export function passengerLimits(
+  booking: BusinessSettings["booking"],
+): PassengerLimits | null {
+  if (!booking.show_passenger_limits) return null;
+  const minAge = booking.min_passenger_age || 0;
+  const maxWeightKg = booking.max_passenger_weight_kg || 0;
+  if (minAge <= 0 && maxWeightKg <= 0) return null;
+  return {
+    ...(minAge > 0 && { minAge }),
+    ...(maxWeightKg > 0 && { maxWeightKg }),
+  };
+}
+
 // A missing or empty value turns its rule off.
 export const passengerAgeRules = (
   booking: BusinessSettings["booking"],
