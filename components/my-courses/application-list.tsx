@@ -55,7 +55,15 @@ export default async function ApplicationList({
                 : formatMoney(fee.total.amount, fee.total.currency, locale)
             }
             note={<CourseStatusBadge status={application.status} />}
-          />
+          >
+            {application.status === "rejected" && application.decision?.reason && (
+              <p className="line-clamp-2 text-[13px] text-destructive">
+                {t("application.reason", {
+                  reason: application.decision.reason,
+                })}
+              </p>
+            )}
+          </AccountRow>
         );
       })}
     </ul>
