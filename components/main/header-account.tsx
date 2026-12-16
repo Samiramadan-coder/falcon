@@ -6,6 +6,7 @@ import { SheetClose } from "@/components/ui/sheet";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/api/sessions";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import NotificationsBellServer from "./notifications-bell-server";
 
 export type HeaderButtonSize = "desktop" | "mobile";
 
@@ -111,24 +112,30 @@ export default async function HeaderAccount(props: Props) {
 
   const t = await getTranslations("Pages.More");
 
-  // The avatar opens the account page.
-  return withSheetClose(
-    props.closesSheet,
-    <Link
-      href="/more"
-      aria-label={t("metaTitle")}
-      className="shrink-0 rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-    >
-      <Avatar className="size-10 border border-foreground/35">
-        <AvatarImage
-          src={user.avatar_url ?? ""}
-          alt=""
-          className="object-cover"
-        />
-        <AvatarFallback className="bg-white/10 font-big-shoulders text-xl font-extrabold text-white">
-          <User className="size-4" />
-        </AvatarFallback>
-      </Avatar>
-    </Link>,
+  // The bell (a link to the notifications page in the mobile menu), then the
+  // avatar, which opens the account page.
+  return (
+    <>
+      <NotificationsBellServer asLink={props.closesSheet} />
+      {withSheetClose(
+        props.closesSheet,
+        <Link
+          href="/more"
+          aria-label={t("metaTitle")}
+          className="shrink-0 rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          <Avatar className="size-10 border border-foreground/35">
+            <AvatarImage
+              src={user.avatar_url ?? ""}
+              alt=""
+              className="object-cover"
+            />
+            <AvatarFallback className="bg-white/10 font-big-shoulders text-xl font-extrabold text-white">
+              <User className="size-4" />
+            </AvatarFallback>
+          </Avatar>
+        </Link>,
+      )}
+    </>
   );
 }

@@ -1966,6 +1966,42 @@
         "closed": "The time to choose has passed."
       }
     },
+    "Notifications": {
+      "title": "Notifications",
+      "description": "Updates about your bookings, payments, courses, events and documents.",
+      "markAllRead": "Mark all as read",
+      "viewAll": "View all notifications",
+      "unread": "Unread",
+      "bellUnread": "Notifications, {count} unread",
+      "tabs": {
+        "label": "Notification categories",
+        "all": "All",
+        "bookings": "Bookings",
+        "payments": "Payments",
+        "courses": "Courses",
+        "events": "Events",
+        "documents": "Documents"
+      },
+      "empty": {
+        "all": "You have no notifications yet.",
+        "bookings": "No booking notifications.",
+        "payments": "No payment notifications.",
+        "courses": "No course notifications.",
+        "events": "No event notifications.",
+        "documents": "No document notifications."
+      },
+      "pagination": {
+        "label": "Notification pages",
+        "previous": "Previous",
+        "next": "Next",
+        "page": "Page {page} of {total}"
+      },
+      "push": {
+        "description": "Get notified on this device, even when the site is closed.",
+        "enable": "Turn on",
+        "blocked": "Notifications are blocked for this site. Allow them in your browser's site settings to get push notifications."
+      }
+    },
     "Tickets": {
       "title": "My Tickets",
       "description": "Your event tickets and registrations. Show a ticket's QR code at the entrance.",

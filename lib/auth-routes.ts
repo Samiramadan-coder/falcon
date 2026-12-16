@@ -35,6 +35,8 @@ export const PROTECTED_ROUTES: readonly string[] = [
   "/wallet",
   "/invoices",
   "/refunds",
+  // The member's in-app notifications.
+  "/notifications",
 ];
 
 // Signed-in visitors are sent to the home page (or back to callbackUrl).
