@@ -34,7 +34,10 @@ export type JoinOptions = {
   accountName: string;
   unitPrice: Money;
   isFree: boolean;
+  // Already less the tickets they hold.
   maxTickets: number;
+  // Pending and active tickets they hold for this event.
+  heldTickets: number;
   vatRatePercent: number;
   pricesIncludeVat: boolean;
   // Empty for free events, and for paid ones while neither is on.
@@ -218,7 +221,9 @@ export default function EventJoinDialog({
               </Button>
             </div>
             <p className="text-[13px] text-foreground-2">
-              {t("quantityHint", { count: maxTickets })}
+              {options.heldTickets > 0
+                ? t("quantityHintMore", { count: maxTickets })
+                : t("quantityHint", { count: maxTickets })}
             </p>
           </div>
 

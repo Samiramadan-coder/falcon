@@ -24,6 +24,18 @@ export async function getMyTickets(
   return { data, meta };
 }
 
+// How many pending and active tickets they hold for one event, the count the
+// API checks against the ticket limit. The API has no per-event filter, so
+// this walks their upcoming tickets (an event still open to join is upcoming).
+export async function countMyTicketsFor(eventId: number): Promise<number> {
+  let held = 0;
+  for (let page = 1; ; page++) {
+    const { data, meta } = await getMyTickets("upcoming", page);
+    held += data.filter((ticket) => ticket.event.id === eventId).length;
+    if (page >= meta.last_page) return held;
+  }
+}
+
 // One page of their registrations, newest first, cancelled ones included
 // (GET /me/event-registrations).
 export async function getMyEventRegistrations(
