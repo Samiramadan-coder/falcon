@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { markNotificationRead } from "@/lib/api/notifications";
+import { EVENT_TIME_ZONE } from "@/constants/events";
+import { TIME_24 } from "@/lib/time";
 import { notificationHref } from "@/lib/notification-links";
 import type { AppNotification } from "@/types/notifications";
 
@@ -79,8 +81,11 @@ export default function NotificationItem({
           {variant === "popover"
             ? format.relativeTime(createdAt, new Date())
             : format.dateTime(createdAt, {
-                dateStyle: "medium",
-                timeStyle: "short",
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+                ...TIME_24,
+                timeZone: EVENT_TIME_ZONE,
               })}
         </time>
       </span>
