@@ -149,7 +149,17 @@ export async function academyPayMethods() {
   const { isFeatureOn } = await getFeatures();
   const online: Exclude<AcademyPayChoice, "pay_at_desk">[] = [
     ...(isFeatureOn("wallet") ? (["wallet"] as const) : []),
-    ...(isFeatureOn("onlinePayment") ? (["online"] as const) : []),
+    ...(isFeatureOn("cardPayments") ? (["online"] as const) : []),
   ];
   return { online, all: [...online, "pay_at_desk"] as AcademyPayChoice[] };
+}
+
+// The "pay at the desk, or now …" line names only the ways the page offers:
+// the `methods` select of the payDesk messages.
+export function payNowChoices(
+  methods: readonly Exclude<AcademyPayChoice, "pay_at_desk">[],
+) {
+  const wallet = methods.includes("wallet");
+  const card = methods.includes("online");
+  return wallet && card ? "walletCard" : wallet ? "wallet" : card ? "card" : "none";
 }

@@ -18,6 +18,7 @@ import ApprovalSteps from "@/components/academy/approval-steps";
 import type { DocumentSlot } from "@/components/academy/document-uploads";
 import { DocumentUpload } from "@/components/membership/document-change-requests";
 import type { MembershipDocument } from "@/types/membership";
+import { payNowChoices } from "@/lib/academy";
 import CourseStatusBadge from "./course-status-badge";
 import EnrollForm from "./enroll-form";
 import PayDue from "./pay-due";
@@ -193,7 +194,9 @@ export default async function ApplicationDetails({
             <p className="font-semibold">{t("application.payTitle")}</p>
             <p className="text-[14px] text-foreground-2">
               {fee.payment_method === "pay_at_desk"
-                ? t("application.payDesk")
+                ? t("application.payDesk", {
+                    methods: payNowChoices(actions.payMethods),
+                  })
                 : t("application.payIntro")}
             </p>
             {openCheckout && (

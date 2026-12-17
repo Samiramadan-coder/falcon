@@ -12,6 +12,7 @@ import {
 import type { Money } from "@/types/fleet";
 import type { Checkout } from "@/types/wallet";
 import type { AcademyPayChoice, Enrollment } from "@/types/academy";
+import { payNowChoices } from "@/lib/academy";
 import { Separator } from "@/components/ui/separator";
 import CheckoutNotice from "@/components/reusable/checkout-notice";
 import CourseStatusBadge from "./course-status-badge";
@@ -157,7 +158,9 @@ export default async function EnrollmentDetails({
             {enrollment.status === "pending_payment" &&
               enrollment.payment_method === "pay_at_desk" && (
                 <p className="text-[14px] text-foreground-2">
-                  {t("enrollment.payDesk")}
+                  {t("enrollment.payDesk", {
+                    methods: payNowChoices(payMethods),
+                  })}
                 </p>
               )}
             {openCheckout && (

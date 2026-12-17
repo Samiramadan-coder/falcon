@@ -386,7 +386,7 @@ export default function BookingPayment({
     // customers aren't promised an option that may not come. Even then it
     // can't be picked: nothing takes the payment yet.
     // TODO(EFA-112): make it selectable once the card payment flow exists.
-    ...(isFeatureOn("onlinePayment")
+    ...(isFeatureOn("cardPayments")
       ? [
           {
             key: "card" as const,

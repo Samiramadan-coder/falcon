@@ -41,7 +41,7 @@ async function joinOptions(
     ? []
     : [
         ...(isFeatureOn("wallet") ? (["wallet"] as const) : []),
-        ...(isFeatureOn("onlinePayment") ? (["online"] as const) : []),
+        ...(isFeatureOn("cardPayments") ? (["online"] as const) : []),
         ...(settings.events.pay_on_arrival
           ? (["pay_on_arrival"] as const)
           : []),

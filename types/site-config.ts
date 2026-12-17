@@ -18,8 +18,9 @@ export type FeatureKey =
   | "reviews"
   | "contactForm"
   | "quickBooking"
-  // Card payment at checkout. Off until the API sends it (EFA-112).
-  | "onlinePayment";
+  // Card payment at the gateway (spec 020); off by default in the API, and
+  // here until the API sends it. The real provider comes with EFA-112.
+  | "cardPayments";
 
 export type Feature = {
   enabled: boolean;

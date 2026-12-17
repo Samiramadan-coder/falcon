@@ -48,7 +48,7 @@
     "quickBooking": {
       "enabled": true
     },
-    "onlinePayment": {
+    "cardPayments": {
       "enabled": false
     }
   }
