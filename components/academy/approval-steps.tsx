@@ -5,53 +5,74 @@ import type { CourseApplication } from "@/types/academy";
 
 type StepState = "done" | "current" | "upcoming" | "failed";
 
+type Medical = CourseApplication["medical"]["status"] | null;
+
 // Where an application stands on the way to enrolling. `status` is null
-// before applying. The medical step shows only for courses that need one:
-// staff check the certificate as part of the review.
+// before applying. The application takes the ID only; the medical exam is
+// a separate step after the preliminary approval (BUSINESS_RULES 3.3), shown
+// only for courses that need one, and done only once the certificate is
+// approved.
 function stepStates(
   status: CourseApplication["status"] | null,
   medicalRequired: boolean,
+  medical: Medical,
 ) {
   const keys = [
     "fee",
     "review",
-    ...(medicalRequired ? (["medical"] as const) : []),
     "approval",
+    ...(medicalRequired ? (["medical"] as const) : []),
   ] as const;
 
-  const reached = (() => {
-    switch (status) {
-      case "submitted":
-        return 1;
-      case "approved":
-      case "rejected":
-        return keys.length;
-      default:
-        return 0;
+  return keys.map((key): { key: (typeof keys)[number]; state: StepState } => {
+    switch (key) {
+      case "fee":
+        return { key, state: status && status !== "pending_payment" ? "done" : "current" };
+      case "review":
+        return {
+          key,
+          state:
+            status === "submitted"
+              ? "current"
+              : status === "approved" || status === "rejected"
+                ? "done"
+                : "upcoming",
+        };
+      case "approval":
+        return {
+          key,
+          state:
+            status === "approved"
+              ? "done"
+              : status === "rejected"
+                ? "failed"
+                : "upcoming",
+        };
+      case "medical":
+        return {
+          key,
+          state:
+            status !== "approved"
+              ? "upcoming"
+              : medical === "approved"
+                ? "done"
+                : "current",
+        };
     }
-  })();
-
-  return keys.map((key, index): { key: (typeof keys)[number]; state: StepState } => {
-    if (status === "rejected" && index === keys.length - 1) {
-      return { key, state: "failed" };
-    }
-    if (status === "approved" || index < reached) return { key, state: "done" };
-    // The review covers the medical certificate too.
-    if (status === "submitted" && key === "medical") {
-      return { key, state: "current" };
-    }
-    return { key, state: index === reached ? "current" : "upcoming" };
   });
 }
 
-// The numbered steps of the approval: fee → review → (medical) → decision.
+// The numbered steps: fee → review → preliminary approval → (medical exam).
 export default function ApprovalSteps({
   status,
   medicalRequired,
+  medical = null,
   className,
 }: {
   status: CourseApplication["status"] | null;
   medicalRequired: boolean;
+  // The certificate's status on the application, once applied.
+  medical?: Medical;
   className?: string;
 }) {
   const t = useTranslations("Pages.Academy.approval.steps");
@@ -63,7 +84,7 @@ export default function ApprovalSteps({
         className,
       )}
     >
-      {stepStates(status, medicalRequired).map(({ key, state }, index) => (
+      {stepStates(status, medicalRequired, medical).map(({ key, state }, index) => (
         <li
           key={key}
           aria-current={state === "current" ? "step" : undefined}

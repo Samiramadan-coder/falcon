@@ -16,6 +16,8 @@ import { Separator } from "@/components/ui/separator";
 import CheckoutNotice from "@/components/reusable/checkout-notice";
 import ApprovalSteps from "@/components/academy/approval-steps";
 import type { DocumentSlot } from "@/components/academy/document-uploads";
+import { DocumentUpload } from "@/components/membership/document-change-requests";
+import type { MembershipDocument } from "@/types/membership";
 import CourseStatusBadge from "./course-status-badge";
 import EnrollForm from "./enroll-form";
 import PayDue from "./pay-due";
@@ -41,6 +43,8 @@ export type ApplicationActions = {
   } | null;
   // To resubmit once rejected.
   documents: DocumentSlot[];
+  // The medical certificate on file, for step 2 once approved.
+  medicalDocument: MembershipDocument | null;
 };
 
 // One course application: where it stands on the steps, what to do next
@@ -90,6 +94,10 @@ export default async function ApplicationDetails({
   const canEnroll =
     application.status === "approved" &&
     (!enrollment || enrollment.status === "cancelled");
+  // Step 2: enrolling waits for the medical certificate to be approved.
+  const { medical } = application;
+  const medicalDue =
+    canEnroll && medical.required && medical.status !== "approved";
 
   return (
     <div className="flex flex-col gap-6">
@@ -136,8 +144,48 @@ export default async function ApplicationDetails({
 
       <ApprovalSteps
         status={application.status}
-        medicalRequired={!!course.medical_required}
+        medicalRequired={medical.required}
+        medical={medical.status}
       />
+
+      {medicalDue && (
+        <ActionPanel tone={medical.status === "pending" ? "info" : "primary"}>
+          <div className="flex flex-col gap-1">
+            <p className="font-semibold">
+              {medical.status === "pending"
+                ? t("medical.pendingTitle")
+                : t("medical.uploadTitle")}
+            </p>
+            <p className="text-[14px] text-foreground-2">
+              {medical.status === "pending"
+                ? t("medical.pendingBody")
+                : medical.status === "expired"
+                  ? t("medical.expiredBody")
+                  : t("medical.uploadBody")}
+            </p>
+            {medical.status === "change_requested" &&
+              actions.medicalDocument?.review_reason && (
+                <p className="text-[14px] text-destructive">
+                  {t("application.reason", {
+                    reason: actions.medicalDocument.review_reason,
+                  })}
+                </p>
+              )}
+          </div>
+          {medical.status !== "pending" && (
+            <DocumentUpload
+              kind="medical"
+              document={
+                medical.status === "change_requested"
+                  ? (actions.medicalDocument ?? undefined)
+                  : undefined
+              }
+              hideTitle
+              className="flex flex-col gap-4"
+            />
+          )}
+        </ActionPanel>
+      )}
 
       {application.status === "pending_payment" && (
         <ActionPanel>
@@ -192,7 +240,7 @@ export default async function ApplicationDetails({
         </ActionPanel>
       )}
 
-      {canEnroll && actions.enroll && (
+      {canEnroll && !medicalDue && actions.enroll && (
         <DetailCard title={t("enroll.title")}>
           <p className="mb-5 text-[14px] text-foreground-2">
             {t("enroll.intro")}

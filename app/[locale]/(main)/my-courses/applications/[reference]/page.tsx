@@ -36,7 +36,8 @@ const one = (value: string | string[] | undefined) =>
 // Unknown references 404; other failures show error.tsx. What's loaded
 // beside the application depends on what the customer can do next: the
 // wallet to pay the fee or enroll, the course and settings to enroll, the
-// documents on file to resubmit. ?checkout= is the card payment the gateway
+// documents on file to resubmit or to upload the medical certificate once
+// approved. ?checkout= is the card payment the gateway
 // sent the customer back from.
 export default async function ApplicationPage({
   params,
@@ -54,6 +55,11 @@ export default async function ApplicationPage({
     status === "approved" &&
     (!application.enrollment || application.enrollment.status === "cancelled");
   const paying = status === "pending_payment" || canEnroll;
+  // Step 2: the medical certificate to upload before enrolling.
+  const medicalDue =
+    canEnroll &&
+    application.medical.required &&
+    application.medical.status !== "approved";
 
   const [wallet, enroll, info] = await Promise.all([
     paying && methods.online.includes("wallet") ? getWallet() : null,
@@ -75,17 +81,15 @@ export default async function ApplicationPage({
           methods: methods.all,
         }))
       : null,
-    status === "rejected" ? getMyMembership() : null,
+    status === "rejected" || medicalDue ? getMyMembership() : null,
   ]);
 
   const actions: ApplicationActions = {
     payMethods: methods.online,
     walletBalance: wallet?.ok ? wallet.data.balance : null,
     enroll,
-    documents: documentSlots(
-      info?.documents ?? null,
-      !!application.course.medical_required,
-    ),
+    documents: documentSlots(info?.documents ?? null),
+    medicalDocument: info?.documents.medical ?? null,
   };
 
   return (

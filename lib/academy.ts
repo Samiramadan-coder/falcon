@@ -115,19 +115,17 @@ export const getMyEnrollment = cache(async (reference: string) => {
 });
 
 // The documents a course application attaches, with what's on file: the ID
-// always, the medical certificate when the course needs one. The API
-// attaches a document pending review or approved, and not expired.
+// only. The medical certificate is a separate step after the preliminary
+// approval (BUSINESS_RULES 3.3), never asked for here. The API attaches a
+// document pending review or approved, and not expired.
 export function documentSlots(
   documents: MyMembership["documents"] | null,
-  medicalRequired: boolean,
 ): DocumentSlot[] {
   // Today on the club's clock, as YYYY-MM-DD.
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: EVENT_TIME_ZONE,
   }).format(new Date());
-  const kinds: DocumentKind[] = medicalRequired
-    ? ["personal", "medical"]
-    : ["personal"];
+  const kinds: DocumentKind[] = ["personal"];
 
   return kinds.map((kind) => {
     const document = documents?.[kind] ?? null;

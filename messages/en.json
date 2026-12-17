@@ -1029,8 +1029,8 @@
         "steps": {
           "fee": "Approval fee",
           "review": "Administrative review",
-          "medical": "Medical check",
-          "approval": "Final approval",
+          "medical": "Medical exam",
+          "approval": "Preliminary approval",
           "states": {
             "done": "done",
             "current": "current step",
@@ -2445,6 +2445,13 @@
         "amount": "Amount",
         "due": "Due",
         "viewApplication": "View the application"
+      },
+      "medical": {
+        "uploadTitle": "Step 2: your medical certificate",
+        "uploadBody": "Your application has preliminary approval. Upload your medical certificate; once Falcon approves it, you can enroll.",
+        "expiredBody": "The medical certificate on file has expired. Upload a new one; once Falcon approves it, you can enroll.",
+        "pendingTitle": "Medical certificate under review",
+        "pendingBody": "Falcon is checking your medical certificate. You can enroll once it's approved."
       }
     }
   },

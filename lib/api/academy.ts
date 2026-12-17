@@ -28,7 +28,7 @@ const trimNotes = (notes?: string) => {
 
 // Applies to a course (POST /courses/{key}/applications). The API attaches
 // the member documents already uploaded (POST /member/documents/{kind}): the
-// ID always, the medical certificate when the course needs one. Wallet and
+// ID; a missing medical certificate doesn't block it (EFA-240). Wallet and
 // waived fees come back submitted; a card comes back pending_payment with
 // the checkout to open; the desk leaves it pending_payment until staff
 // record the fee. The same idempotency key on a retry gives back the same

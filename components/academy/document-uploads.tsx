@@ -18,8 +18,9 @@ import LabeledField, {
   controlClassName,
 } from "@/components/reusable/labeled-field";
 
-// The member documents a course application attaches: the ID always, the
-// medical certificate when the course needs one.
+// The member documents a course application can attach. Today that's the
+// ID only (documentSlots): the medical certificate comes after the
+// preliminary approval.
 export type DocumentKind = "personal" | "medical";
 
 export type DocumentSlot = {
@@ -243,7 +244,9 @@ function DocumentCard({
       </div>
 
       {editing && (
-        <div className="grid gap-4 sm:grid-cols-2">
+        // minmax(0,1fr) and min-w-0: a date input's intrinsic width would
+        // otherwise widen the page at 390 px.
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 [&>*]:min-w-0">
           <LabeledField
             id={`${id}-number`}
             label={t(`number.${kind}`)}

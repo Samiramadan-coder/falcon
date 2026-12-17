@@ -84,6 +84,7 @@ export default async function CourseEnrollPage({
   const wallet = methods.includes("wallet") ? await getWallet() : null;
   const { vat_rate_percent, prices_include_vat } = settings.tax;
   const pathway = course.kind === "membership_pathway";
+  const waived = feeWaived(pathway, info?.membership ?? null);
 
   return (
     <Container className="mt-21.25 py-10 md:py-15">
@@ -120,7 +121,8 @@ export default async function CourseEnrollPage({
 
         <ApprovalSteps
           status={null}
-          medicalRequired={course.medical_required}
+          // As the API's medical.required: not for a waived pathway course.
+          medicalRequired={course.medical_required && !waived}
         />
 
         <CourseApplyForm
@@ -133,14 +135,11 @@ export default async function CourseEnrollPage({
             ),
             vatRatePercent: vat_rate_percent,
             pricesIncludeVat: prices_include_vat,
-            waived: feeWaived(pathway, info?.membership ?? null),
+            waived,
           }}
           methods={methods}
           walletBalance={wallet?.ok ? wallet.data.balance : null}
-          documents={documentSlots(
-            info?.documents ?? null,
-            course.medical_required,
-          )}
+          documents={documentSlots(info?.documents ?? null)}
         />
       </div>
     </Container>

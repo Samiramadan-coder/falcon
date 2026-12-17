@@ -159,7 +159,9 @@ export function DocumentUpload({
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {/* minmax(0,1fr) and min-w-0: a date input's intrinsic width would
+          otherwise widen the page at 390 px. */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 [&>*]:min-w-0">
         <LabeledField
           id={`${id}-number`}
           label={t(`number.${kind}`)}

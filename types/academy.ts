@@ -106,6 +106,20 @@ export type ApplicationDocument = {
   required: boolean;
 };
 
+export type ApplicationMedical = {
+  required: boolean;
+  status:
+    | "not_needed"
+    | "missing"
+    | "pending"
+    | "change_requested"
+    | "expired"
+    | "approved"
+    | (string & {});
+  document_id: number | null;
+  expires_on: string | null;
+};
+
 export type ApplicationDecision = {
   status: "approved" | "rejected" | (string & {});
   reason: string | null;
@@ -137,6 +151,12 @@ export type CourseApplication = {
     invoice: string | null;
   };
   documents: ApplicationDocument[];
+  // Step 2 of a flight course (EFA-240): the medical certificate, after the
+  // preliminary approval. "missing" doesn't block the application; enrolling
+  // needs "approved" (422 medical_not_approved otherwise). `required` is false
+  // for a course without medical_required and for a pathway course with the
+  // fee waived.
+  medical: ApplicationMedical;
   // 1, then +1 per resubmission.
   submission: number;
   submitted_at: string | null;
