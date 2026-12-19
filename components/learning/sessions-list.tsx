@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Plane, Video } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
+import type { Locale } from "@/i18n/routing";
 import { useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { TIME_24 } from "@/lib/time";
@@ -41,6 +42,7 @@ export default function SessionsList({
 }) {
   const t = useTranslations("Pages.Learning.sessions");
   const format = useFormatter();
+  const locale = useLocale() as Locale;
   const router = useRouter();
   const [cancelling, setCancelling] = useState<TrainingSession | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -126,7 +128,7 @@ export default function SessionsList({
                   <dt className="text-foreground-2">{t("mode")}</dt>
                   <dd className="text-end font-semibold">
                     {session.aircraft
-                      ? session.aircraft.name
+                      ? session.aircraft.name[locale]
                       : t(`modes.${session.mode}` as never)}
                   </dd>
                 </div>

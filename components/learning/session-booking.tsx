@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { RotateCw } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
+import type { Locale } from "@/i18n/routing";
 import { useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { useToday } from "@/hooks/use-today";
@@ -61,6 +62,7 @@ export default function SessionBooking({
 }) {
   const t = useTranslations("Pages.Learning.practical.booking");
   const format = useFormatter();
+  const locale = useLocale() as Locale;
   const router = useRouter();
   const today = useToday();
   const [kind, setKind] = useState<SessionKind>(initialKind);
@@ -223,7 +225,7 @@ export default function SessionBooking({
                       value={String(item.id)}
                       className="py-2 text-[15px]"
                     >
-                      {item.name}
+                      {item.name[locale]}
                     </SelectItem>
                   ))}
                 </SelectContent>

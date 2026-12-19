@@ -214,7 +214,7 @@ export type TrainingSession = {
   starts_at: string;
   ends_at: string;
   instructor: { id: number; name: string };
-  aircraft: { id: number; slug: string; name: string } | null;
+  aircraft: { id: number; slug: string; name: Translated } | null;
   // Online sessions, from join_available_at until the end.
   join_url: string | null;
   join_available_at: string | null;
@@ -237,7 +237,7 @@ export type Instructor = {
 export type SessionAircraft = {
   id: number;
   slug: string;
-  name: string;
+  name: Translated;
   category: AircraftCategory;
 };
 
