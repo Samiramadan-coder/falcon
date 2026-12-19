@@ -37,6 +37,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import PageHeading from "@/components/main/page-heading";
+import { useFeatures } from "@/components/reusable/site-config-provider";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import LabeledField, {
   controlClassName,
@@ -97,7 +98,11 @@ export default function BusinessCheckout(props: Props) {
   // The seed from ?package= is kept as the draft, so the lines survive the
   // trip to sign in even if the address loses its query.
   useEffect(() => {
-    if (props.seed && draft !== undefined && !sameInput(draft?.input, props.seed)) {
+    if (
+      props.seed &&
+      draft !== undefined &&
+      !sameInput(draft?.input, props.seed)
+    ) {
       saveBusinessDraft({ input: props.seed });
     }
   }, [props.seed, draft]);
@@ -141,6 +146,7 @@ function CheckoutBody({
   const tRoot = useTranslations();
   const locale = useLocale() as Locale;
   const router = useRouter();
+  const cardsOn = useFeatures().isFeatureOn("cardPayments");
 
   const hasCompany = !!company;
   const quoteMode = !!quoteNumber;
@@ -191,12 +197,17 @@ function CheckoutBody({
   const terms = useWatch({ control, name: "terms" });
 
   // The chosen method closes if the total changes (invoice needs a minimum).
+  // Card stays out of reach while the cardPayments switch is off (EFA-112).
   useEffect(() => {
-    const open = price?.payment_methods;
-    if (open && !open.includes(paymentMethod) && open[0]) {
+    const open = price?.payment_methods.filter(
+      (method) => method !== "card" || cardsOn,
+    );
+    if (paymentMethod === "card" && !cardsOn) {
+      setValue("paymentMethod", open?.[0] ?? "bank_transfer");
+    } else if (open && !open.includes(paymentMethod) && open[0]) {
       setValue("paymentMethod", open[0]);
     }
-  }, [price, paymentMethod, setValue]);
+  }, [price, paymentMethod, cardsOn, setValue]);
 
   const [error, setError] = useState<string>();
   const [quoting, setQuoting] = useState(false);
@@ -312,7 +323,8 @@ function CheckoutBody({
     setQuoting(true);
     const result = await requestQuote(input, {
       companyName: company?.name ?? values.companyName,
-      contactName: company?.contact_name ?? values.contactName ?? user?.name ?? "",
+      contactName:
+        company?.contact_name ?? values.contactName ?? user?.name ?? "",
       contactEmail: company?.email ?? values.email ?? user?.email ?? "",
     });
     setQuoting(false);
@@ -367,8 +379,7 @@ function CheckoutBody({
                   <span className="font-bold">{company.name}</span>
                   {company.trn && (
                     <span className="text-foreground-2">
-                      {t("company.trn")}{" "}
-                      <bdi dir="ltr">{company.trn}</bdi>
+                      {t("company.trn")} <bdi dir="ltr">{company.trn}</bdi>
                     </span>
                   )}
                   {company.address && (

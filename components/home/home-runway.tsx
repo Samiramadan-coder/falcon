@@ -11,6 +11,7 @@ import {
   useTransform,
 } from "motion/react";
 import { cn } from "@/lib/utils";
+import { useFeatures } from "@/components/reusable/site-config-provider";
 import { runwaySteps } from "@/constants/home";
 import runway from "@/public/images/hz-runway.jpg";
 import sidePlane from "@/public/images/efa-a32-side.png";
@@ -48,13 +49,16 @@ export default function HomeRunway({
   checkInMinutes: number;
 }) {
   const t = useTranslations();
+  const card = useFeatures().isFeatureOn("cardPayments") ? "yes" : "no";
   const steps: RunwayStep[] = dashboardSteps?.length
     ? dashboardSteps
     : runwaySteps.map(({ key }) => ({
         title: t(`Pages.Home.runway.steps.${key}.title`),
-        // Only the qr step uses it; next-intl ignores the rest.
+        // Only the qr step uses minutes and only pay uses card; next-intl
+        // ignores the rest.
         body: t(`Pages.Home.runway.steps.${key}.description`, {
           minutes: checkInMinutes,
+          card,
         }),
       }));
   const positions = signPositions(steps.length);

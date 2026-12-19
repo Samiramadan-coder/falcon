@@ -23,8 +23,8 @@ const METHODS: {
 ];
 
 // The ways to pay for this total. Which are open comes from the API
-// (price.payment_methods); the rest show why they are not. Card also waits
-// for the cardPayments flag (EFA-112).
+// (price.payment_methods); the rest show why they are not. Card is hidden
+// entirely until the cardPayments flag is on (EFA-112).
 export default function PaymentMethodOptions({
   catalog,
   company,
@@ -52,76 +52,76 @@ export default function PaymentMethodOptions({
       aria-label={t("legend")}
       className="grid grid-cols-1 gap-4"
     >
-      {METHODS.map(({ method, Icon }) => {
-        const available = open.includes(method) && (method !== "card" || cardsOn);
-        const body = (
-          <span className="flex items-start gap-3">
-            <Icon
-              className="mt-0.5 size-5 shrink-0 text-primary"
-              aria-hidden="true"
-            />
-            <span className="flex min-w-0 flex-col gap-1 pe-8">
-              <span className="text-[16px] font-bold">
-                {t(`${method}.title`)}
-              </span>
-              <span className="text-[14px] text-foreground-2">
-                {t(`${method}.description`)}
-              </span>
-              {method === "invoice" && available && company?.credit_limit && (
-                <span className="text-[13px] text-foreground-2/80">
-                  {company.credit_limit.amount > 0
-                    ? t("invoice.creditLimit", {
-                        amount: money(
-                          company.credit_limit.amount,
-                          company.credit_limit.currency,
-                        ),
-                      })
-                    : t("invoice.noCredit")}
+      {METHODS.filter(({ method }) => method !== "card" || cardsOn).map(
+        ({ method, Icon }) => {
+          const available = open.includes(method);
+          const body = (
+            <span className="flex items-start gap-3">
+              <Icon
+                className="mt-0.5 size-5 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              <span className="flex min-w-0 flex-col gap-1 pe-8">
+                <span className="text-[16px] font-bold">
+                  {t(`${method}.title`)}
                 </span>
-              )}
-              {!available && (
-                <span className="text-[13px] font-semibold text-primary">
-                  {method === "invoice"
-                    ? t("invoice.threshold", {
-                        amount: money(
-                          catalog.invoice_min_total.amount,
-                          catalog.invoice_min_total.currency,
-                        ),
-                      })
-                    : method === "card"
-                      ? t("card.soon")
+                <span className="text-[14px] text-foreground-2">
+                  {t(`${method}.description`)}
+                </span>
+                {method === "invoice" && available && company?.credit_limit && (
+                  <span className="text-[13px] text-foreground-2/80">
+                    {company.credit_limit.amount > 0
+                      ? t("invoice.creditLimit", {
+                          amount: money(
+                            company.credit_limit.amount,
+                            company.credit_limit.currency,
+                          ),
+                        })
+                      : t("invoice.noCredit")}
+                  </span>
+                )}
+                {!available && (
+                  <span className="text-[13px] font-semibold text-primary">
+                    {method === "invoice"
+                      ? t("invoice.threshold", {
+                          amount: money(
+                            catalog.invoice_min_total.amount,
+                            catalog.invoice_min_total.currency,
+                          ),
+                        })
                       : t("unavailable")}
-                </span>
-              )}
+                  </span>
+                )}
+              </span>
             </span>
-          </span>
-        );
+          );
 
-        if (!available) {
+          if (!available) {
+            return (
+              <div
+                key={method}
+                aria-disabled="true"
+                className={cn(
+                  "rounded-[18px] border border-border bg-card p-4 opacity-60",
+                )}
+              >
+                {body}
+              </div>
+            );
+          }
+
           return (
-            <div
+            <OptionCard
               key={method}
-              aria-disabled="true"
-              className={cn(
-                "rounded-[18px] border border-border bg-card p-4 opacity-60",
-              )}
+              active={value === method}
+              onSelect={() => onChange(method)}
+              className="rounded-[18px] p-4"
             >
               {body}
-            </div>
+            </OptionCard>
           );
-        }
-
-        return (
-          <OptionCard
-            key={method}
-            active={value === method}
-            onSelect={() => onChange(method)}
-            className="rounded-[18px] p-4"
-          >
-            {body}
-          </OptionCard>
-        );
-      })}
+        },
+      )}
     </div>
   );
 }

@@ -2,10 +2,13 @@ import { getTranslations } from "next-intl/server";
 import { businessSteps } from "@/constants/business";
 import * as motion from "motion/react-client";
 import { fadeUp } from "@/lib/motion";
+import { getFeatures } from "@/lib/site-config";
 import SectionHeading from "@/components/reusable/section-heading";
 
 export default async function BusinessSteps() {
   const t = await getTranslations();
+  const { isFeatureOn } = await getFeatures();
+  const card = isFeatureOn("cardPayments") ? "yes" : "no";
 
   return (
     <section>
@@ -25,7 +28,7 @@ export default async function BusinessSteps() {
                 {index + 1}
               </span>
               <h3 className="text-pretty text-[20px] font-bold leading-snug">
-                {t(`Pages.ForBusiness.steps.items.${key}.title`)}
+                {t(`Pages.ForBusiness.steps.items.${key}.title`, { card })}
               </h3>
               <p className="text-pretty text-[16px] leading-relaxed text-foreground-2">
                 {t(`Pages.ForBusiness.steps.items.${key}.description`)}

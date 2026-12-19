@@ -805,7 +805,7 @@
             "description": "Start from a ready package, or pick the experiences and quantities yourself."
           },
           "pay": {
-            "title": "Pay by card, bank transfer or invoice",
+            "title": "{card, select, yes {Pay by card, bank transfer or invoice} other {Pay by bank transfer or invoice}}",
             "description": "Use the payment method that suits your finance team."
           },
           "deliver": {
@@ -1043,8 +1043,7 @@
           },
           "card": {
             "title": "Card",
-            "description": "Pay the whole amount online by card.",
-            "soon": "Coming soon"
+            "description": "Pay the whole amount online by card."
           }
         },
         "termsLabel": "Terms and conditions",
@@ -1435,7 +1434,7 @@
           },
           "pay": {
             "title": "Pay your way",
-            "description": "Wallet, card or pay on arrival. Upload your ID once and sign the waiver online."
+            "description": "{card, select, yes {Wallet, card or pay on arrival.} other {Wallet or pay on arrival.}} Upload your ID once and sign the waiver online."
           },
           "qr": {
             "title": "Show your QR",
