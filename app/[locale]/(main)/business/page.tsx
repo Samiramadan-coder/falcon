@@ -3,7 +3,6 @@ import { dashboardMetadata } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
 import Container from "@/components/reusable/container";
 import BusinessHero from "@/components/business/business-hero";
-import BusinessLogos from "@/components/business/business-logos";
 import BusinessSteps from "@/components/business/business-steps";
 import BusinessUseCases from "@/components/business/business-use-cases";
 import BusinessPackages from "@/components/business/business-packages";
@@ -22,7 +21,6 @@ export default function ForBusinessPage() {
   return (
     <Container className="max-w-332 mt-21.25 flex flex-col gap-20 py-10 md:gap-30 md:py-15">
       <BusinessHero />
-      <BusinessLogos />
       <BusinessSteps />
       <BusinessUseCases />
       <BusinessPackages />
