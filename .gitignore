@@ -40,6 +40,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-certificates
+/certificates
 # local site-config copy for testing feature switches (EFA-73)
 site-config.override.json

@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { formatMoney } from "@/lib/money";
-import { enrollmentHref } from "@/constants/academy";
+import { enrollmentHref, learnHref } from "@/constants/academy";
 import type { Enrollment } from "@/types/academy";
 import { AccountRow, Details } from "@/components/reusable/account-list";
 import CourseStatusBadge from "./course-status-badge";
@@ -73,7 +73,16 @@ export default async function EnrollmentList({
                   )
             }
             note={<CourseStatusBadge status={enrollment.status} />}
-          />
+          >
+            {["active", "completed"].includes(enrollment.status) && (
+              <Link
+                href={learnHref(enrollment.reference)}
+                className="w-fit text-sm font-semibold text-primary underline-offset-4 hover:underline"
+              >
+                {t("enrollment.learn")}
+              </Link>
+            )}
+          </AccountRow>
         );
       })}
     </ul>

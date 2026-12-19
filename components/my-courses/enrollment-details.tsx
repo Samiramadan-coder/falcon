@@ -8,11 +8,13 @@ import {
   MY_COURSES_PATH,
   applicationHref,
   courseHref,
+  learnHref,
 } from "@/constants/academy";
 import type { Money } from "@/types/fleet";
 import type { Checkout } from "@/types/wallet";
 import type { AcademyPayChoice, Enrollment } from "@/types/academy";
 import { payNowChoices } from "@/lib/academy";
+import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import CheckoutNotice from "@/components/reusable/checkout-notice";
 import CourseStatusBadge from "./course-status-badge";
@@ -138,6 +140,20 @@ export default async function EnrollmentDetails({
           >
             {t("enrollment.enrollAgain")}
           </Link>
+        </ActionPanel>
+      )}
+
+      {["active", "completed"].includes(enrollment.status) && (
+        <ActionPanel tone="success">
+          <p className="text-[14px]">{t("enrollment.learnBody")}</p>
+          <Button
+            asChild
+            className="h-11 w-fit rounded-xl px-6 text-[15px] font-semibold"
+          >
+            <Link href={learnHref(enrollment.reference)}>
+              {t("enrollment.learn")}
+            </Link>
+          </Button>
         </ActionPanel>
       )}
 

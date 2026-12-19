@@ -2444,7 +2444,9 @@
         "installment": "Installment {number} of {count}",
         "amount": "Amount",
         "due": "Due",
-        "viewApplication": "View the application"
+        "viewApplication": "View the application",
+        "learn": "Continue learning",
+        "learnBody": "Lessons, module tests, practical sessions and your certificate."
       },
       "medical": {
         "uploadTitle": "Step 2: your medical certificate",
@@ -2452,6 +2454,294 @@
         "expiredBody": "The medical certificate on file has expired. Upload a new one; once Falcon approves it, you can enroll.",
         "pendingTitle": "Medical certificate under review",
         "pendingBody": "Falcon is checking your medical certificate. You can enroll once it's approved."
+      }
+    },
+    "Learning": {
+      "hub": {
+        "metaTitle": "Learn · {course}",
+        "back": "Enrollment",
+        "enrollment": "Enrollment",
+        "progress": "Course progress",
+        "theoryCounts": "{lessons} of {lessonsTotal} lessons done · {tests} of {testsTotal} tests passed",
+        "goToEnrollment": "Go to the enrollment",
+        "theory": "Theory",
+        "moduleStatuses": {
+          "open": "Open",
+          "locked": "Locked until the previous module's test is passed",
+          "completed": "Completed"
+        },
+        "minutes": "{count} min",
+        "lesson": {
+          "start": "Start",
+          "continue": "Continue",
+          "watchAgain": "Watch again",
+          "readAgain": "Read again"
+        },
+        "test": {
+          "statuses": {
+            "locked": "Locked",
+            "open": "Ready",
+            "in_progress": "In progress",
+            "passed": "Passed",
+            "retake_wait": "Retake later",
+            "attempts_exhausted": "No attempts left"
+          },
+          "questions": "Questions",
+          "passMark": "Pass mark",
+          "timeLimit": "Time limit",
+          "noLimit": "No limit",
+          "bestScore": "Best score",
+          "attempts": "Attempts",
+          "attemptsLeft": "{count, plural, one {# attempt left} other {# attempts left}}",
+          "unlimited": "Unlimited",
+          "retakeAt": "Retake from",
+          "resume": "Resume the test",
+          "take": "Take the test",
+          "view": "View results"
+        },
+        "practical": {
+          "title": "Practical training",
+          "locked": "Pass every module test to unlock practical training.",
+          "hours": "Flight hours",
+          "hoursOf": "{done} of {required} h",
+          "remaining": "Hours left",
+          "sessions": "Sessions completed",
+          "moreTraining": "Your examiner asked for more training. You can book practical sessions again before retaking the checkride.",
+          "topics": "What you'll practise",
+          "book": "Book a session"
+        },
+        "checkride": {
+          "title": "Checkride",
+          "statuses": {
+            "locked": "Locked",
+            "available": "Ready to book",
+            "booked": "Booked",
+            "needs_more_training": "More training needed",
+            "passed": "Passed"
+          },
+          "hints": {
+            "locked": "Finish the theory and all the practical hours first.",
+            "available": "You've done the practical hours. Book your checkride.",
+            "booked": "Your checkride is booked. See it under your sessions.",
+            "needs_more_training": "More practical training is needed before you can try the checkride again.",
+            "passed": "You passed the checkride."
+          },
+          "book": "Book the checkride"
+        },
+        "upcoming": "Upcoming sessions",
+        "certificate": {
+          "title": "Certificate",
+          "number": "Number",
+          "status": "Status",
+          "statuses": {
+            "valid": "Valid",
+            "revoked": "Revoked"
+          },
+          "view": "View my certificates",
+          "notIssued": "Your certificate is issued once all of this is done. It follows the checkride and the last installment.",
+          "missing": {
+            "lessons": "Finish the lessons",
+            "tests": "Pass the module tests",
+            "practical_hours": "Complete the practical hours",
+            "checkride": "Pass the checkride",
+            "installments": "Pay every installment"
+          }
+        }
+      },
+      "lesson": {
+        "metaTitle": "{lesson}",
+        "back": "Course",
+        "minutes": "{count} min",
+        "types": {
+          "video": "Video lesson",
+          "reading": "Reading"
+        },
+        "notWatched": "Watch more of the video first: {watched} s watched, {required} s needed.",
+        "done": "Lesson completed.",
+        "videoFailed": "The video couldn't be played. Its link may have expired: reload it.",
+        "reload": "Reload",
+        "noContent": "This lesson has no text yet.",
+        "completed": "You've completed this lesson.",
+        "nextLesson": "Next lesson",
+        "takeTest": "Take the module test",
+        "backToCourse": "Back to the course",
+        "finishing": "Saving…",
+        "markComplete": "Mark as complete",
+        "blocked": {
+          "title": "This lesson isn't available",
+          "lockedTitle": "Finish the earlier lessons first",
+          "lockedBody": "Lessons open in order: complete the lessons and tests before this one.",
+          "overdueTitle": "An installment is overdue",
+          "overdueBody": "Installment {number}, {amount}, was due on {date}. Pay it to continue learning. Lessons you've already completed stay open.",
+          "inactiveTitle": "This enrollment isn't active",
+          "pay": "Go to the enrollment",
+          "backToCourse": "Back to the course"
+        }
+      },
+      "test": {
+        "metaTitle": "{test}",
+        "back": "Course",
+        "about": "About this test",
+        "questions": "Questions",
+        "passMark": "Pass mark",
+        "timeLimit": "Time limit",
+        "minutes": "{count} min",
+        "noLimit": "No limit",
+        "attempts": "Attempts",
+        "unlimited": "Unlimited",
+        "attemptsLeft": "{count, plural, one {# attempt left} other {# attempts left}}",
+        "bestScore": "Best score",
+        "lockedBody": "Finish all the lessons of this module to open its test.",
+        "passedTitle": "You passed this test.",
+        "retakeWait": "You can retake this test from {date}.",
+        "exhausted": "You've used every attempt. Contact the club to continue.",
+        "start": "Start the test",
+        "resume": "Resume the test",
+        "starting": "Starting…",
+        "history": "Your attempts",
+        "attemptStatuses": {
+          "in_progress": "In progress",
+          "passed": "Passed",
+          "failed": "Not passed",
+          "voided": "Voided"
+        },
+        "timeUp": "Time's up. Your answers were sent.",
+        "answered": "{done} of {total} answered",
+        "submit": "Submit answers",
+        "submitting": "Submitting…",
+        "confirmTitle": "Submit with unanswered questions?",
+        "confirmBody": "{count, plural, one {# question has} other {# questions have}} no answer and will count as wrong.",
+        "keepAnswering": "Keep answering",
+        "submitAnyway": "Submit anyway",
+        "result": {
+          "passed": "You passed!",
+          "failed": "Not passed this time",
+          "summary": "{correct} of {total} correct · pass mark {mark}%",
+          "nextModule": "Continue to the next module",
+          "backToCourse": "Back to the course",
+          "retakeAt": "You can retake it from {date}.",
+          "exhausted": "You've used every attempt. Contact the club to continue.",
+          "tryAgain": "Try again",
+          "review": "Review your answers"
+        },
+        "review": {
+          "correct": "Correct",
+          "incorrect": "Incorrect",
+          "rightAnswer": "Correct answer",
+          "yourAnswer": "Your answer",
+          "unanswered": "You didn't answer this question.",
+          "hint": "Hint:"
+        }
+      },
+      "sessions": {
+        "kinds": {
+          "practical": "Practical session",
+          "checkride": "Checkride"
+        },
+        "statuses": {
+          "booked": "Booked",
+          "completed": "Completed",
+          "no_show": "Missed",
+          "cancelled": "Cancelled"
+        },
+        "instructor": "Instructor",
+        "mode": "Where",
+        "modes": {
+          "in_person": "In person",
+          "online": "Online"
+        },
+        "hoursCredited": "Hours credited",
+        "result": "Result",
+        "results": {
+          "passed": "Passed",
+          "needs_more_training": "More training needed"
+        },
+        "cancelledBy": {
+          "customer": "You cancelled on {date}",
+          "staff": "Cancelled by the club on {date}"
+        },
+        "join": "Join the session",
+        "cancel": "Cancel session",
+        "cancelTitle": "Cancel this session?",
+        "cancelBody": "{date}. Sessions can be cancelled up to {hours} hours before they start.",
+        "keep": "Keep it",
+        "cancelling": "Cancelling…",
+        "confirmCancel": "Cancel session",
+        "cancelled": "Session cancelled."
+      },
+      "practical": {
+        "metaTitle": "Book a session",
+        "back": "Course",
+        "title": "Practical training",
+        "alreadyBooked": "You have a session booked. Cancel it or wait until it's done to book another.",
+        "blocked": "Your enrollment is on hold. Pay the overdue installment to book sessions.",
+        "theoryFirst": "Pass every module test to unlock practical training.",
+        "nothingToBook": "There's nothing to book right now. The checkride opens once the practical hours are done.",
+        "mySessions": "Your sessions",
+        "booking": {
+          "done": "Session booked.",
+          "what": "What to book",
+          "kind": "Type",
+          "practical": "Practical session",
+          "checkride": "Checkride",
+          "mode": "How",
+          "inPerson": "In person",
+          "online": "Online",
+          "aircraft": "Aircraft",
+          "aircraftPlaceholder": "Choose an aircraft",
+          "length": "{hours, plural, one {# hour} other {# hours}} long",
+          "when": "When",
+          "time": "Start time",
+          "loadingTimes": "Loading times",
+          "retry": "Try again",
+          "closed": "No start times on this day.",
+          "slotStatus": {
+            "past": "Already past",
+            "outside_hours": "Outside opening hours",
+            "taken": "Taken",
+            "no_instructor": "No instructor free",
+            "unavailable": "Not available"
+          },
+          "instructor": "Instructor",
+          "instructorPlaceholder": "Choose an instructor",
+          "booking": "Booking…",
+          "book": "Book the session",
+          "bookCheckride": "Book the checkride"
+        }
+      }
+    },
+    "Certificates": {
+      "metaTitle": "My certificates",
+      "title": "My Certificates",
+      "description": "Certificates you've earned at Falcon.",
+      "empty": "You don't have a certificate yet. You get one when you pass the checkride and pay every installment.",
+      "myCourses": "My courses",
+      "issuedOn": "Issued {date}",
+      "hours": "{count} flight hours",
+      "statuses": {
+        "valid": "Valid",
+        "revoked": "Revoked"
+      },
+      "revokedOn": "Revoked on {date}",
+      "download": "Download PDF",
+      "copyLink": "Copy check link",
+      "copied": "Copied",
+      "verifyPage": "Open the check page",
+      "verify": {
+        "metaTitle": "Check a certificate",
+        "title": "Certificate check",
+        "statuses": {
+          "valid": "This certificate is valid",
+          "revoked": "This certificate has been revoked"
+        },
+        "rateLimitedTitle": "Too many checks",
+        "rateLimitedBody": "Wait a minute and try again.",
+        "notFoundTitle": "Certificate not found",
+        "notFoundBody": "We couldn't find a certificate with this code. Check the code or the QR you scanned.",
+        "number": "Certificate number",
+        "holder": "Holder",
+        "course": "Course",
+        "issuedOn": "Issued on"
       }
     }
   },
