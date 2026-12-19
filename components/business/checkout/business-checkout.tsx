@@ -42,6 +42,7 @@ import LabeledField, {
   controlClassName,
 } from "@/components/reusable/labeled-field";
 import CorporateTotals from "@/components/business/corporate-totals";
+import Section from "@/components/business/section-card";
 import PaymentMethodOptions from "./payment-method-options";
 import type {
   CorporateCatalog,
@@ -88,35 +89,6 @@ const optional = (value: string) => value.trim() || undefined;
 
 const sameInput = (a?: CorporateOrderInput, b?: CorporateOrderInput | null) =>
   JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
-
-function Section({
-  id,
-  title,
-  description,
-  children,
-}: {
-  id: string;
-  title: string;
-  description?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section
-      aria-labelledby={id}
-      className="flex flex-col gap-5 rounded-[28px] border border-border bg-card p-6 md:p-8"
-    >
-      <div className="flex flex-col gap-1.5">
-        <h2 id={id} className="text-[22px] font-bold">
-          {title}
-        </h2>
-        {description && (
-          <p className="text-[14px] text-foreground-2">{description}</p>
-        )}
-      </div>
-      {children}
-    </section>
-  );
-}
 
 export default function BusinessCheckout(props: Props) {
   const draft = useBusinessDraft();

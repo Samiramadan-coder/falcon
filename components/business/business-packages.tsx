@@ -1,9 +1,9 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { getContact } from "@/lib/contact";
+import { getCorporateCatalog, getPackagePrices } from "@/lib/corporate";
 import {
   corporateConfig,
-  corporatePackages,
   salesEmailHref,
   salesWhatsappHref,
 } from "@/constants/business";
@@ -16,10 +16,12 @@ import PackageCard from "./package-card";
 
 export default async function BusinessPackages() {
   const locale = (await getLocale()) as Locale;
-  const [t, contact] = await Promise.all([
+  const [t, contact, catalog] = await Promise.all([
     getTranslations(),
     getContact(locale),
+    getCorporateCatalog(),
   ]);
+  const prices = await getPackagePrices(catalog);
   const whatsappHref = salesWhatsappHref(
     contact,
     t("Pages.ForBusiness.sales.whatsappMessage"),
@@ -40,15 +42,15 @@ export default async function BusinessPackages() {
         title={t("Pages.ForBusiness.packages.title")}
         description={t("Pages.ForBusiness.packages.description", {
           tiers,
-          count: corporateConfig.minimumOrder,
+          count: catalog.min_order_quantity,
         })}
       />
 
       <ul className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        {corporatePackages.map((pkg) => (
+        {catalog.packages.map((pkg) => (
           <li key={pkg.key}>
             <motion.div {...fadeUp()} className="h-full">
-              <PackageCard pkg={pkg} />
+              <PackageCard pkg={pkg} price={prices.get(pkg.key) ?? null} />
             </motion.div>
           </li>
         ))}
@@ -62,7 +64,7 @@ export default async function BusinessPackages() {
                 </h3>
                 <p className="text-pretty text-[16px] leading-relaxed text-foreground-2">
                   {t("Pages.ForBusiness.packages.custom.description", {
-                    count: formatAmount(corporateConfig.customOrderThreshold),
+                    count: formatAmount(catalog.large_order_quantity),
                   })}
                 </p>
               </div>

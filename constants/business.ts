@@ -36,40 +36,6 @@ export const corporateProducts: Record<
   walletCredit: { unitPriceAed: 250, image: desertSunset },
 };
 
-// Each key maps to `Pages.ForBusiness.packages.items.<key>`.
-export const corporatePackages = [
-  {
-    key: "starter",
-    featured: false,
-    items: [{ product: "scenic", quantity: 25 }],
-  },
-  {
-    key: "business",
-    featured: true,
-    items: [
-      { product: "scenic", quantity: 60 },
-      { product: "poweredParachute", quantity: 25 },
-      { product: "gyrocopter", quantity: 15 },
-    ],
-  },
-  {
-    key: "enterprise",
-    featured: false,
-    items: [
-      { product: "scenic", quantity: 150 },
-      { product: "poweredParachute", quantity: 50 },
-      { product: "gyrocopter", quantity: 30 },
-      { product: "lightSport", quantity: 20 },
-    ],
-  },
-] as const satisfies readonly {
-  key: string;
-  featured: boolean;
-  items: readonly { product: CorporateProductKey; quantity: number }[];
-}[];
-
-export type CorporatePackage = (typeof corporatePackages)[number];
-
 // The three vouchers fanned out in the hero, back to front.
 export const heroVouchers = [
   { product: "scenic", code: "EFA-2026-0147" },

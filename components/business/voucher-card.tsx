@@ -6,20 +6,35 @@ export default function VoucherCard({
   code,
   image,
   logoLabel,
+  logoSrc,
   voucherLabel,
 }: {
   title: string;
   code: string;
   image: StaticImageData;
   logoLabel: string;
+  // The customer's own logo (the package builder's live preview); the dashed
+  // placeholder shows without one.
+  logoSrc?: string | null;
   voucherLabel: string;
 }) {
   return (
     <div className="relative flex aspect-8/5 w-full flex-col gap-2 overflow-hidden rounded-[18px] bg-paper p-3 text-ink shadow-[0_24px_50px_rgba(0,0,0,0.38)] md:p-3.5">
       <div className="flex items-center justify-between gap-2 text-[12px] leading-none">
-        <span className="rounded-md border border-dashed border-ink/40 px-2 py-1 text-ink-2">
-          {logoLabel}
-        </span>
+        {logoSrc ? (
+          <Image
+            src={logoSrc}
+            alt={logoLabel}
+            width={96}
+            height={28}
+            unoptimized
+            className="h-7 w-auto max-w-[45%] object-contain"
+          />
+        ) : (
+          <span className="rounded-md border border-dashed border-ink/40 px-2 py-1 text-ink-2">
+            {logoLabel}
+          </span>
+        )}
         <span className="font-bold text-ember">{voucherLabel}</span>
       </div>
 

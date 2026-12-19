@@ -856,20 +856,6 @@
         "nextTier": "{count, plural, one {Add # more voucher} other {Add # more vouchers}} to reach {percent}% off",
         "choose": "Choose",
         "customise": "Customise",
-        "items": {
-          "starter": {
-            "name": "Starter",
-            "tagline": "A first batch of scenic flights."
-          },
-          "business": {
-            "name": "Business",
-            "tagline": "A mix of three experiences for a bigger team."
-          },
-          "enterprise": {
-            "name": "Enterprise",
-            "tagline": "Every flight we offer, at the best discount."
-          }
-        },
         "custom": {
           "title": "Custom",
           "description": "{count} vouchers or more? Talk to our team and we will prepare a quote for you.",
@@ -937,6 +923,76 @@
         "emailSubject": "Corporate flight vouchers"
       },
       "price": "AED {amount}",
+      "build": {
+        "subtitle": "Package builder",
+        "title": "Build your package",
+        "description": "Pick the vouchers, the validity, your logo and how they are delivered. The price on the right is the final one. The minimum order is {count} vouchers.",
+        "sections": {
+          "products": "Vouchers",
+          "productsDescription": "Set a quantity for each voucher you want.",
+          "validity": "Validity",
+          "logo": "Company logo",
+          "delivery": "Delivery"
+        },
+        "packages": {
+          "label": "Start from:"
+        },
+        "products": {
+          "experiences": "Experiences",
+          "walletCredit": "Wallet credit",
+          "unit": "{price} each"
+        },
+        "quantity": {
+          "increase": "Add one {name}",
+          "decrease": "Remove one {name}",
+          "add": "Add {count} {name}"
+        },
+        "validity": {
+          "option": "{months} months"
+        },
+        "logo": {
+          "description": "Put your logo on every voucher. A fee applies once per order.",
+          "without": "No logo",
+          "with": "Add my logo",
+          "upload": "Upload logo",
+          "replace": "Replace logo",
+          "remove": "Remove",
+          "hint": "PNG, JPG, WebP or SVG, up to 2 MB. The file is not uploaded yet: send it to our team after you place the order.",
+          "badType": "Use a PNG, JPG, WebP or SVG image.",
+          "tooLarge": "The image is larger than 2 MB.",
+          "previewLabel": "Voucher preview",
+          "previewTitle": "Your voucher",
+          "previewLogo": "Your logo",
+          "previewVoucher": "Voucher"
+        },
+        "delivery": {
+          "options": {
+            "digital": {
+              "title": "Digital",
+              "description": "Download the vouchers from your order."
+            },
+            "email": {
+              "title": "Email",
+              "description": "Each voucher is sent by email."
+            },
+            "printed": {
+              "title": "Printed cards",
+              "description": "Cards with a QR code, delivered to you. A fee applies per card."
+            }
+          },
+          "readyBy": "Printed cards take {days} working days. If you order today they are ready by {date}."
+        },
+        "summary": {
+          "title": "Your package",
+          "empty": "Add vouchers to see the price. The minimum order is {count} vouchers.",
+          "loading": "Calculating the price",
+          "retry": "Try again",
+          "tierProgress": "{count} of {target} vouchers for the next discount",
+          "largeOrder": "Orders of {count} vouchers or more are approved by our team before payment."
+        },
+        "continue": "Continue to checkout",
+        "continueHint": "Total {total}, VAT included."
+      },
       "checkout": {
         "subtitle": "Corporate checkout",
         "title": "Checkout",

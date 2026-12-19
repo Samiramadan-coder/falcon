@@ -5,11 +5,14 @@ import { api } from "@/lib/api/client";
 import { NotFoundError } from "@/lib/api/errors";
 import type {
   CorporateCatalog,
+  CorporateCatalogPackage,
   CorporateCatalogResponse,
   CorporateCompany,
   CorporateCompanyResponse,
   CorporateOrder,
   CorporateOrderResponse,
+  CorporatePrice,
+  CorporatePriceResponse,
   CorporateQuote,
   CorporateQuotesResponse,
 } from "@/types/corporate";
@@ -77,5 +80,40 @@ export const findMyQuote = cache(
       { query: { per_page: 100 } },
     );
     return data.find((quote) => quote.number === number) ?? null;
+  },
+);
+
+// What each ready package costs, from the one pricing function, so the
+// packages on the marketing page show the same totals as the builder and
+// checkout. Public prices (no sign-in), one entry per package; a package whose
+// price fails is null and shows without one.
+export const getPackagePrices = cache(
+  async (
+    catalog: CorporateCatalog,
+  ): Promise<Map<CorporateCatalogPackage["key"], CorporatePrice | null>> => {
+    const prices = await Promise.all(
+      catalog.packages.map(async (pkg) => {
+        try {
+          const { data } = await api.post<CorporatePriceResponse>(
+            "/v1/corporate/price",
+            {
+              lines: pkg.lines,
+              validity_months: catalog.default_validity_months,
+              logo: false,
+              delivery: "email",
+            },
+            {
+              auth: false,
+              locale: "en",
+              next: { revalidate: REVALIDATE_SECONDS, tags: [CORPORATE_CATALOG_TAG] },
+            },
+          );
+          return [pkg.key, data.price] as const;
+        } catch {
+          return [pkg.key, null] as const;
+        }
+      }),
+    );
+    return new Map(prices);
   },
 );
