@@ -166,3 +166,34 @@ html[data-announcement-dismissed] [data-announcement] {
     color-scheme: dark;
   }
 }
+
+/* Printing a page marked with data-print-area (a corporate quote): only that
+   area is printed, as dark ink on white instead of the site's dark theme. */
+@media print {
+  @page {
+    margin: 16mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  body * {
+    visibility: hidden;
+  }
+  [data-print-area],
+  [data-print-area] * {
+    visibility: visible;
+  }
+  [data-print-area] {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    --foreground: #111;
+    --foreground-2: #444;
+    --card: #fff;
+    --border: #cfcfcf;
+    --primary: #8a5a00;
+    background: #fff;
+    color: #111;
+  }
+}

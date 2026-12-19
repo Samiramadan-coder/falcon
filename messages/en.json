@@ -936,7 +936,192 @@
         "whatsappMessage": "Hello, I would like to talk to your sales team about corporate flight vouchers.",
         "emailSubject": "Corporate flight vouchers"
       },
-      "price": "AED {amount}"
+      "price": "AED {amount}",
+      "checkout": {
+        "subtitle": "Corporate checkout",
+        "title": "Checkout",
+        "description": "Add your company details, choose how to pay and place the order. Vouchers are issued once the full amount is received.",
+        "quoteDescription": "Place the order from your quote. The prices on the quote stay the same while it is valid.",
+        "empty": {
+          "title": "Nothing to check out yet",
+          "description": "Pick a ready package on the business page, then come back here to place the order.",
+          "cta": "See packages"
+        },
+        "sections": {
+          "company": "Company",
+          "companyHint": "As it should appear on the tax invoice.",
+          "contact": "Contact person",
+          "delivery": "Printed cards delivery",
+          "deliveryHint": "Where we deliver the printed cards.",
+          "payment": "Payment method",
+          "review": "Review and terms"
+        },
+        "fields": {
+          "companyName": "Company name",
+          "trn": "Tax registration number (TRN)",
+          "trnHint": "{count} digits. Printed on the tax invoice.",
+          "tradeLicence": "Trade licence number",
+          "address": "Address",
+          "city": "City",
+          "contactName": "Full name",
+          "email": "Email",
+          "phone": "Phone",
+          "deliveryAddress": "Delivery address",
+          "deliveryContactName": "Contact name",
+          "deliveryPhone": "Contact phone"
+        },
+        "company": {
+          "trn": "TRN",
+          "onHold": "This company is on hold, so it cannot place orders. Please contact our sales team."
+        },
+        "payment": {
+          "legend": "Payment method",
+          "unavailable": "Not available for this order",
+          "bank_transfer": {
+            "title": "Bank transfer",
+            "description": "We send a proforma invoice with our bank details. The order waits for your transfer."
+          },
+          "invoice": {
+            "title": "Pay by invoice",
+            "description": "Pay within the agreed days once our team has approved the order.",
+            "threshold": "Available for orders from {amount}",
+            "creditLimit": "Your credit limit: {amount}",
+            "noCredit": "No credit limit is set for your company yet. Ask our sales team to enable it."
+          },
+          "card": {
+            "title": "Card",
+            "description": "Pay the whole amount online by card.",
+            "soon": "Coming soon"
+          }
+        },
+        "termsLabel": "Terms and conditions",
+        "terms": "I have read and accept the terms and conditions.",
+        "quoteExpired": "This quote has expired and its prices are no longer held. Request a new quote from the packages page.",
+        "signInNote": "You need an account to place the order. What you entered is kept while you sign in.",
+        "submit": {
+          "place": "Place order",
+          "signIn": "Sign in to place order",
+          "placing": "Placing order…",
+          "quote": "Request a quote instead",
+          "quoting": "Preparing quote…"
+        },
+        "summary": {
+          "title": "Order summary",
+          "quotePrices": "The prices on your quote apply. The totals are on the order once it is placed.",
+          "retry": "Try again",
+          "loading": "Loading the price",
+          "change": "Change your package"
+        },
+        "validation": {
+          "companyName": "Enter the company name.",
+          "trn": "The TRN is {count} digits.",
+          "address": "Enter the company address.",
+          "city": "Enter the city.",
+          "contactName": "Enter a full name.",
+          "email": "Enter a valid email address.",
+          "phone": "Enter a valid phone number.",
+          "deliveryAddress": "Enter the delivery address.",
+          "terms": "Accept the terms to continue."
+        }
+      },
+      "totals": {
+        "lineDetail": "{quantity} × {price}",
+        "subtotal": "Subtotal",
+        "discount": "Volume discount ({percent}%)",
+        "vat": "VAT ({rate}%)",
+        "total": "Total",
+        "summary": "{count, plural, one {# voucher} other {# vouchers}} · valid for {months} months",
+        "minimum": "The minimum order is {minimum} vouchers. Add {missing} more to continue.",
+        "nextTier": "{count, plural, one {Add # more voucher} other {Add # more vouchers}} to reach {percent}% off",
+        "approval": "Our team approves this order before payment."
+      },
+      "quote": {
+        "label": "Quote",
+        "validUntil": "Valid until {date}",
+        "company": "Company",
+        "contact": "Contact",
+        "terms": "Terms and conditions",
+        "print": "Print",
+        "download": "Download PDF",
+        "convert": "Convert to order",
+        "expired": "This quote expired on {date}. Its prices are no longer held.",
+        "notFound": {
+          "title": "We can't find this quote",
+          "description": "A quote requested without an account stays in the browser it was made in. Open it there, sign in to see your quotes, or ask for a new one.",
+          "cta": "See packages"
+        }
+      },
+      "order": {
+        "label": "Order",
+        "details": "Order details",
+        "company": "Company",
+        "trn": "TRN",
+        "paymentMethod": "Payment method",
+        "methods": {
+          "card": "Card",
+          "bank_transfer": "Bank transfer",
+          "invoice": "Invoice"
+        },
+        "dueOn": "Payment due {date}",
+        "quote": "From quote",
+        "placedOn": "Placed on",
+        "paid": "Paid",
+        "balance": "Balance due",
+        "proforma": "Proforma invoice",
+        "taxInvoice": "Tax invoice",
+        "back": "Back to business",
+        "status": {
+          "pending_approval": {
+            "title": "Waiting for approval",
+            "description": "Our team is reviewing your order. We will email you as soon as it is approved, with the next steps."
+          },
+          "awaiting_payment": {
+            "title": "Waiting for payment",
+            "description": "Pay the balance by bank transfer using the details on the proforma invoice, with {number} as the reference. Your vouchers are issued once the full amount is received."
+          },
+          "paid": {
+            "title": "Payment received",
+            "description": "Thank you. We are preparing your order."
+          },
+          "issued": {
+            "title": "Vouchers issued",
+            "description": "Your payment is complete and your vouchers are ready. The tax invoice is below."
+          },
+          "printing": {
+            "title": "Printing your cards",
+            "description": "Your cards are being printed. We will tell you when they are ready."
+          },
+          "ready": {
+            "title": "Cards ready",
+            "description": "Your printed cards are ready and will be on their way soon."
+          },
+          "out_for_delivery": {
+            "title": "Out for delivery",
+            "description": "Your printed cards are on their way to you."
+          },
+          "delivered": {
+            "title": "Delivered",
+            "description": "Your printed cards have been delivered."
+          },
+          "cancelled": {
+            "title": "Order cancelled",
+            "description": "This order was cancelled. Contact our sales team if you have questions."
+          },
+          "unknown": {
+            "title": "Order received",
+            "description": "We have your order and will keep you posted."
+          }
+        },
+        "approval": {
+          "large_order": "Orders of this size are approved by our team.",
+          "invoice": "Paying by invoice needs our approval and a credit limit check."
+        },
+        "card": {
+          "paid": "Your card payment was received.",
+          "pending": "Confirming your card payment with the bank…",
+          "failed": "The card payment did not go through. You can pay by bank transfer instead."
+        }
+      }
     },
     "Academy": {
       "subtitle": "The academy",

@@ -1,0 +1,180 @@
+import type { Money, Translated } from "@/types/fleet";
+
+// Corporate vouchers (EFA-61): GET /v1/corporate/catalog, POST
+// /v1/corporate/price, quotes, company and orders. Amounts are in fils.
+
+export type CorporateDelivery = "digital" | "email" | "printed";
+
+export type CorporatePaymentMethod = "card" | "bank_transfer" | "invoice";
+
+export type CorporateProduct = {
+  // e.g. "scenic_flight", "lsa", "wallet_500".
+  key: string;
+  name: Translated;
+  description: Translated;
+  kind: "experience" | "wallet_credit";
+  price: Money;
+};
+
+export type CorporatePackageLine = { product: string; quantity: number };
+
+export type CorporateCatalogPackage = {
+  key: string;
+  name: Translated;
+  description: Translated;
+  featured: boolean;
+  lines: CorporatePackageLine[];
+};
+
+export type CorporateCatalog = {
+  products: CorporateProduct[];
+  packages: CorporateCatalogPackage[];
+  min_order_quantity: number;
+  large_order_quantity: number;
+  validity_months_options: number[];
+  default_validity_months: number;
+  deliveries: CorporateDelivery[];
+  payment_methods: CorporatePaymentMethod[];
+  invoice_min_total: Money;
+  quote_validity_days: number;
+  // The terms the customer accepts; empty until the dashboard has them.
+  terms: Translated;
+};
+
+export type CorporatePriceLine = {
+  product: string;
+  kind: "experience" | "wallet_credit";
+  name: Translated;
+  quantity: number;
+  unit_price: Money;
+  amount: Money;
+  // False for lines the volume discount does not apply to (wallet credit).
+  discounted: boolean;
+};
+
+export type CorporateFee = {
+  key: "logo" | "printing" | "delivery" | (string & {});
+  label: Translated;
+  quantity: number;
+  unit_price: Money;
+  amount: Money;
+};
+
+// The one pricing function (POST /corporate/price); orders and quotes carry
+// the same object. Nothing is worked out in the browser.
+export type CorporatePrice = {
+  lines: CorporatePriceLine[];
+  voucher_count: number;
+  discount_percent: number;
+  subtotal: Money;
+  discount: Money;
+  fees: CorporateFee[];
+  fees_total: Money;
+  vat: Money;
+  total: Money;
+  vat_rate_percent: number;
+  prices_include_vat: boolean;
+  minimum: { quantity: number; met: boolean; missing: number };
+  next_tier: { min_quantity: number; percent: number; missing: number } | null;
+  requires_approval: boolean;
+  validity_months: number;
+  logo: boolean;
+  delivery: CorporateDelivery;
+  payment_methods: CorporatePaymentMethod[];
+};
+
+// What the pricing function takes; also the checkout draft.
+export type CorporateOrderInput = {
+  lines: CorporatePackageLine[];
+  validity_months: number;
+  logo: boolean;
+  delivery: CorporateDelivery;
+};
+
+export type CorporateQuote = {
+  // EFA-Q-00001
+  number: string;
+  price: CorporatePrice;
+  company_name: string;
+  contact_name: string;
+  contact_email: string;
+  // YYYY-MM-DD
+  valid_until: string;
+  expired: boolean;
+  // Carries a private token, so the PDF opens without signing in.
+  pdf_url: string;
+};
+
+export type CorporateCompany = {
+  id: number;
+  name: string;
+  trade_licence_number: string | null;
+  trn: string | null;
+  address: string | null;
+  city: string | null;
+  contact_name: string | null;
+  email: string | null;
+  phone: string | null;
+  credit_limit: Money | null;
+  on_hold: boolean;
+};
+
+export type CorporateOrderStatus =
+  | "pending_approval"
+  | "awaiting_payment"
+  | "paid"
+  | "issued"
+  | "printing"
+  | "ready"
+  | "out_for_delivery"
+  | "delivered"
+  | "cancelled"
+  | (string & {});
+
+export type CorporateOrder = {
+  // EFA-CO-00001
+  number: string;
+  status: CorporateOrderStatus;
+  company: { id: number; name: string; trn: string | null; address: string | null };
+  quote_number: string | null;
+  payment_method: CorporatePaymentMethod;
+  price: CorporatePrice;
+  total: Money;
+  paid: Money;
+  balance: Money;
+  approval: {
+    required: boolean;
+    reason: "large_order" | "invoice" | null;
+    approved_at: string | null;
+  } | null;
+  // Invoice orders: when the payment falls due.
+  due_on: string | null;
+  checkout: { id: number; url: string | null; status: string } | null;
+  // The tax invoice's number, once paid in full.
+  invoice: { number: string } | null;
+  cancelled: { at: string; reason: string | null } | null;
+  proforma_url: string | null;
+  vouchers_url: string | null;
+  voucher_count: number;
+  created_at: string;
+};
+
+export type CorporateCompanyDetails = {
+  name: string;
+  trade_licence_number?: string;
+  trn?: string;
+  address?: string;
+  city?: string;
+  contact_name?: string;
+  email?: string;
+  phone?: string;
+};
+
+type Envelope<T> = { success: boolean; message: string; data: T };
+
+export type CorporateCatalogResponse = Envelope<CorporateCatalog>;
+export type CorporatePriceResponse = Envelope<{ price: CorporatePrice }>;
+export type CorporateQuoteResponse = Envelope<{ quote: CorporateQuote }>;
+export type CorporateQuotesResponse = Envelope<CorporateQuote[]>;
+export type CorporateCompanyResponse = Envelope<{ company: CorporateCompany }>;
+export type CorporateOrderResponse = Envelope<{ order: CorporateOrder }>;

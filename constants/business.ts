@@ -91,10 +91,12 @@ export const businessUseCases = [
 // Each key maps to `Pages.ForBusiness.print.features.<key>`.
 export const printFeatures = ["logo", "qr", "box"] as const;
 
-// TODO: these routes are not built yet.
 export const businessRoutes = {
+  // TODO(EFA-64): not built yet.
   build: "/business/build",
   checkout: "/business/checkout",
+  quote: (number: string) => `/business/quotes/${encodeURIComponent(number)}`,
+  order: (number: string) => `/business/orders/${encodeURIComponent(number)}`,
 } as const;
 
 // null when the dashboard has no WhatsApp number.
