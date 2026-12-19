@@ -401,10 +401,10 @@ function BuilderBody({
                 <CorporateTotals price={price} showNotes />
                 {price.next_tier && (
                   <TierProgress
-                    count={price.voucher_count}
+                    count={price.counted_quantity}
                     target={price.next_tier.min_quantity}
                     label={t("summary.tierProgress", {
-                      count: price.voucher_count,
+                      count: price.counted_quantity,
                       target: price.next_tier.min_quantity,
                     })}
                   />

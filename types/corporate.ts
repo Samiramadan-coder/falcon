@@ -65,6 +65,8 @@ export type CorporateFee = {
 export type CorporatePrice = {
   lines: CorporatePriceLine[];
   voucher_count: number;
+  // Vouchers that count toward volume discounts (wallet credits do not).
+  counted_quantity: number;
   discount_percent: number;
   subtotal: Money;
   discount: Money;
