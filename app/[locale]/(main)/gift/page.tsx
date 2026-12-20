@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { unstable_rethrow } from "next/navigation";
 import { dashboardMetadata } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/api/sessions";
@@ -39,6 +40,7 @@ async function loadGiftRoutes(): Promise<GiftRouteOption[]> {
           null,
       }));
   } catch (error) {
+    unstable_rethrow(error);
     console.error("[gift] Could not load the trial routes", error);
     return [];
   }

@@ -44,8 +44,6 @@ export default function MembershipApplyForm({ fee }: { fee: ApplicationFee }) {
   const isLastStep = stepIndex === membershipApplicationSteps.length - 1;
   const feeLabel = aed(fee.amount);
 
-  console.log("Fee Label", feeLabel);
-
   const form = useForm<Values>({
     resolver: zodResolver(membershipApplicationSchema(t)),
     defaultValues: emptyMembershipApplication,
