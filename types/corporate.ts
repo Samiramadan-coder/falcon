@@ -140,6 +140,10 @@ export type CorporateCompany = {
   phone: string | null;
   credit_limit: Money | null;
   on_hold: boolean;
+  // Null until a logo is uploaded. Needs the customer's token: show
+  // /api/business/company/logo instead.
+  logo_url: string | null;
+  members: { user_id: number; role: "owner" | "member" | (string & {}) }[];
 };
 
 export type CorporateOrderStatus =

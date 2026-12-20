@@ -35,6 +35,10 @@ type Props = {
   catalog: CorporateCatalog;
   // From ?package=: loaded into the draft once, then the query is dropped.
   seed: CorporateOrderInput | null;
+  // The company's logo on file, for a signed-in customer who has one.
+  savedLogoSrc: string | null;
+  // The company's owner: a picked logo is saved to the company.
+  canUploadLogo: boolean;
 };
 
 export default function PackageBuilder(props: Props) {
@@ -58,6 +62,8 @@ export default function PackageBuilder(props: Props) {
 function BuilderBody({
   catalog,
   input: saved,
+  savedLogoSrc,
+  canUploadLogo,
 }: Props & { input: CorporateOrderInput | null }) {
   const t = useTranslations("Pages.ForBusiness.build");
   const locale = useLocale() as Locale;
@@ -243,6 +249,8 @@ function BuilderBody({
             <LogoOption
               enabled={input.logo}
               fee={catalog.logo_fee}
+              savedSrc={savedLogoSrc}
+              canUpload={canUploadLogo}
               voucherTitle={firstProduct?.name[locale]}
               onChange={(logo) => update({ logo })}
             />

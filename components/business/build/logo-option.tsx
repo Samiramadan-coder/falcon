@@ -1,56 +1,42 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ImagePlus, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useCompanyLogo } from "@/hooks/use-company-logo";
 import { useMoney } from "@/components/booking/use-money";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import LogoFileButton from "@/components/business/logo-file-button";
 import VoucherCard from "@/components/business/voucher-card";
 import type { Money } from "@/types/fleet";
 
-const LOGO_TYPES = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
-const LOGO_MAX_BYTES = 2 * 1024 * 1024;
-
-// The company logo on the vouchers, with a live preview. The file is only for
-// the preview: the order carries just that a logo is wanted.
+// The company logo on the vouchers, with a live preview. The order only
+// carries that a logo is wanted: the file belongs to the company, so without one
+// yet it is a preview, and is uploaded from the order.
 export default function LogoOption({
   enabled,
   fee,
+  savedSrc,
+  canUpload,
   voucherTitle,
   onChange,
 }: {
   enabled: boolean;
   fee: Money;
+  // The company's logo on file, or null.
+  savedSrc: string | null;
+  canUpload: boolean;
   // The voucher named on the preview; a generic title without one.
   voucherTitle?: string;
   onChange: (enabled: boolean) => void;
 }) {
   const t = useTranslations("Pages.ForBusiness.build");
   const money = useMoney();
-  const [logoUrl, setLogoUrl] = useState<string | null>(null);
-  const [logoError, setLogoError] = useState<string>();
-
-  useEffect(() => {
-    return () => {
-      if (logoUrl) URL.revokeObjectURL(logoUrl);
-    };
-  }, [logoUrl]);
-
-  const pickLogo = (file: File | undefined) => {
-    if (!file) return;
-    if (!LOGO_TYPES.includes(file.type)) return setLogoError(t("logo.badType"));
-    if (file.size > LOGO_MAX_BYTES) return setLogoError(t("logo.tooLarge"));
-    setLogoError(undefined);
-    setLogoUrl(URL.createObjectURL(file));
-    if (!enabled) onChange(true);
-  };
+  const tLogo = useTranslations("Pages.ForBusiness.companyLogo");
+  const logo = useCompanyLogo({ savedSrc, canUpload });
 
   const toggle = () => {
-    if (enabled) {
-      setLogoUrl(null);
-      setLogoError(undefined);
-    }
+    if (enabled) logo.clear();
     onChange(!enabled);
   };
 
@@ -86,43 +72,37 @@ export default function LogoOption({
       {enabled && (
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-3">
-            <label
-              htmlFor="build-logo-file"
-              className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-5 text-[15px] font-bold transition-colors hover:border-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary/55"
-            >
-              <ImagePlus className="size-4" aria-hidden="true" />
-              {logoUrl ? t("logo.replace") : t("logo.upload")}
-              <input
-                id="build-logo-file"
-                type="file"
-                accept={LOGO_TYPES.join(",")}
-                className="sr-only"
-                onChange={(event) => {
-                  pickLogo(event.target.files?.[0]);
-                  event.target.value = "";
-                }}
-              />
-            </label>
-            {logoUrl && (
+            <LogoFileButton
+              id="build-logo-file"
+              hasLogo={!!logo.src}
+              uploading={logo.uploading}
+              onPick={logo.pick}
+            />
+            {/* A saved logo can be replaced, not removed. */}
+            {logo.picked && !canUpload && (
               <Button
                 type="button"
                 variant="ghost"
-                onClick={() => setLogoUrl(null)}
+                onClick={logo.clear}
                 className="h-11 rounded-full px-4"
               >
                 <X aria-hidden="true" />
-                {t("logo.remove")}
+                {tLogo("remove")}
               </Button>
             )}
           </div>
           <p className="text-[14px] text-foreground-2">
-            {t("logo.hint")}
+            {tLogo("hint")}
+            {!canUpload && !savedSrc && <> {tLogo("uploadLater")}</>}
           </p>
-          {logoError && (
+          {logo.error && (
             <p role="alert" className="text-[14px] text-destructive">
-              {logoError}
+              {logo.error}
             </p>
           )}
+          <p role="status" className="text-[14px] text-primary empty:hidden">
+            {logo.saved ? tLogo("saved") : ""}
+          </p>
         </div>
       )}
 
@@ -135,7 +115,7 @@ export default function LogoOption({
           title={voucherTitle ?? t("logo.previewTitle")}
           code="EFA-2026-0147"
           logoLabel={t("logo.previewLogo")}
-          logoSrc={enabled ? logoUrl : null}
+          logoSrc={enabled ? logo.src : null}
           voucherLabel={t("logo.previewVoucher")}
         />
         <p className="text-[14px] text-foreground-2">

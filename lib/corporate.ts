@@ -53,22 +53,39 @@ export const getMyCompany = cache(
   },
 );
 
-// Whether the visitor is signed in and has a company, for the public business
-// page: a guest, an expired session or a failed request just means no. It never
-// sends anyone to sign in.
-export const hasCompany = cache(async (): Promise<boolean> => {
-  if (!(await getAuthToken())) return false;
+// The visitor's company for the public business pages: a guest, an expired
+// session or a failed request just means none. It never sends anyone to sign
+// in.
+export const getVisitorCompany = cache(
+  async (): Promise<CorporateCompany | null> => {
+    if (!(await getAuthToken())) return null;
 
-  try {
-    await api.get<CorporateCompanyResponse>("/v1/corporate/company", {
-      skipAuthRedirect: true,
-    });
-    return true;
-  } catch (error) {
-    if (error instanceof ApiError) return false;
-    throw error;
-  }
-});
+    try {
+      const { data } = await api.get<CorporateCompanyResponse>(
+        "/v1/corporate/company",
+        { skipAuthRedirect: true },
+      );
+      return data.company;
+    } catch (error) {
+      if (error instanceof ApiError) return null;
+      throw error;
+    }
+  },
+);
+
+// Where the browser gets the company's logo, or null when none is on file.
+export const companyLogoSrc = (company: CorporateCompany | null) =>
+  company?.logo_url ? "/api/business/company/logo" : null;
+
+// Only owners can change the company or its logo.
+export const isCompanyOwner = (
+  company: CorporateCompany | null,
+  user: { id: number } | null,
+) =>
+  !!user &&
+  !!company?.members?.some(
+    (member) => member.user_id === user.id && member.role === "owner",
+  );
 
 // 404 (someone else's company's order) becomes null for the page to show
 // not-found.

@@ -932,12 +932,6 @@
           "description": "How long each recipient has to use their voucher."
         },
         "logo": {
-          "upload": "Upload logo",
-          "replace": "Replace logo",
-          "remove": "Remove",
-          "hint": "PNG, JPG, WebP or SVG, up to 2 MB. The file is not uploaded yet: send it to our team after you place the order.",
-          "badType": "Use a PNG, JPG, WebP or SVG image.",
-          "tooLarge": "The image is larger than 2 MB.",
           "previewLabel": "Voucher preview",
           "previewTitle": "Your voucher",
           "previewLogo": "Your logo",
@@ -1208,6 +1202,21 @@
         "browse": "See the packages",
         "vouchers": "{count, plural, one {# voucher} other {# vouchers}}",
         "pagination": "Order pages"
+      },
+      "companyLogo": {
+        "title": "Company logo",
+        "upload": "Upload logo",
+        "replace": "Replace logo",
+        "remove": "Remove",
+        "uploading": "Uploading…",
+        "hint": "PNG or SVG, up to 2 MB.",
+        "uploadLater": "This is only a preview: upload the logo from your order page after you place the order.",
+        "badType": "Use a PNG or SVG image.",
+        "tooLarge": "The image is larger than 2 MB.",
+        "saved": "Logo saved to your company.",
+        "onFile": "We put this logo on your vouchers.",
+        "missing": "You asked for your logo on the vouchers. Upload it so we can prepare them.",
+        "missingOwner": "No logo has been uploaded yet. The owner of the company account can add it."
       }
     },
     "Academy": {

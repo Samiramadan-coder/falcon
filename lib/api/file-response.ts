@@ -11,6 +11,7 @@ export async function fileResponse(
     type,
     fallbackName,
     disposition = "inline",
+    headers,
     ...options
   }: {
     // The file's MIME type, e.g. "application/pdf".
@@ -18,6 +19,8 @@ export async function fileResponse(
     // Used when the API names no file.
     fallbackName: string;
     disposition?: "inline" | "attachment";
+    // More response headers.
+    headers?: Record<string, string>;
   } & Pick<RequestOptions, "query" | "auth">,
 ): Promise<Response> {
   try {
@@ -34,6 +37,7 @@ export async function fileResponse(
         "Content-Type": file.contentType ?? type,
         "Content-Disposition": `${disposition}; filename="${filename}"`,
         "Cache-Control": "private, no-store",
+        ...headers,
       },
     });
   } catch (error) {

@@ -1,17 +1,32 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { getCorporateOrder } from "@/lib/corporate";
+import { getCurrentUser } from "@/lib/api/sessions";
+import {
+  companyLogoSrc,
+  getCorporateOrder,
+  getMyCompany,
+  isCompanyOwner,
+} from "@/lib/corporate";
 import { loadPageSearchParams } from "@/lib/page-search-params";
 import Container from "@/components/reusable/container";
 import OrderConfirmation from "@/components/business/order-confirmation";
+import OrderLogo from "@/components/business/orders/order-logo";
 import OrderVouchers from "@/components/business/orders/order-vouchers";
+import type { CorporateOrderStatus } from "@/types/corporate";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Pages.ForBusiness.order");
 
   return { title: t("label"), robots: { index: false } };
 }
+
+// Before the vouchers are issued or printed, the logo can still be replaced.
+const LOGO_OPEN_STATUSES: CorporateOrderStatus[] = [
+  "pending_approval",
+  "awaiting_payment",
+  "paid",
+];
 
 // Signed-in only (PROTECTED_ROUTES). The API answers 404 for another
 // company's order, which shows not-found like an unknown number.
@@ -28,12 +43,28 @@ export default async function BusinessOrderPage({
   const order = await getCorporateOrder(number);
   if (!order) notFound();
 
+  const withLogo = order.price.logo && order.status !== "cancelled";
+  const [company, user] = withLogo
+    ? await Promise.all([getMyCompany(), getCurrentUser()])
+    : [null, null];
+  const logoSrc = companyLogoSrc(company);
+
   return (
     <Container className="max-w-240 mt-21.25 px-5 py-10 md:px-14 md:py-15">
       <OrderConfirmation
         order={order}
         returnedFromCard={typeof query.checkout === "string"}
       >
+        {withLogo && (
+          <OrderLogo
+            savedSrc={logoSrc}
+            // Once the vouchers are out, a logo can only be added.
+            canUpload={
+              isCompanyOwner(company, user) &&
+              (!logoSrc || LOGO_OPEN_STATUSES.includes(order.status))
+            }
+          />
+        )}
         <OrderVouchers order={order} page={page} />
       </OrderConfirmation>
     </Container>

@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { loadBusinessSearchParams } from "@/lib/business-search-params";
-import { getCorporateCatalog } from "@/lib/corporate";
+import { getCurrentUser } from "@/lib/api/sessions";
+import {
+  companyLogoSrc,
+  getCorporateCatalog,
+  getVisitorCompany,
+  isCompanyOwner,
+} from "@/lib/corporate";
 import { packageOrderInput } from "@/lib/corporate-order";
 import Container from "@/components/reusable/container";
 import PackageBuilder from "@/components/business/build/package-builder";
@@ -19,14 +25,21 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function BusinessBuildPage({
   searchParams,
 }: PageProps<"/[locale]/business/build">) {
-  const [query, catalog] = await Promise.all([
+  const [query, catalog, user, company] = await Promise.all([
     loadBusinessSearchParams(searchParams),
     getCorporateCatalog(),
+    getCurrentUser(),
+    getVisitorCompany(),
   ]);
 
   return (
     <Container className="max-w-332 mt-21.25 px-5 py-10 md:px-14 md:py-15">
-      <PackageBuilder catalog={catalog} seed={packageOrderInput(catalog, query.package)} />
+      <PackageBuilder
+        catalog={catalog}
+        seed={packageOrderInput(catalog, query.package)}
+        savedLogoSrc={companyLogoSrc(company)}
+        canUploadLogo={isCompanyOwner(company, user)}
+      />
     </Container>
   );
 }

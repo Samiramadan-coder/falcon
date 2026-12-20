@@ -1,8 +1,13 @@
 "use server";
 
-import { api } from "./client";
+import { refresh } from "next/cache";
+import { api, toFormData } from "./client";
 import { siteUrl } from "./site-url";
 import { runAction, type ActionResult } from "./errors";
+import {
+  COMPANY_LOGO_MAX_BYTES,
+  COMPANY_LOGO_TYPES,
+} from "@/lib/validations/company-logo";
 import type {
   CorporateCompanyDetails,
   CorporateOrder,
@@ -94,6 +99,29 @@ export async function placeCorporateOrder(
       { headers: { "Idempotency-Key": idempotencyKey } },
     );
     return data.order;
+  });
+}
+
+// Saves the company's logo (POST /v1/corporate/companies/logo; it is read from
+// /company/logo). Owners only.
+export async function uploadCompanyLogo(
+  formData: FormData,
+): Promise<ActionResult> {
+  return runAction(async () => {
+    const logo = formData.get("logo");
+
+    // The client checks this too; this guards direct calls to the action.
+    if (
+      !(logo instanceof File) ||
+      !COMPANY_LOGO_TYPES.includes(logo.type) ||
+      logo.size > COMPANY_LOGO_MAX_BYTES
+    ) {
+      throw new Error("Invalid logo");
+    }
+
+    await api.post("/v1/corporate/companies/logo", toFormData({ logo }));
+    // Re-render the page so it knows a logo is on file.
+    refresh();
   });
 }
 
