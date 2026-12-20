@@ -105,6 +105,7 @@ export const getCorporateOrder = cache(
 
 const ORDERS_PER_PAGE = 10;
 const VOUCHERS_PER_PAGE = 20;
+const QUOTES_PER_PAGE = 10;
 
 // The orders of the customer's company, newest first. Null without a company
 // (company_not_found): the first order creates it.
@@ -137,6 +138,30 @@ export async function getCorporateVouchers(
     throw error;
   }
 }
+
+// The quotes the customer asked for while signed in, newest first. A guest is
+// sent to sign in.
+export const getMyQuotes = (page: number): Promise<CorporateQuotesResponse> =>
+  api.get<CorporateQuotesResponse>("/v1/corporate/quotes", {
+    query: { page: Math.max(1, page), per_page: QUOTES_PER_PAGE },
+  });
+
+// Whether the visitor has any, for the public business page: like
+// getVisitorCompany, it never sends anyone to sign in.
+export const hasQuotes = cache(async (): Promise<boolean> => {
+  if (!(await getAuthToken())) return false;
+
+  try {
+    const { meta } = await api.get<CorporateQuotesResponse>(
+      "/v1/corporate/quotes",
+      { query: { per_page: 1 }, skipAuthRedirect: true },
+    );
+    return meta.total > 0;
+  } catch (error) {
+    if (error instanceof ApiError) return false;
+    throw error;
+  }
+});
 
 // A quote the signed-in customer requested. A quote asked for as a guest is
 // not in this list: the browser keeps that one (see lib/business-draft.ts).

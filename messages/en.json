@@ -1202,7 +1202,8 @@
         "browse": "See the packages",
         "vouchers": "{count, plural, one {# voucher} other {# vouchers}}",
         "pagination": "Order pages",
-        "company": "Company details"
+        "company": "Company details",
+        "quotes": "My quotes"
       },
       "companyLogo": {
         "title": "Company logo",
@@ -1229,6 +1230,17 @@
         "empty": "You have no company on file yet. It is added with your first order.",
         "back": "Back to checkout",
         "backToOrders": "Back to company orders"
+      },
+      "quotes": {
+        "title": "My quotes",
+        "description": "The quotes you asked for. Open one to print it or order at its prices.",
+        "empty": "You have not asked for a quote yet. Build a package, then ask for one at checkout.",
+        "build": "Build your package",
+        "valid": "Valid",
+        "expired": "Expired",
+        "endedOn": "Ended {date}",
+        "pagination": "Quote pages",
+        "back": "Back to my quotes"
       }
     },
     "Academy": {

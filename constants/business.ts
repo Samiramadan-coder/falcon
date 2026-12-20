@@ -50,6 +50,7 @@ export const businessRoutes = {
     `/business/checkout?package=${encodeURIComponent(key)}`,
   checkoutQuote: (number: string) =>
     `/business/checkout?quote=${encodeURIComponent(number)}`,
+  quotes: "/business/quotes",
   quote: (number: string) => `/business/quotes/${encodeURIComponent(number)}`,
   company: "/business/company",
   // Back to `url` (a path here) after editing.

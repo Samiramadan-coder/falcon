@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { Building2 } from "lucide-react";
+import { Building2, FileText } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { getMyCorporateOrders } from "@/lib/corporate";
@@ -16,6 +16,11 @@ import {
 } from "@/components/reusable/account-list";
 import OrderList from "@/components/business/orders/order-list";
 import OrdersHeading from "@/components/business/orders/orders-heading";
+
+const linkClassName = cn(
+  buttonVariants({ variant: "outline" }),
+  "h-11 gap-2 rounded-xl px-5 font-semibold",
+);
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Pages.ForBusiness.orders");
@@ -37,18 +42,20 @@ export default async function BusinessOrdersPage({
   return (
     <Container className={accountPageClassName}>
       <OrdersHeading />
-      {orders && (
-        <Link
-          href={businessRoutes.company}
-          className={cn(
-            buttonVariants({ variant: "outline" }),
-            "mt-5 h-11 gap-2 rounded-xl px-5 font-semibold",
-          )}
-        >
-          <Building2 className="size-4" aria-hidden="true" />
-          {t("company")}
-        </Link>
-      )}
+      <div className="mt-5 flex flex-wrap gap-3 empty:hidden">
+        {orders && (
+          <Link href={businessRoutes.company} className={linkClassName}>
+            <Building2 className="size-4" aria-hidden="true" />
+            {t("company")}
+          </Link>
+        )}
+        {isHrefOn(businessRoutes.quotes) && (
+          <Link href={businessRoutes.quotes} className={linkClassName}>
+            <FileText className="size-4" aria-hidden="true" />
+            {t("quotes")}
+          </Link>
+        )}
+      </div>
 
       <div className="mt-8">
         {orders?.data.length ? (

@@ -1,6 +1,10 @@
 import { Check } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { getCorporateCatalog, getVisitorCompany } from "@/lib/corporate";
+import {
+  getCorporateCatalog,
+  getVisitorCompany,
+  hasQuotes,
+} from "@/lib/corporate";
 import heroSky from "@/public/images/hz-hero-sky.jpg";
 import { businessRoutes, heroVouchers } from "@/constants/business";
 import * as motion from "motion/react-client";
@@ -26,10 +30,11 @@ const stackLayout = [
 ];
 
 export default async function BusinessHero() {
-  const [t, catalog, company] = await Promise.all([
+  const [t, catalog, company, showQuotes] = await Promise.all([
     getTranslations(),
     getCorporateCatalog(),
     getVisitorCompany(),
+    hasQuotes(),
   ]);
   const maxDiscount = Math.max(0, ...catalog.tiers.map((tier) => tier.percent));
 
@@ -84,6 +89,11 @@ export default async function BusinessHero() {
             {company && (
               <PillLink href={businessRoutes.orders} variant="ghost">
                 {t("Pages.ForBusiness.orders.title")}
+              </PillLink>
+            )}
+            {showQuotes && (
+              <PillLink href={businessRoutes.quotes} variant="ghost">
+                {t("Pages.ForBusiness.quotes.title")}
               </PillLink>
             )}
           </motion.div>
