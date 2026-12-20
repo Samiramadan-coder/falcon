@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { getCorporateCatalog } from "@/lib/corporate";
+import { getCorporateCatalog, hasCompany } from "@/lib/corporate";
 import heroSky from "@/public/images/hz-hero-sky.jpg";
 import {
   businessRoutes,
@@ -29,9 +29,10 @@ const stackLayout = [
 ];
 
 export default async function BusinessHero() {
-  const [t, catalog] = await Promise.all([
+  const [t, catalog, showOrders] = await Promise.all([
     getTranslations(),
     getCorporateCatalog(),
+    hasCompany(),
   ]);
   const maxDiscount = Math.max(0, ...catalog.tiers.map((tier) => tier.percent));
 
@@ -83,6 +84,11 @@ export default async function BusinessHero() {
             <PillLink href="#packages" variant="ghost">
               {t("Pages.ForBusiness.hero.seePackages")}
             </PillLink>
+            {showOrders && (
+              <PillLink href={businessRoutes.orders} variant="ghost">
+                {t("Pages.ForBusiness.orders.title")}
+              </PillLink>
+            )}
           </motion.div>
 
           <motion.ul {...rise(0.48)} className="flex flex-wrap gap-x-5 gap-y-2">

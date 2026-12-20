@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import { api } from "@/lib/api/client";
+import { getAuthToken } from "@/lib/api/auth-token";
 import { ApiError, NotFoundError } from "@/lib/api/errors";
 import type {
   CorporateCatalog,
@@ -56,6 +57,23 @@ export const getMyCompany = cache(
     }
   },
 );
+
+// Whether the visitor is signed in and has a company, for the public business
+// page: a guest, an expired session or a failed request just means no. It never
+// sends anyone to sign in.
+export const hasCompany = cache(async (): Promise<boolean> => {
+  if (!(await getAuthToken())) return false;
+
+  try {
+    await api.get<CorporateCompanyResponse>("/v1/corporate/company", {
+      skipAuthRedirect: true,
+    });
+    return true;
+  } catch (error) {
+    if (error instanceof ApiError) return false;
+    throw error;
+  }
+});
 
 // 404 (someone else's company's order) becomes null for the page to show
 // not-found.
