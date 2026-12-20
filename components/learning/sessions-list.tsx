@@ -29,7 +29,7 @@ const statusClassName: Record<string, string> = {
   booked: "bg-primary/12 text-primary",
   completed: "bg-emerald-500/12 text-emerald-400",
   no_show: "bg-destructive/12 text-destructive",
-  cancelled: "bg-muted text-foreground-2",
+  cancelled: "bg-foreground/10 text-foreground-2",
 };
 
 // The sessions and checkrides of an enrollment: when, who with, on what, and
@@ -100,7 +100,7 @@ export default function SessionsList({
                   className={cn(
                     "h-6 px-2.5 text-[12px]",
                     statusClassName[session.status] ??
-                      "bg-muted text-foreground-2",
+                      "bg-foreground/10 text-foreground-2",
                   )}
                 >
                   {translateOr(t, `statuses.${session.status}`, session.status)}
@@ -139,7 +139,7 @@ export default function SessionsList({
               </dl>
 
               {session.instructor_notes && (
-                <p className="whitespace-pre-line rounded-lg bg-muted/50 p-3 text-[14px]">
+                <p className="whitespace-pre-line rounded-lg bg-foreground/5 p-3 text-[14px]">
                   {session.instructor_notes}
                 </p>
               )}

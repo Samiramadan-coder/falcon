@@ -28,7 +28,7 @@ const statusClassName: Record<string, string> = {
   scheduled: "bg-primary/12 text-primary",
   redeemed: "bg-sky-500/12 text-sky-400",
   used: "bg-sky-500/12 text-sky-400",
-  expired: "bg-muted text-foreground-2",
+  expired: "bg-foreground/10 text-foreground-2",
   void: "bg-destructive/12 text-destructive",
 };
 
@@ -40,7 +40,7 @@ function StatusBadge({ status }: { status: string }) {
     <Badge
       className={cn(
         "h-6 shrink-0 px-2.5 text-[13px]",
-        statusClassName[status] ?? "bg-muted text-foreground-2",
+        statusClassName[status] ?? "bg-foreground/10 text-foreground-2",
       )}
     >
       {/* The API's raw value for statuses not translated yet. */}

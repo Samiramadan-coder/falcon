@@ -15,7 +15,7 @@ const statusClassName: Partial<
   issued: "bg-emerald-500/12 text-emerald-400",
   delivered: "bg-emerald-500/12 text-emerald-400",
   cancelled: "bg-destructive/12 text-destructive",
-  unknown: "bg-muted text-foreground-2",
+  unknown: "bg-foreground/10 text-foreground-2",
 };
 
 // The company's orders; a row opens the order with its codes and invoices.

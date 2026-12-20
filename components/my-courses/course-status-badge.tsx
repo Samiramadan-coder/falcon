@@ -32,7 +32,7 @@ export default async function CourseStatusBadge({
     <Badge
       className={cn(
         "h-6 px-2.5 text-[12px]",
-        statusClassName[status] ?? "bg-muted text-foreground-2",
+        statusClassName[status] ?? "bg-foreground/10 text-foreground-2",
         className,
       )}
     >

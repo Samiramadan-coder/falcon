@@ -186,7 +186,7 @@ export default async function LearningHub({ learning }: { learning: Hub }) {
                   : checkride.status === "needs_more_training"
                     ? "bg-destructive/12 text-destructive"
                     : checkride.status === "locked"
-                      ? "bg-muted text-foreground-2"
+                      ? "bg-foreground/10 text-foreground-2"
                       : "bg-primary/12 text-primary",
               )}
             >
@@ -342,7 +342,7 @@ async function ModuleCard({
               <Badge
                 className={cn(
                   "h-6 px-2.5 text-[12px]",
-                  testBadgeClassName[test.status] ?? "bg-muted text-foreground-2",
+                  testBadgeClassName[test.status] ?? "bg-foreground/10 text-foreground-2",
                 )}
               >
                 {translateOr(t, `test.statuses.${test.status}`, test.status)}

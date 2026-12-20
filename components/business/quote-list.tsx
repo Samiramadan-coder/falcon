@@ -62,7 +62,7 @@ export default async function QuoteList({
                 className={cn(
                   "h-6 px-2.5 text-[13px]",
                   quote.expired
-                    ? "bg-muted text-foreground-2"
+                    ? "bg-foreground/10 text-foreground-2"
                     : "bg-emerald-500/12 text-emerald-400",
                 )}
               >

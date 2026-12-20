@@ -75,7 +75,7 @@ export default async function RefundList({ refunds }: { refunds: Refund[] }) {
             <Badge
               className={cn(
                 "h-6 px-2.5 text-[12px]",
-                statusClassName[refund.status] ?? "bg-muted text-foreground-2",
+                statusClassName[refund.status] ?? "bg-foreground/10 text-foreground-2",
               )}
             >
               {label("statuses", refund.status)}

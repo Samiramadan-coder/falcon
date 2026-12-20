@@ -49,7 +49,7 @@ async function VoucherRow({ voucher }: { voucher: CorporateVoucher }) {
       <Badge
         className={cn(
           "h-6 shrink-0 px-2.5 text-[13px]",
-          statusClassName[voucher.status] ?? "bg-muted text-foreground-2",
+          statusClassName[voucher.status] ?? "bg-foreground/10 text-foreground-2",
         )}
       >
         {/* The API's raw value for statuses not translated yet. */}
