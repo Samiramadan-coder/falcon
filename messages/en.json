@@ -3,9 +3,6 @@
     "title": "Emirates Falcons",
     "description": "Private airfield, flying club and flight academy in Al Ain, approved by the UAE General Civil Aviation Authority."
   },
-  "HomePage": {
-    "title": "Home Page"
-  },
   "Header": {
     "mainNav": "Main navigation",
     "home": "Home",
@@ -26,7 +23,6 @@
     "description": "Private airfield, flying club and flight academy in Al Ain, approved by the UAE General Civil Aviation Authority.",
     "visit": "Visit",
     "legal": "Legal",
-    "wallet": "Wallet and points",
     "gallery": "Gallery",
     "address": "Block 802, Al Shaqq, Nahil Road (E95, Exit 34), Al Ain",
     "hoursRow": "{days}: {time}",
@@ -491,7 +487,6 @@
       "another": "Redeem another code"
     },
     "GiftAFlight": {
-      "subtitle": "Gift a flight",
       "description": "Choose wallet credit or a ready-made trial flight, write your message and we send the voucher when you choose. Valid for {months, plural, one {# month} other {# months}}.",
       "title": "Give someone the sky",
       "paymentTitle": "Payment",
@@ -3176,24 +3171,13 @@
   },
   "ScenicFlights": {
     "sunriseDesert": {
-      "name": "Sunrise Desert Flight",
-      "description": "Watch the sun break over the dunes on a crisp, still morning flight — the calmest air of the day and a desert bathed in soft first light. No license required."
+      "name": "Sunrise Desert Flight"
     },
     "desertSunset": {
-      "name": "Desert Sunset Flight",
-      "description": "Soar above the golden dunes of Al Ain as the sun sets over the desert horizon. A gentle, low-altitude cruise timed for golden hour — no license required, just the sky, the desert, and you."
+      "name": "Desert Sunset Flight"
     },
     "hajarMountains": {
-      "name": "Hajar Mountain Tour",
-      "description": "Fly through the dramatic passes and valleys of the UAE's highest mountain range. A close, low pass over the Hajar foothills with sweeping views of the ridgelines below."
-    },
-    "alainCity": {
-      "name": "Al Ain City Aerial",
-      "description": "See the Garden City's oases, zoo, and palace from above. A short loop over Al Ain's landmarks — perfect for a first taste of flight."
-    },
-    "nightLights": {
-      "name": "Night Lights Flight",
-      "description": "Trace the lit skyline and desert horizon after dark on a smooth night cruise — city lights below, stars above. A quieter, more intimate way to see Al Ain."
+      "name": "Hajar Mountain Tour"
     }
   },
   "Errors": {

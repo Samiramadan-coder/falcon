@@ -35,10 +35,7 @@ export const aircraftCategories = [
 ] as const;
 export const identityDocumentTypes = ["emiratesId", "passport"] as const;
 
-export type LicenceAuthority = (typeof licenceAuthorities)[number];
 export type LicenceType = (typeof licenceTypes)[number];
-export type AircraftCategory = (typeof aircraftCategories)[number];
-export type IdentityDocumentType = (typeof identityDocumentTypes)[number];
 export type MembershipPathway = (typeof membershipPathways)[number]["key"];
 
 // The pathway suggested from the answers; administration assigns the final

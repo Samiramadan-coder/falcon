@@ -6,64 +6,42 @@ import hajar from "@/public/images/exp-hajar.png";
 import alainCity from "@/public/images/exp-alain-city.png";
 import nightLights from "@/public/images/exp-night-lights.png";
 
-// Scenic trial flights for the gift builder and the home page; the Trial
-// flights page reads them from the API instead. Each key maps to
-// `ScenicFlights.<key>`; `id` is the URL slug.
+// The scenic flights named in the home page's reviews. Each key maps to
+// `ScenicFlights.<key>`.
 export type ScenicFlightKey =
   | "sunriseDesert"
   | "desertSunset"
-  | "hajarMountains"
-  | "alainCity"
-  | "nightLights";
+  | "hajarMountains";
 
-export type ScenicFlight = {
-  key: ScenicFlightKey;
+// Our photos of the trial flights, shown on the home page and in the gift
+// builder while the API has none for a route. `id` is the route's URL slug.
+type ScenicFlight = {
   id: string;
-  durationMin: number;
-  pricePerSeatAed: number;
   image: StaticImageData;
 };
 
 export const scenicFlights: ScenicFlight[] = [
   {
-    key: "sunriseDesert",
     id: "sunrise-desert",
-    durationMin: 50,
-    pricePerSeatAed: 600,
     image: sunriseDesert,
   },
   {
-    key: "desertSunset",
     id: "desert-sunset",
-    durationMin: 60,
-    pricePerSeatAed: 650,
     image: desertSunset,
   },
   {
-    key: "hajarMountains",
     id: "hajar-mountains",
-    durationMin: 45,
-    pricePerSeatAed: 550,
     image: hajar,
   },
   {
-    key: "alainCity",
     id: "alain-city",
-    durationMin: 30,
-    pricePerSeatAed: 400,
     image: alainCity,
   },
   {
-    key: "nightLights",
     id: "night-lights",
-    durationMin: 40,
-    pricePerSeatAed: 500,
     image: nightLights,
   },
 ];
-
-export const getScenicFlight = (key: string) =>
-  scenicFlights.find((flight) => flight.key === key) ?? scenicFlights[0];
 
 export const scenicFlightHref = (slug: string) => `/trial-flights/${slug}`;
 

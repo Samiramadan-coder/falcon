@@ -40,10 +40,3 @@ export async function registerPushDevice(
     });
   });
 }
-
-// DELETE /me/devices/{token}: an unknown token is ignored by the API.
-export async function removePushDevice(token: string): Promise<ActionResult> {
-  return runAction(async () => {
-    await api.delete(`/v1/me/devices/${encodeURIComponent(token)}`);
-  });
-}
