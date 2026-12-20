@@ -13,7 +13,8 @@ import { cn, formatAmount } from "@/lib/utils";
 import { getTrialRoutes } from "@/lib/trial-routes";
 import { getLocale, getTranslations } from "next-intl/server";
 import SectionHeading from "@/components/reusable/section-heading";
-import { scenicFlights, scenicFlightHref } from "@/constants/flights";
+import { scenicFlightHref } from "@/constants/flights";
+import ImagePlaceholder from "@/components/reusable/image-placeholder";
 
 // The routes from GET /v1/trial-routes; the dashboard picks which show, and
 // in what order. The first is featured: a tall tile spanning two rows on
@@ -45,12 +46,10 @@ export default async function HomeRoutes({
       <ul className="-mx-4 mt-10 flex snap-x gap-4 overflow-x-auto px-4 pb-2 scrollbar-none md:mx-0 md:mt-14 md:grid md:auto-rows-75 md:grid-cols-2 md:gap-4.5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-[1.25fr_1fr_1fr] [&::-webkit-scrollbar]:hidden">
         {shown.map((route, index) => {
           const featured = index === 0;
-          // The API's cover (lowest sort_order); most routes have none yet,
-          // so fall back to our photo of the same route.
-          const cover =
-            route.images.toSorted((a, b) => a.sort_order - b.sort_order)[0]
-              ?.url ??
-            scenicFlights.find((flight) => flight.id === route.slug)?.image;
+          // The cover is the image with the lowest sort_order.
+          const cover = route.images.toSorted(
+            (a, b) => a.sort_order - b.sort_order,
+          )[0];
 
           return (
             <motion.li
@@ -65,9 +64,9 @@ export default async function HomeRoutes({
                 href={scenicFlightHref(route.slug)}
                 className="group relative block size-full overflow-hidden rounded-[26px] border border-border bg-card"
               >
-                {cover && (
+                {cover ? (
                   <Image
-                    src={cover}
+                    src={cover.url}
                     alt=""
                     fill
                     sizes={
@@ -77,6 +76,8 @@ export default async function HomeRoutes({
                     }
                     className="object-cover transition-transform duration-400 group-hover:scale-[1.04] motion-reduce:transition-none"
                   />
+                ) : (
+                  <ImagePlaceholder />
                 )}
                 <div
                   aria-hidden="true"

@@ -4,7 +4,6 @@ import { dashboardMetadata } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/api/sessions";
 import { getTrialRoutes } from "@/lib/trial-routes";
-import { scenicFlights } from "@/constants/flights";
 import type { GiftRouteOption } from "@/types/gift";
 import Container from "@/components/reusable/container";
 import GiftBuilder from "@/components/gift/gift-builder";
@@ -36,7 +35,6 @@ async function loadGiftRoutes(): Promise<GiftRouteOption[]> {
         cover:
           route.images.toSorted((a, b) => a.sort_order - b.sort_order)[0]
             ?.url ??
-          scenicFlights.find((flight) => flight.id === route.slug)?.image ??
           null,
       }));
   } catch (error) {

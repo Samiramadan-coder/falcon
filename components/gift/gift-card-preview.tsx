@@ -5,6 +5,7 @@ import { giftConfig } from "@/constants/gift";
 import type { Locale } from "@/i18n/routing";
 import type { GiftValues } from "@/lib/validations/gift";
 import type { GiftRouteOption } from "@/types/gift";
+import ImagePlaceholder from "@/components/reusable/image-placeholder";
 
 // The voucher as the recipient will see it; re-renders as the form changes.
 export default function GiftCardPreview({
@@ -19,8 +20,7 @@ export default function GiftCardPreview({
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const isValue = values.type === "value";
-  // Routes without a photo keep the value voucher's.
-  const image = (!isValue && route?.cover) || giftConfig.valueImage;
+  const image = isValue ? giftConfig.valueImage : route?.cover;
   const recipient = values.recipientName.trim();
   const sender = values.senderName.trim();
   const message = values.message.trim();
@@ -30,15 +30,19 @@ export default function GiftCardPreview({
       aria-label={t("Pages.GiftAFlight.preview.label")}
       className="relative m-0 flex aspect-1200/750 w-full min-w-0 overflow-hidden rounded-[28px] border border-primary bg-background"
     >
-      <Image
-        src={image}
-        alt=""
-        fill
-        sizes="(min-width: 1024px) 520px, 100vw"
-        // Only our own photos come with a blur.
-        placeholder={typeof image === "string" ? "empty" : "blur"}
-        className="object-cover rtl:-scale-x-100"
-      />
+      {image ? (
+        <Image
+          src={image}
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 520px, 100vw"
+          // Only our own artwork comes with a blur.
+          placeholder={typeof image === "string" ? "empty" : "blur"}
+          className="object-cover rtl:-scale-x-100"
+        />
+      ) : (
+        <ImagePlaceholder icon={false} />
+      )}
       <div
         aria-hidden="true"
         className="absolute inset-0 bg-linear-to-r from-background/95 via-background/70 to-background/25 rtl:bg-linear-to-l"

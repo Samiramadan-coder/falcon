@@ -1,4 +1,3 @@
-import type { StaticImageData } from "next/image";
 import type { Aircraft, Money, Translated } from "@/types/fleet";
 
 export type GiftKind = "value" | "experience";
@@ -87,8 +86,7 @@ export type Gift = {
 };
 
 // A trial route as the gift builder offers it, built on the server from
-// GET /v1/trial-routes. The cover is the API's first image, else our own
-// photo of the route, else none.
+// GET /v1/trial-routes. The cover is the API's first image, if it has one.
 export type GiftRouteOption = {
   id: number;
   slug: string;
@@ -97,7 +95,7 @@ export type GiftRouteOption = {
   seatPrice: Money;
   // Seats on the aircraft: the most one voucher can hold.
   seats: number;
-  cover: string | StaticImageData | null;
+  cover: string | null;
 };
 
 type Envelope<T> = { success: boolean; message: string; data: T };

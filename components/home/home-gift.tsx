@@ -1,4 +1,3 @@
-import Image from "next/image";
 import * as motion from "motion/react-client";
 import { unstable_rethrow } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -15,9 +14,8 @@ import { getWallet } from "@/lib/api/wallet";
 import { getMyPoints } from "@/lib/account";
 import { formatMoney } from "@/lib/money";
 import type { Locale } from "@/i18n/routing";
-import { dashboardImage } from "@/lib/images";
+import DashboardImage from "@/components/reusable/dashboard-image";
 import { cn } from "@/lib/utils";
-import desertSunset from "@/public/images/exp-desert-sunset.png";
 
 // Numbers the section can do without: left out if they fail to load. The
 // sign-in redirect of an expired session still goes through.
@@ -78,10 +76,10 @@ export default async function HomeGift({
           {...fadeUp()}
           className="relative flex min-h-110 overflow-hidden rounded-[32px] border border-border md:min-h-119"
         >
-          <Image
-            {...dashboardImage(section?.background ?? section?.image, desertSunset)}
+          <DashboardImage
+            image={section?.background ?? section?.image}
             alt=""
-            fill
+            placeholderIcon={false}
             sizes="(min-width: 1024px) 720px, 100vw"
             className="object-cover rtl:-scale-x-100"
           />

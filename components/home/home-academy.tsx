@@ -1,4 +1,3 @@
-import Image from "next/image";
 import * as motion from "motion/react-client";
 import { getLocale, getTranslations } from "next-intl/server";
 import { fadeUp } from "@/lib/motion";
@@ -10,9 +9,8 @@ import { courseHref } from "@/constants/academy";
 import { HOME_COURSE_COUNT, traineeJourney } from "@/constants/home";
 import HomeButtons from "./home-buttons";
 import { loadForSection, type HomeSectionContent } from "@/lib/home-sections";
-import { dashboardImage } from "@/lib/images";
+import DashboardImage from "@/components/reusable/dashboard-image";
 import { getFeatures } from "@/lib/site-config";
-import academyHero from "@/public/images/academy-hero.png";
 
 // Sits on the light "paper" band of the home page.
 export default async function HomeAcademy({
@@ -52,10 +50,11 @@ export default async function HomeAcademy({
         {...fadeUp()}
         className="relative h-105 w-full overflow-hidden rounded-[28px] md:h-160"
       >
-        <Image
-          {...dashboardImage(section?.image, academyHero)}
+        <DashboardImage
+          image={section?.image}
           alt={t("Pages.Home.academy.imageAlt")}
-          fill
+          // The band is light, so the box is drawn in ink.
+          placeholderClassName="bg-ink/8 text-ink/30"
           sizes="(min-width: 1024px) 640px, 100vw"
           className="object-cover"
         />

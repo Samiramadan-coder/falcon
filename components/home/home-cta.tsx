@@ -1,4 +1,3 @@
-import Image from "next/image";
 import * as motion from "motion/react-client";
 import { getLocale, getTranslations } from "next-intl/server";
 import { fadeUp } from "@/lib/motion";
@@ -6,10 +5,9 @@ import type { Locale } from "@/i18n/routing";
 import { getContact } from "@/lib/contact";
 import HomeButtons from "./home-buttons";
 import type { HomeSectionContent } from "@/lib/home-sections";
-import { dashboardImage } from "@/lib/images";
+import DashboardImage from "@/components/reusable/dashboard-image";
 import LtrNumbers from "@/components/reusable/ltr-numbers";
 import { getFeatures } from "@/lib/site-config";
-import runway from "@/public/images/hz-runway.jpg";
 
 // The dashboard's final_call: its title and buttons, plus our call button.
 export default async function HomeCta({
@@ -40,10 +38,10 @@ export default async function HomeCta({
       id="book"
       className="relative flex h-115 scroll-mt-24 items-end overflow-hidden rounded-[36px] border border-border"
     >
-      <Image
-        {...dashboardImage(section?.background ?? section?.image, runway)}
+      <DashboardImage
+        image={section?.background ?? section?.image}
         alt=""
-        fill
+        placeholderIcon={false}
         sizes="(min-width: 1328px) 1328px, 100vw"
         className="object-cover object-[50%_60%]"
       />

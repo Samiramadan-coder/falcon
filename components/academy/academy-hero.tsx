@@ -4,7 +4,6 @@ import { drift } from "@/lib/motion";
 import DashboardPageHeading from "@/components/main/dashboard-page-heading";
 import PageHeaderImage from "@/components/main/page-header-image";
 import Container from "@/components/reusable/container";
-import academyHero from "@/public/images/academy-hero.png";
 
 // Shared by the academy page, loading.tsx and error.tsx, so the hero stays
 // put while the courses load or after a failure. The heading isn't animated
@@ -23,9 +22,7 @@ export default function AcademyHero({
       <motion.div {...drift} className="absolute inset-0 -z-10">
         <PageHeaderImage
           pageKey="academy"
-          fallback={academyHero}
           alt=""
-          fill
           sizes="100vw"
           className="object-cover object-[50%_42%]"
           preload

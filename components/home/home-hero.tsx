@@ -1,14 +1,12 @@
 import { Suspense } from "react";
-import Image from "next/image";
 import HeroWeather from "./hero-weather";
 import * as motion from "motion/react-client";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { loadForSection, type HomeSectionContent } from "@/lib/home-sections";
-import { dashboardImage } from "@/lib/images";
+import DashboardImage from "@/components/reusable/dashboard-image";
 import { drift, rise } from "@/lib/motion";
 import HomeButtons from "./home-buttons";
-import heroSky from "@/public/images/hz-hero-sky.jpg";
 import HeroPlane from "./hero-plane";
 import CompassStrip from "./compass-strip";
 import QuickBooking, {
@@ -137,10 +135,10 @@ export default async function HomeHero({
       className="relative isolate flex min-h-[max(640px,100svh)] flex-col overflow-hidden md:h-235 md:min-h-0"
     >
       <motion.div {...drift} className="absolute inset-0 -z-10">
-        <Image
-          {...dashboardImage(section?.background ?? section?.image, heroSky)}
+        <DashboardImage
+          image={section?.background ?? section?.image}
           alt=""
-          fill
+          placeholderIcon={false}
           sizes="100vw"
           className="object-cover"
           preload

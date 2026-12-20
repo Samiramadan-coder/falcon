@@ -1,6 +1,5 @@
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
-import heroSky from "@/public/images/hz-hero-sky.jpg";
 import plane from "@/public/images/efa-a32-flight.png";
 import * as motion from "motion/react-client";
 import { drift, float, rise } from "@/lib/motion";
@@ -15,9 +14,7 @@ export default async function AboutHero() {
       <motion.div {...drift} className="absolute inset-0">
         <PageHeaderImage
           pageKey="about"
-          fallback={heroSky}
           alt=""
-          fill
           sizes="(min-width: 1328px) 1328px, 100vw"
           className="object-cover object-[50%_40%]"
           preload

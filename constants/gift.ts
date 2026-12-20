@@ -1,6 +1,7 @@
 import desertSunset from "@/public/images/exp-desert-sunset.png";
 
-// Experience vouchers use the scenic flights in `constants/flights.ts`.
+// `valueImage` is the artwork of value vouchers; experience vouchers show the
+// route's own photo.
 // Amounts, presets, VAT, validity and the message limit come from the
 // dashboard (BusinessSettings.gifts / .tax).
 export const giftConfig = {

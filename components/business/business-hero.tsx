@@ -5,7 +5,6 @@ import {
   getVisitorCompany,
   hasQuotes,
 } from "@/lib/corporate";
-import heroSky from "@/public/images/hz-hero-sky.jpg";
 import { businessRoutes, heroVouchers } from "@/constants/business";
 import * as motion from "motion/react-client";
 import { drift, float, rise } from "@/lib/motion";
@@ -53,9 +52,7 @@ export default async function BusinessHero() {
       <motion.div {...drift} className="absolute inset-0">
         <PageHeaderImage
           pageKey="business"
-          fallback={heroSky}
           alt=""
-          fill
           sizes="(min-width: 1328px) 1328px, 100vw"
           className="object-cover object-[50%_45%]"
           preload
