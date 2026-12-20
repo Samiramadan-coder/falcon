@@ -218,7 +218,6 @@ export async function runAction<T = void>(
     const data = await action();
     return { ok: true, data } as ActionResult<T>;
   } catch (error) {
-    console.log(error);
     return toActionResult(error);
   }
 }

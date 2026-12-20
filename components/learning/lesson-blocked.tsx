@@ -1,7 +1,7 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
+import { formatDate } from "@/lib/time";
 import { formatMoney } from "@/lib/money";
-import { ActionPanel } from "@/components/my-courses/detail-card";
+import { ActionPanel, TextLink } from "@/components/my-courses/detail-card";
 
 // Why a lesson can't be opened (GET /lessons/{id} answers 422): earlier
 // lessons or tests first, an installment overdue (data.number, due_on,
@@ -50,23 +50,16 @@ export default async function LessonBlocked({
         {overdue && detail.number && detail.due_on && detail.total
           ? t("overdueBody", {
               number: detail.number,
-              date: format.dateTime(new Date(`${detail.due_on}T00:00:00`), {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              }),
+              date: formatDate(format, detail.due_on),
               amount: formatMoney(detail.total.amount, detail.total.currency, locale),
             })
           : locked
             ? t("lockedBody")
             : message}
       </p>
-      <Link
-        href={overdue || inactive ? enrollmentHref : hubHref}
-        className="w-fit text-sm font-semibold text-primary underline-offset-4 hover:underline"
-      >
+      <TextLink href={overdue || inactive ? enrollmentHref : hubHref}>
         {overdue || inactive ? t("pay") : t("backToCourse")}
-      </Link>
+      </TextLink>
     </ActionPanel>
   );
 }

@@ -3,8 +3,8 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
-import { TIME_24 } from "@/lib/time";
-import { EVENT_TIME_ZONE } from "@/constants/events";
+import { formatDateTime } from "@/lib/time";
+import { translateOr } from "@/lib/translate-or";
 import {
   CERTIFICATES_PATH,
   enrollmentHref,
@@ -14,16 +14,18 @@ import {
 } from "@/constants/academy";
 import type { HubModule, LearningHub as Hub } from "@/types/learning";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
+  ActionLink,
   ActionPanel,
   BackLink,
   DetailCard,
   DetailRows,
+  TextLink,
 } from "@/components/my-courses/detail-card";
 import ProgressBar from "./progress-bar";
 import StatusIcon from "./status-icon";
 import SessionsList from "./sessions-list";
+import TestFacts from "./test-facts";
 
 const rowClassName =
   "flex items-center gap-3 rounded-xl border border-border bg-background/40 px-4 py-3";
@@ -40,23 +42,14 @@ const testBadgeClassName: Record<string, string> = {
 // practical training and the checkride, and the certificate. The API works
 // out what is open, locked or done; this only shows it.
 export default async function LearningHub({ learning }: { learning: Hub }) {
-  const [t, format, locale] = await Promise.all([
+  const [t, myCourses, locale] = await Promise.all([
     getTranslations("Pages.Learning.hub"),
-    getFormatter(),
+    getTranslations("Pages.MyCourses"),
     getLocale() as Promise<Locale>,
   ]);
-  const myCourses = await getTranslations("Pages.MyCourses");
 
   const reference = learning.enrollment;
   const { theory, practical, checkride, certificate } = learning;
-  const dateTime = (iso: string) =>
-    format.dateTime(new Date(iso), {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      ...TIME_24,
-      timeZone: EVENT_TIME_ZONE,
-    });
 
   return (
     <div className="flex flex-col gap-6">
@@ -92,16 +85,15 @@ export default async function LearningHub({ learning }: { learning: Hub }) {
         <ActionPanel tone="danger">
           <p className="font-semibold">{myCourses("enrollment.blockedTitle")}</p>
           <p className="text-[14px]">
-            {myCourses.has(`blockedReasons.${learning.blocked_reason}` as never)
-              ? myCourses(`blockedReasons.${learning.blocked_reason}` as never)
-              : learning.blocked_reason}
+            {translateOr(
+              myCourses,
+              `blockedReasons.${learning.blocked_reason}`,
+              learning.blocked_reason,
+            )}
           </p>
-          <Link
-            href={enrollmentHref(reference)}
-            className="w-fit text-sm font-semibold text-primary underline-offset-4 hover:underline"
-          >
+          <TextLink href={enrollmentHref(reference)}>
             {t("goToEnrollment")}
-          </Link>
+          </TextLink>
         </ActionPanel>
       )}
 
@@ -119,7 +111,6 @@ export default async function LearningHub({ learning }: { learning: Hub }) {
             index={index + 1}
             reference={reference}
             locale={locale}
-            retakeAt={dateTime}
           />
         ))}
       </section>
@@ -177,14 +168,9 @@ export default async function LearningHub({ learning }: { learning: Hub }) {
             </div>
           )}
           {practical.can_book && (
-            <Button
-              asChild
-              className="h-11 w-fit rounded-xl px-6 text-[15px] font-semibold"
-            >
-              <Link href={practicalHref(reference)}>
-                {t("practical.book")}
-              </Link>
-            </Button>
+            <ActionLink href={practicalHref(reference)}>
+              {t("practical.book")}
+            </ActionLink>
           )}
         </div>
       </DetailCard>
@@ -204,25 +190,20 @@ export default async function LearningHub({ learning }: { learning: Hub }) {
                       : "bg-primary/12 text-primary",
               )}
             >
-              {t.has(`checkride.statuses.${checkride.status}` as never)
-                ? t(`checkride.statuses.${checkride.status}` as never)
-                : checkride.status}
+              {translateOr(
+                t,
+                `checkride.statuses.${checkride.status}`,
+                checkride.status,
+              )}
             </Badge>
           </div>
           <p className="text-[14px] text-foreground-2">
-            {t.has(`checkride.hints.${checkride.status}` as never)
-              ? t(`checkride.hints.${checkride.status}` as never)
-              : null}
+            {translateOr(t, `checkride.hints.${checkride.status}`, "")}
           </p>
           {checkride.can_book && (
-            <Button
-              asChild
-              className="h-11 w-fit rounded-xl px-6 text-[15px] font-semibold"
-            >
-              <Link href={`${practicalHref(reference)}?kind=checkride`}>
-                {t("checkride.book")}
-              </Link>
-            </Button>
+            <ActionLink href={`${practicalHref(reference)}?kind=checkride`}>
+              {t("checkride.book")}
+            </ActionLink>
           )}
         </div>
       </DetailCard>
@@ -254,12 +235,9 @@ export default async function LearningHub({ learning }: { learning: Hub }) {
                   ],
                 ]}
               />
-              <Link
-                href={CERTIFICATES_PATH}
-                className="w-fit text-sm font-semibold text-primary underline-offset-4 hover:underline"
-              >
+              <TextLink href={CERTIFICATES_PATH}>
                 {t("certificate.view")}
-              </Link>
+              </TextLink>
             </>
           ) : (
             <>
@@ -270,9 +248,7 @@ export default async function LearningHub({ learning }: { learning: Hub }) {
                 {certificate.missing.map((item) => (
                   <li key={item} className="flex items-center gap-2">
                     <StatusIcon status="locked" className="size-4" />
-                    {t.has(`certificate.missing.${item}` as never)
-                      ? t(`certificate.missing.${item}` as never)
-                      : item}
+                    {translateOr(t, `certificate.missing.${item}`, item)}
                   </li>
                 ))}
               </ul>
@@ -289,15 +265,16 @@ async function ModuleCard({
   index,
   reference,
   locale,
-  retakeAt,
 }: {
   module: HubModule;
   index: number;
   reference: string;
   locale: Locale;
-  retakeAt: (iso: string) => string;
 }) {
-  const t = await getTranslations("Pages.Learning.hub");
+  const [t, format] = await Promise.all([
+    getTranslations("Pages.Learning.hub"),
+    getFormatter(),
+  ]);
   const { test } = module;
 
   return (
@@ -368,62 +345,28 @@ async function ModuleCard({
                   testBadgeClassName[test.status] ?? "bg-muted text-foreground-2",
                 )}
               >
-                {t.has(`test.statuses.${test.status}` as never)
-                  ? t(`test.statuses.${test.status}` as never)
-                  : test.status}
+                {translateOr(t, `test.statuses.${test.status}`, test.status)}
               </Badge>
             </div>
-            <DetailRows
-              rows={[
-                [t("test.questions"), String(test.questions_count)],
-                [
-                  t("test.passMark"),
-                  <span key="mark" dir="ltr">
-                    {test.pass_percent}%
-                  </span>,
-                ],
-                [
-                  t("test.timeLimit"),
-                  test.time_limit_minutes
-                    ? t("minutes", { count: test.time_limit_minutes })
-                    : t("test.noLimit"),
-                ],
-                [
-                  t("test.bestScore"),
-                  test.best_score_percent !== null ? (
-                    <span key="best" dir="ltr">
-                      {test.best_score_percent}%
-                    </span>
-                  ) : null,
-                ],
-                [
-                  t("test.attempts"),
-                  test.attempts_left === null
-                    ? t("test.unlimited")
-                    : t("test.attemptsLeft", { count: test.attempts_left }),
-                ],
-                [
-                  t("test.retakeAt"),
-                  test.status === "retake_wait" && test.retake_available_at
-                    ? retakeAt(test.retake_available_at)
-                    : null,
-                ],
-              ]}
+            <TestFacts
+              test={test}
+              retakeAt={
+                test.status === "retake_wait" && test.retake_available_at
+                  ? formatDateTime(format, test.retake_available_at)
+                  : null
+              }
             />
             {test.status !== "locked" && (
-              <Button
-                asChild
+              <ActionLink
+                href={testHref(reference, test.id)}
                 variant={test.status === "passed" ? "outline" : "default"}
-                className="h-11 w-fit rounded-xl px-6 text-[15px] font-semibold"
               >
-                <Link href={testHref(reference, test.id)}>
-                  {test.status === "in_progress"
-                    ? t("test.resume")
-                    : test.status === "open"
-                      ? t("test.take")
-                      : t("test.view")}
-                </Link>
-              </Button>
+                {test.status === "in_progress"
+                  ? t("test.resume")
+                  : test.status === "open"
+                    ? t("test.take")
+                    : t("test.view")}
+              </ActionLink>
             )}
           </div>
         )}

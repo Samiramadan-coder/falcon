@@ -3,6 +3,7 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
+import { formatDate } from "@/lib/time";
 import { certificateVerifyHref } from "@/constants/academy";
 import type { Certificate } from "@/types/learning";
 import { Badge } from "@/components/ui/badge";
@@ -22,12 +23,7 @@ export default async function CertificateList({
     getFormatter(),
     getLocale() as Promise<Locale>,
   ]);
-  const date = (ymd: string) =>
-    format.dateTime(new Date(`${ymd}T00:00:00`), {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    });
+  const date = (ymd: string) => formatDate(format, ymd);
 
   return (
     <ul className="flex flex-col gap-3">

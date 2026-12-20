@@ -1,12 +1,14 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import type { Money } from "@/types/fleet";
 import type { AcademyPayChoice } from "@/types/academy";
 import { payApplicationFee, payInstallment } from "@/lib/api/academy";
+import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
+import FormError from "@/components/reusable/form-error";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import { useMoney } from "@/components/booking/use-money";
 import PaymentMethodPicker, {
@@ -42,7 +44,7 @@ export default function PayDue({
   const [method, setMethod] = useState<OnlineMethod | null>(methods[0] ?? null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const idempotencyKey = useRef("");
+  const idempotencyKey = useIdempotencyKey();
 
   if (!methods.length) {
     return <p className="text-[14px] text-foreground-2">{t("deskOnly")}</p>;
@@ -52,22 +54,21 @@ export default function PayDue({
 
   const pay = async () => {
     if (!method || walletShort) return;
-    idempotencyKey.current ||= crypto.randomUUID();
     setSubmitting(true);
     setError(null);
     try {
       const result =
         target.kind === "fee"
-          ? await payApplicationFee(target.reference, method, idempotencyKey.current)
+          ? await payApplicationFee(target.reference, method, idempotencyKey.get())
           : await payInstallment(
               target.reference,
               target.number,
               method,
-              idempotencyKey.current,
+              idempotencyKey.get(),
             );
       if (!result.ok) {
         setError(result.message);
-        idempotencyKey.current = "";
+        idempotencyKey.reset();
         // It may have been paid at the desk meanwhile.
         router.refresh();
         return;
@@ -85,8 +86,9 @@ export default function PayDue({
         return;
       }
       toast.success(t("paid"));
-      idempotencyKey.current = "";
-      router.refresh();
+      idempotencyKey.reset();
+      // Paying from the wallet already reloaded the page's data.
+      if (method !== "wallet") router.refresh();
     } finally {
       setSubmitting(false);
     }
@@ -100,17 +102,13 @@ export default function PayDue({
         value={method}
         onChange={(next) => {
           setMethod(next as OnlineMethod);
-          idempotencyKey.current = "";
+          idempotencyKey.reset();
           setError(null);
         }}
         walletBalance={walletBalance}
         total={total}
       />
-      {error && (
-        <p role="alert" className="text-[14px] text-destructive">
-          {error}
-        </p>
-      )}
+      <FormError message={error} />
       <SubmitBtn
         type="button"
         onClick={pay}

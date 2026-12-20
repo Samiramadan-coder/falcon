@@ -143,6 +143,24 @@ export function documentSlots(
   });
 }
 
+// What an approved application is ready for: enrolling (again, after a
+// cancelled enrollment), and whether the medical certificate must be approved
+// first (step 2 of a flight course).
+export function applicationNextStep({
+  status,
+  enrollment,
+  medical,
+}: CourseApplication) {
+  const canEnroll =
+    status === "approved" &&
+    (!enrollment || enrollment.status === "cancelled");
+  return {
+    canEnroll,
+    medicalDue:
+      canEnroll && medical.required && medical.status !== "approved",
+  };
+}
+
 // How a customer can pay academy fees, as switched on: the wallet and a
 // card pay at once; the desk (enrolling and applying only) waits for staff.
 export async function academyPayMethods() {

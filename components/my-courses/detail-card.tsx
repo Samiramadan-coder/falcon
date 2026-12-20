@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ArrowLeft, Download } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 // The cards of an application's and an enrollment's page, as on a ticket's.
@@ -38,12 +39,25 @@ export function DetailRows({ rows }: { rows: [string, ReactNode][] }) {
       {rows
         .filter(([, value]) => value != null && value !== false && value !== "")
         .map(([label, value]) => (
-          <div key={label} className="flex justify-between gap-4">
-            <dt className="text-foreground-2">{label}</dt>
-            <dd className="text-end font-semibold">{value}</dd>
-          </div>
+          <DetailRow key={label} label={label} value={value} />
         ))}
     </dl>
+  );
+}
+
+// One row of a <dl>, for lists that mix it with other content.
+export function DetailRow({
+  label,
+  value,
+}: {
+  label: string;
+  value: ReactNode;
+}) {
+  return (
+    <div className="flex justify-between gap-4">
+      <dt className="text-foreground-2">{label}</dt>
+      <dd className="text-end font-semibold">{value}</dd>
+    </div>
   );
 }
 
@@ -69,6 +83,45 @@ export function BackLink({ href, label }: { href: string; label: string }) {
       <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
       {label}
     </Link>
+  );
+}
+
+// A text link to a related page.
+export function TextLink({
+  href,
+  children,
+}: {
+  href: string;
+  children: ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      className="w-fit text-sm font-semibold text-primary underline-offset-4 hover:underline"
+    >
+      {children}
+    </Link>
+  );
+}
+
+// The button that opens the next step: a lesson, a test, booking…
+export function ActionLink({
+  href,
+  variant,
+  children,
+}: {
+  href: string;
+  variant?: "default" | "outline";
+  children: ReactNode;
+}) {
+  return (
+    <Button
+      asChild
+      variant={variant}
+      className="h-11 w-fit rounded-xl px-6 text-[15px] font-semibold"
+    >
+      <Link href={href}>{children}</Link>
+    </Button>
   );
 }
 

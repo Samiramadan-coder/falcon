@@ -2,6 +2,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { formatMoney } from "@/lib/money";
 import { Separator } from "@/components/ui/separator";
 import type { Money } from "@/types/fleet";
+import { DetailRow } from "@/components/my-courses/detail-card";
 import { applyCardClassName, applyCardTitleClassName } from "./shared";
 
 // The administrative approval fee: from the settings before applying, from
@@ -36,9 +37,9 @@ export default function ApprovalFee({ fee }: { fee: ApprovalFeeAmounts }) {
       ) : (
         <>
           <dl className="flex flex-col gap-2.5 text-[14px]">
-            <Row label={t("amount")} value={money(fee.amount)} />
+            <DetailRow label={t("amount")} value={money(fee.amount)} />
             {fee.vat.amount > 0 && (
-              <Row
+              <DetailRow
                 label={t("vat", { rate: fee.vatRatePercent })}
                 value={money(fee.vat)}
               />
@@ -60,14 +61,5 @@ export default function ApprovalFee({ fee }: { fee: ApprovalFeeAmounts }) {
         </>
       )}
     </section>
-  );
-}
-
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex justify-between gap-4">
-      <dt className="text-foreground-2">{label}</dt>
-      <dd className="text-end font-semibold">{value}</dd>
-    </div>
   );
 }

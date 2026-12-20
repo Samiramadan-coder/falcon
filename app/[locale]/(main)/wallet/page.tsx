@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { firstParam } from "@/lib/first-param";
 import Container from "@/components/reusable/container";
 import PageHeading from "@/components/main/page-heading";
 import WalletPoints from "@/components/wallet/wallet-points";
@@ -19,9 +20,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-const one = (value: string | string[] | undefined) =>
-  Array.isArray(value) ? value[0] : value;
-
 const isDay = (value: string | undefined) =>
   value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined;
 
@@ -32,13 +30,13 @@ export default async function WalletPage({
   searchParams,
 }: PageProps<"/[locale]/wallet">) {
   const query = await searchParams;
-  const type = one(query.type);
+  const type = firstParam(query.type);
   const filter: WalletEntriesFilter = {
     type: walletEntryTypes.find((value) => value === type),
-    from: isDay(one(query.from)),
-    to: isDay(one(query.to)),
+    from: isDay(firstParam(query.from)),
+    to: isDay(firstParam(query.to)),
   };
-  const checkoutId = one(query.checkout);
+  const checkoutId = firstParam(query.checkout);
 
   const [t, wallet, entries, checkout, points, pointsEntries, gifts] =
     await Promise.all([
@@ -56,7 +54,7 @@ export default async function WalletPage({
     ]);
   if (!wallet.ok) throw new Error(wallet.message);
 
-  const tab = one(query.tab);
+  const tab = firstParam(query.tab);
   const initialTab =
     walletTabs.find((value) => value === tab) ?? ("wallet" as WalletTab);
 

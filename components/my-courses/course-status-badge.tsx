@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { cn } from "@/lib/utils";
+import { translateOr } from "@/lib/translate-or";
 import { Badge } from "@/components/ui/badge";
 
 // Application statuses (pending_payment, submitted, approved, rejected),
@@ -26,7 +27,6 @@ export default async function CourseStatusBadge({
   className?: string;
 }) {
   const t = await getTranslations("Pages.MyCourses.statuses");
-  const key = status as Parameters<typeof t>[0];
 
   return (
     <Badge
@@ -37,7 +37,7 @@ export default async function CourseStatusBadge({
       )}
     >
       {/* Falls back to the API's raw value for statuses not translated yet. */}
-      {t.has(key) ? t(key) : status}
+      {translateOr(t, status, status)}
     </Badge>
   );
 }

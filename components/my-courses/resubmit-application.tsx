@@ -3,11 +3,11 @@
 import { useId, useState } from "react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { resubmitApplication } from "@/lib/api/academy";
 import { APPLICATION_NOTES_MAX } from "@/constants/academy";
 import { Label } from "@/components/ui/label";
+import FormError from "@/components/reusable/form-error";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import { controlClassName } from "@/components/reusable/labeled-field";
 import DocumentUploads, {
@@ -27,7 +27,6 @@ export default function ResubmitApplication({
   documents: DocumentSlot[];
 }) {
   const t = useTranslations("Pages.MyCourses.resubmit");
-  const router = useRouter();
   const id = useId();
   const uploads = useDocumentUploads(documents);
   const [notes, setNotes] = useState(initialNotes ?? "");
@@ -51,7 +50,6 @@ export default function ResubmitApplication({
         return;
       }
       toast.success(t("done"));
-      router.refresh();
     } finally {
       setSubmitting(false);
     }
@@ -80,11 +78,7 @@ export default function ResubmitApplication({
           )}
         />
       </div>
-      {error && (
-        <p role="alert" className="text-[14px] text-destructive">
-          {error}
-        </p>
-      )}
+      <FormError message={error} />
       <SubmitBtn
         loading={submitting}
         loadingLabel={t("submitting")}

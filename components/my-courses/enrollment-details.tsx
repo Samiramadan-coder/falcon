@@ -1,9 +1,8 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { TIME_24 } from "@/lib/time";
+import { formatDate, formatDateTime } from "@/lib/time";
+import { translateOr } from "@/lib/translate-or";
 import { formatMoney } from "@/lib/money";
-import { EVENT_TIME_ZONE } from "@/constants/events";
 import {
   MY_COURSES_PATH,
   applicationHref,
@@ -14,17 +13,18 @@ import type { Money } from "@/types/fleet";
 import type { Checkout } from "@/types/wallet";
 import type { AcademyPayChoice, Enrollment } from "@/types/academy";
 import { payNowChoices } from "@/lib/academy";
-import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import CheckoutNotice from "@/components/reusable/checkout-notice";
 import CourseStatusBadge from "./course-status-badge";
 import PayDue from "./pay-due";
 import {
+  ActionLink,
   ActionPanel,
   BackLink,
   DetailCard,
   DetailRows,
   InvoiceLink,
+  TextLink,
 } from "./detail-card";
 
 // One enrollment: whether the trainee is blocked, the next installment to
@@ -48,24 +48,10 @@ export default async function EnrollmentDetails({
   ]);
   const money = (value: Money) =>
     formatMoney(value.amount, value.currency, locale);
-  const dateTime = (iso: string) =>
-    format.dateTime(new Date(iso), {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      ...TIME_24,
-      timeZone: EVENT_TIME_ZONE,
-    });
-  const date = (ymd: string) =>
-    format.dateTime(new Date(`${ymd}T00:00:00`), {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    });
-  const label = (group: string, value: string) => {
-    const key = `${group}.${value}` as Parameters<typeof t>[0];
-    return t.has(key) ? t(key) : value;
-  };
+  const dateTime = (iso: string) => formatDateTime(format, iso);
+  const date = (ymd: string) => formatDate(format, ymd);
+  const label = (group: string, value: string) =>
+    translateOr(t, `${group}.${value}`, value);
 
   const { course, price } = enrollment;
   const payable = ["pending_payment", "active"].includes(enrollment.status);
@@ -134,26 +120,18 @@ export default async function EnrollmentDetails({
       {enrollment.status === "cancelled" && (
         <ActionPanel>
           <p className="text-[14px]">{t("enrollment.cancelledBody")}</p>
-          <Link
-            href={applicationHref(enrollment.application)}
-            className="w-fit text-sm font-semibold text-primary underline-offset-4 hover:underline"
-          >
+          <TextLink href={applicationHref(enrollment.application)}>
             {t("enrollment.enrollAgain")}
-          </Link>
+          </TextLink>
         </ActionPanel>
       )}
 
       {["active", "completed"].includes(enrollment.status) && (
         <ActionPanel tone="success">
           <p className="text-[14px]">{t("enrollment.learnBody")}</p>
-          <Button
-            asChild
-            className="h-11 w-fit rounded-xl px-6 text-[15px] font-semibold"
-          >
-            <Link href={learnHref(enrollment.reference)}>
-              {t("enrollment.learn")}
-            </Link>
-          </Button>
+          <ActionLink href={learnHref(enrollment.reference)}>
+            {t("enrollment.learn")}
+          </ActionLink>
         </ActionPanel>
       )}
 
@@ -270,18 +248,12 @@ export default async function EnrollmentDetails({
       </DetailCard>
 
       <div className="flex flex-wrap gap-x-6 gap-y-2">
-        <Link
-          href={applicationHref(enrollment.application)}
-          className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
-        >
+        <TextLink href={applicationHref(enrollment.application)}>
           {t("enrollment.viewApplication")}
-        </Link>
-        <Link
-          href={courseHref(course.slug)}
-          className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
-        >
+        </TextLink>
+        <TextLink href={courseHref(course.slug)}>
           {t("viewCourse")}
-        </Link>
+        </TextLink>
       </div>
     </div>
   );

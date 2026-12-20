@@ -4,11 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
-import { TIME_24 } from "@/lib/time";
-import { EVENT_TIME_ZONE } from "@/constants/events";
+import { formatDateTime } from "@/lib/time";
 import { startTest, submitTest } from "@/lib/api/learning";
 import type { HubTest, TestAttempt } from "@/types/learning";
 import { Button } from "@/components/ui/button";
@@ -22,12 +21,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import FormError from "@/components/reusable/form-error";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import {
+  ActionLink,
   ActionPanel,
   DetailCard,
-  DetailRows,
 } from "@/components/my-courses/detail-card";
+import TestFacts from "./test-facts";
 import TestReviewList from "./test-review";
 
 type View = "intro" | "running" | "result";
@@ -58,6 +59,7 @@ export default function TestRunner({
 }) {
   const t = useTranslations("Pages.Learning.test");
   const format = useFormatter();
+  const router = useRouter();
   const locale = useLocale() as Locale;
   const [view, setView] = useState<View>("intro");
   const [attempt, setAttempt] = useState<TestAttempt | null>(null);
@@ -68,15 +70,11 @@ export default function TestRunner({
   const [confirming, setConfirming] = useState(false);
   const [remaining, setRemaining] = useState<number | null>(null);
   const autoSubmitted = useRef(false);
+  const sending = useRef(false);
+  // When the time runs out, on this device's clock; null with no limit.
+  const [deadline, setDeadline] = useState<number | null>(null);
 
-  const dateTime = (iso: string) =>
-    format.dateTime(new Date(iso), {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      ...TIME_24,
-      timeZone: EVENT_TIME_ZONE,
-    });
+  const dateTime = (iso: string) => formatDateTime(format, iso);
 
   const submitted = attempts.filter((item) => item.status !== "in_progress");
 
@@ -91,7 +89,12 @@ export default function TestRunner({
       }
       autoSubmitted.current = false;
       setAnswers({});
-      setAttempt(result.data);
+      const { attempt: started, secondsLeft } = result.data;
+      setDeadline(
+        secondsLeft === null ? null : Date.now() + secondsLeft * 1000,
+      );
+      setRemaining(secondsLeft);
+      setAttempt(started);
       setView("running");
     } finally {
       setStarting(false);
@@ -99,7 +102,9 @@ export default function TestRunner({
   };
 
   const submit = useCallback(async () => {
-    if (!attempt) return;
+    // The countdown and the button may both ask at the last second.
+    if (!attempt || sending.current) return;
+    sending.current = true;
     setSubmitting(true);
     setError(null);
     setConfirming(false);
@@ -115,23 +120,31 @@ export default function TestRunner({
       );
       if (!result.ok) {
         setError(result.message);
+        // Closed already (out of time, or sent from another tab): back to
+        // the test's page, which shows how it went.
+        if (
+          result.code === "attempt_expired" ||
+          result.code === "attempt_already_submitted"
+        ) {
+          setView("intro");
+          router.refresh();
+        }
         return;
       }
       setAttempt(result.data);
       setView("result");
       window.scrollTo({ top: 0 });
     } finally {
+      sending.current = false;
       setSubmitting(false);
     }
-  }, [attempt, answers, reference, test.id]);
+  }, [attempt, answers, reference, router, test.id]);
 
   // The countdown to the time limit; at zero what was answered is sent.
-  const expiresAt =
-    view === "running" && attempt?.expires_at ? attempt.expires_at : null;
   useEffect(() => {
-    if (!expiresAt) return;
+    if (view !== "running" || deadline === null) return;
     const tick = () => {
-      const left = Math.ceil((new Date(expiresAt).getTime() - Date.now()) / 1000);
+      const left = Math.ceil((deadline - Date.now()) / 1000);
       setRemaining(left);
       if (left <= 0 && !autoSubmitted.current) {
         autoSubmitted.current = true;
@@ -142,7 +155,7 @@ export default function TestRunner({
     tick();
     const interval = window.setInterval(tick, 1000);
     return () => window.clearInterval(interval);
-  }, [expiresAt, submit, t]);
+  }, [view, deadline, submit, t]);
 
   const questions = attempt?.questions ?? [];
 
@@ -154,7 +167,7 @@ export default function TestRunner({
           <h1 className="font-big-shoulders text-[clamp(28px,5vw,40px)] font-extrabold leading-tight">
             {test.title[locale]}
           </h1>
-          {expiresAt && remaining !== null && (
+          {remaining !== null && (
             <p
               className={cn(
                 "rounded-full border px-4 py-1.5 text-[15px] font-semibold",
@@ -190,6 +203,7 @@ export default function TestRunner({
                   </p>
                 )}
                 <RadioGroup
+                  disabled={submitting}
                   value={
                     answers[question.id] === undefined
                       ? ""
@@ -227,11 +241,7 @@ export default function TestRunner({
           ))}
         </ol>
 
-        {error && (
-          <p role="alert" className="text-[14px] text-destructive">
-            {error}
-          </p>
-        )}
+        <FormError message={error} />
 
         <SubmitBtn
           type="button"
@@ -298,14 +308,7 @@ export default function TestRunner({
             })}
           </p>
           {passed ? (
-            <Button
-              asChild
-              className="h-11 w-fit rounded-xl px-6 text-[15px] font-semibold"
-            >
-              <Link href={nextHref}>
-                {nextIsLesson ? t("result.nextModule") : t("result.backToCourse")}
-              </Link>
-            </Button>
+            <ActionLink href={nextHref}>{nextIsLesson ? t("result.nextModule") : t("result.backToCourse")}</ActionLink>
           ) : (
             <div className="flex flex-col gap-3">
               {test.status === "retake_wait" && test.retake_available_at && (
@@ -360,37 +363,7 @@ export default function TestRunner({
       </header>
 
       <DetailCard title={t("about")}>
-        <DetailRows
-          rows={[
-            [t("questions"), String(test.questions_count)],
-            [
-              t("passMark"),
-              <span key="mark" dir="ltr">
-                {test.pass_percent}%
-              </span>,
-            ],
-            [
-              t("timeLimit"),
-              test.time_limit_minutes
-                ? t("minutes", { count: test.time_limit_minutes })
-                : t("noLimit"),
-            ],
-            [
-              t("attempts"),
-              test.attempts_left === null
-                ? t("unlimited")
-                : t("attemptsLeft", { count: test.attempts_left }),
-            ],
-            [
-              t("bestScore"),
-              test.best_score_percent !== null ? (
-                <span key="best" dir="ltr">
-                  {test.best_score_percent}%
-                </span>
-              ) : null,
-            ],
-          ]}
-        />
+        <TestFacts test={test} />
       </DetailCard>
 
       {test.status === "locked" && (
@@ -401,14 +374,7 @@ export default function TestRunner({
       {test.status === "passed" && (
         <ActionPanel tone="success">
           <p className="font-semibold">{t("passedTitle")}</p>
-          <Button
-            asChild
-            className="h-11 w-fit rounded-xl px-6 text-[15px] font-semibold"
-          >
-            <Link href={nextHref}>
-              {nextIsLesson ? t("result.nextModule") : t("result.backToCourse")}
-            </Link>
-          </Button>
+          <ActionLink href={nextHref}>{nextIsLesson ? t("result.nextModule") : t("result.backToCourse")}</ActionLink>
         </ActionPanel>
       )}
       {test.status === "retake_wait" && test.retake_available_at && (
@@ -424,11 +390,7 @@ export default function TestRunner({
         </ActionPanel>
       )}
 
-      {error && (
-        <p role="alert" className="text-[14px] text-destructive">
-          {error}
-        </p>
-      )}
+      <FormError message={error} />
 
       {canStart && (
         <SubmitBtn

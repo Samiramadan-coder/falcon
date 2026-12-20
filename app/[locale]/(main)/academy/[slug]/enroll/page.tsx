@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { ArrowLeft } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Link, redirect } from "@/i18n/navigation";
+import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import type { Money } from "@/types/fleet";
 import type { Membership } from "@/types/membership";
@@ -18,6 +17,7 @@ import { applicationHref, courseHref } from "@/constants/academy";
 import { formatMoney } from "@/lib/money";
 import { splitVat } from "@/lib/academy-pricing";
 import Container from "@/components/reusable/container";
+import { BackLink } from "@/components/my-courses/detail-card";
 import ApprovalSteps from "@/components/academy/approval-steps";
 import CourseApplyForm from "@/components/academy/apply/course-apply-form";
 import type { ApprovalFeeAmounts } from "@/components/academy/apply/approval-fee";
@@ -89,13 +89,7 @@ export default async function CourseEnrollPage({
   return (
     <Container className="mt-21.25 py-10 md:py-15">
       <div className="mx-auto flex max-w-160 flex-col gap-7">
-        <Link
-          href={courseHref(course.slug)}
-          className="flex w-fit items-center gap-2 text-sm font-semibold text-foreground-2 hover:text-foreground"
-        >
-          <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
-          {course.name[locale]}
-        </Link>
+        <BackLink href={courseHref(course.slug)} label={course.name[locale]} />
 
         <header className="flex flex-col gap-3">
           <p className="text-[14px] font-semibold text-primary">

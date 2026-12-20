@@ -6,6 +6,7 @@ import { formatMoney } from "@/lib/money";
 import { enrollmentHref, learnHref } from "@/constants/academy";
 import type { Enrollment } from "@/types/academy";
 import { AccountRow, Details } from "@/components/reusable/account-list";
+import { TextLink } from "./detail-card";
 import CourseStatusBadge from "./course-status-badge";
 
 // Every enrollment, newest first: how much is paid and what's left. A row
@@ -75,12 +76,9 @@ export default async function EnrollmentList({
             note={<CourseStatusBadge status={enrollment.status} />}
           >
             {["active", "completed"].includes(enrollment.status) && (
-              <Link
-                href={learnHref(enrollment.reference)}
-                className="w-fit text-sm font-semibold text-primary underline-offset-4 hover:underline"
-              >
+              <TextLink href={learnHref(enrollment.reference)}>
                 {t("enrollment.learn")}
-              </Link>
+              </TextLink>
             )}
           </AccountRow>
         );

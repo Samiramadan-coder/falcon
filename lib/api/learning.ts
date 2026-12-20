@@ -52,15 +52,25 @@ export async function saveLessonProgress(
 // /tests/{id}/attempts). Refused with test_locked, test_already_passed,
 // test_attempts_exhausted, test_retake_wait (data.retake_available_at),
 // installment_overdue, …
+// `secondsLeft` is worked out here rather than in the browser, whose clock may
+// be wrong; null with no time limit.
 export async function startTest(
   reference: string,
   testId: number,
-): Promise<ActionResult<TestAttempt>> {
+): Promise<
+  ActionResult<{ attempt: TestAttempt; secondsLeft: number | null }>
+> {
   return runAction(async () => {
     const { data } = await api.post<AttemptResponse>(
       `${base(reference)}/tests/${testId}/attempts`,
     );
-    return data.attempt;
+    const { attempt } = data;
+    return {
+      attempt,
+      secondsLeft: attempt.expires_at
+        ? Math.ceil((Date.parse(attempt.expires_at) - Date.now()) / 1000)
+        : null,
+    };
   });
 }
 

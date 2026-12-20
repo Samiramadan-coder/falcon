@@ -7,6 +7,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import type { Locale } from "@/i18n/routing";
 import { useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+import { formatDate } from "@/lib/time";
 import { useToday } from "@/hooks/use-today";
 import { bookSession, getSessionSlots } from "@/lib/api/learning";
 import type {
@@ -26,6 +27,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import FormError from "@/components/reusable/form-error";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import BookingCalendar from "@/components/booking/booking-calendar";
 import { DetailCard } from "@/components/my-courses/detail-card";
@@ -110,6 +112,13 @@ export default function SessionBooking({
     () => (current?.ok ? current.data.slots : []),
     [current],
   );
+  // The day's answer carries the real length; until then, the hub's for a
+  // session and the usual hour for a checkride.
+  const hours = current?.ok
+    ? current.data.hours
+    : kind === "checkride"
+      ? 1
+      : sessionHours;
   const slot = slots.find(
     (item) => item.time === time && item.status === "available",
   );
@@ -143,7 +152,10 @@ export default function SessionBooking({
       if (!result.ok) {
         setError(result.message);
         // Someone else may have taken it meanwhile.
-        if (result.code === "slot_unavailable") {
+        if (
+          result.code === "slot_unavailable" ||
+          result.code === "instructor_not_available"
+        ) {
           setTime("");
           setReload((count) => count + 1);
         }
@@ -155,8 +167,6 @@ export default function SessionBooking({
       setSubmitting(false);
     }
   };
-
-  const [year, month, day] = date ? date.split("-").map(Number) : [0, 0, 0];
 
   return (
     <div className="flex flex-col gap-6">
@@ -234,7 +244,7 @@ export default function SessionBooking({
           )}
 
           <p className="text-[13px] text-foreground-2">
-            {t("length", { hours: kind === "checkride" ? 1 : sessionHours })}
+            {t("length", { hours })}
           </p>
         </div>
       </DetailCard>
@@ -258,7 +268,7 @@ export default function SessionBooking({
                   {t("time")}
                 </h3>
                 <p className="text-[14px] font-semibold text-primary">
-                  {format.dateTime(new Date(year, month - 1, day), {
+                  {formatDate(format, date, {
                     weekday: "long",
                     day: "numeric",
                     month: "long",
@@ -385,11 +395,7 @@ export default function SessionBooking({
         </div>
       </DetailCard>
 
-      {error && (
-        <p role="alert" className="text-[14px] text-destructive">
-          {error}
-        </p>
-      )}
+      <FormError message={error} />
 
       <SubmitBtn
         type="button"

@@ -4,14 +4,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { CheckCircle2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { Link, useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { LESSON_SAVE_INTERVAL } from "@/constants/academy";
 import { saveLessonProgress } from "@/lib/api/learning";
 import type { Lesson } from "@/types/learning";
 import { Button } from "@/components/ui/button";
+import FormError from "@/components/reusable/form-error";
 import SubmitBtn from "@/components/reusable/submit-btn";
-import { ActionPanel } from "@/components/my-courses/detail-card";
+import { ActionLink, ActionPanel } from "@/components/my-courses/detail-card";
 
 type Next = { kind: "lesson" | "test" | "hub"; href: string };
 
@@ -43,6 +44,10 @@ export default function LessonPlayer({
   const [finishing, setFinishing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [videoFailed, setVideoFailed] = useState(false);
+  // The signed link is new each time the page's data reloads (finishing the
+  // lesson does): keep the one playing, or the video would start over. null
+  // takes the latest, to try again.
+  const [playing, setPlaying] = useState(lesson.video?.url ?? null);
 
   const isVideo = lesson.type === "video" && lesson.video !== null;
 
@@ -101,9 +106,9 @@ export default function LessonPlayer({
         );
         return;
       }
+      saved.current = Math.floor(furthest.current);
       setCompleted(true);
       toast.success(t("done"));
-      router.refresh();
     } finally {
       setFinishing(false);
     }
@@ -128,41 +133,43 @@ export default function LessonPlayer({
         </h1>
       </header>
 
-      {isVideo && lesson.video && (
+      {lesson.type === "video" && (
         <div className="flex flex-col gap-3">
-          <video
-            ref={videoRef}
-            src={lesson.video.url}
-            controls
-            playsInline
-            preload="metadata"
-            controlsList="nodownload"
-            className="aspect-video w-full rounded-2xl bg-black"
-            onLoadedMetadata={(event) => {
-              const video = event.currentTarget;
-              const start = lesson.position_seconds ?? 0;
-              // Not for one that was nearly watched to the end: start over.
-              if (start > 0 && start < video.duration - 5) {
-                video.currentTime = start;
-              }
-            }}
-            onTimeUpdate={(event) => {
-              furthest.current = Math.max(
-                furthest.current,
-                event.currentTarget.currentTime,
-              );
-            }}
-            onPause={save}
-            onEnded={() => {
-              furthest.current = Math.max(
-                furthest.current,
-                videoRef.current?.duration ?? 0,
-              );
-              if (!completed) finish();
-            }}
-            onError={() => setVideoFailed(true)}
-          />
-          {videoFailed && (
+          {lesson.video && (
+            <video
+              ref={videoRef}
+              src={playing ?? lesson.video.url}
+              controls
+              playsInline
+              preload="metadata"
+              controlsList="nodownload"
+              className="aspect-video w-full rounded-2xl bg-black"
+              onLoadedMetadata={(event) => {
+                const video = event.currentTarget;
+                const start = furthest.current;
+                // Not for one that was nearly watched to the end: start over.
+                if (start > 0 && start < video.duration - 5) {
+                  video.currentTime = start;
+                }
+              }}
+              onTimeUpdate={(event) => {
+                furthest.current = Math.max(
+                  furthest.current,
+                  event.currentTarget.currentTime,
+                );
+              }}
+              onPause={save}
+              onEnded={() => {
+                furthest.current = Math.max(
+                  furthest.current,
+                  videoRef.current?.duration ?? 0,
+                );
+                if (!completed) finish();
+              }}
+              onError={() => setVideoFailed(true)}
+            />
+          )}
+          {(videoFailed || !lesson.video) && (
             <ActionPanel tone="danger">
               <p className="text-[14px]">{t("videoFailed")}</p>
               <Button
@@ -171,6 +178,7 @@ export default function LessonPlayer({
                 className="h-10 w-fit cursor-pointer rounded-xl"
                 onClick={() => {
                   setVideoFailed(false);
+                  setPlaying(null);
                   router.refresh();
                 }}
               >
@@ -187,11 +195,7 @@ export default function LessonPlayer({
         </article>
       )}
 
-      {error && (
-        <p role="alert" className="text-[14px] text-destructive">
-          {error}
-        </p>
-      )}
+      <FormError message={error} />
 
       {completed ? (
         <ActionPanel tone="success">
@@ -199,12 +203,7 @@ export default function LessonPlayer({
             <CheckCircle2 className="size-5" aria-hidden="true" />
             {t("completed")}
           </p>
-          <Button
-            asChild
-            className="h-11 w-fit rounded-xl px-6 text-[15px] font-semibold"
-          >
-            <Link href={next.href}>{nextLabel}</Link>
-          </Button>
+          <ActionLink href={next.href}>{nextLabel}</ActionLink>
         </ActionPanel>
       ) : (
         <SubmitBtn

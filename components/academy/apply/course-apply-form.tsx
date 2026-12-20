@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
@@ -10,6 +10,8 @@ import { applyToCourse } from "@/lib/api/academy";
 import { APPLICATION_NOTES_MAX, applicationHref } from "@/constants/academy";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
+import FormError from "@/components/reusable/form-error";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import { controlClassName } from "@/components/reusable/labeled-field";
 import { useMoney } from "@/components/booking/use-money";
@@ -57,9 +59,9 @@ export default function CourseApplyForm({
   const [error, setError] = useState<string | null>(null);
   // One per submitted form: a retry can't apply twice, and a changed form
   // isn't refused as a reused key.
-  const idempotencyKey = useRef("");
+  const idempotencyKey = useIdempotencyKey();
   const changed = () => {
-    idempotencyKey.current = "";
+    idempotencyKey.reset();
     setError(null);
   };
 
@@ -77,7 +79,6 @@ export default function CourseApplyForm({
     setConsentError(!consent);
     if (!documentsOk || !consent || walletShort) return;
 
-    idempotencyKey.current ||= crypto.randomUUID();
     setSubmitting(true);
     setError(null);
     try {
@@ -90,7 +91,7 @@ export default function CourseApplyForm({
       const result = await applyToCourse(
         courseKey,
         { notes, paymentMethod },
-        idempotencyKey.current,
+        idempotencyKey.get(),
       );
       if (!result.ok) {
         // Already applied (e.g. from another tab): the page sends them to
@@ -205,11 +206,7 @@ export default function CourseApplyForm({
         </section>
       )}
 
-      {error && (
-        <p role="alert" className="text-[14px] text-destructive">
-          {error}
-        </p>
-      )}
+      <FormError message={error} />
 
       <SubmitBtn
         disabled={walletShort}

@@ -1,9 +1,8 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { TIME_24 } from "@/lib/time";
+import { formatDate, formatDateTime } from "@/lib/time";
+import { translateOr } from "@/lib/translate-or";
 import { formatMoney } from "@/lib/money";
-import { EVENT_TIME_ZONE } from "@/constants/events";
 import {
   MY_COURSES_PATH,
   courseHref,
@@ -18,7 +17,7 @@ import ApprovalSteps from "@/components/academy/approval-steps";
 import type { DocumentSlot } from "@/components/academy/document-uploads";
 import { DocumentUpload } from "@/components/membership/document-change-requests";
 import type { MembershipDocument } from "@/types/membership";
-import { payNowChoices } from "@/lib/academy";
+import { applicationNextStep, payNowChoices } from "@/lib/academy";
 import CourseStatusBadge from "./course-status-badge";
 import EnrollForm from "./enroll-form";
 import PayDue from "./pay-due";
@@ -29,6 +28,7 @@ import {
   DetailCard,
   DetailRows,
   InvoiceLink,
+  TextLink,
 } from "./detail-card";
 
 export type ApplicationActions = {
@@ -69,36 +69,16 @@ export default async function ApplicationDetails({
   const { course, fee } = application;
   const money = (value: Money) =>
     formatMoney(value.amount, value.currency, locale);
-  const dateTime = (iso: string) =>
-    format.dateTime(new Date(iso), {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      ...TIME_24,
-      timeZone: EVENT_TIME_ZONE,
-    });
-  const date = (ymd: string) =>
-    format.dateTime(new Date(`${ymd}T00:00:00`), {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    });
-  // Falls back to the API's raw value for anything not translated yet.
-  const label = (group: string, value: string) => {
-    const key = `${group}.${value}` as Parameters<typeof t>[0];
-    return t.has(key) ? t(key) : value;
-  };
+  const dateTime = (iso: string) => formatDateTime(format, iso);
+  const date = (ymd: string) => formatDate(format, ymd);
+  const label = (group: string, value: string) =>
+    translateOr(t, `${group}.${value}`, value);
 
   const openCheckout =
     application.checkout?.status === "pending" ? application.checkout : null;
   const enrollment = application.enrollment;
-  const canEnroll =
-    application.status === "approved" &&
-    (!enrollment || enrollment.status === "cancelled");
-  // Step 2: enrolling waits for the medical certificate to be approved.
   const { medical } = application;
-  const medicalDue =
-    canEnroll && medical.required && medical.status !== "approved";
+  const { canEnroll, medicalDue } = applicationNextStep(application);
 
   return (
     <div className="flex flex-col gap-6">
@@ -232,14 +212,11 @@ export default async function ApplicationDetails({
               ? t("application.enrollmentCancelled")
               : t("application.enrolled")}
           </p>
-          <Link
-            href={enrollmentHref(enrollment.reference)}
-            className="w-fit text-sm font-semibold text-primary underline-offset-4 hover:underline"
-          >
+          <TextLink href={enrollmentHref(enrollment.reference)}>
             {t("application.viewEnrollment", {
               reference: enrollment.reference,
             })}
-          </Link>
+          </TextLink>
         </ActionPanel>
       )}
 
@@ -393,12 +370,9 @@ export default async function ApplicationDetails({
         </DetailCard>
       )}
 
-      <Link
-        href={courseHref(course.slug)}
-        className="w-fit text-sm font-semibold text-primary underline-offset-4 hover:underline"
-      >
+      <TextLink href={courseHref(course.slug)}>
         {t("viewCourse")}
-      </Link>
+      </TextLink>
     </div>
   );
 }

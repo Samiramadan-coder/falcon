@@ -2795,15 +2795,6 @@
             "retake_wait": "الإعادة لاحقًا",
             "attempts_exhausted": "لا محاولات متبقية"
           },
-          "questions": "عدد الأسئلة",
-          "passMark": "درجة النجاح",
-          "timeLimit": "المدة",
-          "noLimit": "بلا حد",
-          "bestScore": "أفضل نتيجة",
-          "attempts": "المحاولات",
-          "attemptsLeft": "{count, plural, zero {لا محاولات متبقية} one {متبقية محاولة واحدة} two {متبقية محاولتان} few {متبقية # محاولات} many {متبقية # محاولة} other {متبقية # محاولة}}",
-          "unlimited": "غير محدودة",
-          "retakeAt": "الإعادة ابتداءً من",
           "resume": "متابعة الاختبار",
           "take": "ابدأ الاختبار",
           "view": "عرض النتائج"
@@ -2940,7 +2931,8 @@
           "yourAnswer": "إجابتك",
           "unanswered": "لم تجب عن هذا السؤال.",
           "hint": "تلميح:"
-        }
+        },
+        "retakeAt": "الإعادة ابتداءً من"
       },
       "sessions": {
         "kinds": {

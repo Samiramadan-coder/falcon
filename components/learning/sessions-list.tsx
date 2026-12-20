@@ -5,10 +5,9 @@ import { toast } from "sonner";
 import { Plane, Video } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import type { Locale } from "@/i18n/routing";
-import { useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
-import { TIME_24 } from "@/lib/time";
-import { EVENT_TIME_ZONE } from "@/constants/events";
+import { formatDateTime } from "@/lib/time";
+import { translateOr } from "@/lib/translate-or";
 import { SESSION_CANCEL_HOURS } from "@/constants/academy";
 import { cancelSession } from "@/lib/api/learning";
 import type { TrainingSession } from "@/types/learning";
@@ -22,6 +21,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import FormError from "@/components/reusable/form-error";
+import { DetailRow } from "@/components/my-courses/detail-card";
 import SubmitBtn from "@/components/reusable/submit-btn";
 
 const statusClassName: Record<string, string> = {
@@ -43,20 +44,12 @@ export default function SessionsList({
   const t = useTranslations("Pages.Learning.sessions");
   const format = useFormatter();
   const locale = useLocale() as Locale;
-  const router = useRouter();
   const [cancelling, setCancelling] = useState<TrainingSession | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const dateTime = (iso: string) =>
-    format.dateTime(new Date(iso), {
-      weekday: "short",
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      ...TIME_24,
-      timeZone: EVENT_TIME_ZONE,
-    });
+    formatDateTime(format, iso, { weekday: "short" });
 
   const onConfirm = async () => {
     if (!cancelling) return;
@@ -70,7 +63,6 @@ export default function SessionsList({
       }
       toast.success(t("cancelled"));
       setCancelling(null);
-      router.refresh();
     } finally {
       setSubmitting(false);
     }
@@ -111,44 +103,38 @@ export default function SessionsList({
                       "bg-muted text-foreground-2",
                   )}
                 >
-                  {t.has(`statuses.${session.status}` as never)
-                    ? t(`statuses.${session.status}` as never)
-                    : session.status}
+                  {translateOr(t, `statuses.${session.status}`, session.status)}
                 </Badge>
               </div>
 
               <dl className="flex flex-col gap-1.5 text-[14px]">
-                <div className="flex justify-between gap-4">
-                  <dt className="text-foreground-2">{t("instructor")}</dt>
-                  <dd className="text-end font-semibold">
-                    {session.instructor.name}
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-foreground-2">{t("mode")}</dt>
-                  <dd className="text-end font-semibold">
-                    {session.aircraft
+                <DetailRow
+                  label={t("instructor")}
+                  value={session.instructor.name}
+                />
+                <DetailRow
+                  label={t("mode")}
+                  value={
+                    session.aircraft
                       ? session.aircraft.name[locale]
-                      : t(`modes.${session.mode}` as never)}
-                  </dd>
-                </div>
+                      : t(`modes.${session.mode}` as never)
+                  }
+                />
                 {session.hours_credited !== null && (
-                  <div className="flex justify-between gap-4">
-                    <dt className="text-foreground-2">{t("hoursCredited")}</dt>
-                    <dd className="text-end font-semibold" dir="ltr">
-                      {session.hours_credited}
-                    </dd>
-                  </div>
+                  <DetailRow
+                    label={t("hoursCredited")}
+                    value={<span dir="ltr">{session.hours_credited}</span>}
+                  />
                 )}
                 {session.result && (
-                  <div className="flex justify-between gap-4">
-                    <dt className="text-foreground-2">{t("result")}</dt>
-                    <dd className="text-end font-semibold">
-                      {t.has(`results.${session.result}` as never)
-                        ? t(`results.${session.result}` as never)
-                        : session.result}
-                    </dd>
-                  </div>
+                  <DetailRow
+                    label={t("result")}
+                    value={translateOr(
+                      t,
+                      `results.${session.result}`,
+                      session.result,
+                    )}
+                  />
                 )}
               </dl>
 
@@ -221,11 +207,7 @@ export default function SessionsList({
                 })}
             </DialogDescription>
           </DialogHeader>
-          {error && (
-            <p role="alert" className="text-[14px] text-destructive">
-              {error}
-            </p>
-          )}
+          <FormError message={error} />
           <DialogFooter>
             <Button
               type="button"

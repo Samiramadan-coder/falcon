@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { firstParam } from "@/lib/first-param";
 import { getCheckout, getWallet } from "@/lib/api/wallet";
 import { getMyMembership } from "@/lib/membership";
 import { getBusinessSettings } from "@/lib/business-settings";
 import {
   academyPayMethods,
+  applicationNextStep,
   documentSlots,
   getCourse,
   getMyApplication,
@@ -30,9 +32,6 @@ export async function generateMetadata({
   return { title: t("metaTitle", { reference: application.reference }) };
 }
 
-const one = (value: string | string[] | undefined) =>
-  Array.isArray(value) ? value[0] : value;
-
 // Unknown references 404; other failures show error.tsx. What's loaded
 // beside the application depends on what the customer can do next: the
 // wallet to pay the fee or enroll, the course and settings to enroll, the
@@ -44,22 +43,15 @@ export default async function ApplicationPage({
   searchParams,
 }: PageProps<"/[locale]/my-courses/applications/[reference]">) {
   const { reference } = await params;
-  const checkoutId = one((await searchParams).checkout);
+  const checkoutId = firstParam((await searchParams).checkout);
   const [application, checkout, methods] = await Promise.all([
     getMyApplication(decodeURIComponent(reference)),
     checkoutId ? getCheckout(checkoutId) : null,
     academyPayMethods(),
   ]);
   const { status } = application;
-  const canEnroll =
-    status === "approved" &&
-    (!application.enrollment || application.enrollment.status === "cancelled");
+  const { canEnroll, medicalDue } = applicationNextStep(application);
   const paying = status === "pending_payment" || canEnroll;
-  // Step 2: the medical certificate to upload before enrolling.
-  const medicalDue =
-    canEnroll &&
-    application.medical.required &&
-    application.medical.status !== "approved";
 
   const [wallet, enroll, info] = await Promise.all([
     paying && methods.online.includes("wallet") ? getWallet() : null,

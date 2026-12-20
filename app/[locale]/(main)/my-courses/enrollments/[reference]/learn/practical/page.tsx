@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { firstParam } from "@/lib/first-param";
 import { getInstructors, getLearning, getSessions } from "@/lib/learning";
 import { learnHref } from "@/constants/academy";
 import Container from "@/components/reusable/container";
@@ -19,9 +20,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("metaTitle") };
 }
 
-const one = (value: string | string[] | undefined) =>
-  Array.isArray(value) ? value[0] : value;
-
 // Booking a practical session or the checkride, and the sessions so far.
 // What can be booked comes from the hub (practical.can_book,
 // checkride.can_book); the API checks again. ?kind=checkride opens on the
@@ -32,7 +30,7 @@ export default async function PracticalPage({
 }: PageProps<"/[locale]/my-courses/enrollments/[reference]/learn/practical">) {
   const { reference: rawReference } = await params;
   const reference = decodeURIComponent(rawReference);
-  const requested = one((await searchParams).kind);
+  const requested = firstParam((await searchParams).kind);
   const [t, learning, sessions] = await Promise.all([
     getTranslations("Pages.Learning.practical"),
     getLearning(reference),

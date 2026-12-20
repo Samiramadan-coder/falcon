@@ -3,6 +3,7 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { formatMoney } from "@/lib/money";
+import { EVENT_TIME_ZONE } from "@/constants/events";
 import { applicationHref } from "@/constants/academy";
 import type { CourseApplication } from "@/types/academy";
 import { AccountRow, Details } from "@/components/reusable/account-list";
@@ -44,7 +45,12 @@ export default async function ApplicationList({
                   </span>,
                   format.dateTime(
                     new Date(application.submitted_at ?? application.created_at),
-                    { day: "numeric", month: "short", year: "numeric" },
+                    {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                      timeZone: EVENT_TIME_ZONE,
+                    },
                   ),
                 ]}
               />

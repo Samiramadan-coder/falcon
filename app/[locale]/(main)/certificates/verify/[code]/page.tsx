@@ -3,6 +3,7 @@ import { BadgeCheck, SearchX, ShieldAlert, Timer } from "lucide-react";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
+import { formatDate } from "@/lib/time";
 import { verifyCertificate } from "@/lib/learning";
 import Container from "@/components/reusable/container";
 import { accountPageClassName } from "@/components/reusable/account-list";
@@ -87,10 +88,11 @@ export default async function VerifyCertificatePage({
                 [t("course"), result.certificate.course[locale]],
                 [
                   t("issuedOn"),
-                  format.dateTime(
-                    new Date(`${result.certificate.issued_on}T00:00:00`),
-                    { day: "numeric", month: "long", year: "numeric" },
-                  ),
+                  formatDate(format, result.certificate.issued_on, {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  }),
                 ],
               ]}
             />

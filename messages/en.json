@@ -2795,15 +2795,6 @@
             "retake_wait": "Retake later",
             "attempts_exhausted": "No attempts left"
           },
-          "questions": "Questions",
-          "passMark": "Pass mark",
-          "timeLimit": "Time limit",
-          "noLimit": "No limit",
-          "bestScore": "Best score",
-          "attempts": "Attempts",
-          "attemptsLeft": "{count, plural, one {# attempt left} other {# attempts left}}",
-          "unlimited": "Unlimited",
-          "retakeAt": "Retake from",
           "resume": "Resume the test",
           "take": "Take the test",
           "view": "View results"
@@ -2940,7 +2931,8 @@
           "yourAnswer": "Your answer",
           "unanswered": "You didn't answer this question.",
           "hint": "Hint:"
-        }
+        },
+        "retakeAt": "Retake from"
       },
       "sessions": {
         "kinds": {

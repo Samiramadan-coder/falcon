@@ -4,6 +4,8 @@ import { useId, useRef, useState } from "react";
 import { CircleAlert, FileCheck2, Upload } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
+import { formatDate } from "@/lib/time";
+import { translateOr } from "@/lib/translate-or";
 import { toFormData } from "@/lib/api/form-data";
 import { uploadMembershipDocument } from "@/lib/api/membership";
 import {
@@ -183,13 +185,7 @@ function DocumentCard({
     const message = state.errors[`${kind}.${field}`];
     return message ? { type: "manual", message } : undefined;
   };
-  const date = (value: string) =>
-    format.dateTime(new Date(`${value}T00:00:00`), {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    });
-  const statusKey = `statuses.${current?.status}` as Parameters<typeof t>[0];
+  const date = (ymd: string) => formatDate(format, ymd);
 
   return (
     <section className="flex flex-col gap-4 rounded-xl border border-border bg-background/40 p-4">
@@ -209,7 +205,7 @@ function DocumentCard({
               />
               <span>
                 {t("onFile")} ·{" "}
-                {t.has(statusKey) ? t(statusKey) : current.status}
+                {translateOr(t, `statuses.${current.status}`, current.status)}
                 {current.number && (
                   <>
                     {" · "}

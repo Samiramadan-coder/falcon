@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { toast } from "sonner";
 import { Minus, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -11,8 +11,11 @@ import { enrollFromApplication } from "@/lib/api/academy";
 import { enrollmentHref } from "@/constants/academy";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
+import FormError from "@/components/reusable/form-error";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import { useMoney } from "@/components/booking/use-money";
+import { DetailRow } from "./detail-card";
 import PaymentMethodPicker, {
   isWalletShort,
 } from "@/components/academy/payment-method-picker";
@@ -52,9 +55,9 @@ export default function EnrollForm({
   );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const idempotencyKey = useRef("");
+  const idempotencyKey = useIdempotencyKey();
   const changed = () => {
-    idempotencyKey.current = "";
+    idempotencyKey.reset();
     setError(null);
   };
 
@@ -66,14 +69,13 @@ export default function EnrollForm({
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!method || walletShort) return;
-    idempotencyKey.current ||= crypto.randomUUID();
     setSubmitting(true);
     setError(null);
     try {
       const result = await enrollFromApplication(
         reference,
         { installments: count, paymentMethod: method },
-        idempotencyKey.current,
+        idempotencyKey.get(),
       );
       if (!result.ok) {
         setError(result.message);
@@ -147,14 +149,20 @@ export default function EnrollForm({
       )}
 
       <dl className="flex flex-col gap-2.5 rounded-xl border border-border bg-background/40 p-4 text-[14px]">
-        <Row label={t("subtotal")} value={money(price.subtotal.amount, currency)} />
+        <DetailRow
+          label={t("subtotal")}
+          value={money(price.subtotal.amount, currency)}
+        />
         {price.vat.amount > 0 && (
-          <Row label={t("vat")} value={money(price.vat.amount, currency)} />
+          <DetailRow label={t("vat")} value={money(price.vat.amount, currency)} />
         )}
-        <Row label={t("total")} value={money(price.total.amount, currency)} />
+        <DetailRow
+          label={t("total")}
+          value={money(price.total.amount, currency)}
+        />
         <Separator />
         {count > 1 && (
-          <Row
+          <DetailRow
             label={t("later", { count: count - 1 })}
             value={money(rest, currency)}
           />
@@ -177,11 +185,7 @@ export default function EnrollForm({
         total={firstDue}
       />
 
-      {error && (
-        <p role="alert" className="text-[14px] text-destructive">
-          {error}
-        </p>
-      )}
+      <FormError message={error} />
 
       <SubmitBtn
         disabled={!method || walletShort}
@@ -194,14 +198,5 @@ export default function EnrollForm({
           : t("submit", { amount: money(first, currency) })}
       </SubmitBtn>
     </form>
-  );
-}
-
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex justify-between gap-4">
-      <dt className="text-foreground-2">{label}</dt>
-      <dd className="text-end font-semibold">{value}</dd>
-    </div>
   );
 }
