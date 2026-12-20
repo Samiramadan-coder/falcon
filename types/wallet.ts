@@ -27,6 +27,7 @@ export const walletEntryTypes = [
   "payment",
   "refund",
   "adjustment",
+  "gift",
 ] as const;
 export type WalletEntryType = (typeof walletEntryTypes)[number];
 
