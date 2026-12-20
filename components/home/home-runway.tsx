@@ -20,7 +20,8 @@ const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 export type RunwayStep = { title: string; body: string };
 
-// Where each sign stands along the runway, as a share of the panel width:
+// Where each sign stands along the runway, as a share of the panel width from
+// its start (the right in Arabic):
 // our hand-placed spots for four steps, otherwise spread evenly between them.
 function signPositions(count: number) {
   if (count === runwaySteps.length) {
@@ -36,7 +37,8 @@ function signPositions(count: number) {
 // The four booking steps as signs along a runway. While the tall section
 // scrolls past, the panel stays pinned and the aircraft taxis across with the
 // scroll, lighting each sign as it passes and lifting off after the halfway
-// point. Visitors who prefer reduced motion get a static panel.
+// point. In Arabic the whole scene is mirrored, so it runs right to left.
+// Visitors who prefer reduced motion get a static panel.
 // `title` and `steps` come from the dashboard's how_it_works section;
 // without them it shows ours, which mention the check-in time.
 export default function HomeRunway({
@@ -168,7 +170,7 @@ export default function HomeRunway({
               fill
               sizes="100vw"
               placeholder="blur"
-              className="object-cover md:object-fill"
+              className="object-cover md:object-fill rtl:-scale-x-100"
             />
             <div
               aria-hidden="true"
@@ -209,15 +211,17 @@ export default function HomeRunway({
               </div>
             </div>
 
-            {/* Signs read left to right with the photo in both languages. */}
+            {/* Signs follow the reading direction, like the plane. */}
             {steps.map((step, index) => {
               const on = index < lit;
 
               return (
                 <div
                   key={index}
-                  className="absolute bottom-[41%] hidden w-[21cqw] -translate-x-1/2 flex-col items-center md:flex"
-                  style={{ left: `${(positions[index] * 100).toFixed(2)}%` }}
+                  className="absolute bottom-[41%] hidden w-[21cqw] -translate-x-1/2 flex-col items-center md:flex rtl:translate-x-1/2"
+                  style={{
+                    insetInlineStart: `${(positions[index] * 100).toFixed(2)}%`,
+                  }}
                 >
                   <div
                     className={cn(
@@ -246,38 +250,44 @@ export default function HomeRunway({
               );
             })}
 
-            {/* Ground shadow: follows the plane and fades as it climbs. */}
-            <motion.div
+            {/* The motion inside is written left to right; Arabic mirrors it. */}
+            <div
               aria-hidden="true"
-              style={
-                reduceMotion ? parked : { left: 0, x, opacity: shadowOpacity }
-              }
-              className="pointer-events-none absolute bottom-[calc(25.5%-2cqh)] h-[4cqh] w-[40%] md:w-[22%]"
+              className="pointer-events-none absolute inset-0 rtl:-scale-x-100"
             >
-              <div className="absolute inset-x-[10%] inset-y-0 rounded-[50%] bg-[#2b2f36]/70 blur-md" />
-            </motion.div>
+              {/* Ground shadow: follows the plane and fades as it climbs. */}
+              <motion.div
+                aria-hidden="true"
+                style={
+                  reduceMotion ? parked : { left: 0, x, opacity: shadowOpacity }
+                }
+                className="pointer-events-none absolute bottom-[calc(25.5%-2cqh)] h-[4cqh] w-[40%] md:w-[22%]"
+              >
+                <div className="absolute inset-x-[10%] inset-y-0 rounded-[50%] bg-[#2b2f36]/70 blur-md" />
+              </motion.div>
 
-            <motion.div
-              ref={planeRef}
-              aria-hidden="true"
-              style={
-                reduceMotion
-                  ? parked
-                  : { left: 0, x, y, rotate, transformOrigin: "62% 96%" }
-              }
-              className="pointer-events-none absolute bottom-[25.5%] w-[40%] will-change-transform md:w-[22%]"
-            >
-              <Image
-                src={sidePlane}
-                alt=""
-                sizes="(min-width: 768px) 22vw, 40vw"
-                className="h-auto w-full"
-                style={{
-                  filter:
-                    "sepia(0.12) saturate(1.05) brightness(0.96) drop-shadow(0 6px 10px rgba(0,0,0,0.35))",
-                }}
-              />
-            </motion.div>
+              <motion.div
+                ref={planeRef}
+                aria-hidden="true"
+                style={
+                  reduceMotion
+                    ? parked
+                    : { left: 0, x, y, rotate, transformOrigin: "62% 96%" }
+                }
+                className="pointer-events-none absolute bottom-[25.5%] w-[40%] will-change-transform md:w-[22%]"
+              >
+                <Image
+                  src={sidePlane}
+                  alt=""
+                  sizes="(min-width: 768px) 22vw, 40vw"
+                  className="h-auto w-full"
+                  style={{
+                    filter:
+                      "sepia(0.12) saturate(1.05) brightness(0.96) drop-shadow(0 6px 10px rgba(0,0,0,0.35))",
+                  }}
+                />
+              </motion.div>
+            </div>
           </div>
 
           <p className="mx-auto hidden w-full max-w-[60ch] text-center text-[17px] leading-snug text-foreground-2 md:block">
