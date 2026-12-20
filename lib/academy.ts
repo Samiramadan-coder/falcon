@@ -3,7 +3,13 @@ import "server-only";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { api } from "@/lib/api/client";
-import { NotFoundError } from "@/lib/api/errors";
+import { getAuthToken } from "@/lib/api/auth-token";
+import { ApiError, NotFoundError } from "@/lib/api/errors";
+import {
+  applicationHref,
+  enrollmentHref,
+  learnHref,
+} from "@/constants/academy";
 import type {
   AcademyPayChoice,
   ApplicationResponse,
@@ -51,10 +57,14 @@ export const MY_COURSES_PER_PAGE = 20;
 // (GET /me/applications).
 export async function getMyApplications(
   page = 1,
+  { skipAuthRedirect = false } = {},
 ): Promise<Pick<ApplicationsResponse, "data" | "meta">> {
   const { data, meta } = await api.get<ApplicationsResponse>(
     "/v1/me/applications",
-    { query: { page: Math.max(1, page), per_page: MY_COURSES_PER_PAGE } },
+    {
+      query: { page: Math.max(1, page), per_page: MY_COURSES_PER_PAGE },
+      skipAuthRedirect,
+    },
   );
   return { data, meta };
 }
@@ -75,15 +85,54 @@ export async function getMyEnrollments(
 // customer and course (a rejected one is resubmitted, not replaced).
 export async function findMyApplicationFor(
   courseId: number,
+  options?: { skipAuthRedirect?: boolean },
 ): Promise<CourseApplication | null> {
   // A customer applies to a handful of courses, so this is one page in
   // practice.
   for (let page = 1; ; page++) {
-    const { data, meta } = await getMyApplications(page);
+    const { data, meta } = await getMyApplications(page, options);
     const found = data.find((item) => item.course.id === courseId);
     if (found) return found;
     if (page >= meta.last_page) return null;
   }
+}
+
+// Where the visitor already stands with a course, for its public page: the
+// page to go on from instead of applying again, and which label it takes
+// (Pages.Academy.detail.mine). null for a guest, an expired session, a failed
+// request or someone who never applied; it never sends anyone to sign in.
+export async function getVisitorCourseStep(courseId: number): Promise<{
+  href: string;
+  label: "learn" | "payEnrollment" | "enroll" | "application";
+} | null> {
+  if (!(await getAuthToken())) return null;
+
+  let application: CourseApplication | null;
+  try {
+    application = await findMyApplicationFor(courseId, {
+      skipAuthRedirect: true,
+    });
+  } catch (error) {
+    if (error instanceof ApiError) return null;
+    throw error;
+  }
+  if (!application) return null;
+
+  const { enrollment } = application;
+  if (enrollment && ["active", "completed"].includes(enrollment.status)) {
+    return { href: learnHref(enrollment.reference), label: "learn" };
+  }
+  if (enrollment?.status === "pending_payment") {
+    return {
+      href: enrollmentHref(enrollment.reference),
+      label: "payEnrollment",
+    };
+  }
+  const { canEnroll, medicalDue } = applicationNextStep(application);
+  return {
+    href: applicationHref(application.reference),
+    label: canEnroll && !medicalDue ? "enroll" : "application",
+  };
 }
 
 // One of their applications by reference, e.g. "EFA-AP-00001". Someone

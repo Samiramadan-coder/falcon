@@ -1303,7 +1303,13 @@
         "related": "You might also like",
         "viewCourse": "View course",
         "price": "Price",
-        "apply": "Apply for this course"
+        "apply": "Apply for this course",
+        "mine": {
+          "learn": "Continue learning",
+          "payEnrollment": "Complete your payment",
+          "enroll": "Complete your enrollment",
+          "application": "View your application"
+        }
       },
       "notFound": {
         "title": "Course not found",

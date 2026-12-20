@@ -6,7 +6,7 @@ import {
 import type { Metadata } from "next";
 import { itemMetadata } from "@/lib/seo";
 import { fadeUp } from "@/lib/motion";
-import { getCourse } from "@/lib/academy";
+import { getCourse, getVisitorCourseStep } from "@/lib/academy";
 import type { Locale } from "@/i18n/routing";
 import * as motion from "motion/react-client";
 import { getContact } from "@/lib/contact";
@@ -44,29 +44,32 @@ export default async function CoursePage({
     getContact(locale),
   ]);
 
+  const step = await getVisitorCourseStep(course.id);
+
   const pathway = course.kind === "membership_pathway";
   const cover = course.images.toSorted(
     (a, b) => a.sort_order - b.sort_order,
   )[0];
-  // Applying online (signing in first) while online booking is on; otherwise
+  // Someone who already applied or enrolled goes on from there. Anyone else
+  // applies online (signing in first) while online booking is on; otherwise
   // through us: the contact page, or WhatsApp (else a call) while the
   // contact form is off.
   const enrollHref = courseEnrollHref(course.slug);
-  const booking = isHrefOn(enrollHref)
-    ? {
-        price: course.price,
-        currency: t("currency"),
-        href: enrollHref,
-        label: t("detail.apply"),
-      }
-    : {
-        price: course.price,
-        currency: t("currency"),
-        href: isFeatureOn("contactForm")
-          ? "/contact"
-          : (contact.links.whatsapp ?? contact.links.phone),
-        label: t("detail.contactToApply"),
-      };
+  const action = step
+    ? { href: step.href, label: t(`detail.mine.${step.label}`) }
+    : isHrefOn(enrollHref)
+      ? { href: enrollHref, label: t("detail.apply") }
+      : {
+          href: isFeatureOn("contactForm")
+            ? "/contact"
+            : (contact.links.whatsapp ?? contact.links.phone),
+          label: t("detail.contactToApply"),
+        };
+  const booking = {
+    price: course.price,
+    currency: t("currency"),
+    ...action,
+  };
   const modules = (type: "theory" | "practical") =>
     course.modules
       .filter((module) => module.type === type)
