@@ -51,6 +51,10 @@ export const businessRoutes = {
   checkoutQuote: (number: string) =>
     `/business/checkout?quote=${encodeURIComponent(number)}`,
   quote: (number: string) => `/business/quotes/${encodeURIComponent(number)}`,
+  company: "/business/company",
+  // Back to `url` (a path here) after editing.
+  companyFrom: (url: string) =>
+    `/business/company?callbackUrl=${encodeURIComponent(url)}`,
   orders: "/business/orders",
   order: (number: string) => `/business/orders/${encodeURIComponent(number)}`,
 } as const;

@@ -27,9 +27,12 @@ import {
 import { sameOrderInput } from "@/lib/corporate-order";
 import {
   businessCheckoutSchema,
-  normaliseTrn,
   type BusinessCheckoutValues,
 } from "@/lib/validations/business-checkout";
+import {
+  COMPANY_API_FIELDS,
+  toCompanyDetails,
+} from "@/lib/validations/company-details";
 import { useCorporatePrice } from "@/hooks/use-corporate-price";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -55,6 +58,8 @@ import type {
 type Props = {
   catalog: CorporateCatalog;
   company: CorporateCompany | null;
+  // Its owner: the details can be edited.
+  canEditCompany: boolean;
   // Null when signed out: they can look and ask for a quote, and sign in to
   // place the order.
   user: { name: string; email: string; mobile: string } | null;
@@ -70,14 +75,12 @@ type Props = {
 
 // The API's field names on a first order → the form's.
 const API_FIELDS: Record<string, keyof BusinessCheckoutValues> = {
-  "company.name": "companyName",
-  "company.trade_licence_number": "tradeLicenceNumber",
-  "company.trn": "trn",
-  "company.address": "address",
-  "company.city": "city",
-  "company.contact_name": "contactName",
-  "company.email": "email",
-  "company.phone": "phone",
+  ...Object.fromEntries(
+    Object.entries(COMPANY_API_FIELDS).map(([name, field]) => [
+      `company.${name}`,
+      field,
+    ]),
+  ),
   delivery_address: "deliveryAddress",
   delivery_contact_name: "deliveryContactName",
   delivery_phone: "deliveryPhone",
@@ -86,18 +89,11 @@ const API_FIELDS: Record<string, keyof BusinessCheckoutValues> = {
 
 // What the first step asks for; terms are accepted on the last one.
 const COMPANY_FIELDS = [
-  "companyName",
-  "tradeLicenceNumber",
-  "trn",
-  "address",
-  "city",
-  "contactName",
-  "email",
-  "phone",
+  ...Object.values(COMPANY_API_FIELDS),
   "deliveryAddress",
   "deliveryContactName",
   "deliveryPhone",
-] as const satisfies readonly (keyof BusinessCheckoutValues)[];
+] satisfies (keyof BusinessCheckoutValues)[];
 
 // The step that shows the first of these fields, to open it on an error.
 function stepOf(fields: string[]): CheckoutStep | null {
@@ -107,8 +103,6 @@ function stepOf(fields: string[]): CheckoutStep | null {
   if (fields.includes("paymentMethod")) return "payment";
   return null;
 }
-
-const optional = (value: string) => value.trim() || undefined;
 
 export default function BusinessCheckout(props: Props) {
   const draft = useBusinessDraft();
@@ -144,6 +138,7 @@ export default function BusinessCheckout(props: Props) {
 function CheckoutBody({
   catalog,
   company,
+  canEditCompany,
   user,
   quoteNumber,
   returnTo,
@@ -309,18 +304,7 @@ function CheckoutBody({
       paymentMethod: values.paymentMethod,
       ...(hasCompany
         ? {}
-        : {
-            company: {
-              name: values.companyName.trim(),
-              trade_licence_number: optional(values.tradeLicenceNumber),
-              trn: optional(normaliseTrn(values.trn)),
-              address: optional(values.address),
-              city: optional(values.city),
-              contact_name: optional(values.contactName),
-              email: optional(values.email),
-              phone: optional(values.phone),
-            },
-          }),
+        : { company: toCompanyDetails(values) }),
       ...(printed
         ? {
             delivery: {
@@ -447,6 +431,10 @@ function CheckoutBody({
               register={register}
               errors={errors}
               company={company}
+              editHref={
+                canEditCompany ? businessRoutes.companyFrom(returnTo) : null
+              }
+              onLeave={keepForm}
               printed={printed}
             />
           )}
@@ -466,6 +454,7 @@ function CheckoutBody({
               <CheckoutReview
                 values={form.getValues()}
                 company={company}
+                canEditCompany={canEditCompany}
                 printed={printed}
                 onEdit={goTo}
               />

@@ -17,12 +17,14 @@ const joined = (parts: (string | null | undefined)[], separator = ", ") =>
 export default function CheckoutReview({
   values,
   company,
+  canEditCompany,
   printed,
   onEdit,
 }: {
   values: BusinessCheckoutValues;
   // The company on file; null when its details were typed in this checkout.
   company: CorporateCompany | null;
+  canEditCompany: boolean;
   printed: boolean;
   onEdit: (step: CheckoutStep) => void;
 }) {
@@ -65,9 +67,11 @@ export default function CheckoutReview({
       <SectionCard
         id="biz-review-company"
         title={t("stepTitles.company")}
-        // A company on file is changed by our team, not here.
+        // A company on file is changed by its owner only.
         action={
-          company ? undefined : edit("company", t("stepTitles.company"))
+          company && !canEditCompany
+            ? undefined
+            : edit("company", t("stepTitles.company"))
         }
       >
         <div className="flex flex-col gap-2 text-[15px] text-foreground-2 wrap-anywhere">

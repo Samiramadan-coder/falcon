@@ -1201,7 +1201,8 @@
         "empty": "Your company has no voucher orders yet.",
         "browse": "See the packages",
         "vouchers": "{count, plural, one {# voucher} other {# vouchers}}",
-        "pagination": "Order pages"
+        "pagination": "Order pages",
+        "company": "Company details"
       },
       "companyLogo": {
         "title": "Company logo",
@@ -1217,6 +1218,17 @@
         "onFile": "We put this logo on your vouchers.",
         "missing": "You asked for your logo on the vouchers. Upload it so we can prepare them.",
         "missingOwner": "No logo has been uploaded yet. The owner of the company account can add it."
+      },
+      "companyDetails": {
+        "title": "Company details",
+        "description": "These details appear on your invoices.",
+        "save": "Save changes",
+        "saving": "Saving…",
+        "saved": "Company details saved.",
+        "ownerOnly": "Only the owner of the company account can change these details.",
+        "empty": "You have no company on file yet. It is added with your first order.",
+        "back": "Back to checkout",
+        "backToOrders": "Back to company orders"
       }
     },
     "Academy": {

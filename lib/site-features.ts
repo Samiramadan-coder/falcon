@@ -69,6 +69,7 @@ export const personalRoutes: readonly string[] = [
   "/more/documents",
   "/more/certificates",
   "/business/orders",
+  "/business/company",
 ];
 
 // "/ar/gift/redeem?code=1" → "/gift/redeem". null for anything that leaves

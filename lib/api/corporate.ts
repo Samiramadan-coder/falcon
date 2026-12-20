@@ -9,7 +9,9 @@ import {
   COMPANY_LOGO_TYPES,
 } from "@/lib/validations/company-logo";
 import type {
+  CorporateCompany,
   CorporateCompanyDetails,
+  CorporateCompanyResponse,
   CorporateOrder,
   CorporateOrderInput,
   CorporateOrderResponse,
@@ -99,6 +101,26 @@ export async function placeCorporateOrder(
       { headers: { "Idempotency-Key": idempotencyKey } },
     );
     return data.order;
+  });
+}
+
+// Edits the company on file (PATCH /v1/corporate/company). Owners only. The
+// optional numbers go as null when they are cleared.
+export async function updateCompany(
+  details: CorporateCompanyDetails,
+): Promise<ActionResult<CorporateCompany>> {
+  return runAction(async () => {
+    const { data } = await api.patch<CorporateCompanyResponse>(
+      "/v1/corporate/company",
+      {
+        ...details,
+        trade_licence_number: details.trade_licence_number ?? null,
+        trn: details.trn ?? null,
+      },
+    );
+    // The checkout and the orders read the company from the server.
+    refresh();
+    return data.company;
   });
 }
 

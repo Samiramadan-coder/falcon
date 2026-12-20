@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { Building2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { getMyCorporateOrders } from "@/lib/corporate";
@@ -36,6 +37,18 @@ export default async function BusinessOrdersPage({
   return (
     <Container className={accountPageClassName}>
       <OrdersHeading />
+      {orders && (
+        <Link
+          href={businessRoutes.company}
+          className={cn(
+            buttonVariants({ variant: "outline" }),
+            "mt-5 h-11 gap-2 rounded-xl px-5 font-semibold",
+          )}
+        >
+          <Building2 className="size-4" aria-hidden="true" />
+          {t("company")}
+        </Link>
+      )}
 
       <div className="mt-8">
         {orders?.data.length ? (

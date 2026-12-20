@@ -6,6 +6,7 @@ import {
   findMyQuote,
   getCorporateCatalog,
   getMyCompany,
+  isCompanyOwner,
 } from "@/lib/corporate";
 import { packageOrderInput } from "@/lib/corporate-order";
 import { businessRoutes } from "@/constants/business";
@@ -48,6 +49,7 @@ export default async function BusinessCheckoutPage({
       <BusinessCheckout
         catalog={catalog}
         company={company}
+        canEditCompany={isCompanyOwner(company, user)}
         user={
           user
             ? { name: user.name, email: user.email, mobile: user.mobile }
