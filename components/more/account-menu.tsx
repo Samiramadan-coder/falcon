@@ -1,12 +1,15 @@
+import { unstable_rethrow } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import LanguageSwitcher from "./language-switcher";
 import { getTranslations } from "next-intl/server";
 import { getFeatures } from "@/lib/site-config";
 import { ChevronIcon, LanguageIcon } from "./account-icons";
+import { getMyCompany } from "@/lib/corporate";
 import { shouldPromoteMembership } from "@/lib/membership";
 import {
   accountMenu,
+  companyOrdersMenuItem,
   membershipMenuItem,
   type AccountMenuItem,
 } from "@/constants/profile";
@@ -69,13 +72,21 @@ async function LanguageCard() {
 }
 
 export default async function AccountMenu() {
-  const [{ isHrefOn }, promoteMembership] = await Promise.all([
+  const [{ isHrefOn }, promoteMembership, company] = await Promise.all([
     getFeatures(),
     shouldPromoteMembership(),
+    // The menu must not fail with it; the card just stays hidden.
+    getMyCompany().catch((error) => {
+      unstable_rethrow(error);
+      return null;
+    }),
   ]);
-  const items = promoteMembership
-    ? [membershipMenuItem, ...accountMenu]
-    : accountMenu;
+  const items = [
+    ...(promoteMembership ? [membershipMenuItem] : []),
+    ...accountMenu.flatMap((item) =>
+      company && item.key === "gifts" ? [item, companyOrdersMenuItem] : [item],
+    ),
+  ];
 
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-3.5">

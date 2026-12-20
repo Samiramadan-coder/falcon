@@ -3,7 +3,6 @@ import type { Locale } from "@/i18n/routing";
 import { getContact } from "@/lib/contact";
 import { getCorporateCatalog, getPackagePrices } from "@/lib/corporate";
 import {
-  corporateConfig,
   salesEmailHref,
   salesWhatsappHref,
 } from "@/constants/business";
@@ -27,11 +26,12 @@ export default async function BusinessPackages() {
     t("Pages.ForBusiness.sales.whatsappMessage"),
   );
 
-  const tiers = corporateConfig.discountTiers
+  const tiers = [...catalog.tiers]
+    .sort((a, b) => a.min_quantity - b.min_quantity)
     .map((tier) =>
       t("Pages.ForBusiness.packages.tier", {
         percent: tier.percent,
-        count: formatAmount(tier.minVouchers),
+        count: formatAmount(tier.min_quantity),
       }),
     )
     .join(t("Pages.ForBusiness.packages.tierSeparator"));
@@ -40,10 +40,12 @@ export default async function BusinessPackages() {
     <section id="packages" className="scroll-mt-28">
       <SectionHeading
         title={t("Pages.ForBusiness.packages.title")}
-        description={t("Pages.ForBusiness.packages.description", {
-          tiers,
-          count: catalog.min_order_quantity,
-        })}
+        description={t(
+          tiers
+            ? "Pages.ForBusiness.packages.description"
+            : "Pages.ForBusiness.packages.descriptionFlat",
+          { tiers, count: catalog.min_order_quantity },
+        )}
       />
 
       <ul className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">

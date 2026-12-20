@@ -8,14 +8,17 @@ export default function BackLink({
   href,
   label,
   className,
+  onClick,
 }: {
   href: string;
   label: string;
   className?: string;
+  onClick?: () => void;
 }) {
   return (
     <Link
       href={href}
+      onClick={onClick}
       className={cn(
         "flex items-center justify-center gap-1.5 text-[15px] text-foreground-2 underline-offset-4 hover:text-foreground hover:underline",
         className,

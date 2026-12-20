@@ -21,7 +21,7 @@ function Row({
   muted?: boolean;
 }) {
   return (
-    <div className="flex items-baseline justify-between gap-4">
+    <div className="flex items-baseline justify-between gap-4 py-3">
       <dt className={cn("min-w-0", strong ? "font-bold" : "text-foreground-2")}>
         {label}
         {detail && (
@@ -34,7 +34,7 @@ function Row({
         className={cn(
           "shrink-0 whitespace-nowrap tabular-nums",
           strong
-            ? "font-big-shoulders text-[28px] font-extrabold"
+            ? "font-big-shoulders text-[34px] font-extrabold leading-none rtl:leading-[1.25]"
             : "font-bold",
           muted && "text-primary",
         )}
@@ -67,7 +67,7 @@ export default function CorporateTotals({
 
   return (
     <div className={cn("flex flex-col gap-4", className)}>
-      <dl className="flex flex-col gap-3 text-[15px]">
+      <dl className="flex flex-col divide-y divide-border border-t border-border text-[15px]">
         {price.lines.map((line) => (
           <Row
             key={line.product}
@@ -80,9 +80,7 @@ export default function CorporateTotals({
           />
         ))}
 
-        <div className="border-t border-border pt-3">
-          <Row label={t("subtotal")} value={fmt(price.subtotal)} />
-        </div>
+        <Row label={t("subtotal")} value={fmt(price.subtotal)} />
 
         {price.discount.amount > 0 && (
           <Row
@@ -113,9 +111,7 @@ export default function CorporateTotals({
           value={fmt(price.vat)}
         />
 
-        <div className="border-t border-border pt-3">
-          <Row strong label={t("total")} value={fmt(price.total)} />
-        </div>
+        <Row strong label={t("total")} value={fmt(price.total)} />
       </dl>
 
       <p className="text-[14px] text-foreground-2/80">

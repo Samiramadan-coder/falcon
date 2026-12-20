@@ -3,24 +3,11 @@ import { FileText, Receipt } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { formatMoney } from "@/lib/money";
+import { businessRoutes, orderStatusKey } from "@/constants/business";
 import { buttonVariants } from "@/components/ui/button";
 import CheckoutNotice from "@/components/reusable/checkout-notice";
 import CorporateTotals from "@/components/business/corporate-totals";
 import type { CorporateOrder } from "@/types/corporate";
-
-// The statuses the page words; anything newer from the API shows the
-// generic text and still lists the order.
-const STATUSES = [
-  "pending_approval",
-  "awaiting_payment",
-  "paid",
-  "issued",
-  "printing",
-  "ready",
-  "out_for_delivery",
-  "delivered",
-  "cancelled",
-] as const;
 
 const documentClassName = cn(
   buttonVariants({ variant: "outline" }),
@@ -33,10 +20,13 @@ const documentClassName = cn(
 export default async function OrderConfirmation({
   order,
   returnedFromCard,
+  children,
 }: {
   order: CorporateOrder;
   // The customer came back from the card gateway (?checkout=).
   returnedFromCard: boolean;
+  // Under the status: the order's vouchers.
+  children?: React.ReactNode;
 }) {
   const [t, format, locale] = await Promise.all([
     getTranslations("Pages.ForBusiness.order"),
@@ -45,7 +35,7 @@ export default async function OrderConfirmation({
   ]);
   const money = (value: { amount: number; currency: string }) =>
     formatMoney(value.amount, value.currency, locale);
-  const status = STATUSES.find((item) => item === order.status) ?? "unknown";
+  const status = orderStatusKey(order.status);
   const awaitingPayment = order.status === "awaiting_payment";
   const date = (value: string) =>
     format.dateTime(new Date(value), { dateStyle: "long" });
@@ -94,6 +84,8 @@ export default async function OrderConfirmation({
           </p>
         )}
       </section>
+
+      {children}
 
       <section
         aria-labelledby="order-details"
@@ -180,7 +172,7 @@ export default async function OrderConfirmation({
             </a>
           )
         )}
-        <Link href="/business" className={documentClassName}>
+        <Link href={businessRoutes.orders} className={documentClassName}>
           {t("back")}
         </Link>
       </div>

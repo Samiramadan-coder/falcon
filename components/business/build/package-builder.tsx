@@ -2,14 +2,21 @@
 
 import { useEffect, useState } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { ImagePlus, Minus, Plus, X } from "lucide-react";
+import {
+  Check,
+  Download,
+  ImagePlus,
+  Mail,
+  Minus,
+  Plus,
+  Printer,
+  X,
+} from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
-import type { Locale } from "@/i18n/routing";
+import { getDirection, type Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 import {
   businessRoutes,
-  corporateConfig,
-  corporateProducts,
 } from "@/constants/business";
 import {
   saveBusinessDraft,
@@ -19,15 +26,19 @@ import { useCorporatePrice } from "@/hooks/use-corporate-price";
 import { useMoney } from "@/components/booking/use-money";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PageHeading from "@/components/main/page-heading";
-import OptionCard from "@/components/gift/option-card";
-import SectionCard from "@/components/business/section-card";
+import BackLink from "@/components/reusable/detail/back-link";
 import CorporateTotals from "@/components/business/corporate-totals";
 import VoucherCard from "@/components/business/voucher-card";
 import type {
   CorporateCatalog,
   CorporateCatalogPackage,
+  CorporateDelivery,
   CorporateOrderInput,
+  CorporatePackageLine,
   CorporateProduct,
 } from "@/types/corporate";
 
@@ -41,6 +52,22 @@ const QUICK_ADD = [5, 10, 25] as const;
 const MAX_QUANTITY = 10000;
 const LOGO_TYPES = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
 const LOGO_MAX_BYTES = 2 * 1024 * 1024;
+
+const DELIVERY_ICONS: Record<CorporateDelivery, typeof Mail> = {
+  digital: Download,
+  email: Mail,
+  printed: Printer,
+};
+
+// Whatever order the lines come in.
+const sameLines = (a: CorporatePackageLine[], b: CorporatePackageLine[]) =>
+  a.length === b.length &&
+  a.every((line) =>
+    b.some(
+      (other) =>
+        other.product === line.product && other.quantity === line.quantity,
+    ),
+  );
 
 const sameInput = (a?: CorporateOrderInput, b?: CorporateOrderInput | null) =>
   JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
@@ -172,205 +199,348 @@ function BuilderBody({
   const firstProduct = catalog.products.find((product) =>
     quantities.has(product.key),
   );
-  const cover = corporateProducts.scenic.image;
+  // The server's amount for a line; null until the price for the current
+  // quantities is in.
+  const lineTotal = (product: string) => {
+    const amount = price?.lines.find((line) => line.product === product)?.amount;
+    return amount ? money(amount.amount, amount.currency) : null;
+  };
+  const rowProps = (product: CorporateProduct) => ({
+    product,
+    quantity: quantities.get(product.key) ?? 0,
+    total: lineTotal(product.key),
+    onChange: (quantity: number) => setQuantity(product.key, quantity),
+  });
 
   return (
-    <div className="flex flex-col gap-10">
-      <PageHeading
-        subtitle={t("subtitle")}
-        title={t("title")}
-        description={t("description", { count: catalog.min_order_quantity })}
-        animated
-      />
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-6">
+        <BackLink
+          href="/business#packages"
+          label={t("back")}
+          className="w-fit justify-start font-semibold"
+        />
+        <PageHeading
+          title={t("title")}
+          description={t("description", { count: catalog.min_order_quantity })}
+          animated
+        />
+      </div>
 
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-14">
-        <div className="flex min-w-0 flex-col gap-6">
-          <SectionCard
+      <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)] lg:gap-12">
+        <div className="flex min-w-0 flex-col gap-14">
+          <BuilderSection
             id="build-products"
             title={t("sections.products")}
             description={t("sections.productsDescription")}
           >
             {catalog.packages.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[14px] text-foreground-2">
-                  {t("packages.label")}
-                </span>
-                {catalog.packages.map((pkg) => (
-                  <button
-                    key={pkg.key}
-                    type="button"
-                    onClick={() => loadPackage(pkg)}
-                    className="cursor-pointer rounded-full border border-border px-3.5 py-1.5 text-[14px] font-bold outline-none transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-primary/55"
-                  >
-                    {pkg.name[locale]}
-                  </button>
-                ))}
+              <div className="flex flex-wrap items-center gap-2 rounded-[18px] border border-border bg-card px-4 py-3">
+                <span className="me-1 text-[15px]">{t("packages.label")}</span>
+                {catalog.packages.map((pkg) => {
+                  const active = sameLines(pkg.lines, input.lines);
+
+                  return (
+                    <Button
+                      key={pkg.key}
+                      type="button"
+                      variant="outline"
+                      aria-pressed={active}
+                      onClick={() => loadPackage(pkg)}
+                      className={cn(
+                        "h-9 cursor-pointer rounded-full bg-transparent px-4 text-[14px] font-bold hover:border-primary hover:bg-transparent",
+                        active && "border-primary text-primary hover:text-primary",
+                      )}
+                    >
+                      {pkg.name[locale]}
+                    </Button>
+                  );
+                })}
               </div>
             )}
 
-            <ProductGroup
-              title={t("products.experiences")}
-              products={experiences}
-              quantities={quantities}
-              onChange={setQuantity}
-            />
-            <ProductGroup
-              title={t("products.walletCredit")}
-              products={credits}
-              quantities={quantities}
-              onChange={setQuantity}
-            />
-          </SectionCard>
-
-          <SectionCard id="build-validity" title={t("sections.validity")}>
-            <div
-              role="radiogroup"
-              aria-labelledby="build-validity"
-              className="grid gap-3 sm:grid-cols-2"
-            >
-              {catalog.validity_months_options.map((months) => (
-                <OptionCard
-                  key={months}
-                  active={input.validity_months === months}
-                  onSelect={() => update({ validity_months: months })}
-                  className="rounded-[14px] p-4 pe-12"
+            <ul className="flex flex-col gap-4">
+              {experiences.map((product) => (
+                <li
+                  key={product.key}
+                  className="rounded-[24px] border border-border bg-card p-4 md:p-5"
                 >
-                  <span className="text-[16px] font-bold">
-                    {t("validity.option", { months })}
-                  </span>
-                </OptionCard>
+                  <ProductRow {...rowProps(product)} detailed />
+                </li>
               ))}
-            </div>
-          </SectionCard>
 
-          <SectionCard
-            id="build-logo"
-            title={t("sections.logo")}
-            description={t("logo.description")}
-          >
-            <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,280px)]">
-              <div className="flex flex-col gap-4">
-                <div
-                  role="radiogroup"
-                  aria-labelledby="build-logo"
-                  className="grid gap-3 sm:grid-cols-2"
-                >
-                  <OptionCard
-                    active={!input.logo}
-                    onSelect={() => input.logo && toggleLogo()}
-                    className="rounded-[14px] p-4 pe-12"
-                  >
-                    <span className="text-[16px] font-bold">
-                      {t("logo.without")}
-                    </span>
-                  </OptionCard>
-                  <OptionCard
-                    active={input.logo}
-                    onSelect={() => !input.logo && toggleLogo()}
-                    className="rounded-[14px] p-4 pe-12"
-                  >
-                    <span className="text-[16px] font-bold">
-                      {t("logo.with")}
-                    </span>
-                  </OptionCard>
-                </div>
-
-                {input.logo && (
-                  <div className="flex flex-col gap-3">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <label
-                        htmlFor="build-logo-file"
-                        className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-5 text-[15px] font-bold transition-colors hover:border-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary/55"
-                      >
-                        <ImagePlus className="size-4" aria-hidden="true" />
-                        {logoUrl ? t("logo.replace") : t("logo.upload")}
-                        <input
-                          id="build-logo-file"
-                          type="file"
-                          accept={LOGO_TYPES.join(",")}
-                          className="sr-only"
-                          onChange={(event) => {
-                            pickLogo(event.target.files?.[0]);
-                            event.target.value = "";
-                          }}
-                        />
-                      </label>
-                      {logoUrl && (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          onClick={() => setLogoUrl(null)}
-                          className="h-11 rounded-full px-4"
-                        >
-                          <X aria-hidden="true" />
-                          {t("logo.remove")}
-                        </Button>
-                      )}
-                    </div>
-                    <p className="text-[14px] text-foreground-2">
-                      {t("logo.hint")}
-                    </p>
-                    {logoError && (
-                      <p role="alert" className="text-[14px] text-destructive">
-                        {logoError}
+              {credits.length > 0 && (
+                <li className="rounded-[24px] border border-border bg-card p-4 md:p-5">
+                  <div className="flex items-center gap-4 pb-4 md:gap-5 md:pb-5">
+                    <div className="flex min-w-0 flex-col gap-1.5">
+                      <h3 className="text-[18px] font-bold">
+                        {t("products.walletCredit")}
+                      </h3>
+                      <p className="text-[15px] text-foreground-2">
+                        {credits[0].description[locale]}
                       </p>
-                    )}
+                    </div>
                   </div>
-                )}
+                  <ul>
+                    {credits.map((product) => (
+                      <li
+                        key={product.key}
+                        className="border-t border-border py-4 last:pb-0"
+                      >
+                        <ProductRow {...rowProps(product)} />
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              )}
+            </ul>
+
+            <p className="text-[14px] text-foreground-2">
+              {t("minimum", { count: catalog.min_order_quantity })}
+            </p>
+          </BuilderSection>
+
+          <BuilderSection id="build-options" title={t("sections.options")}>
+            <div className="flex flex-col items-start gap-3">
+              <div className="flex flex-col gap-1">
+                <h3 id="build-validity" className="text-[17px] font-bold">
+                  {t("sections.validity")}
+                </h3>
+                <p className="text-[15px] text-foreground-2">
+                  {t("validity.description")}
+                </p>
+              </div>
+              <Tabs
+                dir={getDirection(locale)}
+                value={String(input.validity_months)}
+                onValueChange={(months) =>
+                  update({ validity_months: Number(months) })
+                }
+              >
+                <TabsList
+                  aria-labelledby="build-validity"
+                  className="max-w-full flex-wrap gap-1 rounded-[26px] border border-border bg-card p-1 group-data-horizontal/tabs:h-auto"
+                >
+                  {catalog.validity_months_options.map((months) => (
+                    <TabsTrigger
+                      key={months}
+                      value={String(months)}
+                      className="h-11 flex-none cursor-pointer rounded-full px-5 text-[15px] font-bold text-foreground-2 data-active:bg-primary data-active:text-primary-foreground group-data-[variant=default]/tabs-list:data-active:shadow-none"
+                    >
+                      {t("validity.option", { months })}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </Tabs>
+            </div>
+
+            <div className="flex flex-col gap-5">
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex min-w-0 flex-col gap-1">
+                  <label
+                    htmlFor="build-logo"
+                    className="cursor-pointer text-[17px] font-bold"
+                  >
+                    {t("sections.logo")}
+                  </label>
+                  <p
+                    id="build-logo-description"
+                    className="text-[15px] text-foreground-2"
+                  >
+                    {t("logo.fee", {
+                      price: money(
+                        catalog.logo_fee.amount,
+                        catalog.logo_fee.currency,
+                      ),
+                    })}
+                  </p>
+                </div>
+                <Switch
+                  id="build-logo"
+                  size="lg"
+                  checked={input.logo}
+                  onCheckedChange={toggleLogo}
+                  aria-describedby="build-logo-description"
+                  className="cursor-pointer data-unchecked:border-border [&_[data-slot=switch-thumb]]:data-unchecked:bg-foreground"
+                />
               </div>
 
-              <div aria-label={t("logo.previewLabel")} role="group">
+              {input.logo && (
+                <div className="flex flex-col gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <label
+                      htmlFor="build-logo-file"
+                      className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-5 text-[15px] font-bold transition-colors hover:border-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary/55"
+                    >
+                      <ImagePlus className="size-4" aria-hidden="true" />
+                      {logoUrl ? t("logo.replace") : t("logo.upload")}
+                      <input
+                        id="build-logo-file"
+                        type="file"
+                        accept={LOGO_TYPES.join(",")}
+                        className="sr-only"
+                        onChange={(event) => {
+                          pickLogo(event.target.files?.[0]);
+                          event.target.value = "";
+                        }}
+                      />
+                    </label>
+                    {logoUrl && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        onClick={() => setLogoUrl(null)}
+                        className="h-11 rounded-full px-4"
+                      >
+                        <X aria-hidden="true" />
+                        {t("logo.remove")}
+                      </Button>
+                    )}
+                  </div>
+                  <p className="text-[14px] text-foreground-2">
+                    {t("logo.hint")}
+                  </p>
+                  {logoError && (
+                    <p role="alert" className="text-[14px] text-destructive">
+                      {logoError}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              <div
+                aria-label={t("logo.previewLabel")}
+                role="group"
+                className="flex max-w-110 flex-col gap-4"
+              >
                 <VoucherCard
                   title={firstProduct?.name[locale] ?? t("logo.previewTitle")}
                   code="EFA-2026-0147"
-                  image={cover}
                   logoLabel={t("logo.previewLogo")}
                   logoSrc={input.logo ? logoUrl : null}
                   voucherLabel={t("logo.previewVoucher")}
                 />
+                <p className="text-[14px] text-foreground-2">
+                  {t("logo.previewHint")}
+                </p>
               </div>
             </div>
-          </SectionCard>
+          </BuilderSection>
 
-          <SectionCard id="build-delivery" title={t("sections.delivery")}>
-            <div
-              role="radiogroup"
+          <BuilderSection
+            id="build-delivery"
+            title={t("sections.delivery")}
+            description={t("delivery.description")}
+          >
+            <RadioGroup
+              dir={getDirection(locale)}
               aria-labelledby="build-delivery"
-              className="grid gap-3 sm:grid-cols-3"
+              value={input.delivery}
+              onValueChange={(delivery) =>
+                update({ delivery: delivery as CorporateDelivery })
+              }
+              className="gap-4 md:grid-cols-3"
             >
-              {catalog.deliveries.map((delivery) => (
-                <OptionCard
-                  key={delivery}
-                  active={input.delivery === delivery}
-                  onSelect={() => update({ delivery })}
-                  className="flex flex-col gap-1 rounded-[14px] p-4 pe-12"
-                >
-                  <span className="text-[16px] font-bold">
-                    {t(`delivery.options.${delivery}.title`)}
-                  </span>
-                  <span className="text-[14px] text-foreground-2">
-                    {t(`delivery.options.${delivery}.description`)}
-                  </span>
-                </OptionCard>
-              ))}
-            </div>
+              {catalog.deliveries.map((delivery) => {
+                const active = input.delivery === delivery;
+                const Icon = DELIVERY_ICONS[delivery];
+                const id = `build-delivery-${delivery}`;
+
+                return (
+                  <label
+                    key={delivery}
+                    htmlFor={id}
+                    className={cn(
+                      "relative flex cursor-pointer flex-col gap-3 rounded-[20px] border p-4 transition-colors has-focus-visible:ring-2 has-focus-visible:ring-primary/55",
+                      active
+                        ? "border-primary bg-card-2"
+                        : "border-border bg-card hover:border-foreground/40",
+                    )}
+                  >
+                    <RadioGroupItem
+                      id={id}
+                      value={delivery}
+                      aria-labelledby={`${id}-title`}
+                      aria-describedby={`${id}-details`}
+                      className="pointer-events-none absolute size-px opacity-0"
+                    />
+                    <span className="flex items-center gap-3">
+                      <span
+                        aria-hidden="true"
+                        className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-background text-primary"
+                      >
+                        <Icon className="size-5" strokeWidth={1.75} />
+                      </span>
+                      <span
+                        id={`${id}-title`}
+                        className="min-w-0 flex-1 text-[17px] font-bold"
+                      >
+                        {t(`delivery.options.${delivery}.title`)}
+                      </span>
+                      {active && (
+                        <Check
+                          aria-hidden="true"
+                          className="size-5 shrink-0 text-primary"
+                        />
+                      )}
+                    </span>
+                    <span
+                      id={`${id}-details`}
+                      className="flex flex-1 flex-col justify-between gap-3 text-[15px]"
+                    >
+                      <span className="text-foreground-2">
+                        {t(`delivery.options.${delivery}.description`)}
+                      </span>
+                      <span className="font-bold text-primary">
+                        {delivery === "printed"
+                          ? [
+                              t("delivery.perCard", {
+                                price: money(
+                                  catalog.print_fee_per_card.amount,
+                                  catalog.print_fee_per_card.currency,
+                                ),
+                              }),
+                              catalog.delivery_fee.amount > 0 &&
+                                t("delivery.deliveryFee", {
+                                  price: money(
+                                    catalog.delivery_fee.amount,
+                                    catalog.delivery_fee.currency,
+                                  ),
+                                }),
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")
+                          : t("delivery.free")}
+                      </span>
+                    </span>
+                  </label>
+                );
+              })}
+            </RadioGroup>
             {input.delivery === "printed" && (
               <p className="rounded-[14px] border border-border bg-foreground/5 px-4 py-3 text-[14px]">
                 {t("delivery.readyBy", {
-                  days: corporateConfig.printedCard.leadWorkingDays,
-                  date: format.dateTime(
-                    readyBy(corporateConfig.printedCard.leadWorkingDays),
-                    { dateStyle: "long" },
-                  ),
+                  days: catalog.print_ready_days,
+                  date: format.dateTime(readyBy(catalog.print_ready_days), {
+                    dateStyle: "long",
+                  }),
                 })}
               </p>
             )}
-          </SectionCard>
+          </BuilderSection>
         </div>
 
-        <aside className="lg:sticky lg:top-28 lg:self-start">
-          <div className="flex flex-col gap-5 rounded-[28px] border border-primary/70 bg-card p-6 md:p-8">
-            <h2 className="text-[22px] font-bold">{t("summary.title")}</h2>
+        <aside
+          aria-labelledby="build-summary"
+          className="min-w-0 rounded-[28px] border border-border bg-card lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:[scrollbar-width:thin]"
+        >
+          <div className="flex flex-col gap-5 p-6">
+            <h2
+              id="build-summary"
+              className="font-big-shoulders text-[28px] font-extrabold leading-none rtl:leading-[1.25]"
+            >
+              {t("summary.title")}
+            </h2>
 
             {input.lines.length === 0 ? (
               <p className="text-[15px] text-foreground-2">
@@ -441,44 +611,50 @@ function BuilderBody({
   );
 }
 
-function ProductGroup({
+function BuilderSection({
+  id,
   title,
-  products,
-  quantities,
-  onChange,
+  description,
+  children,
 }: {
+  id: string;
   title: string;
-  products: CorporateProduct[];
-  quantities: Map<string, number>;
-  onChange: (product: string, quantity: number) => void;
+  description?: string;
+  children: React.ReactNode;
 }) {
-  if (products.length === 0) return null;
-
   return (
-    <div className="flex flex-col gap-3">
-      <h3 className="text-[15px] font-bold text-foreground-2">{title}</h3>
-      <ul className="flex flex-col gap-3">
-        {products.map((product) => (
-          <li key={product.key}>
-            <ProductRow
-              product={product}
-              quantity={quantities.get(product.key) ?? 0}
-              onChange={(quantity) => onChange(product.key, quantity)}
-            />
-          </li>
-        ))}
-      </ul>
-    </div>
+    <section aria-labelledby={id} className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <h2
+          id={id}
+          className="font-big-shoulders text-[36px] font-extrabold leading-none text-hz-sand md:text-[42px] rtl:leading-[1.25]"
+        >
+          {title}
+        </h2>
+        {description && (
+          <p className="text-[16px] text-foreground-2">{description}</p>
+        )}
+      </div>
+      {children}
+    </section>
   );
 }
 
+// A voucher with its quantity. Wallet credits share one card, so their rows
+// come without a description.
 function ProductRow({
   product,
   quantity,
+  total,
+  detailed = false,
   onChange,
 }: {
   product: CorporateProduct;
   quantity: number;
+  // The line's amount from the API; null while it loads.
+  total: string | null;
+  // Shows the description and the larger price.
+  detailed?: boolean;
   onChange: (quantity: number) => void;
 }) {
   const t = useTranslations("Pages.ForBusiness.build");
@@ -488,27 +664,34 @@ function ProductRow({
   const inputId = `build-qty-${product.key}`;
 
   return (
-    <div
-      className={cn(
-        "flex flex-col gap-3 rounded-[18px] border p-4 transition-colors",
-        quantity > 0 ? "border-primary bg-primary/5" : "border-border",
-      )}
-    >
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
-        <div className="flex min-w-0 flex-1 basis-56 flex-col gap-0.5">
-          <label htmlFor={inputId} className="text-[16px] font-bold">
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between md:gap-5">
+      <div className="flex min-w-0 items-center gap-4 md:gap-5">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <label
+            htmlFor={inputId}
+            className={cn("font-bold", detailed ? "text-[18px]" : "text-[17px]")}
+          >
             {name}
           </label>
-          <span className="text-[14px] text-foreground-2">
-            {product.description[locale]}
-          </span>
-          <span className="text-[14px] font-bold text-primary">
+          {detailed && (
+            <span className="text-[15px] text-foreground-2">
+              {product.description[locale]}
+            </span>
+          )}
+          <span
+            className={cn(
+              "text-[15px]",
+              detailed ? "font-bold text-primary" : "text-foreground-2",
+            )}
+          >
             {t("products.unit", {
               price: money(product.price.amount, product.price.currency),
             })}
           </span>
         </div>
+      </div>
 
+      <div className="flex shrink-0 flex-col gap-2 sm:items-end">
         <div className="flex items-center gap-2">
           <Button
             type="button"
@@ -517,7 +700,7 @@ function ProductRow({
             aria-label={t("quantity.decrease", { name })}
             disabled={quantity <= 0}
             onClick={() => onChange(quantity - 1)}
-            className="size-11 rounded-full"
+            className="size-11 cursor-pointer rounded-full border-foreground/40 bg-transparent"
           >
             <Minus aria-hidden="true" />
           </Button>
@@ -530,33 +713,47 @@ function ProductRow({
             onChange={(event) =>
               onChange(Number(event.target.value.replace(/\D/g, "")) || 0)
             }
-            className="h-11 w-20 rounded-full text-center text-[16px] font-bold tabular-nums"
+            className="h-11 w-20 rounded-[14px] bg-background text-center text-[17px] font-bold tabular-nums md:text-[17px]"
           />
           <Button
             type="button"
             variant="outline"
             size="icon"
             aria-label={t("quantity.increase", { name })}
+            disabled={quantity >= MAX_QUANTITY}
             onClick={() => onChange(quantity + 1)}
-            className="size-11 rounded-full"
+            className="size-11 cursor-pointer rounded-full border-foreground/40 bg-transparent"
           >
             <Plus aria-hidden="true" />
           </Button>
         </div>
-      </div>
 
-      <div className="flex flex-wrap gap-2">
-        {QUICK_ADD.map((step) => (
-          <button
-            key={step}
-            type="button"
-            aria-label={t("quantity.add", { count: step, name })}
-            onClick={() => onChange(quantity + step)}
-            className="cursor-pointer rounded-full border border-border px-3 py-1 text-[13px] font-bold tabular-nums outline-none transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-primary/55"
-          >
-            <bdi dir="ltr">+{step}</bdi>
-          </button>
-        ))}
+        <div className="flex gap-2">
+          {QUICK_ADD.map((step) => (
+            <Button
+              key={step}
+              type="button"
+              variant="outline"
+              aria-label={t("quantity.add", { count: step, name })}
+              onClick={() => onChange(quantity + step)}
+              className="h-9 min-w-13 cursor-pointer rounded-full bg-transparent px-3 text-[14px] font-bold text-foreground-2 tabular-nums hover:border-primary hover:bg-transparent"
+            >
+              <bdi dir="ltr">+{step}</bdi>
+            </Button>
+          ))}
+        </div>
+
+        {/* Keeps its height while the price loads, so the rows don't jump. */}
+        {quantity > 0 && (
+          <p className="min-h-6 text-[15px] text-foreground-2">
+            {total && (
+              <>
+                {t("products.lineTotal")}{" "}
+                <span className="font-bold text-foreground">{total}</span>
+              </>
+            )}
+          </p>
+        )}
       </div>
     </div>
   );

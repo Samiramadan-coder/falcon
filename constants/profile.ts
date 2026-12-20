@@ -23,6 +23,7 @@ export type AccountMenuItem = {
     | "courses"
     | "wallet"
     | "gifts"
+    | "companyOrders"
     | "certificates"
     | "documents"
     | "notifications"
@@ -47,6 +48,13 @@ export const membershipMenuItem: AccountMenuItem = {
   key: "membership",
   icon: MembershipIcon,
   href: "/membership",
+};
+
+// Only for customers whose company has ordered vouchers (AccountMenu).
+export const companyOrdersMenuItem: AccountMenuItem = {
+  key: "companyOrders",
+  icon: InvoicesIcon,
+  href: "/business/orders",
 };
 
 export const accountMenu: readonly AccountMenuItem[] = [

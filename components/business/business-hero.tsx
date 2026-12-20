@@ -1,10 +1,9 @@
 import { Check } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { getCorporateCatalog } from "@/lib/corporate";
 import heroSky from "@/public/images/hz-hero-sky.jpg";
 import {
   businessRoutes,
-  corporateConfig,
-  corporateProducts,
   heroVouchers,
 } from "@/constants/business";
 import * as motion from "motion/react-client";
@@ -30,15 +29,20 @@ const stackLayout = [
 ];
 
 export default async function BusinessHero() {
-  const t = await getTranslations();
-  const maxDiscount = corporateConfig.discountTiers.at(-1)!.percent;
+  const [t, catalog] = await Promise.all([
+    getTranslations(),
+    getCorporateCatalog(),
+  ]);
+  const maxDiscount = Math.max(0, ...catalog.tiers.map((tier) => tier.percent));
 
   const perks = [
     t("Pages.ForBusiness.hero.perks.licence"),
     t("Pages.ForBusiness.hero.perks.minimum", {
-      count: corporateConfig.minimumOrder,
+      count: catalog.min_order_quantity,
     }),
-    t("Pages.ForBusiness.hero.perks.discount", { percent: maxDiscount }),
+    ...(maxDiscount > 0
+      ? [t("Pages.ForBusiness.hero.perks.discount", { percent: maxDiscount })]
+      : []),
   ];
 
   return (
@@ -117,7 +121,6 @@ export default async function BusinessHero() {
                         `Pages.ForBusiness.products.${voucher.product}.shortTitle`,
                       )}
                       code={voucher.code}
-                      image={corporateProducts[voucher.product].image}
                       logoLabel={t("Pages.ForBusiness.voucher.logo")}
                       voucherLabel={t("Pages.ForBusiness.voucher.label")}
                     />

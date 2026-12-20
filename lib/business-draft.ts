@@ -33,6 +33,8 @@ export type CheckoutFormDraft = {
 export type BusinessDraft = {
   input?: CorporateOrderInput;
   form?: Partial<CheckoutFormDraft>;
+  // Set on the way to sign in, so the checkout reopens on its last step.
+  resumeReview?: boolean;
 };
 
 const CHANGE_EVENT = "efa-business-draft";

@@ -1,22 +1,21 @@
-import Image from "next/image";
 import { Check } from "lucide-react";
-import { getTranslations } from "next-intl/server";
-import giftBox from "@/public/images/biz-gift-box.png";
-import {
-  businessRoutes,
-  corporateConfig,
-  printFeatures,
-} from "@/constants/business";
-import { formatAmount } from "@/lib/utils";
+import { getLocale, getTranslations } from "next-intl/server";
+import { getCorporateCatalog } from "@/lib/corporate";
+import { formatMoney } from "@/lib/money";
+import { businessRoutes, printFeatures } from "@/constants/business";
 import PillLink from "@/components/reusable/pill-link";
 import * as motion from "motion/react-client";
 import { fadeUp } from "@/lib/motion";
 import VoucherQr from "./voucher-qr";
 
 export default async function BusinessPrint() {
-  const t = await getTranslations();
-  const price = (amount: number) =>
-    t("Pages.ForBusiness.price", { amount: formatAmount(amount) });
+  const [t, locale, catalog] = await Promise.all([
+    getTranslations(),
+    getLocale(),
+    getCorporateCatalog(),
+  ]);
+  const price = (fee: { amount: number; currency: string }) =>
+    formatMoney(fee.amount, fee.currency, locale);
 
   return (
     <section className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
@@ -43,19 +42,21 @@ export default async function BusinessPrint() {
         <ul className="flex flex-wrap gap-2.5 text-[15px] font-bold">
           <li className="rounded-full border border-primary/60 px-4 py-2 text-primary">
             {t("Pages.ForBusiness.print.perCard", {
-              price: price(corporateConfig.printedCard.feeAed),
+              price: price(catalog.print_fee_per_card),
             })}
           </li>
           <li className="rounded-full border border-border px-4 py-2 text-foreground-2">
             {t("Pages.ForBusiness.print.leadTime", {
-              days: corporateConfig.printedCard.leadWorkingDays,
+              days: catalog.print_ready_days,
             })}
           </li>
-          <li className="rounded-full border border-border px-4 py-2 text-foreground-2">
-            {t("Pages.ForBusiness.print.logoFee", {
-              price: price(corporateConfig.companyLogoFeeAed),
-            })}
-          </li>
+          {catalog.logo_fee.amount > 0 && (
+            <li className="rounded-full border border-border px-4 py-2 text-foreground-2">
+              {t("Pages.ForBusiness.print.logoFee", {
+                price: price(catalog.logo_fee),
+              })}
+            </li>
+          )}
         </ul>
 
         <PillLink href={businessRoutes.build}>
@@ -64,20 +65,11 @@ export default async function BusinessPrint() {
       </motion.div>
 
       <motion.div {...fadeUp()}>
-        <div className="relative aspect-4/3 w-full overflow-hidden rounded-[32px] border border-border">
-          <Image
-            src={giftBox}
-            alt={t("Pages.ForBusiness.print.imageAlt")}
-            fill
-            sizes="(min-width: 1024px) 680px, 100vw"
-            placeholder="blur"
-            className="object-cover rtl:-scale-x-100"
-          />
-
-          <div
-            aria-hidden="true"
-            className="absolute bottom-[8%] end-[5%] w-[64%] -rotate-5 rtl:rotate-5"
-          >
+        <div
+          aria-hidden="true"
+          className="flex aspect-4/3 w-full items-center justify-center overflow-hidden rounded-[32px] border border-border bg-linear-to-br from-primary/15 via-card to-card"
+        >
+          <div className="w-[68%] -rotate-5 rtl:rotate-5">
             <div className="flex aspect-8/5 w-full gap-3 rounded-[18px] border border-primary/50 bg-linear-to-br from-card-2 to-card p-4 shadow-[0_28px_60px_rgba(0,0,0,0.5)]">
               <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
                 <span className="self-start rounded-md border border-dashed border-foreground/40 px-2 py-1 text-[12px] leading-none text-foreground-2">

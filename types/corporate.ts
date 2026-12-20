@@ -26,11 +26,23 @@ export type CorporateCatalogPackage = {
   lines: CorporatePackageLine[];
 };
 
+// A volume discount: `percent` off once an order reaches `min_quantity`
+// vouchers that count toward it.
+export type CorporateTier = { min_quantity: number; percent: number };
+
 export type CorporateCatalog = {
   products: CorporateProduct[];
   packages: CorporateCatalogPackage[];
   min_order_quantity: number;
   large_order_quantity: number;
+  // Ascending; the highest tier an order reaches applies.
+  tiers: CorporateTier[];
+  // One-time, per order.
+  logo_fee: Money;
+  print_fee_per_card: Money;
+  // Working days to print the cards.
+  print_ready_days: number;
+  delivery_fee: Money;
   validity_months_options: number[];
   default_validity_months: number;
   deliveries: CorporateDelivery[];
@@ -161,6 +173,26 @@ export type CorporateOrder = {
   created_at: string;
 };
 
+export type CorporateVoucherStatus =
+  | "ready"
+  | "booked"
+  | "used"
+  | "void"
+  // A ready code past expires_on.
+  | "expired"
+  | (string & {});
+
+// One code of an issued order (GET /v1/corporate/orders/{number}/vouchers).
+export type CorporateVoucher = {
+  // EFA-B-XXXX-XXXX
+  code: string;
+  product: { key: string; name: Translated };
+  kind: "experience" | "wallet_credit";
+  status: CorporateVoucherStatus;
+  // YYYY-MM-DD
+  expires_on: string;
+};
+
 export type CorporateCompanyDetails = {
   name: string;
   trade_licence_number?: string;
@@ -174,9 +206,20 @@ export type CorporateCompanyDetails = {
 
 type Envelope<T> = { success: boolean; message: string; data: T };
 
+type Page<T> = Envelope<T[]> & {
+  meta: {
+    current_page: number;
+    per_page: number;
+    total: number;
+    last_page: number;
+  };
+};
+
 export type CorporateCatalogResponse = Envelope<CorporateCatalog>;
 export type CorporatePriceResponse = Envelope<{ price: CorporatePrice }>;
 export type CorporateQuoteResponse = Envelope<{ quote: CorporateQuote }>;
 export type CorporateQuotesResponse = Envelope<CorporateQuote[]>;
 export type CorporateCompanyResponse = Envelope<{ company: CorporateCompany }>;
 export type CorporateOrderResponse = Envelope<{ order: CorporateOrder }>;
+export type CorporateOrdersResponse = Page<CorporateOrder>;
+export type CorporateVouchersResponse = Page<CorporateVoucher>;

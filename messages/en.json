@@ -858,33 +858,18 @@
           "description": "{count} vouchers or more? Talk to our team and we will prepare a quote for you.",
           "whatsapp": "WhatsApp",
           "email": "Email"
-        }
+        },
+        "descriptionFlat": "Minimum order {count} vouchers."
       },
       "products": {
         "scenic": {
-          "title": "Scenic flight voucher",
-          "shortTitle": "Scenic flight",
-          "description": "One seat. The recipient picks any scenic route."
+          "shortTitle": "Scenic flight"
         },
         "poweredParachute": {
-          "title": "Powered parachute flight",
-          "shortTitle": "Powered parachute",
-          "description": "Two-seat flight with a Falcons pilot. 20 minutes in the air."
+          "shortTitle": "Powered parachute"
         },
         "gyrocopter": {
-          "title": "Gyrocopter discovery flight",
-          "shortTitle": "Gyrocopter",
-          "description": "Fly with a Falcons pilot in an open-air gyrocopter. 30 minutes."
-        },
-        "lightSport": {
-          "title": "Light sport aircraft discovery flight",
-          "shortTitle": "Light sport aircraft",
-          "description": "Take the controls alongside a Falcons pilot. 30 minutes."
-        },
-        "walletCredit": {
-          "title": "Wallet credit voucher",
-          "shortTitle": "Wallet credit",
-          "description": "Credit for the Falcons wallet in AED {amounts}. Spend it on any flight."
+          "shortTitle": "Gyrocopter"
         }
       },
       "experiences": {
@@ -903,8 +888,7 @@
         },
         "perCard": "{price} per card",
         "leadTime": "Ready in {days} working days",
-        "logoFee": "Company logo {price} one-time",
-        "imageAlt": "A premium gift box for the voucher cards"
+        "logoFee": "Company logo {price} one-time"
       },
       "faq": {
         "title": "Questions from business teams"
@@ -921,7 +905,6 @@
       },
       "price": "AED {amount}",
       "build": {
-        "subtitle": "Package builder",
         "title": "Build your package",
         "description": "Pick the vouchers, the validity, your logo and how they are delivered. The price on the right is the final one. The minimum order is {count} vouchers.",
         "sections": {
@@ -929,15 +912,16 @@
           "productsDescription": "Set a quantity for each voucher you want.",
           "validity": "Validity",
           "logo": "Company logo",
-          "delivery": "Delivery"
+          "delivery": "Delivery",
+          "options": "Voucher options"
         },
         "packages": {
           "label": "Start from:"
         },
         "products": {
-          "experiences": "Experiences",
           "walletCredit": "Wallet credit",
-          "unit": "{price} each"
+          "unit": "{price} each",
+          "lineTotal": "Line total"
         },
         "quantity": {
           "increase": "Add one {name}",
@@ -945,12 +929,10 @@
           "add": "Add {count} {name}"
         },
         "validity": {
-          "option": "{months} months"
+          "option": "{months} months",
+          "description": "How long each recipient has to use their voucher."
         },
         "logo": {
-          "description": "Put your logo on every voucher. A fee applies once per order.",
-          "without": "No logo",
-          "with": "Add my logo",
           "upload": "Upload logo",
           "replace": "Replace logo",
           "remove": "Remove",
@@ -960,7 +942,9 @@
           "previewLabel": "Voucher preview",
           "previewTitle": "Your voucher",
           "previewLogo": "Your logo",
-          "previewVoucher": "Voucher"
+          "previewVoucher": "Voucher",
+          "fee": "One-time fee: {price}",
+          "previewHint": "Live preview of your voucher."
         },
         "delivery": {
           "options": {
@@ -974,10 +958,14 @@
             },
             "printed": {
               "title": "Printed cards",
-              "description": "Cards with a QR code, delivered to you. A fee applies per card."
+              "description": "Cards with a QR code, delivered to you."
             }
           },
-          "readyBy": "Printed cards take {days} working days. If you order today they are ready by {date}."
+          "readyBy": "Printed cards take {days} working days. If you order today they are ready by {date}.",
+          "description": "How the vouchers reach your team and clients.",
+          "free": "Free",
+          "perCard": "{price} per card",
+          "deliveryFee": "{price} delivery"
         },
         "summary": {
           "title": "Your package",
@@ -988,13 +976,12 @@
           "largeOrder": "Orders of {count} vouchers or more are approved by our team before payment."
         },
         "continue": "Continue to checkout",
-        "continueHint": "Total {total}, VAT included."
+        "continueHint": "Total {total}, VAT included.",
+        "back": "Back to packages",
+        "minimum": "The minimum order is {count} vouchers."
       },
       "checkout": {
-        "subtitle": "Corporate checkout",
         "title": "Checkout",
-        "description": "Add your company details, choose how to pay and place the order. Vouchers are issued once the full amount is received.",
-        "quoteDescription": "Place the order from your quote. The prices on the quote stay the same while it is valid.",
         "empty": {
           "title": "Nothing to check out yet",
           "description": "Pick a ready package on the business page, then come back here to place the order.",
@@ -1006,8 +993,7 @@
           "contact": "Contact person",
           "delivery": "Printed cards delivery",
           "deliveryHint": "Where we deliver the printed cards.",
-          "payment": "Payment method",
-          "review": "Review and terms"
+          "payment": "Payment method"
         },
         "fields": {
           "companyName": "Company name",
@@ -1021,7 +1007,8 @@
           "phone": "Phone",
           "deliveryAddress": "Delivery address",
           "deliveryContactName": "Contact name",
-          "deliveryPhone": "Contact phone"
+          "deliveryPhone": "Contact phone",
+          "optional": "(optional)"
         },
         "company": {
           "trn": "TRN",
@@ -1054,8 +1041,11 @@
           "place": "Place order",
           "signIn": "Sign in to place order",
           "placing": "Placing order…",
-          "quote": "Request a quote instead",
-          "quoting": "Preparing quote…"
+          "quote": "Request a quote",
+          "quoting": "Preparing quote…",
+          "back": "Back",
+          "toPayment": "Continue to payment",
+          "toReview": "Review order"
         },
         "summary": {
           "title": "Order summary",
@@ -1074,6 +1064,26 @@
           "phone": "Enter a valid phone number.",
           "deliveryAddress": "Enter the delivery address.",
           "terms": "Accept the terms to continue."
+        },
+        "steps": {
+          "label": "Checkout steps",
+          "company": "Company",
+          "payment": "Payment",
+          "review": "Review",
+          "done": "(done)"
+        },
+        "stepTitles": {
+          "company": "Company details",
+          "payment": "Payment method",
+          "review": "Review your order"
+        },
+        "back": {
+          "builder": "Back to the builder",
+          "quote": "Back to the quote"
+        },
+        "review": {
+          "edit": "Edit",
+          "editSection": "Edit: {section}"
         }
       },
       "totals": {
@@ -1121,7 +1131,7 @@
         "balance": "Balance due",
         "proforma": "Proforma invoice",
         "taxInvoice": "Tax invoice",
-        "back": "Back to business",
+        "back": "My orders",
         "status": {
           "pending_approval": {
             "title": "Waiting for approval",
@@ -1137,7 +1147,7 @@
           },
           "issued": {
             "title": "Vouchers issued",
-            "description": "Your payment is complete and your vouchers are ready. The tax invoice is below."
+            "description": "Your payment is complete and your vouchers are ready below, with the tax invoice."
           },
           "printing": {
             "title": "Printing your cards",
@@ -1172,7 +1182,34 @@
           "paid": "Your card payment was received.",
           "pending": "Confirming your card payment with the bank…",
           "failed": "The card payment did not go through. You can pay by bank transfer instead."
+        },
+        "vouchers": {
+          "title": "Vouchers",
+          "description": "One code per voucher. Share each code with the person it is for, and follow its status here.",
+          "pending": "Your voucher codes appear here once the order is paid in full and the vouchers are issued.",
+          "empty": "There are no codes on this page.",
+          "failed": "We could not load the codes. Refresh the page to try again.",
+          "download": "Download all (CSV)",
+          "copy": "Copy code {code}",
+          "copied": "Copied",
+          "expiresOn": "Valid until {date}",
+          "statuses": {
+            "ready": "Ready",
+            "booked": "Booked",
+            "used": "Used",
+            "void": "Cancelled",
+            "expired": "Expired"
+          },
+          "pagination": "Voucher pages"
         }
+      },
+      "orders": {
+        "title": "Company orders",
+        "description": "Your voucher orders and their status. Open one for its codes and invoices.",
+        "empty": "Your company has no voucher orders yet.",
+        "browse": "See the packages",
+        "vouchers": "{count, plural, one {# voucher} other {# vouchers}}",
+        "pagination": "Order pages"
       }
     },
     "Academy": {
@@ -1660,6 +1697,10 @@
         "gifts": {
           "title": "My Gifts",
           "description": "Vouchers you sent and received, booking credits"
+        },
+        "companyOrders": {
+          "title": "Company Orders",
+          "description": "Voucher orders, codes and invoices"
         }
       }
     },

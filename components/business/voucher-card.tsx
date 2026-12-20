@@ -1,17 +1,16 @@
-import Image, { type StaticImageData } from "next/image";
+import Image from "next/image";
+import { Plane } from "lucide-react";
 
-// The printed paper voucher shown in the hero stack.
+// The printed paper voucher shown in the hero stack and the builder preview.
 export default function VoucherCard({
   title,
   code,
-  image,
   logoLabel,
   logoSrc,
   voucherLabel,
 }: {
   title: string;
   code: string;
-  image: StaticImageData;
   logoLabel: string;
   // The customer's own logo (the package builder's live preview); the dashed
   // placeholder shows without one.
@@ -39,14 +38,9 @@ export default function VoucherCard({
       </div>
 
       <div className="relative min-h-0 flex-1 overflow-hidden rounded-[12px]">
-        <Image
-          src={image}
-          alt=""
-          fill
-          sizes="340px"
-          placeholder="blur"
-          className="object-cover"
-        />
+        <div className="flex size-full items-center justify-center bg-linear-to-br from-ink/10 to-ink/5">
+          <Plane className="size-9 text-ink-2" aria-hidden="true" />
+        </div>
       </div>
 
       <div className="flex items-end justify-between gap-2">

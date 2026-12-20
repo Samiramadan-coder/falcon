@@ -21,7 +21,7 @@ export default function LabeledField({
   children,
 }: {
   id: string;
-  label: string;
+  label: React.ReactNode;
   error?: FormFieldError;
   // Shows an asterisk; validation itself stays with the form's schema.
   required?: boolean;

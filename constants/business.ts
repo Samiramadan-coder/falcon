@@ -1,47 +1,16 @@
-import type { StaticImageData } from "next/image";
-import sunriseDesert from "@/public/images/exp-sunrise-desert.png";
-import paramotor from "@/public/images/fleet-paramotor.png";
-import gyro from "@/public/images/fleet-gyro.png";
-import lightSport from "@/public/images/fleet-lsa.png";
-import desertSunset from "@/public/images/exp-desert-sunset.png";
 import type { Contact } from "@/lib/contact";
+import type { CorporateOrderStatus } from "@/types/corporate";
 
-// VAT comes from the dashboard (BusinessSettings.tax); the corporate rules
-// below aren't in /v1/settings yet.
-export const corporateConfig = {
-  minimumOrder: 10,
-  customOrderThreshold: 500,
-  // Ascending; the highest tier an order reaches applies.
-  discountTiers: [
-    { minVouchers: 25, percent: 5 },
-    { minVouchers: 100, percent: 10 },
-    { minVouchers: 250, percent: 15 },
-  ],
-  companyLogoFeeAed: 500,
-  printedCard: { feeAed: 15, leadWorkingDays: 5 },
-} as const;
-
-// Each key maps to `Pages.ForBusiness.products.<key>`.
-export type CorporateProductKey =
-  "scenic" | "poweredParachute" | "gyrocopter" | "lightSport" | "walletCredit";
-
-export const corporateProducts: Record<
-  CorporateProductKey,
-  { unitPriceAed: number; image: StaticImageData }
-> = {
-  scenic: { unitPriceAed: 550, image: sunriseDesert },
-  poweredParachute: { unitPriceAed: 450, image: paramotor },
-  gyrocopter: { unitPriceAed: 500, image: gyro },
-  lightSport: { unitPriceAed: 600, image: lightSport },
-  walletCredit: { unitPriceAed: 250, image: desertSunset },
-};
+// Each key maps to `Pages.ForBusiness.products.<key>.shortTitle`. Prices
+// and the rest of the products come from the catalog.
+export type HeroProductKey = "scenic" | "poweredParachute" | "gyrocopter";
 
 // The three vouchers fanned out in the hero, back to front.
 export const heroVouchers = [
   { product: "scenic", code: "EFA-2026-0147" },
   { product: "poweredParachute", code: "EFA-2026-0148" },
   { product: "gyrocopter", code: "EFA-2026-0149" },
-] as const satisfies readonly { product: CorporateProductKey; code: string }[];
+] as const satisfies readonly { product: HeroProductKey; code: string }[];
 
 // Each key maps to `Pages.ForBusiness.steps.items.<key>`.
 export const businessSteps = ["choose", "pay", "deliver", "track"] as const;
@@ -57,11 +26,29 @@ export const businessUseCases = [
 // Each key maps to `Pages.ForBusiness.print.features.<key>`.
 export const printFeatures = ["logo", "qr", "box"] as const;
 
+// The statuses the site words (`Pages.ForBusiness.order.status.<key>`);
+// anything newer from the API shows the generic text.
+const orderStatuses = [
+  "pending_approval",
+  "awaiting_payment",
+  "paid",
+  "issued",
+  "printing",
+  "ready",
+  "out_for_delivery",
+  "delivered",
+  "cancelled",
+] as const;
+
+export const orderStatusKey = (status: CorporateOrderStatus) =>
+  orderStatuses.find((item) => item === status) ?? "unknown";
+
 export const businessRoutes = {
   // TODO(EFA-64): not built yet.
   build: "/business/build",
   checkout: "/business/checkout",
   quote: (number: string) => `/business/quotes/${encodeURIComponent(number)}`,
+  orders: "/business/orders",
   order: (number: string) => `/business/orders/${encodeURIComponent(number)}`,
 } as const;
 

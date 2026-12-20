@@ -2,7 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import { api } from "@/lib/api/client";
-import { NotFoundError } from "@/lib/api/errors";
+import { ApiError, NotFoundError } from "@/lib/api/errors";
 import type {
   CorporateCatalog,
   CorporateCatalogPackage,
@@ -11,10 +11,12 @@ import type {
   CorporateCompanyResponse,
   CorporateOrder,
   CorporateOrderResponse,
+  CorporateOrdersResponse,
   CorporatePrice,
   CorporatePriceResponse,
   CorporateQuote,
   CorporateQuotesResponse,
+  CorporateVouchersResponse,
 } from "@/types/corporate";
 
 export const CORPORATE_CATALOG_TAG = "corporate-catalog";
@@ -70,6 +72,41 @@ export const getCorporateOrder = cache(
     }
   },
 );
+
+const ORDERS_PER_PAGE = 10;
+const VOUCHERS_PER_PAGE = 20;
+
+// The orders of the customer's company, newest first. Null without a company
+// (company_not_found): the first order creates it.
+export async function getMyCorporateOrders(
+  page: number,
+): Promise<CorporateOrdersResponse | null> {
+  try {
+    return await api.get<CorporateOrdersResponse>("/v1/corporate/orders", {
+      query: { page: Math.max(1, page), per_page: ORDERS_PER_PAGE },
+    });
+  } catch (error) {
+    if (error instanceof NotFoundError) return null;
+    throw error;
+  }
+}
+
+// The codes of an issued order, a page at a time; the CSV has them all. Null if
+// they fail to load, so the rest of the order page still shows.
+export async function getCorporateVouchers(
+  number: string,
+  page: number,
+): Promise<CorporateVouchersResponse | null> {
+  try {
+    return await api.get<CorporateVouchersResponse>(
+      `/v1/corporate/orders/${encodeURIComponent(number)}/vouchers`,
+      { query: { page: Math.max(1, page), per_page: VOUCHERS_PER_PAGE } },
+    );
+  } catch (error) {
+    if (error instanceof ApiError) return null;
+    throw error;
+  }
+}
 
 // A quote the signed-in customer requested. A quote asked for as a guest is
 // not in this list: the browser keeps that one (see lib/business-draft.ts).
