@@ -36,7 +36,6 @@ export default async function OrderConfirmation({
   const money = (value: { amount: number; currency: string }) =>
     formatMoney(value.amount, value.currency, locale);
   const status = orderStatusKey(order.status);
-  const awaitingPayment = order.status === "awaiting_payment";
   const date = (value: string) =>
     format.dateTime(new Date(value), { dateStyle: "long" });
 
@@ -54,7 +53,7 @@ export default async function OrderConfirmation({
 
       {returnedFromCard && (
         <CheckoutNotice
-          checkout={{ status: awaitingPayment ? "pending" : "paid" }}
+          checkout={{ status: order.balance.amount > 0 ? "pending" : "paid" }}
           text={{
             paid: t("card.paid"),
             pending: t("card.pending"),

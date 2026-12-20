@@ -5,28 +5,30 @@ import type { Locale } from "@/i18n/routing";
 import { businessRoutes } from "@/constants/business";
 import PanelCard from "@/components/reusable/panel-card";
 import PillLink from "@/components/reusable/pill-link";
+import type { Money } from "@/types/fleet";
 import type {
+  CorporateCatalog,
   CorporateCatalogPackage,
-  CorporatePrice,
 } from "@/types/corporate";
 
-// A ready package. Every figure is the API's price for its lines
-// (POST /corporate/price): `price` is null if that call failed, and the card
-// then shows without a total.
+// A ready package. Every figure is the API's: the catalog prices its packages
+// the way POST /corporate/price does.
 export default async function PackageCard({
   pkg,
-  price,
+  catalog,
 }: {
   pkg: CorporateCatalogPackage;
-  price: CorporatePrice | null;
+  catalog: CorporateCatalog;
 }) {
   const [t, locale] = await Promise.all([
     getTranslations("Pages.ForBusiness.packages"),
     getLocale() as Promise<Locale>,
   ]);
-  const money = (amount: number, currency: string) =>
-    formatMoney(amount, currency, locale);
-  const vouchers = pkg.lines.reduce((sum, line) => sum + line.quantity, 0);
+  const money = (value: Money) =>
+    formatMoney(value.amount, value.currency, locale);
+  const productName = (key: string) =>
+    catalog.products.find((product) => product.key === key)?.name[locale] ??
+    key;
 
   return (
     <PanelCard
@@ -52,12 +54,12 @@ export default async function PackageCard({
         </p>
 
         <dl className="flex flex-col divide-y divide-border border-y border-border">
-          {(price?.lines ?? []).map((line) => (
+          {pkg.lines.map((line) => (
             <div
               key={line.product}
               className="flex items-center justify-between gap-4 py-2.5 text-[16px]"
             >
-              <dt className="text-foreground-2">{line.name[locale]}</dt>
+              <dt className="text-foreground-2">{productName(line.product)}</dt>
               <dd className="font-bold">{line.quantity}</dd>
             </div>
           ))}
@@ -65,49 +67,42 @@ export default async function PackageCard({
 
         <div className="flex items-center justify-between gap-3">
           <p className="text-[17px] font-bold">
-            {t("vouchers", { count: price?.voucher_count ?? vouchers })}
+            {t("vouchers", { count: pkg.voucher_count })}
           </p>
-          {price && price.discount_percent > 0 && (
+          {pkg.discount_percent > 0 && (
             <span className="rounded-full border border-primary/60 px-3 py-1 text-[14px] font-bold text-primary">
-              {t("discount", { percent: price.discount_percent })}
+              {t("discount", { percent: pkg.discount_percent })}
             </span>
           )}
         </div>
 
-        {price && (
-          <div className="mt-auto flex flex-col gap-1.5">
-            <p className="text-[14px] text-foreground-2/80">
-              {t("total", { vat: price.vat_rate_percent })}
-            </p>
-            <p className="whitespace-nowrap font-big-shoulders text-[32px] font-extrabold leading-none tabular-nums xl:text-[30px] rtl:leading-[1.25]">
-              {money(price.total.amount, price.total.currency)}
-            </p>
-            <p className="text-[15px] text-foreground-2">
-              {t("perVoucher", {
-                price: money(
-                  Math.round(price.total.amount / price.voucher_count),
-                  price.total.currency,
-                ),
+        <div className="mt-auto flex flex-col gap-1.5">
+          <p className="text-[14px] text-foreground-2/80">
+            {t("total", { vat: catalog.vat_rate_percent })}
+          </p>
+          <p className="whitespace-nowrap font-big-shoulders text-[32px] font-extrabold leading-none tabular-nums xl:text-[30px] rtl:leading-[1.25]">
+            {money(pkg.total)}
+          </p>
+          <p className="text-[15px] text-foreground-2">
+            {t("perVoucher", { price: money(pkg.per_voucher) })}
+          </p>
+          {pkg.next_tier && (
+            <p className="text-pretty text-[14px] text-foreground-2/80">
+              {t("nextTier", {
+                count: pkg.next_tier.missing,
+                percent: pkg.next_tier.percent,
               })}
             </p>
-            {price.next_tier && (
-              <p className="text-pretty text-[14px] text-foreground-2/80">
-                {t("nextTier", {
-                  count: price.next_tier.missing,
-                  percent: price.next_tier.percent,
-                })}
-              </p>
-            )}
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-3 border-t border-border p-6">
-        <PillLink href={`${businessRoutes.checkout}?package=${pkg.key}`}>
+        <PillLink href={businessRoutes.checkoutPackage(pkg.key)}>
           {t("choose")}
         </PillLink>
         <PillLink
-          href={`${businessRoutes.build}?package=${pkg.key}`}
+          href={`${businessRoutes.build}?package=${encodeURIComponent(pkg.key)}`}
           variant="ghost"
         >
           {t("customise")}

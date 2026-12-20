@@ -1,5 +1,4 @@
-import { api } from "@/lib/api/client";
-import { toErrorResponse } from "@/lib/api/route";
+import { fileResponse } from "@/lib/api/file-response";
 
 // The quote PDF opens with the private token from the quote's pdf_url, so
 // guests can get it too. (Apidog shows the path param as an integer, but the
@@ -15,24 +14,10 @@ export async function GET(
     return Response.json({ message: "Not found." }, { status: 404 });
   }
 
-  try {
-    const file = await api.get(`/v1/corporate/quotes/${encodeURIComponent(number)}.pdf`, {
-      query: { token },
-      auth: false,
-      responseType: "stream",
-      skipAuthRedirect: true,
-      headers: { Accept: "application/pdf" },
-    });
-    const filename = file.filename ?? `${number}.pdf`;
-
-    return new Response(file.data, {
-      headers: {
-        "Content-Type": file.contentType ?? "application/pdf",
-        "Content-Disposition": `inline; filename="${filename.replace(/"/g, "")}"`,
-        "Cache-Control": "private, no-store",
-      },
-    });
-  } catch (error) {
-    return toErrorResponse(error);
-  }
+  return fileResponse(`/v1/corporate/quotes/${encodeURIComponent(number)}.pdf`, {
+    type: "application/pdf",
+    fallbackName: `${number}.pdf`,
+    query: { token },
+    auth: false,
+  });
 }

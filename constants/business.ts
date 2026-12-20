@@ -44,9 +44,12 @@ export const orderStatusKey = (status: CorporateOrderStatus) =>
   orderStatuses.find((item) => item === status) ?? "unknown";
 
 export const businessRoutes = {
-  // TODO(EFA-64): not built yet.
   build: "/business/build",
   checkout: "/business/checkout",
+  checkoutPackage: (key: string) =>
+    `/business/checkout?package=${encodeURIComponent(key)}`,
+  checkoutQuote: (number: string) =>
+    `/business/checkout?quote=${encodeURIComponent(number)}`,
   quote: (number: string) => `/business/quotes/${encodeURIComponent(number)}`,
   orders: "/business/orders",
   order: (number: string) => `/business/orders/${encodeURIComponent(number)}`,

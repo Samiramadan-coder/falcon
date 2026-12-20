@@ -1,34 +1,21 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import type {
-  CorporateOrderInput,
-  CorporateQuote,
-} from "@/types/corporate";
+import type { BusinessCheckoutValues } from "@/lib/validations/business-checkout";
+import type { CorporateOrderInput, CorporateQuote } from "@/types/corporate";
 
 // What the business pages hand on, kept in sessionStorage so it survives a
 // refresh and the trip to sign in, but not a new tab:
-// - the draft: the picked lines and options (written by the package builder,
-//   EFA-64, or seeded from ?package=) plus what was typed at checkout;
+// - the draft: the picked lines and options (written by the package builder
+//   or seeded from ?package=) plus what was typed at checkout;
 // - a quote, so a guest who asked for one can open and print it again (the
 //   API only lists the quotes of signed-in customers).
 //
 // Nothing here is a price: totals always come from the API.
 
-export type CheckoutFormDraft = {
-  companyName: string;
-  tradeLicenceNumber: string;
-  trn: string;
-  address: string;
-  city: string;
-  contactName: string;
-  email: string;
-  phone: string;
-  paymentMethod: string;
-  deliveryAddress: string;
-  deliveryContactName: string;
-  deliveryPhone: string;
-};
+// What the checkout restores: everything typed but the terms, which are
+// accepted again.
+export type CheckoutFormDraft = Omit<BusinessCheckoutValues, "terms">;
 
 export type BusinessDraft = {
   input?: CorporateOrderInput;

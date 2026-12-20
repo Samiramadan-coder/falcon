@@ -24,11 +24,19 @@ export type CorporateCatalogPackage = {
   description: Translated;
   featured: boolean;
   lines: CorporatePackageLine[];
+  // Today's public price with the default options (no logo, by email).
+  voucher_count: number;
+  discount_percent: number;
+  total: Money;
+  per_voucher: Money;
+  next_tier: CorporateNextTier | null;
 };
 
 // A volume discount: `percent` off once an order reaches `min_quantity`
 // vouchers that count toward it.
 export type CorporateTier = { min_quantity: number; percent: number };
+
+export type CorporateNextTier = CorporateTier & { missing: number };
 
 export type CorporateCatalog = {
   products: CorporateProduct[];
@@ -49,6 +57,7 @@ export type CorporateCatalog = {
   payment_methods: CorporatePaymentMethod[];
   invoice_min_total: Money;
   quote_validity_days: number;
+  vat_rate_percent: number;
   // The terms the customer accepts; empty until the dashboard has them.
   terms: Translated;
 };
@@ -89,7 +98,7 @@ export type CorporatePrice = {
   vat_rate_percent: number;
   prices_include_vat: boolean;
   minimum: { quantity: number; met: boolean; missing: number };
-  next_tier: { min_quantity: number; percent: number; missing: number } | null;
+  next_tier: CorporateNextTier | null;
   requires_approval: boolean;
   validity_months: number;
   logo: boolean;

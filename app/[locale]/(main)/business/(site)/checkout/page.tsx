@@ -1,24 +1,22 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { loadBusinessSearchParams } from "@/lib/business-search-params";
 import { getCurrentUser } from "@/lib/api/sessions";
 import {
   findMyQuote,
   getCorporateCatalog,
   getMyCompany,
 } from "@/lib/corporate";
+import { packageOrderInput } from "@/lib/corporate-order";
 import { businessRoutes } from "@/constants/business";
 import Container from "@/components/reusable/container";
 import BusinessCheckout from "@/components/business/checkout/business-checkout";
-import type { CorporateOrderInput } from "@/types/corporate";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Pages.ForBusiness.checkout");
 
   return { title: t("title") };
 }
-
-const first = (value: string | string[] | undefined) =>
-  typeof value === "string" ? value : undefined;
 
 // Company details, payment method and terms for a corporate order, on the
 // lines from ?package=, the package builder's draft, or ?quote=. Anyone can
@@ -27,9 +25,8 @@ const first = (value: string | string[] | undefined) =>
 export default async function BusinessCheckoutPage({
   searchParams,
 }: PageProps<"/[locale]/business/checkout">) {
-  const query = await searchParams;
-  const packageKey = first(query.package);
-  const quoteNumber = first(query.quote) ?? null;
+  const { package: packageKey, quote: quoteNumber } =
+    await loadBusinessSearchParams(searchParams);
 
   const [catalog, user] = await Promise.all([
     getCorporateCatalog(),
@@ -40,23 +37,10 @@ export default async function BusinessCheckoutPage({
     user && quoteNumber ? findMyQuote(quoteNumber) : null,
   ]);
 
-  const pkg = packageKey
-    ? catalog.packages.find((item) => item.key === packageKey)
-    : undefined;
-  const seed: CorporateOrderInput | null =
-    pkg && !quoteNumber
-      ? {
-          lines: pkg.lines,
-          validity_months: catalog.default_validity_months,
-          logo: false,
-          delivery: "email",
-        }
-      : null;
-
   const returnTo = quoteNumber
-    ? `${businessRoutes.checkout}?quote=${encodeURIComponent(quoteNumber)}`
+    ? businessRoutes.checkoutQuote(quoteNumber)
     : packageKey
-      ? `${businessRoutes.checkout}?package=${encodeURIComponent(packageKey)}`
+      ? businessRoutes.checkoutPackage(packageKey)
       : businessRoutes.checkout;
 
   return (
@@ -69,7 +53,7 @@ export default async function BusinessCheckoutPage({
             ? { name: user.name, email: user.email, mobile: user.mobile }
             : null
         }
-        seed={seed}
+        seed={quoteNumber ? null : packageOrderInput(catalog, packageKey)}
         quoteNumber={quoteNumber}
         serverQuote={serverQuote}
         returnTo={returnTo}

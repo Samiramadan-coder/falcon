@@ -2,10 +2,7 @@ import { Check } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { getCorporateCatalog, hasCompany } from "@/lib/corporate";
 import heroSky from "@/public/images/hz-hero-sky.jpg";
-import {
-  businessRoutes,
-  heroVouchers,
-} from "@/constants/business";
+import { businessRoutes, heroVouchers } from "@/constants/business";
 import * as motion from "motion/react-client";
 import { drift, float, rise } from "@/lib/motion";
 import PillLink from "@/components/reusable/pill-link";

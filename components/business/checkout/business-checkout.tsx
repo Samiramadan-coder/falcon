@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocale, useTranslations } from "next-intl";
-import { Building2 } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
@@ -25,33 +24,30 @@ import {
   useStoredQuote,
   type CheckoutFormDraft,
 } from "@/lib/business-draft";
+import { sameOrderInput } from "@/lib/corporate-order";
 import {
   businessCheckoutSchema,
   normaliseTrn,
-  TRN_LENGTH,
   type BusinessCheckoutValues,
 } from "@/lib/validations/business-checkout";
 import { useCorporatePrice } from "@/hooks/use-corporate-price";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FieldError } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { useFeatures } from "@/components/reusable/site-config-provider";
 import SubmitBtn from "@/components/reusable/submit-btn";
-import LabeledField, {
-  controlClassName as baseControlClassName,
-} from "@/components/reusable/labeled-field";
-import CorporateTotals from "@/components/business/corporate-totals";
-import Section from "@/components/business/section-card";
+import BusinessLoading from "@/components/business/business-loading";
+import SectionCard from "@/components/business/section-card";
 import BackLink from "@/components/reusable/detail/back-link";
 import CheckoutReview from "./checkout-review";
+import CheckoutSummary from "./checkout-summary";
 import CheckoutSteps, { type CheckoutStep } from "./checkout-steps";
+import CompanyStep from "./company-step";
 import PaymentMethodOptions from "./payment-method-options";
 import type {
   CorporateCatalog,
   CorporateCompany,
   CorporateOrderInput,
-  CorporatePaymentMethod,
   CorporatePrice,
   CorporateQuote,
 } from "@/types/corporate";
@@ -112,13 +108,7 @@ function stepOf(fields: string[]): CheckoutStep | null {
   return null;
 }
 
-const controlClassName = cn(baseControlClassName, "bg-foreground/5");
-const labelClassName = "text-[15px] font-bold text-foreground";
-
 const optional = (value: string) => value.trim() || undefined;
-
-const sameInput = (a?: CorporateOrderInput, b?: CorporateOrderInput | null) =>
-  JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
 export default function BusinessCheckout(props: Props) {
   const draft = useBusinessDraft();
@@ -130,20 +120,14 @@ export default function BusinessCheckout(props: Props) {
     if (
       props.seed &&
       draft !== undefined &&
-      !sameInput(draft?.input, props.seed)
+      !sameOrderInput(draft?.input, props.seed)
     ) {
       saveBusinessDraft({ input: props.seed });
     }
   }, [props.seed, draft]);
 
-  // Session storage is only readable in the browser.
   if (draft === undefined || storedQuote === undefined) {
-    return (
-      <div
-        aria-busy="true"
-        className="h-96 animate-pulse rounded-[28px] border border-border bg-card"
-      />
-    );
+    return <BusinessLoading />;
   }
 
   return (
@@ -213,9 +197,7 @@ function CheckoutBody({
       contactName: initial?.contactName ?? user?.name ?? "",
       email: initial?.email ?? user?.email ?? "",
       phone: initial?.phone ?? user?.mobile ?? "",
-      paymentMethod:
-        (initial?.paymentMethod as CorporatePaymentMethod | undefined) ??
-        "bank_transfer",
+      paymentMethod: initial?.paymentMethod ?? "bank_transfer",
       deliveryAddress: initial?.deliveryAddress ?? "",
       deliveryContactName: initial?.deliveryContactName ?? user?.name ?? "",
       deliveryPhone: initial?.deliveryPhone ?? user?.mobile ?? "",
@@ -287,23 +269,8 @@ function CheckoutBody({
     setError(failure.message);
   };
 
-  const formDraft = (values: BusinessCheckoutValues): CheckoutFormDraft => ({
-    companyName: values.companyName,
-    tradeLicenceNumber: values.tradeLicenceNumber,
-    trn: values.trn,
-    address: values.address,
-    city: values.city,
-    contactName: values.contactName,
-    email: values.email,
-    phone: values.phone,
-    paymentMethod: values.paymentMethod,
-    deliveryAddress: values.deliveryAddress,
-    deliveryContactName: values.deliveryContactName,
-    deliveryPhone: values.deliveryPhone,
-  });
-
   // Typed details survive a refresh and a visit to the builder.
-  const keepForm = () => saveBusinessDraft({ form: formDraft(form.getValues()) });
+  const keepForm = () => saveBusinessDraft({ form: form.getValues() });
 
   const goTo = (next: CheckoutStep) => {
     setError(undefined);
@@ -326,7 +293,7 @@ function CheckoutBody({
 
     if (!user) {
       // Ordering needs an account: keep what was typed and come back.
-      saveBusinessDraft({ form: formDraft(values), resumeReview: true });
+      saveBusinessDraft({ form: values, resumeReview: true });
       router.push({
         pathname: SIGN_IN_PATH,
         query: callbackQuery(returnTo),
@@ -447,15 +414,6 @@ function CheckoutBody({
     );
   }
 
-  const optionalLabel = (label: string) => (
-    <>
-      {label}
-      <span className="font-normal text-foreground-2">
-        {t("fields.optional")}
-      </span>
-    </>
-  );
-
   const termsText = catalog.terms[locale]?.trim();
 
   return (
@@ -485,246 +443,12 @@ function CheckoutBody({
           </h1>
 
           {step === "company" && (
-            <>
-              {hasCompany ? (
-                <Section id="biz-company" title={t("sections.company")}>
-                  <div className="flex items-start gap-3 rounded-[14px] border border-primary bg-primary/10 p-3.5">
-                    <Building2
-                      className="mt-0.5 size-5 shrink-0 text-primary"
-                      aria-hidden="true"
-                    />
-                    <div className="flex min-w-0 flex-col gap-0.5 text-[15px]">
-                      <span className="font-bold">{company.name}</span>
-                      {company.trn && (
-                        <span className="text-foreground-2">
-                          {t("company.trn")} <bdi dir="ltr">{company.trn}</bdi>
-                        </span>
-                      )}
-                      {company.address && (
-                        <span className="text-foreground-2">
-                          {[company.address, company.city]
-                            .filter(Boolean)
-                            .join(", ")}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  {company.on_hold && (
-                    <p
-                      role="alert"
-                      className="rounded-[14px] border border-destructive/50 bg-destructive/10 px-4 py-3 text-[14px]"
-                    >
-                      {t("company.onHold")}
-                    </p>
-                  )}
-                </Section>
-              ) : (
-                <>
-                  <Section
-                    id="biz-company"
-                    title={t("sections.company")}
-                    description={t("sections.companyHint")}
-                  >
-                    <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                      <LabeledField
-                        id="biz-company-name"
-                        label={t("fields.companyName")}
-                        error={errors.companyName}
-                        labelClassName={labelClassName}
-                        className="md:col-span-2"
-                      >
-                        <Input
-                          id="biz-company-name"
-                          autoComplete="organization"
-                          className={controlClassName}
-                          aria-invalid={!!errors.companyName}
-                          {...register("companyName")}
-                        />
-                      </LabeledField>
-
-                      <LabeledField
-                        id="biz-trn"
-                        label={optionalLabel(t("fields.trn"))}
-                        error={errors.trn}
-                        labelClassName={labelClassName}
-                      >
-                        <Input
-                          id="biz-trn"
-                          inputMode="numeric"
-                          dir="ltr"
-                          placeholder={"0".repeat(TRN_LENGTH)}
-                          className={cn(controlClassName, "text-start")}
-                          aria-invalid={!!errors.trn}
-                          aria-describedby="biz-trn-hint"
-                          {...register("trn")}
-                        />
-                        <p
-                          id="biz-trn-hint"
-                          className="text-[13px] text-foreground-2/80"
-                        >
-                          {t("fields.trnHint", { count: TRN_LENGTH })}
-                        </p>
-                      </LabeledField>
-
-                      <LabeledField
-                        id="biz-licence"
-                        label={optionalLabel(t("fields.tradeLicence"))}
-                        error={errors.tradeLicenceNumber}
-                        labelClassName={labelClassName}
-                      >
-                        <Input
-                          id="biz-licence"
-                          dir="ltr"
-                          className={cn(controlClassName, "text-start")}
-                          aria-invalid={!!errors.tradeLicenceNumber}
-                          {...register("tradeLicenceNumber")}
-                        />
-                      </LabeledField>
-
-                      <LabeledField
-                        id="biz-address"
-                        label={t("fields.address")}
-                        error={errors.address}
-                        labelClassName={labelClassName}
-                      >
-                        <Input
-                          id="biz-address"
-                          autoComplete="street-address"
-                          className={controlClassName}
-                          aria-invalid={!!errors.address}
-                          {...register("address")}
-                        />
-                      </LabeledField>
-
-                      <LabeledField
-                        id="biz-city"
-                        label={t("fields.city")}
-                        error={errors.city}
-                        labelClassName={labelClassName}
-                      >
-                        <Input
-                          id="biz-city"
-                          autoComplete="address-level2"
-                          className={controlClassName}
-                          aria-invalid={!!errors.city}
-                          {...register("city")}
-                        />
-                      </LabeledField>
-                    </div>
-                  </Section>
-
-                  <Section id="biz-contact" title={t("sections.contact")}>
-                    <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                      <LabeledField
-                        id="biz-contact-name"
-                        label={t("fields.contactName")}
-                        error={errors.contactName}
-                        labelClassName={labelClassName}
-                        className="md:col-span-2"
-                      >
-                        <Input
-                          id="biz-contact-name"
-                          autoComplete="name"
-                          className={controlClassName}
-                          aria-invalid={!!errors.contactName}
-                          {...register("contactName")}
-                        />
-                      </LabeledField>
-
-                      <LabeledField
-                        id="biz-email"
-                        label={t("fields.email")}
-                        error={errors.email}
-                        labelClassName={labelClassName}
-                      >
-                        <Input
-                          id="biz-email"
-                          type="email"
-                          dir="ltr"
-                          autoComplete="email"
-                          className={cn(controlClassName, "text-start")}
-                          aria-invalid={!!errors.email}
-                          {...register("email")}
-                        />
-                      </LabeledField>
-
-                      <LabeledField
-                        id="biz-phone"
-                        label={t("fields.phone")}
-                        error={errors.phone}
-                        labelClassName={labelClassName}
-                      >
-                        <Input
-                          id="biz-phone"
-                          type="tel"
-                          dir="ltr"
-                          autoComplete="tel"
-                          className={cn(controlClassName, "text-start")}
-                          aria-invalid={!!errors.phone}
-                          {...register("phone")}
-                        />
-                      </LabeledField>
-                    </div>
-                  </Section>
-                </>
-              )}
-
-              {printed && (
-                <Section
-                  id="biz-delivery"
-                  title={t("sections.delivery")}
-                  description={t("sections.deliveryHint")}
-                >
-                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                    <LabeledField
-                      id="biz-delivery-address"
-                      label={t("fields.deliveryAddress")}
-                      error={errors.deliveryAddress}
-                      labelClassName={labelClassName}
-                      className="md:col-span-2"
-                    >
-                      <Input
-                        id="biz-delivery-address"
-                        autoComplete="shipping street-address"
-                        className={controlClassName}
-                        aria-invalid={!!errors.deliveryAddress}
-                        {...register("deliveryAddress")}
-                      />
-                    </LabeledField>
-
-                    <LabeledField
-                      id="biz-delivery-name"
-                      label={t("fields.deliveryContactName")}
-                      error={errors.deliveryContactName}
-                      labelClassName={labelClassName}
-                    >
-                      <Input
-                        id="biz-delivery-name"
-                        className={controlClassName}
-                        aria-invalid={!!errors.deliveryContactName}
-                        {...register("deliveryContactName")}
-                      />
-                    </LabeledField>
-
-                    <LabeledField
-                      id="biz-delivery-phone"
-                      label={t("fields.deliveryPhone")}
-                      error={errors.deliveryPhone}
-                      labelClassName={labelClassName}
-                    >
-                      <Input
-                        id="biz-delivery-phone"
-                        type="tel"
-                        dir="ltr"
-                        className={cn(controlClassName, "text-start")}
-                        aria-invalid={!!errors.deliveryPhone}
-                        {...register("deliveryPhone")}
-                      />
-                    </LabeledField>
-                  </div>
-                </Section>
-              )}
-            </>
+            <CompanyStep
+              register={register}
+              errors={errors}
+              company={company}
+              printed={printed}
+            />
           )}
 
           {step === "payment" && (
@@ -745,7 +469,7 @@ function CheckoutBody({
                 printed={printed}
                 onEdit={goTo}
               />
-              <Section id="biz-terms-title" title={t("termsLabel")}>
+              <SectionCard id="biz-terms-title" title={t("termsLabel")}>
                 {termsText && (
                   <div
                     tabIndex={0}
@@ -772,7 +496,7 @@ function CheckoutBody({
                   </label>
                 </div>
                 <FieldError errors={[errors.terms]} />
-              </Section>
+              </SectionCard>
             </>
           )}
 
@@ -825,80 +549,16 @@ function CheckoutBody({
           </div>
         </form>
 
-        <aside
-          aria-label={t("summary.title")}
-          className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-24"
-        >
-          <div className="flex flex-col gap-5 rounded-[28px] border border-border bg-card p-6 md:p-8">
-            <div className="flex items-start justify-between gap-3">
-              <h2 className="font-big-shoulders text-[28px] font-extrabold leading-none rtl:leading-[1.25]">
-                {t("summary.title")}
-              </h2>
-              {quoteNumber && (
-                <span
-                  dir="ltr"
-                  className="rounded-full border border-primary/60 px-3 py-1 text-[13px] font-bold text-primary"
-                >
-                  {quoteNumber}
-                </span>
-              )}
-            </div>
-
-            {price ? (
-              <CorporateTotals price={price} showNotes={!quoteMode} />
-            ) : quoteMode ? (
-              <p className="text-[15px] text-foreground-2">
-                {t("summary.quotePrices")}
-              </p>
-            ) : priceState.status === "error" ? (
-              <div role="alert" className="flex flex-col items-start gap-3">
-                <p className="text-[15px]">{priceState.message}</p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={retry}
-                  className="cursor-pointer rounded-full"
-                >
-                  {t("summary.retry")}
-                </Button>
-              </div>
-            ) : (
-              <div
-                aria-busy="true"
-                aria-label={t("summary.loading")}
-                className="flex flex-col gap-3"
-              >
-                {[0, 1, 2, 3].map((row) => (
-                  <div
-                    key={row}
-                    className="h-6 animate-pulse rounded-md bg-foreground/10"
-                  />
-                ))}
-              </div>
-            )}
-
-            {!quoteMode && (
-              <>
-                <Link
-                  href={businessRoutes.build}
-                  onClick={keepForm}
-                  className="w-fit text-[15px] font-bold text-primary hover:underline"
-                >
-                  {t("summary.change")}
-                </Link>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={!canOrder || isSubmitting || quoting}
-                  onClick={askForQuote}
-                  className="h-12 w-full cursor-pointer rounded-full border-foreground/40 bg-transparent px-6 text-[15px] font-bold"
-                >
-                  {quoting ? t("submit.quoting") : t("submit.quote")}
-                </Button>
-              </>
-            )}
-          </div>
-        </aside>
+        <CheckoutSummary
+          quoteNumber={quoteNumber}
+          price={price}
+          priceState={priceState}
+          onRetry={retry}
+          onLeave={keepForm}
+          onQuote={askForQuote}
+          quoting={quoting}
+          quoteDisabled={!canOrder || isSubmitting}
+        />
       </div>
     </div>
   );

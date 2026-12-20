@@ -1,11 +1,8 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { getContact } from "@/lib/contact";
-import { getCorporateCatalog, getPackagePrices } from "@/lib/corporate";
-import {
-  salesEmailHref,
-  salesWhatsappHref,
-} from "@/constants/business";
+import { getCorporateCatalog } from "@/lib/corporate";
+import { salesEmailHref, salesWhatsappHref } from "@/constants/business";
 import { formatAmount } from "@/lib/utils";
 import PillLink from "@/components/reusable/pill-link";
 import * as motion from "motion/react-client";
@@ -20,7 +17,6 @@ export default async function BusinessPackages() {
     getContact(locale),
     getCorporateCatalog(),
   ]);
-  const prices = await getPackagePrices(catalog);
   const whatsappHref = salesWhatsappHref(
     contact,
     t("Pages.ForBusiness.sales.whatsappMessage"),
@@ -52,7 +48,7 @@ export default async function BusinessPackages() {
         {catalog.packages.map((pkg) => (
           <li key={pkg.key}>
             <motion.div {...fadeUp()} className="h-full">
-              <PackageCard pkg={pkg} price={prices.get(pkg.key) ?? null} />
+              <PackageCard pkg={pkg} catalog={catalog} />
             </motion.div>
           </li>
         ))}

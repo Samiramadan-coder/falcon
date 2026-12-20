@@ -1,33 +1,18 @@
-import { api } from "@/lib/api/client";
-import { toErrorResponse } from "@/lib/api/route";
+import { fileResponse } from "@/lib/api/file-response";
 
-// Every code of an order as a CSV file. Like the proforma, it needs the
-// customer's token, which only the server holds.
+// Every code of an order as a CSV file.
 export async function GET(
   _request: Request,
   { params }: RouteContext<"/api/business/orders/[number]/vouchers">,
 ) {
   const { number } = await params;
 
-  try {
-    const file = await api.get(
-      `/v1/corporate/orders/${encodeURIComponent(number)}/vouchers.csv`,
-      {
-        responseType: "stream",
-        skipAuthRedirect: true,
-        headers: { Accept: "text/csv" },
-      },
-    );
-    const filename = file.filename ?? `${number}-vouchers.csv`;
-
-    return new Response(file.data, {
-      headers: {
-        "Content-Type": file.contentType ?? "text/csv; charset=utf-8",
-        "Content-Disposition": `attachment; filename="${filename.replace(/"/g, "")}"`,
-        "Cache-Control": "private, no-store",
-      },
-    });
-  } catch (error) {
-    return toErrorResponse(error);
-  }
+  return fileResponse(
+    `/v1/corporate/orders/${encodeURIComponent(number)}/vouchers.csv`,
+    {
+      type: "text/csv",
+      fallbackName: `${number}-vouchers.csv`,
+      disposition: "attachment",
+    },
+  );
 }

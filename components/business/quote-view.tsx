@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { businessRoutes } from "@/constants/business";
 import { useStoredQuote } from "@/lib/business-draft";
 import { Button, buttonVariants } from "@/components/ui/button";
+import BusinessLoading from "@/components/business/business-loading";
 import CorporateTotals from "@/components/business/corporate-totals";
 import type { CorporateQuote } from "@/types/corporate";
 
@@ -40,15 +41,7 @@ export default function QuoteView({
   const stored = useStoredQuote(number);
   const quote = serverQuote ?? stored;
 
-  // Session storage is only readable in the browser.
-  if (quote === undefined) {
-    return (
-      <div
-        aria-busy="true"
-        className="h-96 animate-pulse rounded-[28px] border border-border bg-card"
-      />
-    );
-  }
+  if (quote === undefined) return <BusinessLoading />;
 
   if (!quote) {
     return (
@@ -101,7 +94,7 @@ export default function QuoteView({
         )}
         {!quote.expired && (
           <Link
-            href={`${businessRoutes.checkout}?quote=${encodeURIComponent(quote.number)}`}
+            href={businessRoutes.checkoutQuote(quote.number)}
             className={cn(
               buttonVariants({ variant: "outline" }),
               "h-12 rounded-full px-6 font-bold",

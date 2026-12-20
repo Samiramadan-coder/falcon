@@ -69,9 +69,6 @@ export const businessCheckoutSchema = (
           values.city.length > 0,
           t("Pages.ForBusiness.checkout.validation.city"),
         );
-      }
-
-      if (!options.hasCompany) {
         need(
           "contactName",
           values.contactName.length >= NAME_MIN,
