@@ -2588,7 +2588,8 @@
           "top_up": "شحن",
           "payment": "دفع",
           "refund": "استرداد",
-          "adjustment": "تعديل"
+          "adjustment": "تعديل",
+          "gift": "هدية"
         }
       },
       "checkout": {

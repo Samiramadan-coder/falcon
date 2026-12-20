@@ -2588,7 +2588,8 @@
           "top_up": "Top-up",
           "payment": "Payment",
           "refund": "Refund",
-          "adjustment": "Adjustment"
+          "adjustment": "Adjustment",
+          "gift": "Gift"
         }
       },
       "checkout": {
