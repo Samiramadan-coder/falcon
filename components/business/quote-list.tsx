@@ -1,5 +1,6 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { formatDate } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { formatMoney } from "@/lib/money";
 import { businessRoutes } from "@/constants/business";
@@ -22,10 +23,9 @@ export default async function QuoteList({
   return (
     <ul className="flex flex-col gap-3">
       {quotes.map((quote) => {
-        const date = format.dateTime(
-          new Date(`${quote.valid_until}T00:00:00`),
-          { dateStyle: "medium" },
-        );
+        const date = formatDate(format, quote.valid_until, {
+          dateStyle: "medium",
+        });
 
         return (
           <AccountRow

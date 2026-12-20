@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
+import { formatDate } from "@/lib/time";
 import type { MembershipDocument } from "@/types/membership";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,10 +30,6 @@ const badgeVariant = {
   expired: "destructive",
 } as const;
 
-// Dates from the API: "2027-03-01" (a day) or an ISO timestamp.
-const toDate = (value: string) =>
-  new Date(value.length === 10 ? `${value}T00:00:00` : value);
-
 // One document: its status and details, and the form to upload it (open when
 // there is nothing usable on file, behind "Replace" when there is).
 export default function DocumentCard({
@@ -55,7 +52,7 @@ export default function DocumentCard({
     status === "rejected" || status === "expired";
   const formOpen = needsUpload || replacing;
   const day = (value: string) =>
-    format.dateTime(toDate(value), { dateStyle: "medium" });
+    formatDate(format, value, { dateStyle: "medium" });
 
   return (
     <section className={cardClassName}>

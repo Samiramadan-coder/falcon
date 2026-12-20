@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
+import { formatDate } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useBusinessSettings } from "@/components/reusable/business-settings-provider";
@@ -13,7 +14,7 @@ import {
 } from "@/lib/booking-dates";
 
 // 2023-01-01 was a Sunday, so weekday n falls on January n + 1.
-const weekdays = [0, 1, 2, 3, 4, 5, 6].map((day) => new Date(2023, 0, day + 1));
+const weekdays = [1, 2, 3, 4, 5, 6, 7].map((day) => isoDate(2023, 0, day));
 
 // A month grid. Past days, closed weekdays and dates, and days beyond the
 // booking window can't be picked.
@@ -86,7 +87,7 @@ export default function BookingCalendar({
           aria-live="polite"
           className="font-big-shoulders text-[22px] font-extrabold"
         >
-          {format.dateTime(new Date(year, month, 1), {
+          {formatDate(format, isoDate(year, month, 1), {
             month: "long",
             year: "numeric",
           })}
@@ -115,11 +116,11 @@ export default function BookingCalendar({
       >
         {weekdays.map((day) => (
           <span
-            key={day.getDay()}
+            key={day}
             aria-hidden="true"
             className="pb-2 text-[12px] font-medium text-foreground-2"
           >
-            {format.dateTime(day, { weekday: "short" })}
+            {formatDate(format, day, { weekday: "short" })}
           </span>
         ))}
 
@@ -140,7 +141,7 @@ export default function BookingCalendar({
               type="button"
               role="radio"
               aria-checked={selected}
-              aria-label={format.dateTime(new Date(year, month, day), {
+              aria-label={formatDate(format, date, {
                 weekday: "long",
                 day: "numeric",
                 month: "long",

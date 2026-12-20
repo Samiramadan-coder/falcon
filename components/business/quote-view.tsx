@@ -3,6 +3,7 @@
 import { Download, Printer } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { formatDate } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { businessRoutes } from "@/constants/business";
 import { useStoredQuote } from "@/lib/business-draft";
@@ -61,7 +62,7 @@ export default function QuoteView({
   }
 
   const href = pdfHref(quote);
-  const validUntil = format.dateTime(new Date(`${quote.valid_until}T00:00:00`), {
+  const validUntil = formatDate(format, quote.valid_until, {
     dateStyle: "long",
   });
   const termsText = terms.trim();

@@ -3,6 +3,7 @@
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { getDirection, type Locale } from "@/i18n/routing";
+import { formatDate } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import type { BookingCredit, Gift } from "@/types/gift";
 import { Badge } from "@/components/ui/badge";
@@ -59,11 +60,7 @@ function Fact({ label, value }: { label: string; value: React.ReactNode }) {
 
 function useDate() {
   const format = useFormatter();
-  // YYYY-MM-DD as a local date; full timestamps as they come.
-  return (date: string) =>
-    format.dateTime(new Date(date.length === 10 ? `${date}T00:00:00` : date), {
-      dateStyle: "medium",
-    });
+  return (date: string) => formatDate(format, date, { dateStyle: "medium" });
 }
 
 function GiftCard({ gift }: { gift: Gift }) {

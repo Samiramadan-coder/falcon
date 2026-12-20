@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormatter, useLocale } from "next-intl";
-import { EVENT_TIME_ZONE } from "@/constants/events";
+import { formatDate } from "@/lib/time";
 
 // Shared look of the /wallet cards.
 export const cardClassName =
@@ -46,11 +46,5 @@ export function useNumber() {
 export function useDate() {
   const format = useFormatter();
   // YYYY-MM-DD as that day; full timestamps on the club's clock.
-  return (date: string) =>
-    date.length === 10
-      ? format.dateTime(new Date(`${date}T00:00:00`), { dateStyle: "medium" })
-      : format.dateTime(new Date(date), {
-          dateStyle: "medium",
-          timeZone: EVENT_TIME_ZONE,
-        });
+  return (date: string) => formatDate(format, date, { dateStyle: "medium" });
 }

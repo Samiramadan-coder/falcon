@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Moon, RotateCw, Sun, Sunrise } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
+import { formatDate } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import type { ActionResult } from "@/lib/api/errors";
@@ -135,7 +136,6 @@ export default function TimeSlots({
   // The design shows the times only once a day is picked.
   if (!date) return null;
 
-  const [year, month, day] = date.split("-").map(Number);
   const current = loaded?.key === key ? loaded : null;
 
   return (
@@ -148,7 +148,7 @@ export default function TimeSlots({
           {t("time")}
         </h3>
         <p className="text-[14px] font-semibold text-primary">
-          {format.dateTime(new Date(year, month - 1, day), {
+          {formatDate(format, date, {
             weekday: "long",
             day: "numeric",
             month: "long",

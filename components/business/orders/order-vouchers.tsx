@@ -1,6 +1,7 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Download } from "lucide-react";
 import type { Locale } from "@/i18n/routing";
+import { formatDate } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { getCorporateVouchers } from "@/lib/corporate";
 import { businessRoutes } from "@/constants/business";
@@ -39,7 +40,7 @@ async function VoucherRow({ voucher }: { voucher: CorporateVoucher }) {
           {voucher.product.name[locale]}
           {" · "}
           {t("expiresOn", {
-            date: format.dateTime(new Date(`${voucher.expires_on}T00:00:00`), {
+            date: formatDate(format, voucher.expires_on, {
               dateStyle: "medium",
             }),
           })}

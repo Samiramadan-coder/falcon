@@ -1,5 +1,6 @@
 import * as motion from "motion/react-client";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { formatDate } from "@/lib/time";
 import { fadeUp } from "@/lib/motion";
 import { formatAmount } from "@/lib/utils";
 import { membershipPathways, membershipSteps } from "@/constants/membership";
@@ -90,9 +91,7 @@ export default async function HomeMembership({
   const validUntil = info?.membership?.valid_until;
   const cardNumber = info?.membership?.card_number;
   const day = (value: string) =>
-    format.dateTime(new Date(value.length === 10 ? `${value}T00:00:00` : value), {
-      dateStyle: "medium",
-    });
+    formatDate(format, value, { dateStyle: "medium" });
   const price = (amount: number) =>
     t("Pages.Home.membership.price", { amount: formatAmount(amount) });
   const strong = (chunks: React.ReactNode) => (

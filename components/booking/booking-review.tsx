@@ -6,6 +6,7 @@ import { RotateCw } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { formatDate } from "@/lib/time";
 import { createSlotHold } from "@/lib/api/slot-holds";
 import { bookingStepHref } from "@/constants/booking";
 import { getBookingPricing, quoteTotals } from "@/lib/booking-pricing";
@@ -118,15 +119,13 @@ export default function BookingReview({
             pilot: t("summary.pilotFee"),
           },
         });
-  // A Y-m-d date, e.g. "November 30, 2026", read on the local calendar.
-  const formatDate = (date: string) => {
-    const [year, month, day] = date.split("-").map(Number);
-    return format.dateTime(new Date(year, month - 1, day), {
+  // e.g. "November 30, 2026".
+  const longDate = (date: string) =>
+    formatDate(format, date, {
       day: "numeric",
       month: "long",
       year: "numeric",
     });
-  };
 
   // Holds the slot for the payment step, so nobody else takes it.
   const holdAndContinue = async () => {
@@ -210,7 +209,7 @@ export default function BookingReview({
         <ReviewCard
           title={t("review.flightDetails")}
           rows={[
-            [t("review.date"), formatDate(values.date)],
+            [t("review.date"), longDate(values.date)],
             [t("review.time"), values.time],
             [
               t("review.duration"),
@@ -241,7 +240,7 @@ export default function BookingReview({
             rows={[
               [t("form.fullName"), traveller.name],
               [t("form.idNumber"), traveller.idNumber],
-              [t("review.dateOfBirth"), formatDate(traveller.dateOfBirth)],
+              [t("review.dateOfBirth"), longDate(traveller.dateOfBirth)],
               ...(traveller.weightKg
                 ? [
                     [

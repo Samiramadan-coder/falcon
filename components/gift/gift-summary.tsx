@@ -16,6 +16,7 @@ import { useWalletBalance } from "@/hooks/use-wallet-balance";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { SIGN_IN_PATH, callbackQuery } from "@/lib/auth-routes";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { formatDate } from "@/lib/time";
 import { useFeatures } from "@/components/reusable/site-config-provider";
 import { useBusinessSettings } from "@/components/reusable/business-settings-provider";
 
@@ -258,10 +259,9 @@ export default function GiftSummary({
         <p className="text-[14px] text-foreground-2/80">
           {values.deliveryMode === "date"
             ? t("Pages.GiftAFlight.summary.deliveredOn", {
-                date: format.dateTime(
-                  new Date(`${values.deliverOn}T00:00:00`),
-                  { dateStyle: "medium" },
-                ),
+                date: formatDate(format, values.deliverOn, {
+                  dateStyle: "medium",
+                }),
               })
             : t("Pages.GiftAFlight.summary.sentNow")}
         </p>

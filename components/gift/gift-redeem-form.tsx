@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ArrowRight, Gift as GiftIcon, Plane, Wallet } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { formatDate } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { redeemGift } from "@/lib/api/gift";
 import { SIGN_IN_PATH, callbackQuery } from "@/lib/auth-routes";
@@ -63,8 +64,9 @@ function RedeemedGift({
         {isValue
           ? t("valueDone")
           : t("creditDone", {
-              date: format.dateTime(
-                new Date(`${credit?.expires_on ?? gift.expires_on}T00:00:00`),
+              date: formatDate(
+                format,
+                credit?.expires_on ?? gift.expires_on,
                 { dateStyle: "medium" },
               ),
             })}

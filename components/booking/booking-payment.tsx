@@ -14,6 +14,7 @@ import {
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { formatDate } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import type { Booking, SlotHold } from "@/types/bookings";
 import {
@@ -218,7 +219,6 @@ export default function BookingPayment({
   const currency = price?.currency ?? aircraft.hourlyPrice.currency;
   const amount = (value: number) => money(value, currency);
   const total = price ? amount(price.total) : "";
-  const [year, month, day] = values.date.split("-").map(Number);
   const minutes = Math.floor((secondsLeft ?? 0) / 60);
   const seconds = String((secondsLeft ?? 0) % 60).padStart(2, "0");
 
@@ -431,7 +431,7 @@ export default function BookingPayment({
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           <Fact
             label={t("review.date")}
-            value={format.dateTime(new Date(year, month - 1, day), {
+            value={formatDate(format, values.date, {
               day: "numeric",
               month: "short",
               year: "numeric",

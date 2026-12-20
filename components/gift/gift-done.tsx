@@ -4,12 +4,10 @@ import { useState } from "react";
 import { Check, Copy, Info } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { formatDate } from "@/lib/time";
 import type { Gift } from "@/types/gift";
 import { useMoney } from "@/components/booking/use-money";
 import { useGiftLabel } from "./use-gift-label";
-
-// YYYY-MM-DD read as a local date, so it doesn't shift a day in any zone.
-const fromIsoDate = (date: string) => new Date(`${date}T00:00:00`);
 
 // The bought voucher as the API returns it: code, what it is, what was paid,
 // and when it is emailed.
@@ -26,8 +24,8 @@ export default function GiftDone({
   const label = useGiftLabel();
   const [copied, setCopied] = useState(false);
 
-  const formatDate = (date: string) =>
-    format.dateTime(fromIsoDate(date), { dateStyle: "medium" });
+  const day = (date: string) =>
+    formatDate(format, date, { dateStyle: "medium" });
   const code = gift.code ?? "";
 
   const copy = async () => {
@@ -58,7 +56,7 @@ export default function GiftDone({
         <p className="text-[15px] text-foreground-2">
           {t("Pages.GiftAFlight.done.validUntil", {
             gift: label.gift(gift),
-            date: formatDate(gift.expires_on),
+            date: day(gift.expires_on),
           })}
         </p>
         {gift.price && (
@@ -96,7 +94,7 @@ export default function GiftDone({
           {gift.status === "scheduled"
             ? t("Pages.GiftAFlight.done.emailNote", {
                 email: gift.recipient.email,
-                date: formatDate(gift.send_on),
+                date: day(gift.send_on),
               })
             : t("Pages.GiftAFlight.done.emailSent", {
                 email: gift.recipient.email,
