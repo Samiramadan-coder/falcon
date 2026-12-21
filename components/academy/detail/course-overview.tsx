@@ -43,7 +43,7 @@ export default async function CourseOverview({ course }: { course: Course }) {
             className="flex flex-[1_1_140px] flex-col rounded-2xl border border-border bg-card px-4.5 py-4"
           >
             {/* The label comes first for screen readers, last on screen. */}
-            <dt className="order-last mt-1 text-[14px] text-muted">{label}</dt>
+            <dt className="order-last mt-1 text-[14px] text-muted-foreground">{label}</dt>
             <dd
               className={cn(
                 "text-[18px] font-bold",

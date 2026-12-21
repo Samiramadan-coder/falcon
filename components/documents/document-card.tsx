@@ -77,7 +77,7 @@ export default function DocumentCard({
           <li>{t("uploaded", { date: day(document.uploaded_at) })}</li>
         </ul>
       ) : (
-        <p className="text-[14px] text-muted">
+        <p className="text-[14px] text-muted-foreground">
           {optional ? t("licenceOptional") : t("missingHint")}
         </p>
       )}

@@ -45,11 +45,11 @@ export default async function ProfileSummary({
                 {t("member")}
               </span>
             )}
-            <span className="text-sm text-muted" dir="ltr">
+            <span className="text-sm text-muted-foreground" dir="ltr">
               {user.email}
             </span>
           </div>
-          <div className="mt-1 text-sm text-muted">
+          <div className="mt-1 text-sm text-muted-foreground">
             {t("memberSince", {
               date: format.dateTime(new Date(user.created_at), {
                 month: "long",

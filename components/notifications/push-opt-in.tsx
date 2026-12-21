@@ -17,7 +17,7 @@ export default function PushOptIn({ className }: { className?: string }) {
 
   if (state === "denied") {
     return (
-      <p className={cn("text-[13px] text-muted", className)}>{t("blocked")}</p>
+      <p className={cn("text-[13px] text-muted-foreground", className)}>{t("blocked")}</p>
     );
   }
   if (state !== "default") return null;

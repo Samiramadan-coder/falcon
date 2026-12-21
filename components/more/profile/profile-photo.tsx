@@ -133,7 +133,7 @@ export default function ProfilePhoto({
           )}
         </div>
 
-        <CardDescription className="text-muted">{t("hint")}</CardDescription>
+        <CardDescription className="text-muted-foreground">{t("hint")}</CardDescription>
       </CardContent>
     </Card>
   );

@@ -359,7 +359,7 @@ export default function EventJoinDialog({
             </p>
           )}
 
-          <DialogFooter className="mx-0 mb-0 gap-2 border-0 bg-transparent p-0 sm:flex-row">
+          <DialogFooter>
             <Button
               type="button"
               variant="outline"

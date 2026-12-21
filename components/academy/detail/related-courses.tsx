@@ -80,7 +80,7 @@ export default async function RelatedCourses({ course }: { course: Course }) {
                   <p className="text-[16px] font-bold text-primary">
                     {/* The API sends fils. */}
                     {formatAmount(other.price.amount / 100)}{" "}
-                    <span className="text-[14px] font-normal text-muted">
+                    <span className="text-[14px] font-normal text-muted-foreground">
                       {t("currency")}
                     </span>
                   </p>

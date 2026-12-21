@@ -8,7 +8,7 @@ import {
   getMyCompany,
   isCompanyOwner,
 } from "@/lib/corporate";
-import { loadPageSearchParams } from "@/lib/page-search-params";
+import { loadVoucherSearchParams } from "@/lib/business-search-params";
 import Container from "@/components/reusable/container";
 import OrderConfirmation from "@/components/business/order-confirmation";
 import OrderLogo from "@/components/business/orders/order-logo";
@@ -34,11 +34,11 @@ export default async function BusinessOrderPage({
   params,
   searchParams,
 }: PageProps<"/[locale]/business/orders/[number]">) {
-  const [{ number }, query, { page }] = await Promise.all([
+  const [{ number }, query, filter] = await Promise.all([
     params,
     searchParams,
-    // The page of the voucher list.
-    loadPageSearchParams(searchParams),
+    // The voucher list's filters and page.
+    loadVoucherSearchParams(searchParams),
   ]);
   const order = await getCorporateOrder(number);
   if (!order) notFound();
@@ -65,7 +65,7 @@ export default async function BusinessOrderPage({
             }
           />
         )}
-        <OrderVouchers order={order} page={page} />
+        <OrderVouchers order={order} filter={filter} />
       </OrderConfirmation>
     </Container>
   );

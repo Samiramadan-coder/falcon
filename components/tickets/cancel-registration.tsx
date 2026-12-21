@@ -87,7 +87,7 @@ export default function CancelRegistration({
           </p>
         )}
 
-        <DialogFooter className="mx-0 mb-0 gap-2 border-0 bg-transparent p-0 sm:flex-row">
+        <DialogFooter>
           <Button
             type="button"
             variant="outline"
@@ -102,7 +102,7 @@ export default function CancelRegistration({
             variant="destructive"
             loading={submitting}
             onClick={onConfirm}
-            className="h-11 flex-1 rounded-xl text-[15px] text-destructive"
+            className="h-11 flex-1 rounded-xl text-[15px]"
             label={t("confirm")}
             loadingLabel={t("confirming")}
           />

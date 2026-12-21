@@ -76,7 +76,7 @@ export default async function HomeWeather({
     >
       {/* Now */}
       <div className="flex flex-col gap-2">
-        <h2 id="weather-title" className="text-[15px] text-muted">
+        <h2 id="weather-title" className="text-[15px] text-muted-foreground">
           {section?.title ?? t("Pages.Home.weather.title")}
         </h2>
         <p
@@ -85,7 +85,7 @@ export default async function HomeWeather({
         >
           {Math.round(current.temperature_c)}°
         </p>
-        <p className="text-[15px] text-muted">
+        <p className="text-[15px] text-muted-foreground">
           {t("Pages.Home.weather.wind", {
             direction: t(
               `Pages.Home.weather.compass.${compassPoint(current.wind_direction_deg)}`,
@@ -121,7 +121,7 @@ export default async function HomeWeather({
                 className="flex min-w-0 flex-1 flex-col items-center gap-2"
                 title={`${hour.time} · ${stateLabel(state)}`}
               >
-                <span dir="ltr" className="text-[13px] tabular-nums text-muted">
+                <span dir="ltr" className="text-[13px] tabular-nums text-muted-foreground">
                   {hour.time.slice(0, 2)}
                 </span>
                 <span
@@ -132,7 +132,7 @@ export default async function HomeWeather({
               </li>
             ))}
           </ol>
-          <p className="text-[13px] text-muted">
+          <p className="text-[13px] text-muted-foreground">
             {t.rich("Pages.Home.weather.legend", {
               good: (chunks) => <span className="text-success">{chunks}</span>,
               caution: (chunks) => (

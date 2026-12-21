@@ -24,7 +24,7 @@ export default async function LanguagePreference() {
 
       <CardContent className="flex flex-col gap-3">
         <LanguageSwitcher />
-        <CardDescription className="text-muted">{t("hint")}</CardDescription>
+        <CardDescription className="text-muted-foreground">{t("hint")}</CardDescription>
       </CardContent>
     </Card>
   );

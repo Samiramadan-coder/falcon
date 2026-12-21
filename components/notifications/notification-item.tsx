@@ -76,7 +76,7 @@ export default function NotificationItem({
         <time
           dateTime={notification.created_at}
           suppressHydrationWarning
-          className="text-[13px] text-muted"
+          className="text-[13px] text-muted-foreground"
         >
           {variant === "popover"
             ? format.relativeTime(createdAt, new Date())

@@ -19,7 +19,7 @@ const SHOW_REASON = new Set<Status>(["rejected", "suspended"]);
 
 const inProgress = { pill: "border-primary text-primary", dot: "bg-primary" };
 const danger = { pill: "border-danger text-danger", dot: "bg-danger" };
-const muted = { pill: "border-muted text-muted", dot: "bg-muted" };
+const muted = { pill: "border-muted-foreground text-muted-foreground", dot: "bg-muted-foreground" };
 
 const statusStyles: Record<Status, { pill: string; dot: string }> = {
   notMember: muted,
@@ -101,7 +101,7 @@ export default async function MembershipStatus() {
                   "flex size-7 shrink-0 items-center justify-center rounded-full border text-[14px] font-bold",
                   done && "border-primary bg-primary text-primary-foreground",
                   current && "border-primary text-primary",
-                  !done && !current && "border-border text-muted",
+                  !done && !current && "border-border text-muted-foreground",
                 )}
               >
                 {done ? (
@@ -114,7 +114,7 @@ export default async function MembershipStatus() {
                 className={cn(
                   "text-[14px] leading-[1.3]",
                   current && "font-semibold",
-                  !done && !current && "text-muted",
+                  !done && !current && "text-muted-foreground",
                 )}
               >
                 {t(`Pages.Membership.steps.items.${key}.title`)}

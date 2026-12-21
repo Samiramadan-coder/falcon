@@ -126,12 +126,23 @@ export async function getMyCorporateOrders(
 // they fail to load, so the rest of the order page still shows.
 export async function getCorporateVouchers(
   number: string,
-  page: number,
+  {
+    page,
+    status,
+    q,
+  }: { page: number; status: string | null; q: string | null },
 ): Promise<CorporateVouchersResponse | null> {
   try {
     return await api.get<CorporateVouchersResponse>(
       `/v1/corporate/orders/${encodeURIComponent(number)}/vouchers`,
-      { query: { page: Math.max(1, page), per_page: VOUCHERS_PER_PAGE } },
+      {
+        query: {
+          page: Math.max(1, page),
+          per_page: VOUCHERS_PER_PAGE,
+          status: status ?? undefined,
+          search: q?.trim() || undefined,
+        },
+      },
     );
   } catch (error) {
     if (error instanceof ApiError) return null;

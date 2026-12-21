@@ -76,11 +76,11 @@ export default async function ProfileStats() {
       {stats.map(({ label, value, href, muted }) => {
         const content = (
           <>
-            <div className="mb-2 text-sm text-muted">{label}</div>
+            <div className="mb-2 text-sm text-muted-foreground">{label}</div>
             <div
               className={cn(
                 "font-big-shoulders text-[19px] leading-[1.3] font-extrabold",
-                muted && "text-muted",
+                muted && "text-muted-foreground",
               )}
             >
               {value}

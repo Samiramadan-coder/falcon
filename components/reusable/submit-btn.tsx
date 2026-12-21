@@ -18,15 +18,19 @@ export default function SubmitBtn({
   disabled,
   type = "submit",
   className,
+  variant,
   ...props
 }: SubmitBtnProps) {
   return (
     <Button
       type={type}
+      variant={variant}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        "text-primary-foreground h-14 w-full gap-2 rounded-full text-base font-bold cursor-pointer",
+        "h-14 w-full gap-2 rounded-full text-base font-bold cursor-pointer",
+        // Only the filled button needs it; other variants keep their own color.
+        (!variant || variant === "default") && "text-primary-foreground",
         className,
       )}
       {...props}

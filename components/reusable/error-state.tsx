@@ -35,7 +35,7 @@ export default function ErrorState({
       <h2 className="font-big-shoulders text-[clamp(22px,4vw,28px)] font-extrabold">
         {online ? t("title") : t("offlineTitle")}
       </h2>
-      <p className="text-muted">
+      <p className="text-muted-foreground">
         {online ? t("description") : t("offlineDescription")}
       </p>
       <SubmitBtn

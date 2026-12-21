@@ -1189,7 +1189,12 @@
             "void": "ملغاة",
             "expired": "منتهية"
           },
-          "pagination": "صفحات القسائم"
+          "pagination": "صفحات القسائم",
+          "all": "الكل",
+          "filterLabel": "حالة القسيمة",
+          "searchLabel": "ابحث بالرمز",
+          "search": "بحث",
+          "noMatch": "لا توجد رموز مطابقة."
         }
       },
       "orders": {

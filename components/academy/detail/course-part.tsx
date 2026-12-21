@@ -43,7 +43,7 @@ export default function CoursePart({
         <CourseChecklist items={modules} className="mb-5.5" />
       )}
       {note && (
-        <p className="mb-3.5 text-[14px] font-light italic leading-relaxed text-muted">
+        <p className="mb-3.5 text-[14px] font-light italic leading-relaxed text-muted-foreground">
           {note}
         </p>
       )}

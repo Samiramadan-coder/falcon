@@ -64,7 +64,7 @@ export function CourseBookingCard({
         <span className="text-[30px] font-bold text-primary">
           {amount(price)}
         </span>
-        <span className="text-[14px] text-muted">{currency}</span>
+        <span className="text-[14px] text-muted-foreground">{currency}</span>
       </p>
       <p className="mb-5.5 mt-2.5 text-[14px] font-light leading-relaxed text-foreground-2">
         {note}
@@ -96,7 +96,7 @@ export function CourseBookingBar({ price, currency, href, label }: Booking) {
     <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-border bg-card/95 px-5 py-3.5 backdrop-blur-md min-[900px]:hidden">
       <p className="text-[18px] font-bold text-primary">
         {amount(price)}{" "}
-        <span className="text-[14px] font-normal text-muted">{currency}</span>
+        <span className="text-[14px] font-normal text-muted-foreground">{currency}</span>
       </p>
       <BookingLink href={href} className={`${buttonClassName} px-6.5 py-3.25`}>
         {label}

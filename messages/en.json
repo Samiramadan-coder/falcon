@@ -1189,7 +1189,12 @@
             "void": "Cancelled",
             "expired": "Expired"
           },
-          "pagination": "Voucher pages"
+          "pagination": "Voucher pages",
+          "all": "All",
+          "filterLabel": "Voucher status",
+          "searchLabel": "Search by code",
+          "search": "Search",
+          "noMatch": "No codes match."
         }
       },
       "orders": {

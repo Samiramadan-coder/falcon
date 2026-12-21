@@ -11,6 +11,7 @@ import PageNav from "@/components/reusable/page-nav";
 import SectionCard from "@/components/business/section-card";
 import type { CorporateOrder, CorporateVoucher } from "@/types/corporate";
 import CopyCode from "./copy-code";
+import VoucherFilters from "./voucher-filters";
 
 const statusClassName: Record<string, string> = {
   ready: "bg-emerald-500/12 text-emerald-400",
@@ -49,7 +50,8 @@ async function VoucherRow({ voucher }: { voucher: CorporateVoucher }) {
       <Badge
         className={cn(
           "h-6 shrink-0 px-2.5 text-[13px]",
-          statusClassName[voucher.status] ?? "bg-foreground/10 text-foreground-2",
+          statusClassName[voucher.status] ??
+            "bg-foreground/10 text-foreground-2",
         )}
       >
         {/* The API's raw value for statuses not translated yet. */}
@@ -63,18 +65,29 @@ async function VoucherRow({ voucher }: { voucher: CorporateVoucher }) {
 // it says when they come; a cancelled order never issued any.
 export default async function OrderVouchers({
   order,
-  page,
+  filter,
 }: {
   order: CorporateOrder;
-  page: number;
+  filter: { page: number; status: string | null; q: string | null };
 }) {
   const issued = !!order.vouchers_url;
   if (!issued && order.status === "cancelled") return null;
 
   const [t, vouchers] = await Promise.all([
     getTranslations("Pages.ForBusiness.order.vouchers"),
-    issued ? getCorporateVouchers(order.number, page) : null,
+    issued ? getCorporateVouchers(order.number, filter) : null,
   ]);
+
+  const filtered = !!(filter.status || filter.q?.trim());
+  // The filters stay on while moving between pages.
+  const pageHref = (target: number) => {
+    const params = new URLSearchParams({
+      ...(filter.status ? { status: filter.status } : {}),
+      ...(filter.q ? { q: filter.q } : {}),
+      page: String(target),
+    });
+    return `${businessRoutes.order(order.number)}?${params}#vouchers`;
+  };
 
   return (
     <div id="vouchers" className="scroll-mt-28">
@@ -97,30 +110,32 @@ export default async function OrderVouchers({
               {t("download")}
             </a>
 
-            {!vouchers ? (
-              <p role="alert" className="text-[14px] text-destructive">
-                {t("failed")}
-              </p>
-            ) : vouchers.data.length ? (
-              <ul className="divide-y divide-border border-t border-border">
-                {vouchers.data.map((voucher) => (
-                  <VoucherRow key={voucher.code} voucher={voucher} />
-                ))}
-              </ul>
-            ) : (
-              <p className="text-[14px] text-foreground-2">{t("empty")}</p>
-            )}
+            <VoucherFilters>
+              {!vouchers ? (
+                <p role="alert" className="text-[14px] text-destructive">
+                  {t("failed")}
+                </p>
+              ) : vouchers.data.length ? (
+                <ul className="divide-y divide-border border-t border-border">
+                  {vouchers.data.map((voucher) => (
+                    <VoucherRow key={voucher.code} voucher={voucher} />
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-[14px] text-foreground-2">
+                  {t(filtered ? "noMatch" : "empty")}
+                </p>
+              )}
 
-            {vouchers && (
-              <PageNav
-                label={t("pagination")}
-                page={vouchers.meta.current_page}
-                lastPage={vouchers.meta.last_page}
-                href={(target) =>
-                  `${businessRoutes.order(order.number)}?page=${target}#vouchers`
-                }
-              />
-            )}
+              {vouchers && (
+                <PageNav
+                  label={t("pagination")}
+                  page={vouchers.meta.current_page}
+                  lastPage={vouchers.meta.last_page}
+                  href={pageHref}
+                />
+              )}
+            </VoucherFilters>
           </>
         )}
       </SectionCard>

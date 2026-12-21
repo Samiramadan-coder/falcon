@@ -134,7 +134,7 @@ export default function ChangePassword() {
             )}
           </div>
 
-          <CardDescription className="text-muted">
+          <CardDescription className="text-muted-foreground">
             {t("Pages.Profile.Password.hint")}
           </CardDescription>
 

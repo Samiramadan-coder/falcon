@@ -57,7 +57,7 @@ export default function LanguageSwitcher({
             "cursor-pointer rounded-2xl border px-3.5 py-1.5 text-sm font-semibold transition-colors disabled:cursor-default disabled:opacity-60",
             code === locale
               ? "border-primary/50 bg-primary/12 text-primary"
-              : "border-border text-muted hover:border-primary/50",
+              : "border-border text-muted-foreground hover:border-primary/50",
           )}
         >
           {label}

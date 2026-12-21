@@ -33,11 +33,11 @@ async function MenuCard({ item }: { item: AccountMenuItem }) {
         <span className="block text-sm font-semibold">
           {t(`${item.key}.title`)}
         </span>
-        <span className="mt-0.5 block text-sm text-muted">
+        <span className="mt-0.5 block text-sm text-muted-foreground">
           {t(`${item.key}.description`)}
         </span>
       </span>
-      <span className="text-muted">
+      <span className="text-muted-foreground">
         <ChevronIcon />
       </span>
     </>
