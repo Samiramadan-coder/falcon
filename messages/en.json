@@ -1755,9 +1755,9 @@
         "uploading": "Uploading…",
         "remove": "Remove",
         "removing": "Removing…",
-        "hint": "JPG or PNG, up to 4MB.",
-        "invalidType": "Please choose a JPG or PNG image.",
-        "tooLarge": "The photo must be 4MB or smaller."
+        "hint": "JPG, PNG or WebP, up to 5MB.",
+        "invalidType": "Please choose a JPG, PNG or WebP image.",
+        "tooLarge": "The photo must be 5MB or smaller."
       },
       "Password": {
         "eyebrow": "Protection",
@@ -1788,6 +1788,7 @@
         "nationality": "Nationality",
         "nationalityPlaceholder": "Select nationality",
         "dateOfBirthFuture": "Date of birth can’t be in the future",
+        "identityHint": "Your email and phone number are how you sign in, so they can’t be changed here.",
         "save": "Save Changes",
         "saving": "Saving…"
       },
@@ -1800,6 +1801,7 @@
         "relationshipRequired": "Select a relationship",
         "phone": "Phone Number",
         "phonePlaceholder": "+971 5X XXX XXXX",
+        "phoneInvalid": "Enter a valid phone number with its country code, e.g. +966 50 123 4567",
         "save": "Save",
         "saving": "Saving…",
         "relationships": {
@@ -1815,17 +1817,34 @@
         "eyebrow": "Alerts",
         "title": "Notification Preferences",
         "push": "Push",
+        "email": "Email",
         "sms": "SMS",
+        "alwaysOn": "Always sent",
         "save": "Save Preferences",
         "saving": "Saving…",
         "categories": {
-          "booking": "Booking updates",
+          "bookings": "Booking updates",
           "payments": "Payment reminders",
           "events": "Event announcements",
           "offers": "Offers & news",
           "courses": "Course updates",
+          "documents": "Documents",
           "weather": "Weather alerts"
         }
+      },
+      "DeleteAccount": {
+        "eyebrow": "Danger zone",
+        "title": "Delete account",
+        "description": "Removes your name, email, phone and password and signs you out everywhere. Invoices and payments are kept. You can sign up again later with the same email and phone.",
+        "action": "Delete my account",
+        "confirmTitle": "Delete your account?",
+        "confirmDescription": "This can’t be undone. Tell us why you’re leaving.",
+        "reason": "Reason",
+        "reasonPlaceholder": "e.g. Moving abroad",
+        "reasonRequired": "Enter a reason (up to {max} characters)",
+        "keep": "Keep my account",
+        "confirm": "Delete",
+        "confirming": "Deleting…"
       },
       "Language": {
         "eyebrow": "Preferences",

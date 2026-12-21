@@ -26,7 +26,9 @@ export default async function ProfileSummary({
       <div className="flex items-center gap-4">
         <Avatar className="size-14 rounded-2xl border border-primary/30">
           <AvatarImage
-            src={user.avatar_url ?? ""}
+            // undefined, not "": an empty src makes the browser fetch the
+            // page again. The fallback shows instead.
+            src={user.avatar_url ?? undefined}
             alt={user.name}
             className="rounded-2xl object-cover"
           />

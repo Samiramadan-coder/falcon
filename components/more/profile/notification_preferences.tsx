@@ -3,32 +3,39 @@
 import { toast } from "sonner";
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import type { User } from "@/types/common";
 import { Switch } from "@/components/ui/switch";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import {
   updateNotificationPreferences,
   type NotificationPreferencesUpdate,
 } from "@/lib/api/profile";
+import type {
+  NotificationCategory as Category,
+  NotificationChannel as Channel,
+  User,
+} from "@/types/common";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 type Preferences = User["notification_preferences"];
-type Category = keyof Preferences;
-type Channel = keyof Preferences[Category];
 
 // Display order of the categories and their channel columns.
 const CATEGORIES = [
-  "booking",
+  "bookings",
   "payments",
   "events",
   "offers",
   "courses",
+  "documents",
   "weather",
 ] as const satisfies readonly Category[];
 
-const CHANNELS = ["push", "sms"] as const satisfies readonly Channel[];
+const CHANNELS = ["push", "email", "sms"] as const satisfies readonly Channel[];
 
-// Missing categories or channels count as off.
+// Sent whatever the preference (spec 024), so their switches stay on and
+// locked rather than pretending they can be turned off.
+const ALWAYS_ON: readonly Category[] = ["bookings", "weather"];
+
+// Missing categories or channels count as on, the backend's default.
 const normalize = (value: Partial<Preferences> | null | undefined) =>
   Object.fromEntries(
     CATEGORIES.map((category) => [
@@ -36,7 +43,7 @@ const normalize = (value: Partial<Preferences> | null | undefined) =>
       Object.fromEntries(
         CHANNELS.map((channel) => [
           channel,
-          Boolean(value?.[category]?.[channel]),
+          ALWAYS_ON.includes(category) || value?.[category]?.[channel] !== false,
         ]),
       ),
     ]),
@@ -48,6 +55,7 @@ const normalize = (value: Partial<Preferences> | null | undefined) =>
 function changedPreferences(saved: Preferences, current: Preferences) {
   const changes: NotificationPreferencesUpdate = {};
   for (const category of CATEGORIES) {
+    if (ALWAYS_ON.includes(category)) continue;
     for (const channel of CHANNELS) {
       const value = current[category][channel];
       if (value !== saved[category][channel]) {
@@ -135,8 +143,13 @@ export default function NotificationPreferences({
                 role="row"
                 className="flex items-center gap-4 border-b border-border py-3.5"
               >
-                <span role="rowheader" className="flex-1 text-[15px]">
+                <span role="rowheader" className="flex flex-1 flex-col text-[15px]">
                   {t(`categories.${category}`)}
+                  {ALWAYS_ON.includes(category) && (
+                    <span className="text-xs text-foreground-2">
+                      {t("alwaysOn")}
+                    </span>
+                  )}
                 </span>
 
                 {CHANNELS.map((channel) => (
@@ -151,7 +164,7 @@ export default function NotificationPreferences({
                       onCheckedChange={(checked) =>
                         toggle(category, channel, checked)
                       }
-                      disabled={isPending}
+                      disabled={isPending || ALWAYS_ON.includes(category)}
                       aria-label={`${t(`categories.${category}`)} – ${t(channel)}`}
                       className="cursor-pointer"
                     />

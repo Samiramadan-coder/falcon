@@ -8,6 +8,7 @@ import ProfilePhoto from "@/components/more/profile/profile-photo";
 import ProfileHeading from "@/components/more/profile/profile-heading";
 import ChangePassword from "@/components/more/profile/change-password";
 import SignOutEverywhere from "@/components/more/profile/sign-out-everywhere";
+import DeleteAccount from "@/components/more/profile/delete-account";
 import ProfileDetails from "@/components/more/profile/profile-details";
 import EmergencyContact from "@/components/more/profile/emergency-contact";
 import LanguagePreference from "@/components/more/profile/language-preference";
@@ -55,6 +56,9 @@ export default async function Page() {
         <SignOutEverywhere />
 
         <SignOutButton className="w-full h-13" />
+
+        {/* Delete Account, last and apart from the rest */}
+        <DeleteAccount />
       </div>
     </Container>
   );

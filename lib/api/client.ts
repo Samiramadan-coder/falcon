@@ -304,8 +304,9 @@ export const api = {
     options?: RequestOptions<R>,
   ) => request<T, R>("PATCH", path, body, options),
 
+  // A few DELETEs take a body (e.g. DELETE /me with the reason).
   delete: <T = unknown, R extends ResponseType = "json">(
     path: string,
-    options?: RequestOptions<R>,
-  ) => request<T, R>("DELETE", path, undefined, options),
+    { body, ...options }: RequestOptions<R> & { body?: unknown } = {},
+  ) => request<T, R>("DELETE", path, body, options),
 };

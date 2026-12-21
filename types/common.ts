@@ -7,6 +7,17 @@ import type { useTranslations } from "next-intl";
 export type T = ReturnType<typeof useTranslations<never>>;
 
 // The User Type
+export type NotificationCategory =
+  | "bookings"
+  | "weather"
+  | "courses"
+  | "payments"
+  | "events"
+  | "offers"
+  | "documents";
+
+export type NotificationChannel = "push" | "email" | "sms";
+
 export type User = {
   id: number;
   name: string;
@@ -25,13 +36,10 @@ export type User = {
     relationship: string;
     phone: string;
   };
-  notification_preferences: {
-    booking: { push: boolean; sms: boolean };
-    courses: { push: boolean; sms: boolean };
-    events: { push: boolean; sms: boolean };
-    offers: { push: boolean; sms: boolean };
-    payments: { push: boolean; sms: boolean };
-    weather: { push: boolean; sms: boolean };
-  };
+  // Every category × channel, all true until changed (GET /me).
+  notification_preferences: Record<
+    NotificationCategory,
+    Record<NotificationChannel, boolean>
+  >;
   created_at: string;
 };

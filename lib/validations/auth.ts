@@ -203,11 +203,11 @@ export type ChangePasswordValues = z.output<
 // Profile Details. Empty optional fields are sent as null to clear them.
 const emptyToNull = (value: string) => value || null;
 
+// Email and mobile aren't here: they are the sign-in identities, which
+// PATCH /me doesn't change, so the form shows them read-only.
 export const profileDetailsSchema = (t: T) =>
   z.object({
     name: nameField(t),
-    mobile: uaePhoneField(t),
-    email: emailField(t),
     date_of_birth: z
       .string()
       .refine(
@@ -246,8 +246,24 @@ export const emergencyContactSchema = (t: T) =>
         error: t("Pages.Profile.Emergency.relationshipRequired"),
       }),
     ),
-    phone: uaePhoneField(t),
+    phone: anyCountryPhoneField(t),
   });
+
+// Emergency contacts can live abroad: any country with its code ("+966 50
+// 123 4567", "00966…"), or a UAE number as for the mobile. The API stores
+// it in E.164.
+const anyCountryPhoneField = (t: T) =>
+  z
+    .string()
+    .transform((value) => value.replace(/[\s()-]/g, "").replace(/^00/, "+"))
+    .pipe(
+      z
+        .string()
+        .refine(
+          (value) => /^\+[1-9]\d{7,14}$/.test(value) || uaePhoneRegex.test(value),
+          t("Pages.Profile.Emergency.phoneInvalid"),
+        ),
+    );
 
 export type EmergencyContactInput = z.input<
   ReturnType<typeof emergencyContactSchema>

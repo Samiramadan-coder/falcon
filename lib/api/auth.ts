@@ -393,6 +393,34 @@ export async function signOut() {
   redirect({ href: HOME_PATH, locale: await resolveLocale() });
 }
 
+// Delete Account (DELETE /me): the backend anonymises the personal data and
+// ends every session. Returns instead of redirecting, so the form can show
+// the confirmation before going home.
+const DELETE_REASON_MAX = 500;
+
+export async function deleteAccount(values: {
+  reason: string;
+}): Promise<ActionResult<{ message: string }>> {
+  return runAction(async () => {
+    // The form checks this too; this guards direct calls to the action.
+    const reason = String(values.reason ?? "").trim();
+    if (!reason || reason.length > DELETE_REASON_MAX) {
+      const t = await getTranslations({
+        locale: await resolveLocale(),
+        namespace: "Pages.Profile.DeleteAccount",
+      });
+      const message = t("reasonRequired", { max: DELETE_REASON_MAX });
+      throw new ValidationError(message, { reason: message });
+    }
+
+    const response = await api.delete<{ message: string }>("/v1/me", {
+      body: { reason },
+    });
+    await clearAuthToken();
+    return { message: response.message };
+  });
+}
+
 // Sign Out From All Devices: ends every token and session of the customer,
 // this one included. Unlike signOut, a failure is shown and the customer
 // stays signed in, since the other devices may still be signed in.

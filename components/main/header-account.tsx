@@ -126,7 +126,9 @@ export default async function HeaderAccount(props: Props) {
         >
           <Avatar className="size-10 border border-foreground/35">
             <AvatarImage
-              src={user.avatar_url ?? ""}
+              // undefined, not "": an empty src makes the browser fetch
+              // the page again. The fallback shows instead.
+              src={user.avatar_url ?? undefined}
               alt=""
               className="object-cover"
             />

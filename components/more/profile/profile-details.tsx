@@ -33,13 +33,7 @@ import { useLocale, useTranslations } from "next-intl";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-const DETAIL_FIELDS = [
-  "name",
-  "mobile",
-  "email",
-  "date_of_birth",
-  "nationality",
-] as const;
+const DETAIL_FIELDS = ["name", "date_of_birth", "nationality"] as const;
 
 type DetailField = (typeof DETAIL_FIELDS)[number];
 
@@ -47,8 +41,6 @@ type DetailField = (typeof DETAIL_FIELDS)[number];
 function toFormValues(user: User): ProfileDetailsInput {
   return {
     name: user.name ?? "",
-    mobile: user.mobile ?? "",
-    email: user.email ?? "",
     date_of_birth: user.date_of_birth?.slice(0, 10) ?? "",
     nationality: user.nationality ?? "",
   };
@@ -144,21 +136,16 @@ export default function ProfileDetails({ user }: { user: User }) {
           </LabeledField>
 
           <div className="grid gap-4.5 sm:grid-cols-2">
-            <LabeledField
-              id="mobile"
-              label={t("Pages.Profile.Details.mobile")}
-              error={errors.mobile}
-            >
+            {/* Read-only: a sign-in identity, not editable through /me. */}
+            <LabeledField id="mobile" label={t("Pages.Profile.Details.mobile")}>
               <Input
                 id="mobile"
                 type="tel"
                 dir="ltr"
-                autoComplete="tel"
-                placeholder={t("Auth.Fields.phone.placeholder")}
-                aria-invalid={!!errors.mobile}
-                aria-required
-                className={cn(controlClassName, "text-start")}
-                {...register("mobile")}
+                readOnly
+                aria-describedby="identity-hint"
+                value={user.mobile ?? ""}
+                className={cn(controlClassName, "text-start opacity-70")}
               />
             </LabeledField>
 
@@ -179,22 +166,22 @@ export default function ProfileDetails({ user }: { user: User }) {
             </LabeledField>
           </div>
 
-          <LabeledField
-            id="email"
-            label={t("Pages.Profile.Details.email")}
-            error={errors.email}
-          >
+          {/* Read-only, like the mobile above. */}
+          <LabeledField id="email" label={t("Pages.Profile.Details.email")}>
             <Input
               id="email"
               type="email"
               dir="ltr"
-              autoComplete="email"
-              aria-invalid={!!errors.email}
-              aria-required
-              className={cn(controlClassName, "text-start")}
-              {...register("email")}
+              readOnly
+              aria-describedby="identity-hint"
+              value={user.email ?? ""}
+              className={cn(controlClassName, "text-start opacity-70")}
             />
           </LabeledField>
+
+          <p id="identity-hint" className="-mt-2 text-sm text-muted-foreground">
+            {t("Pages.Profile.Details.identityHint")}
+          </p>
 
           <LabeledField
             id="nationality"

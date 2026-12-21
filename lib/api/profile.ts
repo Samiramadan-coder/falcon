@@ -12,7 +12,10 @@ import type {
   ProfileDetailsValues,
   EmergencyContactValues,
 } from "@/lib/validations/auth";
-import type { User } from "@/types/common";
+import type {
+  NotificationCategory,
+  NotificationChannel,
+} from "@/types/common";
 import { hasLocale } from "next-intl";
 import { routing, type Locale } from "@/i18n/routing";
 
@@ -104,11 +107,9 @@ export async function updateLanguage(
 }
 
 // Only the changed channels; the backend merges them into the saved ones.
-export type NotificationPreferencesUpdate = {
-  [Category in keyof User["notification_preferences"]]?: Partial<
-    User["notification_preferences"][Category]
-  >;
-};
+export type NotificationPreferencesUpdate = Partial<
+  Record<NotificationCategory, Partial<Record<NotificationChannel, boolean>>>
+>;
 
 // Update Notification Preferences (same endpoint as the profile details)
 export async function updateNotificationPreferences(
