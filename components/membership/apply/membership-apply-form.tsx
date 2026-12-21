@@ -11,8 +11,10 @@ import {
 import {
   primaryButtonClassName,
   type ApplicationFee,
+  type PathwayPricing,
   type Values,
 } from "./shared";
+import type { PathwayPrices } from "@/constants/membership";
 
 import { cn } from "@/lib/utils";
 import { useState } from "react";
@@ -35,14 +37,27 @@ import SubmitBtn from "@/components/reusable/submit-btn";
 // One form holds every step; Next checks only the current step's fields.
 // Submitting uploads the ID (and the licence) and then applies; the fee is
 // paid at the club, after which staff approve the application.
-export default function MembershipApplyForm({ fee }: { fee: ApplicationFee }) {
+export default function MembershipApplyForm({
+  fee,
+  pathwayPrices,
+  vatPercent,
+}: {
+  fee: ApplicationFee;
+  pathwayPrices: PathwayPrices;
+  vatPercent: number;
+}) {
   const t = useTranslations();
   const aed = useAed();
   const [stepIndex, setStepIndex] = useState(0);
   const [applied, setApplied] = useState<Membership | null>(null);
   const step: MembershipApplicationStep = membershipApplicationSteps[stepIndex];
   const isLastStep = stepIndex === membershipApplicationSteps.length - 1;
-  const feeLabel = aed(fee.amount);
+  // The fee as paid, VAT included, like the total on the payment step.
+  const pricing: PathwayPricing = {
+    feeLabel: aed(fee.total),
+    prices: pathwayPrices,
+    vatPercent,
+  };
 
   const form = useForm<Values>({
     resolver: zodResolver(membershipApplicationSchema(t)),
@@ -104,10 +119,10 @@ export default function MembershipApplyForm({ fee }: { fee: ApplicationFee }) {
         <StepBar current={stepIndex} />
 
         {step === "qualifications" && (
-          <QualificationsStep feeLabel={feeLabel} />
+          <QualificationsStep pricing={pricing} />
         )}
         {step === "documents" && <DocumentsStep />}
-        {step === "review" && <ReviewStep feeLabel={feeLabel} goTo={goTo} />}
+        {step === "review" && <ReviewStep pricing={pricing} goTo={goTo} />}
         {step === "payment" && <PaymentStep fee={fee} />}
 
         <div className="flex gap-3">

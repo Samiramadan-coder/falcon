@@ -4,7 +4,14 @@ import { cache } from "react";
 import { api } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
 import { getAuthToken } from "@/lib/api/auth-token";
-import { membershipSteps } from "@/constants/membership";
+import {
+  membershipPathways,
+  membershipSteps,
+  type PathwayPrices,
+} from "@/constants/membership";
+import { getCourses } from "@/lib/academy";
+import { getBusinessSettings } from "@/lib/business-settings";
+import { toAed, withVat } from "@/lib/business-settings-shared";
 import type {
   MembershipDocument,
   MembershipStage,
@@ -27,6 +34,25 @@ export const getMyMembership = cache(async (): Promise<MyMembership | null> => {
     if (error instanceof ApiError && error.status === 401) return null;
     throw error;
   }
+});
+
+// Each pathway's price, from its Academy course (the one whose `pathway` is
+// the pathway's code), so the membership pages show what enrolling costs.
+// Cached per request. A missing course, or a failed call, leaves it null.
+export const getPathwayPrices = cache(async (): Promise<PathwayPrices> => {
+  const [courses, settings] = await Promise.all([
+    getCourses().catch(() => []),
+    getBusinessSettings(),
+  ]);
+
+  return Object.fromEntries(
+    membershipPathways.map(({ key, code }) => {
+      const course = courses.find((item) => item.pathway === code);
+      if (!course) return [key, null];
+      const amount = toAed(course.price);
+      return [key, { amount, total: withVat(amount, settings) }];
+    }),
+  ) as PathwayPrices;
 });
 
 // Active = a membership exists and the API doesn't flag it as inactive (an
@@ -137,15 +163,16 @@ export function getMembershipState(info: MyMembership | null): {
   };
 }
 
-// The renewal opens this many days before valid_until (POST /membership/renew).
-const RENEWAL_WINDOW_DAYS = 60;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // Where the yearly renewal stands: "open" (it may be requested), "pending"
 // (requested, the renewal fee is due) or null (not yet, or not a member).
+// It opens `windowDays` before valid_until (the business settings'
+// membership.renewal_window_days), or any time after it ended.
 export function getRenewalState(
   info: MyMembership | null,
   status: MembershipStatus,
+  windowDays: number,
 ): "open" | "pending" | null {
   const membership = info?.membership;
   if (!membership || (status !== "active" && status !== "expired")) {
@@ -156,7 +183,7 @@ export function getRenewalState(
   if (!membership.valid_until) return null;
 
   const ends = new Date(membership.valid_until).getTime();
-  return ends - Date.now() <= RENEWAL_WINDOW_DAYS * DAY_MS ? "open" : null;
+  return ends - Date.now() <= windowDays * DAY_MS ? "open" : null;
 }
 
 // Whether to point this visitor at the membership page: visitors and

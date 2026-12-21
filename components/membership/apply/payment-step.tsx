@@ -30,7 +30,8 @@ export default function PaymentStep({ fee }: { fee: ApplicationFee }) {
         {t("payAtClub")}
       </p>
       <ConfirmCheckbox name="feeAccepted" id="membership-fee-accept">
-        {t("acceptFee", { amount: aed(fee.amount) })}
+        {/* What they pay, VAT included: the same figure as the total. */}
+        {t("acceptFee", { amount: aed(fee.total) })}
       </ConfirmCheckbox>
     </section>
   );

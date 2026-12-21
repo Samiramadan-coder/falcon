@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { canApplyForMembership, getMyMembership } from "@/lib/membership";
+import {
+  canApplyForMembership,
+  getMyMembership,
+  getPathwayPrices,
+} from "@/lib/membership";
 import Container from "@/components/reusable/container";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getBusinessSettings } from "@/lib/business-settings";
@@ -18,10 +22,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function MembershipApplyPage() {
-  const [t, settings, info] = await Promise.all([
+  const [t, settings, info, pathwayPrices] = await Promise.all([
     getTranslations(),
     getBusinessSettings(),
     getMyMembership(),
+    getPathwayPrices(),
   ]);
 
   // Members and applicants follow their membership on its page instead.
@@ -47,6 +52,8 @@ export default async function MembershipApplyPage() {
 
         <MembershipApplyForm
           fee={{ amount, vat, total: amount + (vat ?? 0) }}
+          pathwayPrices={pathwayPrices}
+          vatPercent={settings.tax.vat_rate_percent}
         />
       </div>
     </Container>

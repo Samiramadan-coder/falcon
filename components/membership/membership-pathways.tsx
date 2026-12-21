@@ -4,7 +4,8 @@ import { cn } from "cn";
 import MembershipSection from "./membership-section";
 import { membershipPathways } from "@/constants/membership";
 import { getBusinessSettings } from "@/lib/business-settings";
-import { toAed } from "@/lib/business-settings-shared";
+import { toAed, withVat } from "@/lib/business-settings-shared";
+import { getPathwayPrices } from "@/lib/membership";
 import {
   Table,
   TableBody,
@@ -18,18 +19,22 @@ const cellClassName =
   "h-auto px-4.5 py-4 text-start text-[14px] leading-normal";
 
 export default async function MembershipPathways() {
-  const [t, settings] = await Promise.all([
+  const [t, settings, prices] = await Promise.all([
     getTranslations(),
     getBusinessSettings(),
+    getPathwayPrices(),
   ]);
   const price = (amount: number) =>
-    t("Pages.Membership.price", { amount: formatAmount(amount) });
+    t("Pages.Membership.price", {
+      amount: formatAmount(amount, Number.isInteger(amount) ? 0 : 2),
+    });
 
   return (
     <MembershipSection
       title={t("Pages.Membership.pathways.title")}
       intro={t("Pages.Membership.pathways.intro", {
-        fee: price(toAed(settings.membership.application_fee)),
+        // What they pay, VAT included.
+        fee: price(withVat(toAed(settings.membership.application_fee), settings)),
       })}
     >
       <div className="overflow-hidden rounded-2xl border border-border">
@@ -48,7 +53,7 @@ export default async function MembershipPathways() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {membershipPathways.map(({ key, priceAed }) => (
+            {membershipPathways.map(({ key }) => (
               <TableRow key={key} className="hover:bg-transparent">
                 <TableHead
                   scope="row"
@@ -67,7 +72,21 @@ export default async function MembershipPathways() {
                 <TableCell
                   className={cn(cellClassName, "font-semibold text-primary")}
                 >
-                  {price(priceAed)}
+                  {prices[key] ? (
+                    <>
+                      {price(prices[key].amount)}
+                      {prices[key].total !== prices[key].amount && (
+                        <span className="block text-[12px] font-normal text-foreground-2">
+                          {t("Pages.Membership.withVat", {
+                            amount: price(prices[key].total),
+                            vat: settings.tax.vat_rate_percent,
+                          })}
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    "—"
+                  )}
                 </TableCell>
               </TableRow>
             ))}

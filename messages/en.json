@@ -145,10 +145,15 @@
       "apply": "Apply for membership",
       "applyAgain": "Apply again",
       "price": "{amount} AED",
+      "withVat": "{amount} with {vat}% VAT",
       "status": {
         "ariaLabel": "Your membership status",
         "title": "Your membership",
         "reason": "Reason: {reason}",
+        "card": "Card number",
+        "validFrom": "Active since",
+        "validUntil": "Valid until",
+        "endedOn": "Ended on",
         "renewal": {
           "open": "Your membership ends on {date}. You can request the renewal now.",
           "openExpired": "You can request your membership renewal now.",
@@ -178,7 +183,9 @@
           },
           "pathwayInProgress": {
             "label": "Pathway in progress",
-            "hint": "Complete your assigned pathway in the Academy."
+            "hint": "Complete your assigned pathway in the Academy.",
+            "courseHint": "Administration assigned your pathway: {course}. Enroll in its course in the Academy and complete it; your membership is activated once the membership fee is paid.",
+            "courseLink": "Go to the {course} course"
           },
           "fee": {
             "label": "Fee due",
@@ -263,7 +270,7 @@
       },
       "pathways": {
         "title": "Pathways",
-        "intro": "Administration assigns your pathway based on your experience. The {fee} security clearance and administration fee is paid once when you submit your application. It is non-refundable and not charged again when you enroll in your pathway.",
+        "intro": "Administration assigns your pathway based on your experience. The {fee} security clearance and administration fee (VAT included) is paid once when you submit your application. It is non-refundable and not charged again when you enroll in your pathway.",
         "columns": {
           "pathway": "Pathway",
           "who": "Who it is for",
@@ -288,7 +295,7 @@
         "title": "Membership fees",
         "new": "New membership",
         "renewal": "Renewal",
-        "note": "per year + {vat}% VAT at checkout"
+        "note": "per year, {total} with {vat}% VAT"
       },
       "rules": {
         "title": "Membership rules",
@@ -326,7 +333,7 @@
         },
         "pathway": {
           "title": "Suggested pathway",
-          "note": "Plus the {fee} security clearance and administration fee, paid when you submit your application. The final pathway is assigned by Emirates Falcons after reviewing your documents."
+          "note": "Plus the {fee} security clearance and administration fee (VAT included), paid when you submit your application. The final pathway is assigned by Emirates Falcons after reviewing your documents."
         },
         "documents": {
           "identity": "Emirates ID or passport",
@@ -354,7 +361,7 @@
           "vat": "VAT",
           "total": "Total due",
           "payAtClub": "Pay the fee at the club reception after you submit. Staff approve your application once it is paid.",
-          "acceptFee": "I accept that the application fee of {amount} is non-refundable.",
+          "acceptFee": "I accept that the application fee of {amount} (VAT included) is non-refundable.",
           "submit": "Submit application",
           "submitting": "Submitting…"
         },
@@ -2528,7 +2535,7 @@
     },
     "Invoices": {
       "title": "Invoices",
-      "description": "All your tax invoices, issued once a booking is paid in full.",
+      "description": "All your tax invoices, issued with every payment: bookings, fees and course installments.",
       "booking": "Booking",
       "refunded": "Refunded",
       "partlyRefunded": "Partly refunded",
@@ -2680,6 +2687,7 @@
         "cancelled": "Cancelled",
         "paid": "Paid",
         "due": "Due",
+        "upcoming": "Upcoming",
         "overdue": "Overdue"
       },
       "methods": {
@@ -2789,7 +2797,7 @@
         "dueOn": "Due {date}",
         "overdue": "Overdue since {date}",
         "payDesk": "{methods, select, walletCard {Pay at the club's desk, or now from your wallet or by card.} wallet {Pay at the club's desk, or now from your wallet.} card {Pay at the club's desk, or now by card.} other {Pay at the club's desk.}}",
-        "summary": "Course price",
+        "summary": "Payment summary",
         "paid": "Paid",
         "outstanding": "Outstanding",
         "installments": "Installments",

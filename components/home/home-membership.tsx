@@ -11,7 +11,11 @@ import MembershipCard from "./membership-card";
 import type { HomeButton, HomeSectionContent } from "@/lib/home-sections";
 import { getFeatures } from "@/lib/site-config";
 import { getCurrentUser } from "@/lib/api/sessions";
-import { getMembershipState, getMyMembership } from "@/lib/membership";
+import {
+  getMembershipState,
+  getMyMembership,
+  getPathwayPrices,
+} from "@/lib/membership";
 
 type View = "promo" | "active" | "action" | "inactive" | "inProgress";
 
@@ -21,14 +25,16 @@ export default async function HomeMembership({
 }: {
   section?: HomeSectionContent;
 }) {
-  const [t, format, settings, { onlyOn }, info, user] = await Promise.all([
-    getTranslations(),
-    getFormatter(),
-    getBusinessSettings(),
-    getFeatures(),
-    getMyMembership(),
-    getCurrentUser(),
-  ]);
+  const [t, format, settings, { onlyOn }, info, user, prices] =
+    await Promise.all([
+      getTranslations(),
+      getFormatter(),
+      getBusinessSettings(),
+      getFeatures(),
+      getMyMembership(),
+      getCurrentUser(),
+      getPathwayPrices(),
+    ]);
   const { membership } = settings;
   const { status, currentStep, needsMedical } = getMembershipState(info);
 
@@ -116,7 +122,7 @@ export default async function HomeMembership({
         </div>
 
         <ul className="grid gap-3 sm:grid-cols-3">
-          {membershipPathways.map(({ key, priceAed }) => (
+          {membershipPathways.map(({ key }) => (
             <li
               key={key}
               className="flex flex-col gap-2 rounded-[20px] border border-ink/15 p-5"
@@ -127,9 +133,12 @@ export default async function HomeMembership({
               <p className="text-pretty text-[13px] leading-relaxed text-ink-2">
                 {t(`Pages.Home.membership.pathways.${key}`)}
               </p>
-              <p className="mt-auto pt-2 font-big-shoulders text-[28px] font-semibold text-ember">
-                {price(priceAed)}
-              </p>
+              {/* Before VAT, as the note under the list says. */}
+              {prices[key] && (
+                <p className="mt-auto pt-2 font-big-shoulders text-[28px] font-semibold text-ember">
+                  {price(prices[key].amount)}
+                </p>
+              )}
             </li>
           ))}
         </ul>

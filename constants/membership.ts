@@ -11,11 +11,12 @@ export const membershipSteps = [
 ] as const;
 
 // Each key maps to `Pages.Membership.pathways.items.<key>`.
-// `code` is the API's name for it (POST /v1/membership/apply's `pathway`).
+// `code` is the API's name for it (POST /v1/membership/apply's `pathway`,
+// and the `pathway` of its Academy course, which holds the price).
 export const membershipPathways = [
-  { key: "full", code: "full_course", priceAed: 42050 },
-  { key: "long", code: "long_conversion", priceAed: 15175 },
-  { key: "short", code: "short_conversion", priceAed: 7475 },
+  { key: "full", code: "full_course" },
+  { key: "long", code: "long_conversion" },
+  { key: "short", code: "short_conversion" },
 ] as const;
 
 // Each key maps to `Pages.Membership.rules.items.<key>`.
@@ -37,6 +38,11 @@ export const identityDocumentTypes = ["emiratesId", "passport"] as const;
 
 export type LicenceType = (typeof licenceTypes)[number];
 export type MembershipPathway = (typeof membershipPathways)[number]["key"];
+
+// Each pathway's course price in AED, before VAT and with it; null when the
+// API has no course for it.
+export type PathwayPrice = { amount: number; total: number };
+export type PathwayPrices = Record<MembershipPathway, PathwayPrice | null>;
 
 // The pathway suggested from the answers; administration assigns the final
 // one after reviewing the documents.

@@ -97,6 +97,13 @@ export const toAed = (money: Money) => money.amount / 100;
 export const vatRate = (settings: BusinessSettings) =>
   settings.tax.vat_rate_percent / 100;
 
+// What the customer pays for a price in AED: VAT added unless the dashboard's
+// prices already include it. Rounded to fils.
+export const withVat = (amount: number, settings: BusinessSettings) =>
+  settings.tax.prices_include_vat
+    ? amount
+    : Math.round(amount * (1 + vatRate(settings)) * 100) / 100;
+
 // The weekdays the club is closed, as Date#getDay() numbers (0 is Sunday).
 // The API lists the open ones as ISO weekdays (7 is Sunday).
 export function closedWeekdays(settings: BusinessSettings): number[] {

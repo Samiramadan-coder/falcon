@@ -1,9 +1,15 @@
 import { EditButton } from "./fields";
 import { useTranslations } from "next-intl";
-import { cn, formatAmount } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { useAed } from "./use-application-options";
 import { membershipApplicationSteps } from "@/lib/validations/membership";
-import { cardClassName, cardTitleClassName, type Values } from "./shared";
-import { suggestPathway, membershipPathways } from "@/constants/membership";
+import {
+  cardClassName,
+  cardTitleClassName,
+  type PathwayPricing,
+  type Values,
+} from "./shared";
+import { suggestPathway } from "@/constants/membership";
 
 export function StepBar({ current }: { current: number }) {
   const t = useTranslations("Pages.Membership.application.steps");
@@ -46,19 +52,20 @@ export function StepBar({ current }: { current: number }) {
 export function PathwayCard({
   hasLicence,
   types,
-  fee,
+  pricing,
   className,
   action,
 }: {
   hasLicence: boolean;
   types: Values["licenceTypes"];
-  fee: string;
+  pricing: PathwayPricing;
   className?: string;
   action?: React.ReactNode;
 }) {
   const t = useTranslations("Pages.Membership");
+  const aed = useAed();
   const key = suggestPathway(hasLicence, types);
-  const pathway = membershipPathways.find((item) => item.key === key)!;
+  const price = pricing.prices[key];
 
   return (
     <section
@@ -74,11 +81,21 @@ export function PathwayCard({
       <p className="font-big-shoulders text-[26px] font-extrabold leading-tight rtl:leading-[1.3]">
         {t(`pathways.items.${key}.name`)}
       </p>
-      <p className="text-[15px] font-bold text-primary">
-        {t("price", { amount: formatAmount(pathway.priceAed) })}
-      </p>
+      {price && (
+        <p className="flex flex-wrap items-baseline gap-x-2 text-[15px] font-bold text-primary">
+          {aed(price.amount)}
+          {price.total !== price.amount && (
+            <span className="text-[13px] font-normal text-foreground-2">
+              {t("withVat", {
+                amount: aed(price.total),
+                vat: pricing.vatPercent,
+              })}
+            </span>
+          )}
+        </p>
+      )}
       <p className="text-[13px] leading-relaxed text-foreground-2">
-        {t("application.pathway.note", { fee })}
+        {t("application.pathway.note", { fee: pricing.feeLabel })}
       </p>
     </section>
   );

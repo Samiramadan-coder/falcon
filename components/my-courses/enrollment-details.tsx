@@ -13,6 +13,7 @@ import type { Money } from "@/types/fleet";
 import type { Checkout } from "@/types/wallet";
 import type { AcademyPayChoice, Enrollment } from "@/types/academy";
 import { payNowChoices } from "@/lib/academy";
+import { EVENT_TIME_ZONE } from "@/constants/events";
 import { Separator } from "@/components/ui/separator";
 import CheckoutNotice from "@/components/reusable/checkout-notice";
 import CourseStatusBadge from "./course-status-badge";
@@ -61,6 +62,10 @@ export default async function EnrollmentDetails({
     : undefined;
   const openCheckout =
     next?.checkout?.status === "pending" ? next.checkout : null;
+  // Today at the club (Y-m-d), to tell a due installment from a later one.
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: EVENT_TIME_ZONE,
+  }).format(new Date());
 
   return (
     <div className="flex flex-col gap-6">
@@ -218,7 +223,15 @@ export default async function EnrollmentDetails({
                     count: installment.of,
                   })}
                 </span>
-                <CourseStatusBadge status={installment.status} />
+                {/* The API calls every unpaid one "due"; a later date reads
+                    as upcoming. */}
+                <CourseStatusBadge
+                  status={
+                    installment.status === "due" && installment.due_on > today
+                      ? "upcoming"
+                      : installment.status
+                  }
+                />
               </div>
               <DetailRows
                 rows={[

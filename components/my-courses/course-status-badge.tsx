@@ -14,6 +14,8 @@ const statusClassName: Record<string, string> = {
   submitted: "bg-sky-500/12 text-sky-400",
   pending_payment: "bg-primary/12 text-primary",
   due: "bg-primary/12 text-primary",
+  // Not an API status: an unpaid installment whose date is still ahead.
+  upcoming: "bg-foreground/10 text-foreground-2",
   overdue: "bg-destructive/12 text-destructive",
   rejected: "bg-destructive/12 text-destructive",
   cancelled: "bg-destructive/12 text-destructive",

@@ -1,4 +1,5 @@
 import type { MembershipApplicationValues } from "@/lib/validations/membership";
+import type { PathwayPrices } from "@/constants/membership";
 
 export type Values = MembershipApplicationValues;
 export type FileKey = "idFile" | "licenceFile";
@@ -10,6 +11,14 @@ export type ApplicationFee = {
   amount: number;
   vat: number | null;
   total: number;
+};
+
+// What the suggested pathway card shows: the application fee (VAT
+// included) and each pathway's course price before VAT and with it.
+export type PathwayPricing = {
+  feeLabel: string;
+  prices: PathwayPrices;
+  vatPercent: number;
 };
 
 export const cardClassName =

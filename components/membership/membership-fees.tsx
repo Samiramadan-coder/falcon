@@ -3,7 +3,7 @@ import { formatAmount } from "@/lib/utils";
 import * as motion from "motion/react-client";
 import { getTranslations } from "next-intl/server";
 import MembershipSection from "./membership-section";
-import { toAed } from "@/lib/business-settings-shared";
+import { toAed, withVat } from "@/lib/business-settings-shared";
 import { getBusinessSettings } from "@/lib/business-settings";
 
 export default async function MembershipFees() {
@@ -15,6 +15,10 @@ export default async function MembershipFees() {
     { key: "new", amount: toAed(settings.membership.annual_fee) },
     { key: "renewal", amount: toAed(settings.membership.renewal_fee) },
   ] as const;
+  const price = (amount: number) =>
+    t("Pages.Membership.price", {
+      amount: formatAmount(amount, Number.isInteger(amount) ? 0 : 2),
+    });
 
   return (
     <MembershipSection title={t("Pages.Membership.fees.title")}>
@@ -29,10 +33,12 @@ export default async function MembershipFees() {
               {t(`Pages.Membership.fees.${key}`)}
             </p>
             <p className="mt-1.5 mb-0.5 font-big-shoulders text-[28px] font-extrabold text-primary">
-              {t("Pages.Membership.price", { amount: formatAmount(amount) })}
+              {price(amount)}
             </p>
             <p className="text-[14px] text-foreground-2/80">
+              {/* What they pay at the club, VAT included. */}
               {t("Pages.Membership.fees.note", {
+                total: price(withVat(amount, settings)),
                 vat: settings.tax.vat_rate_percent,
               })}
             </p>

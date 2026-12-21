@@ -2,17 +2,17 @@ import { labelsOf, useApplicationOptions } from "./use-application-options";
 
 import { useFormContext, useWatch } from "react-hook-form";
 import { ConfirmCheckbox, EditButton } from "./fields";
-import type { Values } from "./shared";
+import type { PathwayPricing, Values } from "./shared";
 import { useFormatter, useTranslations } from "next-intl";
 import { PathwayCard, ReviewCard, ReviewRows } from "./cards";
 
 // Step 3: everything entered so far, each part with a way back to edit it,
 // and the applicant's confirmation.
 export default function ReviewStep({
-  feeLabel,
+  pricing,
   goTo,
 }: {
-  feeLabel: string;
+  pricing: PathwayPricing;
   goTo: (step: "qualifications" | "documents") => void;
 }) {
   const t = useTranslations("Pages.Membership.application");
@@ -68,7 +68,7 @@ export default function ReviewStep({
       <PathwayCard
         hasLicence={hasLicence}
         types={values.licenceTypes ?? []}
-        fee={feeLabel}
+        pricing={pricing}
         className="border-border"
         action={
           <EditButton

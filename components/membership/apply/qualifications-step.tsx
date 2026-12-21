@@ -18,11 +18,19 @@ import { PathwayCard } from "./cards";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { ChipsQuestion, ChoiceChips } from "./fields";
-import { fieldLabelClassName, type Values } from "./shared";
+import {
+  fieldLabelClassName,
+  type PathwayPricing,
+  type Values,
+} from "./shared";
 
 // Step 1: whether the applicant holds a licence, and which. The answers
 // suggest a pathway, shown at the bottom.
-export default function QualificationsStep({ feeLabel }: { feeLabel: string }) {
+export default function QualificationsStep({
+  pricing,
+}: {
+  pricing: PathwayPricing;
+}) {
   const t = useTranslations("Pages.Membership.application.qualifications");
   const { control, register } = useFormContext<Values>();
   const { errors } = useFormState({ control, name: "flightHours" });
@@ -80,7 +88,7 @@ export default function QualificationsStep({ feeLabel }: { feeLabel: string }) {
       )}
 
       {hasLicence !== null && (
-        <PathwayCard hasLicence={hasLicence} types={types} fee={feeLabel} />
+        <PathwayCard hasLicence={hasLicence} types={types} pricing={pricing} />
       )}
     </div>
   );

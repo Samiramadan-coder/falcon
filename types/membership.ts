@@ -36,7 +36,12 @@ export type Membership = {
   // The one the applicant asked for; `pathway` is the one staff assign.
   requested_pathway: MembershipPathwayCode | null;
   pathway: MembershipPathwayCode | null;
-  pathway_course: unknown;
+  // The Academy course of the assigned pathway, once staff assign one.
+  pathway_course: {
+    id: number;
+    slug: string;
+    name: { en: string; ar: string };
+  } | null;
   has_licence: boolean;
   application_fee_paid: boolean;
   // What is due now, or null when nothing is.
