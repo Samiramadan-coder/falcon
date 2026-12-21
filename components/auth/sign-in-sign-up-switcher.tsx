@@ -3,7 +3,7 @@
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
-import { callbackQuery } from "@/lib/auth-routes";
+import { callbackQuery, matchesRoute } from "@/lib/auth-routes";
 
 const tabs = [
   { href: "/sign-in", labelKey: "signIn" },
@@ -22,7 +22,8 @@ export default function SignInSignUpSwitcher({
   return (
     <nav className="grid h-13.5 grid-cols-2 gap-1 rounded-full border border-border bg-background p-1">
       {tabs.map((tab) => {
-        const isActive = pathname === tab.href;
+        // "/sign-in/code" counts as signing in too.
+        const isActive = matchesRoute(pathname, tab.href);
 
         return (
           <Link

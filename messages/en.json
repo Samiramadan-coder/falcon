@@ -1766,10 +1766,17 @@
         "new": "New Password",
         "confirm": "Confirm Password",
         "placeholder": "••••••••",
-        "hint": "At least 8 characters, including a letter.",
+        "hint": "At least 8 characters, including a letter and a number.",
         "save": "Save",
         "saving": "Saving…",
         "currentRequired": "Enter your current password"
+      },
+      "Sessions": {
+        "eyebrow": "Devices",
+        "title": "Sign out from all devices",
+        "description": "Ends your sessions on every device and the app, this one included. Use it if you lost a device or think someone else signed in to your account.",
+        "submit": "Sign out from all devices",
+        "submitting": "Signing out…"
       },
       "Details": {
         "eyebrow": "Details",
@@ -3101,6 +3108,7 @@
       "loginInvalid": "Enter a valid email address or UAE mobile number",
       "passwordMin": "Password must be at least {min} characters",
       "passwordLetter": "Password must contain at least one letter",
+      "passwordNumber": "Password must contain at least one number",
       "passwordsMismatch": "Passwords do not match",
       "codeInvalid": "Enter the {length}-digit code",
       "termsRequired": "Please accept the Terms and Privacy Policy to continue"
@@ -3113,10 +3121,23 @@
       "description": "Enter your details to continue to your Falcon dashboard.",
       "submit": "Sign In",
       "forgotPassword": "Forgot Password?",
+      "withCode": "Sign in with a phone code",
       "noAccount": "Don't have an account?",
       "register": "Register",
       "gift": "Received a gift?",
       "redeemGift": "Redeem a gift"
+    },
+    "SignInCode": {
+      "metaTitle": "Sign in with a code",
+      "metaDescription": "Sign in with a code sent to your phone",
+      "eyebrow": "Welcome back",
+      "title": "Sign in with a code",
+      "description": "Enter your phone number and we'll text you a code to sign in without a password.",
+      "sendCode": "Send code",
+      "sentTo": "We sent a {length}-digit code to {destination}.",
+      "changeNumber": "Change number",
+      "havePassword": "Know your password?",
+      "withPassword": "Sign in with password"
     },
     "SignUp": {
       "metaTitle": "Sign Up",
@@ -3140,7 +3161,8 @@
       "submit": "Verify & Continue",
       "noCode": "Didn’t get a code?",
       "resend": "Resend",
-      "resendIn": "Resend in {seconds}s"
+      "resendIn": "Resend in {seconds}s",
+      "alreadySent": "We sent you a code a moment ago. Enter it to continue."
     },
     "ForgotPassword": {
       "metaTitle": "Forgot Password",
@@ -3155,7 +3177,9 @@
       "metaDescription": "Reset your account password",
       "eyebrow": "Account Recovery",
       "title": "Set a new password",
-      "description": "Enter the code we sent you and choose a new password.",
+      "description": "Enter the code we sent to {destination}, then choose a new password.",
+      "checkCode": "Continue",
+      "changeCode": "Edit code",
       "submit": "Reset Password"
     },
     "RoleSelect": {

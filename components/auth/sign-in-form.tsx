@@ -138,12 +138,20 @@ export default function SignInForm({ callbackUrl }: { callbackUrl?: string }) {
           />
         </LabeledField>
 
-        <Link
-          href={{ pathname: "/forgot-password", query: callbackQuery(callbackUrl) }}
-          className="self-end text-[15px] text-primary hover:underline"
-        >
-          {t("Auth.SignIn.forgotPassword")}
-        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[15px]">
+          <Link
+            href={{ pathname: "/sign-in/code", query: callbackQuery(callbackUrl) }}
+            className="text-primary hover:underline"
+          >
+            {t("Auth.SignIn.withCode")}
+          </Link>
+          <Link
+            href={{ pathname: "/forgot-password", query: callbackQuery(callbackUrl) }}
+            className="ms-auto text-primary hover:underline"
+          >
+            {t("Auth.SignIn.forgotPassword")}
+          </Link>
+        </div>
       </div>
 
       <FieldError className="text-center" errors={[errors.root]} />

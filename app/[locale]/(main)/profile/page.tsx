@@ -7,6 +7,7 @@ import ProfileSummary from "@/components/more/profile-summary";
 import ProfilePhoto from "@/components/more/profile/profile-photo";
 import ProfileHeading from "@/components/more/profile/profile-heading";
 import ChangePassword from "@/components/more/profile/change-password";
+import SignOutEverywhere from "@/components/more/profile/sign-out-everywhere";
 import ProfileDetails from "@/components/more/profile/profile-details";
 import EmergencyContact from "@/components/more/profile/emergency-contact";
 import LanguagePreference from "@/components/more/profile/language-preference";
@@ -49,6 +50,9 @@ export default async function Page() {
 
         {/* Change Password */}
         <ChangePassword />
+
+        {/* Sign Out From All Devices */}
+        <SignOutEverywhere />
 
         <SignOutButton className="w-full h-13" />
       </div>

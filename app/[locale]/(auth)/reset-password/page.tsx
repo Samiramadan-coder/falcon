@@ -9,7 +9,13 @@ import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import AuthCard from "@/components/auth/auth-card";
 import { getLocale, getTranslations } from "next-intl/server";
+import { getPasswordReset } from "@/lib/api/password-reset";
 import ResetPasswordForm from "@/components/auth/reset-password-form";
+
+// Unicode "left-to-right isolate" and "pop directional isolate", so a masked
+// phone number isn't reordered inside Arabic text.
+const LRI = String.fromCodePoint(0x2066);
+const PDI = String.fromCodePoint(0x2069);
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Auth.ResetPassword");
@@ -20,15 +26,15 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ResetPasswordPage({
   searchParams,
 }: {
-  searchParams: Promise<Awaited<CallbackSearchParams> & { login?: string | string[] }>;
+  searchParams: CallbackSearchParams;
 }) {
   const t = await getTranslations("Auth.ResetPassword");
-  const params = await searchParams;
-  const callbackUrl = readCallbackUrl(params.callbackUrl);
-  const login = typeof params.login === "string" ? params.login : "";
+  const callbackUrl = readCallbackUrl((await searchParams).callbackUrl);
+  // Set by the forgot-password action; the address never reaches the URL.
+  const reset = await getPasswordReset();
 
-  // Without the email there is nothing to reset; start over.
-  if (!login) {
+  // Opened directly or the cookie expired: nothing to reset; start over.
+  if (!reset) {
     return redirect({
       href: { pathname: "/forgot-password", query: callbackQuery(callbackUrl) },
       locale: (await getLocale()) as Locale,
@@ -39,9 +45,11 @@ export default async function ResetPasswordPage({
     <AuthCard
       eyebrow={t("eyebrow")}
       title={t("title")}
-      description={t("description")}
+      description={t("description", {
+        destination: `${LRI}${reset.destination}${PDI}`,
+      })}
     >
-      <ResetPasswordForm login={login} callbackUrl={callbackUrl} />
+      <ResetPasswordForm callbackUrl={callbackUrl} />
     </AuthCard>
   );
 }

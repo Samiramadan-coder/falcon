@@ -20,6 +20,12 @@ const passwordField = (t: T) =>
     // Any script's letters count, so Arabic passwords pass too.
     .regex(/\p{L}/u, t("Auth.Validation.passwordLetter"));
 
+// A password being chosen (sign up, reset, change). The API also asks for a
+// number there; any script's digits count. Sign in leaves it out so an
+// older password still reaches the API.
+const newPasswordField = (t: T) =>
+  passwordField(t).regex(/\p{Nd}/u, t("Auth.Validation.passwordNumber"));
+
 // Accepts "+971 54 326 2721", "054-326-2721", etc. and submits it without
 // spaces or dashes.
 const uaePhoneField = (t: T) =>
@@ -98,7 +104,7 @@ export const signUpSchema = (t: T) =>
       name: nameField(t),
       email: emailField(t),
       mobile: uaePhoneField(t),
-      password: passwordField(t),
+      password: newPasswordField(t),
       password_confirmation: z.string(),
       // Must be ticked; the Terms and Privacy policy checkbox.
       terms: z.boolean().refine(Boolean, t("Auth.Validation.termsRequired")),
@@ -116,10 +122,34 @@ export const resetPasswordSchema = (t: T) =>
   z
     .object({
       code: codeField(t),
-      password: passwordField(t),
+      password: newPasswordField(t),
       password_confirmation: z.string(),
     })
     .refine(isPasswordConfirmed, passwordsMatch(t));
+
+// Sign In With Phone Code: the mobile first, then the code sent to it.
+export const signInCodeRequestSchema = (t: T) =>
+  z.object({
+    mobile: uaePhoneField(t),
+  });
+
+export const signInCodeVerifySchema = (t: T) =>
+  z.object({
+    mobile: uaePhoneField(t),
+    code: codeField(t),
+  });
+
+export type SignInCodeRequestInput = z.input<
+  ReturnType<typeof signInCodeRequestSchema>
+>;
+
+export type SignInCodeRequestValues = z.output<
+  ReturnType<typeof signInCodeRequestSchema>
+>;
+
+export type SignInCodeVerifyValues = z.output<
+  ReturnType<typeof signInCodeVerifySchema>
+>;
 
 // Verification (code sent after sign up)
 export const verificationSchema = (t: T) =>
@@ -161,7 +191,7 @@ export const changePasswordSchema = (t: T) =>
       current_password: z
         .string()
         .min(1, t("Pages.Profile.Password.currentRequired")),
-      password: passwordField(t),
+      password: newPasswordField(t),
       password_confirmation: z.string(),
     })
     .refine(isPasswordConfirmed, passwordsMatch(t));

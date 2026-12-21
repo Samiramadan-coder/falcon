@@ -6,19 +6,31 @@ import type {
   VerificationValues,
   ResetPasswordValues,
   ForgotPasswordValues,
+  SignInCodeRequestValues,
+  SignInCodeVerifyValues,
 } from "@/lib/validations/auth";
 import {
   clearPendingVerification,
   getPendingVerification,
   setPendingVerification,
 } from "./pending-verification";
+import {
+  clearPasswordReset,
+  getPasswordReset,
+  setPasswordReset,
+} from "./password-reset";
 import { api } from "./client";
 import { resolveLocale } from "./locale";
 import { clearAuthToken, setAuthToken } from "./auth-token";
 import { redirect } from "@/i18n/navigation";
 import { HOME_PATH, SIGN_IN_PATH } from "@/lib/auth-routes";
 import { getTranslations } from "next-intl/server";
-import { runAction, ValidationError, type ActionResult } from "./errors";
+import {
+  ApiError,
+  runAction,
+  ValidationError,
+  type ActionResult,
+} from "./errors";
 import { User } from "@/types/common";
 
 // The bearer token never leaves the server: actions keep it in an httpOnly
@@ -65,13 +77,54 @@ export async function signIn(
 
     // Not verified: send a code now, on the server, and park the token in
     // the pending cookie for /verify-otp.
-    const otp = await requestOtp(token, "sms");
-    return {
-      message: otp.message,
-      verificationRequired: true,
-      language: user.language,
-    };
+    try {
+      const otp = await requestOtp(token, "sms");
+      return {
+        message: otp.message,
+        verificationRequired: true,
+        language: user.language,
+      };
+    } catch (error) {
+      // A code went out less than a minute ago (e.g. signed up, left the
+      // code page, signed in again). That code still works, so go on to
+      // /verify-otp and let its countdown cover the wait.
+      const retryAfter = resendTooSoonSeconds(error);
+      if (retryAfter === undefined) throw error;
+
+      await setPendingVerification(token, {
+        channel: "sms",
+        destination: maskMobile(user.mobile),
+        expires_in: null,
+        resend_in: retryAfter,
+      });
+      const t = await getTranslations({
+        locale: await resolveLocale(),
+        namespace: "Auth.Verification",
+      });
+      return {
+        message: t("alreadySent"),
+        verificationRequired: true,
+        language: user.language,
+      };
+    }
   });
+}
+
+// Seconds left from an otp_resend_too_soon error, or undefined for any
+// other error.
+function resendTooSoonSeconds(error: unknown): number | undefined {
+  if (!(error instanceof ApiError)) return undefined;
+  const body = error.body as
+    | { code?: unknown; data?: { retry_after?: unknown } }
+    | undefined;
+  if (body?.code !== "otp_resend_too_soon") return undefined;
+  return Number(body.data?.retry_after) || 0;
+}
+
+// "+971509871221" → "+97150*****21", the way the API masks it.
+function maskMobile(mobile: string) {
+  if (mobile.length <= 8) return mobile;
+  return `${mobile.slice(0, 6)}${"*".repeat(mobile.length - 8)}${mobile.slice(-2)}`;
 }
 
 // Sign Up
@@ -99,19 +152,19 @@ export async function signUp(
     // Checked here too, since a Server Action can be called without the form.
     // The API doesn't take the flag, so it isn't sent.
     const { terms, ...body } = values;
+    const locale = await resolveLocale();
     if (terms !== true) {
-      const t = await getTranslations({
-        locale: await resolveLocale(),
-        namespace: "Auth.Validation",
-      });
+      const t = await getTranslations({ locale, namespace: "Auth.Validation" });
       const message = t("termsRequired");
       throw new ValidationError(message, { terms: message });
     }
 
-    const response = await api.post<SignUpApiResponse>(
-      "/v1/auth/register",
-      body,
-    );
+    // Saved on the account, so signing in later opens the site in the
+    // language the customer signed up in.
+    const response = await api.post<SignUpApiResponse>("/v1/auth/register", {
+      ...body,
+      language: locale,
+    });
     // Not signed in yet: /verify-otp picks the token up from here.
     await setPendingVerification(
       response.data.token,
@@ -200,14 +253,63 @@ type ForgotPasswordResponse = {
   data: Verification;
 };
 
+// The address goes into an httpOnly cookie for /reset-password, never the URL.
 export async function requestPasswordReset(
   values: ForgotPasswordValues,
-): Promise<ActionResult<ForgotPasswordResponse>> {
-  return runAction(() =>
-    api.post<ForgotPasswordResponse>("/v1/auth/forgot", values, {
-      auth: false,
-    }),
-  );
+): Promise<ActionResult<{ message: string }>> {
+  return runAction(async () => {
+    try {
+      const response = await api.post<ForgotPasswordResponse>(
+        "/v1/auth/forgot",
+        values,
+        { auth: false },
+      );
+      await setPasswordReset(values.login, {
+        destination: response.data?.destination ?? values.login,
+      });
+      return { message: response.message };
+    } catch (error) {
+      // Asked again within a minute for the same address: the code already
+      // sent still works, so go on to /reset-password.
+      const pending = await getPasswordReset();
+      if (
+        resendTooSoonSeconds(error) === undefined ||
+        pending?.login !== values.login
+      ) {
+        throw error;
+      }
+      const t = await getTranslations({
+        locale: await resolveLocale(),
+        namespace: "Auth.Verification",
+      });
+      return { message: t("alreadySent") };
+    }
+  });
+}
+
+// The address the reset code went to. Without one (expired or opened
+// directly) start over at /forgot-password.
+async function requirePasswordReset() {
+  const reset = await getPasswordReset();
+  if (reset) return reset;
+
+  return redirect({ href: "/forgot-password", locale: await resolveLocale() });
+}
+
+// Check Reset Code: tells whether the code is right before the new password
+// is asked for. The code isn't used up; /auth/reset takes it again.
+export async function checkResetCode(values: {
+  code: string;
+}): Promise<ActionResult<{ message: string }>> {
+  return runAction(async () => {
+    const { login } = await requirePasswordReset();
+    const response = await api.post<{ message: string }>(
+      "/v1/auth/reset/check-code",
+      { login, code: values.code },
+      { auth: false },
+    );
+    return { message: response.message };
+  });
 }
 
 // Reset Password
@@ -221,19 +323,59 @@ type ResetPasswordApiResponse = {
 };
 
 export async function resetPassword(
-  values: ResetPasswordValues & { login: string },
+  values: ResetPasswordValues,
 ): Promise<ActionResult<{ message: string }>> {
   return runAction(async () => {
+    const { login } = await requirePasswordReset();
     const response = await api.post<ResetPasswordApiResponse>(
       "/v1/auth/reset",
-      values,
+      { ...values, login },
       { auth: false },
     );
 
     const token = response.data?.token;
     if (token) await setAuthToken(token);
+    await clearPasswordReset();
 
     return { message: response.message };
+  });
+}
+
+// Sign In With Phone Code (passwordless)
+export async function requestSignInCode(
+  values: SignInCodeRequestValues,
+): Promise<ActionResult<{ message: string; resendIn: number; destination: string }>> {
+  return runAction(async () => {
+    const response = await api.post<SendOtpResponse>(
+      "/v1/auth/login/phone/request",
+      values,
+      { auth: false },
+    );
+    return {
+      message: response.message,
+      resendIn: Number(response.data?.resend_in) || 0,
+      destination: response.data?.destination ?? values.mobile,
+    };
+  });
+}
+
+export async function verifySignInCode(
+  values: SignInCodeVerifyValues,
+): Promise<ActionResult<SignInResult>> {
+  return runAction(async () => {
+    const response = await api.post<SignInApiResponse>(
+      "/v1/auth/login/phone/verify",
+      values,
+      { auth: false, skipAuthRedirect: true },
+    );
+    // The code proves the phone, so the account counts as verified.
+    await setAuthToken(response.data.token);
+    await clearPendingVerification();
+    return {
+      message: response.message,
+      verificationRequired: false,
+      language: response.data.user.language,
+    };
   });
 }
 
@@ -249,4 +391,21 @@ export async function signOut() {
   // Sign out locally even if the API call failed.
   await clearAuthToken();
   redirect({ href: HOME_PATH, locale: await resolveLocale() });
+}
+
+// Sign Out From All Devices: ends every token and session of the customer,
+// this one included. Unlike signOut, a failure is shown and the customer
+// stays signed in, since the other devices may still be signed in.
+export async function signOutEverywhere(): Promise<ActionResult> {
+  const result = await runAction(async () => {
+    await api.post("/v1/auth/logout-all", undefined, {
+      skipAuthRedirect: true,
+    });
+  });
+  // A 401 means this token is dead already; the others can't be reached
+  // with it either, so treat it like a plain sign out.
+  if (!result.ok && result.code !== "unauthenticated") return result;
+
+  await clearAuthToken();
+  return redirect({ href: HOME_PATH, locale: await resolveLocale() });
 }

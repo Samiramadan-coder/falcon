@@ -64,9 +64,10 @@ export default function ForgotPasswordForm({
       // Give the toast a moment, keeping the button in its loading state so
       // the form can't be sent twice.
       await new Promise((resolve) => setTimeout(resolve, REDIRECT_DELAY_MS));
+      // The address waits in an httpOnly cookie, not the URL.
       router.push({
         pathname: "/reset-password",
-        query: { ...callbackQuery(callbackUrl), login: values.login },
+        query: callbackQuery(callbackUrl),
       });
     } catch (error) {
       setError("root", {
