@@ -3,19 +3,26 @@ import { Check } from "lucide-react";
 import { rise } from "@/lib/motion";
 import { formatAmount } from "@/lib/utils";
 import * as motion from "motion/react-client";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { membershipSteps } from "@/constants/membership";
 import {
   getMembershipState,
   getMyMembership,
+  getRenewalState,
   type MembershipStatus as Status,
 } from "@/lib/membership";
+import { formatDate } from "@/lib/time";
+import RenewMembership from "./renew-membership";
 import DocumentChangeRequests, {
   DocumentUpload,
 } from "./document-change-requests";
 
 // Stages whose staff reason is worth showing to the member.
 const SHOW_REASON = new Set<Status>(["rejected", "suspended"]);
+
+// Stages with a fee to pay: the application fee while under review, the
+// membership fee before activation. Each has its own dueHint.
+const SHOW_DUE = new Set<Status>(["underReview", "fee"]);
 
 const inProgress = { pill: "border-primary text-primary", dot: "bg-primary" };
 const danger = { pill: "border-danger text-danger", dot: "bg-danger" };
@@ -37,29 +44,41 @@ const statusStyles: Record<Status, { pill: string; dot: string }> = {
 
 // The visitor's place in the membership steps; visitors read as non-members.
 export default async function MembershipStatus() {
-  const [t, info] = await Promise.all([getTranslations(), getMyMembership()]);
+  const [t, format, info] = await Promise.all([
+    getTranslations(),
+    getFormatter(),
+    getMyMembership(),
+  ]);
   const { status, currentStep, changes, needsMedical } =
     getMembershipState(info);
+  const renewal = getRenewalState(info, status);
+  const validUntil = info?.membership?.valid_until;
   const { pill, dot } = statusStyles[status];
   const reason = SHOW_REASON.has(status)
     ? info?.membership?.stage_reason
     : null;
   // No online payment yet: staff record the fee paid at the club.
-  const due = status === "fee" ? info?.membership?.fee_due : null;
+  // A requested renewal's fee is due too, on an active or expired membership.
+  const due =
+    SHOW_DUE.has(status) || renewal === "pending"
+      ? info?.membership?.fee_due
+      : null;
   const dueAmount = due ? due.total / 100 : 0;
+  const amount = t("Pages.Membership.price", {
+    amount: formatAmount(dueAmount, Number.isInteger(dueAmount) ? 0 : 2),
+  });
   const hint =
     status === "medical" && !needsMedical
       ? t("Pages.Membership.status.states.medical.pendingHint")
-      : due
-        ? t("Pages.Membership.status.states.fee.dueHint", {
-            amount: t("Pages.Membership.price", {
-              amount: formatAmount(
-                dueAmount,
-                Number.isInteger(dueAmount) ? 0 : 2,
-              ),
-            }),
-          })
-        : t(`Pages.Membership.status.states.${status}.hint`);
+      : renewal === "pending"
+        ? due
+          ? t("Pages.Membership.status.renewal.pending", { amount })
+          : t("Pages.Membership.status.renewal.pendingNoFee")
+        : due
+          ? t(`Pages.Membership.status.states.${status as "fee"}.dueHint`, {
+              amount,
+            })
+          : t(`Pages.Membership.status.states.${status}.hint`);
 
   return (
     <motion.section
@@ -139,6 +158,19 @@ export default async function MembershipStatus() {
       )}
 
       {needsMedical && <DocumentUpload kind="medical" />}
+
+      {renewal === "open" && (
+        <div className="flex flex-col gap-3 border-t border-border pt-5">
+          <p className="text-[14px] leading-relaxed text-foreground-2">
+            {status === "active" && validUntil
+              ? t("Pages.Membership.status.renewal.open", {
+                  date: formatDate(format, validUntil, { dateStyle: "long" }),
+                })
+              : t("Pages.Membership.status.renewal.openExpired")}
+          </p>
+          <RenewMembership />
+        </div>
+      )}
     </motion.section>
   );
 }

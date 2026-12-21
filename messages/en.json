@@ -149,14 +149,23 @@
         "ariaLabel": "Your membership status",
         "title": "Your membership",
         "reason": "Reason: {reason}",
+        "renewal": {
+          "open": "Your membership ends on {date}. You can request the renewal now.",
+          "openExpired": "You can request your membership renewal now.",
+          "submit": "Request renewal",
+          "submitting": "Sending the request…",
+          "pending": "You requested the renewal. Pay the renewal fee of {amount} (VAT included) at the club reception and administration extends your membership.",
+          "pendingNoFee": "You requested the renewal; administration will review it."
+        },
         "states": {
           "notMember": {
             "label": "Not a member",
-            "hint": "Apply with your ID, your medical certificate, and your pilot licence if you hold one."
+            "hint": "Apply with your ID and your pilot licence if you hold one. You upload your medical certificate once your application is approved."
           },
           "underReview": {
             "label": "Under review",
-            "hint": "Administration is reviewing your documents and experience."
+            "hint": "Administration is reviewing your documents and experience.",
+            "dueHint": "Your application fee of {amount} (VAT included) is due. Pay it at the club reception so administration can review your documents and assign your pathway."
           },
           "medical": {
             "label": "Medical exam",

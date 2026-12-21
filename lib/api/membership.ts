@@ -69,8 +69,26 @@ export async function applyForMembership(
       "/v1/membership/apply",
       body,
     );
-    // The membership pages read the new application from the server.
-    refresh();
+    // No refresh(): the apply page sends applicants to /membership, which
+    // would hide the done screen. Its link opens /membership afresh.
     return data.membership;
+  });
+}
+
+// Request the yearly renewal (POST /v1/membership/renew). Opens 60 days
+// before valid_until, or any time after it ended; the renewal fee is then
+// due (fee_due). Refused with renewal_not_open (data.opens_on) or
+// membership_not_renewable; the backend's message says which.
+// Gives the backend's confirmation, in the page's language.
+export async function requestMembershipRenewal(): Promise<
+  ActionResult<string>
+> {
+  return runAction(async () => {
+    const { message } = await api.post<{ message: string }>(
+      "/v1/membership/renew",
+    );
+    // The status card reads renewal_pending and fee_due again.
+    refresh();
+    return message;
   });
 }

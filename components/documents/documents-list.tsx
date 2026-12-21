@@ -15,6 +15,8 @@ function documentStatus(document: MembershipDocument | null): DocumentStatus {
       return "change_requested";
     case "rejected":
       return "rejected";
+    case "expired":
+      return "expired";
     default:
       return "pending";
   }

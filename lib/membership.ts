@@ -137,6 +137,28 @@ export function getMembershipState(info: MyMembership | null): {
   };
 }
 
+// The renewal opens this many days before valid_until (POST /membership/renew).
+const RENEWAL_WINDOW_DAYS = 60;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Where the yearly renewal stands: "open" (it may be requested), "pending"
+// (requested, the renewal fee is due) or null (not yet, or not a member).
+export function getRenewalState(
+  info: MyMembership | null,
+  status: MembershipStatus,
+): "open" | "pending" | null {
+  const membership = info?.membership;
+  if (!membership || (status !== "active" && status !== "expired")) {
+    return null;
+  }
+  if (membership.renewal_pending) return "pending";
+  if (status === "expired") return "open";
+  if (!membership.valid_until) return null;
+
+  const ends = new Date(membership.valid_until).getTime();
+  return ends - Date.now() <= RENEWAL_WINDOW_DAYS * DAY_MS ? "open" : null;
+}
+
 // Whether to point this visitor at the membership page: visitors and
 // signed-in users without an active membership.
 export async function shouldPromoteMembership(): Promise<boolean> {

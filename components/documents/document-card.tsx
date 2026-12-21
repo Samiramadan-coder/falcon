@@ -91,7 +91,12 @@ export default function DocumentCard({
       {document && (
         <div className="flex flex-wrap items-center gap-3">
           <Button asChild variant="outline" size="sm">
-            <a href={document.file_url} target="_blank" rel="noopener noreferrer">
+            {/* file_url needs the token, which only the server holds. */}
+            <a
+              href={`/api/documents/${document.id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               <ExternalLink aria-hidden="true" />
               {t("view")}
             </a>
