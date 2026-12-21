@@ -125,10 +125,16 @@ export default function CorporateTotals({
         <div className="flex flex-col gap-2">
           {!price.minimum.met && (
             <Note tone="warning">
-              {t("minimum", {
-                minimum: price.minimum.quantity,
-                missing: price.minimum.missing,
-              })}
+              {/* Wallet credit does not count toward the minimum. */}
+              {t(
+                price.lines.some((line) => line.kind === "wallet_credit")
+                  ? "minimumWithCredit"
+                  : "minimum",
+                {
+                  minimum: price.minimum.quantity,
+                  missing: price.minimum.missing,
+                },
+              )}
             </Note>
           )}
           {price.next_tier && (

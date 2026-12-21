@@ -209,6 +209,7 @@ function BuilderBody({
 
             <p className="text-[14px] text-foreground-2">
               {t("minimum", { count: catalog.min_order_quantity })}
+              {credits.length > 0 && ` ${t("creditMinimum")}`}
             </p>
           </BuilderSection>
 

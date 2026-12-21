@@ -965,7 +965,8 @@
         "continue": "Continue to checkout",
         "continueHint": "Total {total}, VAT included.",
         "back": "Back to packages",
-        "minimum": "The minimum order is {count} vouchers."
+        "minimum": "The minimum order is {count} vouchers.",
+        "creditMinimum": "Wallet credit vouchers do not count toward it."
       },
       "checkout": {
         "title": "Checkout",
@@ -1081,6 +1082,7 @@
         "total": "Total",
         "summary": "{count, plural, one {# voucher} other {# vouchers}} · valid for {months} months",
         "minimum": "The minimum order is {minimum} vouchers. Add {missing} more to continue.",
+        "minimumWithCredit": "The minimum order is {minimum} flight vouchers; wallet credit does not count. Add {missing} flight {missing, plural, one {voucher} other {vouchers}} to continue.",
         "nextTier": "{count, plural, one {Add # more voucher} other {Add # more vouchers}} to reach {percent}% off",
         "approval": "Our team approves this order before payment."
       },
