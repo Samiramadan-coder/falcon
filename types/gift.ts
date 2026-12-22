@@ -1,9 +1,11 @@
 import type { Aircraft, Money, Translated } from "@/types/fleet";
+import type { Checkout } from "@/types/wallet";
 
 export type GiftKind = "value" | "experience";
 
+// pending: bought by card, waiting for the gateway (not emailed yet).
 export type GiftStatus =
-  "scheduled" | "active" | "redeemed" | "expired" | "void";
+  "pending" | "scheduled" | "active" | "redeemed" | "expired" | "void";
 
 // Bought by me ("sent") or redeemed by / emailed to me ("received").
 export type GiftDirection = "sent" | "received";
@@ -107,7 +109,11 @@ type PageMeta = {
   last_page: number;
 };
 
-export type GiftResponse = Envelope<{ gift: Gift }>;
+// checkout: the card payment page to open (payment_method online), else null.
+export type GiftResponse = Envelope<{
+  gift: Gift & { checkout?: Checkout | null };
+  checkout?: Checkout | null;
+}>;
 
 export type RedeemGiftResponse = Envelope<{
   gift: Gift;

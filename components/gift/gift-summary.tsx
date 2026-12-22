@@ -1,13 +1,19 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { cn, formatAed } from "@/lib/utils";
 import { FieldError } from "@/components/ui/field";
 import { getGiftPricing } from "@/lib/gift-pricing";
-import type { GiftRouteOption } from "@/types/gift";
-import { ArrowLeft, Info, Wallet } from "lucide-react";
+import type { GiftPaymentMethod, GiftRouteOption } from "@/types/gift";
+import {
+  ArrowLeft,
+  CreditCard,
+  Info,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
 import type { GiftValues } from "@/lib/validations/gift";
 import { vatRate } from "@/lib/business-settings-shared";
 import SubmitBtn from "@/components/reusable/submit-btn";
@@ -63,8 +69,7 @@ function Note({ children }: { children: React.ReactNode }) {
 }
 
 // The payment step: what is being bought, the total, and paying it from the
-// wallet, the only method until online payment exists (EFA-112). Signed-out
-// visitors sign in first.
+// wallet or by card at the gateway. Signed-out visitors sign in first.
 export default function GiftSummary({
   values,
   route,
@@ -80,7 +85,7 @@ export default function GiftSummary({
   paying: boolean;
   error?: string;
   onBack: () => void;
-  onPay: () => void;
+  onPay: (method: GiftPaymentMethod) => void;
 }) {
   const t = useTranslations();
   const format = useFormatter();
@@ -89,6 +94,10 @@ export default function GiftSummary({
   const settings = useBusinessSettings();
   const { isFeatureOn } = useFeatures();
   const walletOn = isFeatureOn("wallet");
+  // Listed only while the dashboard's cardPayments feature is on; the API
+  // refuses it otherwise (payment_method_unavailable).
+  const cardOn = isFeatureOn("cardPayments");
+  const [method, setMethod] = useState<GiftPaymentMethod | null>(null);
   const { state: wallet, reload: reloadWallet } = useWalletBalance(
     signedIn && walletOn,
   );
@@ -119,6 +128,52 @@ export default function GiftSummary({
           count: values.seats,
         })}`;
 
+  const methodOptions: {
+    key: GiftPaymentMethod;
+    icon: LucideIcon;
+    title: string;
+    note: string;
+    available: boolean;
+  }[] = [
+    ...(walletOn
+      ? [
+          {
+            key: "wallet" as const,
+            icon: Wallet,
+            title: t("Pages.GiftAFlight.summary.fromWallet"),
+            note:
+              wallet.status === "loading"
+                ? t("Pages.Booking.payment.wallet.loading")
+                : wallet.status === "error"
+                  ? t("Pages.Booking.payment.wallet.unavailable")
+                  : t("Pages.Booking.payment.wallet.balance", {
+                      balance: money(
+                        wallet.balance.amount,
+                        wallet.balance.currency,
+                      ),
+                    }),
+            available: walletCovers,
+          },
+        ]
+      : []),
+    ...(cardOn
+      ? [
+          {
+            key: "online" as const,
+            icon: CreditCard,
+            title: t("Pages.Booking.payment.methods.card"),
+            note: t("Pages.Booking.payment.cardNote"),
+            available: true,
+          },
+        ]
+      : []),
+  ];
+  // The wallet when it covers the total, else the card when it's on.
+  const chosen =
+    method ??
+    (walletCovers ? "wallet" : cardOn ? "online" : walletOn ? "wallet" : null);
+  const selected = chosen === "wallet" && !walletCovers ? null : chosen;
+
   const payment = !signedIn ? (
     <div className="flex flex-col items-start gap-4">
       <Note>{t("Pages.GiftAFlight.summary.signInNote")}</Note>
@@ -132,35 +187,49 @@ export default function GiftSummary({
         {t("Pages.GiftAFlight.summary.signIn")}
       </Link>
     </div>
-  ) : !walletOn ? (
+  ) : !methodOptions.length ? (
     <Note>{t("Pages.GiftAFlight.summary.walletOff")}</Note>
   ) : (
     <div className="flex flex-col gap-3">
-      <div className="flex items-start gap-3 rounded-[14px] border border-primary bg-primary/10 p-3.5">
-        <Wallet
-          className="mt-0.5 size-5 shrink-0 text-primary"
-          aria-hidden="true"
-        />
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-[15px] font-bold">
-            {t("Pages.GiftAFlight.summary.fromWallet")}
-          </span>
-          <span className="text-[13px] text-foreground-2">
-            {wallet.status === "loading"
-              ? t("Pages.Booking.payment.wallet.loading")
-              : wallet.status === "error"
-                ? t("Pages.Booking.payment.wallet.unavailable")
-                : t("Pages.Booking.payment.wallet.balance", {
-                    balance: money(
-                      wallet.balance.amount,
-                      wallet.balance.currency,
-                    ),
-                  })}
-          </span>
-        </div>
+      <div
+        role="radiogroup"
+        aria-label={t("Pages.GiftAFlight.summary.payment")}
+        className={cn(
+          "grid grid-cols-1 gap-2.5",
+          methodOptions.length > 1 && "sm:grid-cols-2",
+        )}
+      >
+        {methodOptions.map(({ key, icon: Icon, title, note, available }) => {
+          const active = selected === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              disabled={!available}
+              onClick={() => setMethod(key)}
+              className={cn(
+                "flex cursor-pointer items-start gap-3 rounded-[14px] border p-3.5 text-start outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/55 disabled:cursor-not-allowed disabled:opacity-50",
+                active
+                  ? "border-primary bg-primary/10"
+                  : "border-border hover:border-foreground/30",
+              )}
+            >
+              <Icon
+                className="mt-0.5 size-5 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="text-[15px] font-bold">{title}</span>
+                <span className="text-[13px] text-foreground-2">{note}</span>
+              </span>
+            </button>
+          );
+        })}
       </div>
 
-      {wallet.status === "error" && (
+      {walletOn && wallet.status === "error" && (
         <div
           role="alert"
           className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-destructive/50 bg-destructive/10 px-4 py-3 text-[14px]"
@@ -176,7 +245,8 @@ export default function GiftSummary({
           </Button>
         </div>
       )}
-      {balance && !walletCovers && (
+      {/* Only while the card can't pay instead. */}
+      {balance && !walletCovers && !cardOn && (
         <Note>
           {t.rich("Pages.GiftAFlight.summary.walletTooLow", {
             balance: money(balance.amount, balance.currency),
@@ -200,7 +270,7 @@ export default function GiftSummary({
       className="flex min-w-0 flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault();
-        if (walletCovers) onPay();
+        if (selected) onPay(selected);
       }}
     >
       <button
@@ -279,11 +349,15 @@ export default function GiftSummary({
 
       <FieldError className="text-[15px]" errors={[{ message: error }]} />
 
-      {signedIn && walletOn && (
+      {signedIn && methodOptions.length > 0 && (
         <SubmitBtn
           loading={paying}
-          disabled={!walletCovers}
-          label={t("Pages.GiftAFlight.summary.pay", { amount: total })}
+          disabled={!selected}
+          label={
+            selected === "online"
+              ? t("Pages.GiftAFlight.summary.payCard", { amount: total })
+              : t("Pages.GiftAFlight.summary.pay", { amount: total })
+          }
           loadingLabel={t("Pages.GiftAFlight.summary.processing")}
           className="h-14 px-8 text-[16px] hover:brightness-110 sm:w-fit"
         />

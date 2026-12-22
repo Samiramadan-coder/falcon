@@ -26,6 +26,7 @@ const statusClassName: Record<string, string> = {
   active: "bg-emerald-500/12 text-emerald-400",
   available: "bg-emerald-500/12 text-emerald-400",
   scheduled: "bg-primary/12 text-primary",
+  pending: "bg-primary/12 text-primary",
   redeemed: "bg-sky-500/12 text-sky-400",
   used: "bg-sky-500/12 text-sky-400",
   expired: "bg-foreground/10 text-foreground-2",

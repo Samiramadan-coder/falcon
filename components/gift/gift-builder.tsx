@@ -10,7 +10,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toAed } from "@/lib/business-settings-shared";
 import PageHeading from "@/components/main/page-heading";
-import type { Gift, GiftRouteOption } from "@/types/gift";
+import type { Gift, GiftPaymentMethod, GiftRouteOption } from "@/types/gift";
 import { useMemo, useRef, useState } from "react";
 import { giftSchema, type GiftValues } from "@/lib/validations/gift";
 import { usePageHeader } from "@/components/reusable/site-config-provider";
@@ -37,8 +37,9 @@ const getDefaultValues = (
   deliverOn: "",
 });
 
-// Build the gift → review and pay from the wallet (POST /v1/gifts) → get the
-// voucher code, with a live card preview alongside every step.
+// Build the gift → review and pay from the wallet or by card (POST
+// /v1/gifts) → get the voucher code (by card: on /my-gifts once paid), with a
+// live card preview alongside every step.
 export default function GiftBuilder({
   routes,
   signedIn,
@@ -52,8 +53,7 @@ export default function GiftBuilder({
   const { gifts } = useBusinessSettings();
   const schema = useMemo(() => giftSchema(t, gifts), [t, gifts]);
   const defaultValues = useMemo(
-    () =>
-      getDefaultValues(gifts.value_presets.map(toAed), routes, senderName),
+    () => getDefaultValues(gifts.value_presets.map(toAed), routes, senderName),
     [gifts, routes, senderName],
   );
   const form = useForm<GiftValues>({
@@ -77,16 +77,27 @@ export default function GiftBuilder({
     window.scrollTo({ top: 0 });
   };
 
-  const pay = async () => {
+  const pay = async (method: GiftPaymentMethod) => {
     setPaying(true);
     setPayError(undefined);
-    const result = await buyGift(form.getValues(), idempotencyKey.current);
-    setPaying(false);
+    const result = await buyGift(
+      form.getValues(),
+      idempotencyKey.current,
+      method,
+    );
     if (!result.ok) {
+      setPaying(false);
       setPayError(result.message);
       return;
     }
-    setGift(result.data);
+    // By card: the gateway's page, which sends the buyer to /my-gifts. The
+    // button keeps its spinner until the page goes.
+    if (result.data.checkout?.url) {
+      window.location.assign(result.data.checkout.url);
+      return;
+    }
+    setPaying(false);
+    setGift(result.data.gift);
     goTo("done");
   };
 

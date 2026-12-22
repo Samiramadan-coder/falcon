@@ -2,22 +2,28 @@
 
 import { api } from "./client";
 import { runAction, type ActionResult } from "./errors";
+import { siteUrl } from "./site-url";
 import type { GiftValues } from "@/lib/validations/gift";
+import type { Checkout } from "@/types/wallet";
 import type {
   BookingCredit,
   BookingCreditsResponse,
   Gift,
+  GiftPaymentMethod,
   GiftResponse,
   RedeemGiftResponse,
 } from "@/types/gift";
 
-// Buys a gift voucher from the wallet (POST /v1/gifts); the only method until
-// online payment exists (EFA-112). The same idempotency key on a retry gives
-// back the same voucher instead of charging twice.
+// Buys a gift voucher (POST /v1/gifts) from the wallet, or by card at the
+// gateway (online): the voucher is then pending with a checkout to open, and
+// the gateway sends the buyer back to /my-gifts?checkout={id}. The same
+// idempotency key on a retry gives back the same voucher (and checkout)
+// instead of charging twice.
 export async function buyGift(
   values: GiftValues,
   idempotencyKey: string,
-): Promise<ActionResult<Gift>> {
+  paymentMethod: GiftPaymentMethod = "wallet",
+): Promise<ActionResult<{ gift: Gift; checkout: Checkout | null }>> {
   return runAction(async () => {
     const product =
       values.type === "value"
@@ -44,11 +50,15 @@ export async function buyGift(
         ...(values.deliveryMode === "date"
           ? { send_on: values.deliverOn }
           : {}),
-        payment_method: "wallet",
+        payment_method: paymentMethod,
+        ...(paymentMethod === "online"
+          ? { return_url: await siteUrl("/my-gifts") }
+          : {}),
       },
       { headers: { "Idempotency-Key": idempotencyKey } },
     );
-    return data.gift;
+    const { checkout = null, ...gift } = data.gift;
+    return { gift, checkout: data.checkout ?? checkout };
   });
 }
 

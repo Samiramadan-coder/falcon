@@ -599,6 +599,7 @@
         "sentNow": "Sent as soon as you pay.",
         "pay": "Pay {amount}",
         "processing": "Processing…",
+        "payCard": "Pay {amount} by card",
         "payment": "Payment",
         "signInNote": "Sign in to pay for the gift, then come back here to send it.",
         "signIn": "Sign in to pay",
@@ -2529,7 +2530,15 @@
         "trial": "Trial flight",
         "hourly": "Hourly flight with a pilot"
       },
+      "checkout": {
+        "paid": "Payment received. We've sent the gift to the recipient.",
+        "paidScheduled": "Payment received. We'll send the gift on the date you picked.",
+        "pending": "Confirming your payment…",
+        "failed": "The payment didn't go through: {reason} The gift wasn't sent.",
+        "failedGeneric": "The payment didn't go through, and the gift wasn't sent. You can try again."
+      },
       "statuses": {
+        "pending": "Awaiting payment",
         "scheduled": "Scheduled",
         "active": "Active",
         "redeemed": "Redeemed",
