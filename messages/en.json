@@ -2079,7 +2079,7 @@
           "pay_on_arrival": "Pay on arrival",
           "gift_credit": "Gift credit"
         },
-        "comingSoon": "Coming soon",
+        "cardNote": "On the secure payment page",
         "atReception": "At the reception desk",
         "wallet": {
           "loading": "Checking your balance…",
@@ -2103,6 +2103,7 @@
         "confirm": "Confirm booking",
         "confirmOnArrival": "Confirm · pay {total} on arrival",
         "confirmWallet": "Confirm · pay {total} from wallet",
+        "confirmCard": "Confirm · pay {total} by card",
         "heldFor": "Your time slot is held for {time}.",
         "expired": "Your hold on this time slot has run out. Go back to the review to hold it again.",
         "noHold": "Your time slot isn't held any more. Go back to the review to hold it again.",
@@ -2150,6 +2151,17 @@
     "MyBookings": {
       "subtitle": "Reservations",
       "title": "My Bookings",
+      "checkout": {
+        "paid": "Payment received. Your booking is confirmed.",
+        "pending": "Confirming your payment…",
+        "failed": "The payment didn't go through: {reason}",
+        "failedGeneric": "The payment didn't go through. You can try again."
+      },
+      "pay": {
+        "action": "Pay {amount} by card",
+        "expires": "Your slot is held until {time}. Pay before then, or the booking is cancelled and the slot released.",
+        "note": "This booking isn't paid yet. Pay by card to confirm it, or it is cancelled automatically."
+      },
       "columns": {
         "reference": "Reference",
         "service": "Service",
@@ -2192,6 +2204,7 @@
         "reference": "Booking reference",
         "bookedOn": "Booked on {date}",
         "cancelledOn": "Cancelled on {date}",
+        "paymentTimeout": "The card payment ran out of time before it was completed.",
         "flight": "Flight details",
         "time": "Time",
         "pilot": "Pilot",

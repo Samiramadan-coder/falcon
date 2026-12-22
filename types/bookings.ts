@@ -1,4 +1,5 @@
 import type { Money, Translated } from "@/types/fleet";
+import type { Checkout } from "@/types/wallet";
 
 // One priced line, e.g. the flight, the pilot or an add-on. Amounts are in
 // minor units (fils).
@@ -87,7 +88,7 @@ export type Booking = {
   // e.g. "EFA-FL-00008" (hourly) or "EFA-TR-00001" (trial).
   reference: string;
   type: "hourly" | "trial" | (string & {});
-  status: "confirmed" | (string & {});
+  status: "confirmed" | "pending_payment" | (string & {});
   // Null for a trial flight.
   aircraft: BookedAircraft | null;
   // Null for an hourly booking.
@@ -131,6 +132,9 @@ export type Booking = {
     meeting_point?: Translated | null;
     gate?: string | null;
   };
+  // A card booking's checkout (status pending_payment until it is paid);
+  // null or missing otherwise.
+  checkout?: Checkout | null;
   // The tax invoice number once paid in full (spec 014), else null.
   invoice: string | null;
   // Falcon Points it earns, or has earned once paid; 0 when none.

@@ -2,7 +2,9 @@
 
 import { refresh } from "next/cache";
 import { api } from "./client";
+import { siteUrl } from "./site-url";
 import { runAction, type ActionResult } from "./errors";
+import type { Checkout, CheckoutResponse } from "@/types/wallet";
 import type {
   Booking,
   BookingQuote,
@@ -77,9 +79,14 @@ export type BookingPassengerInput = {
 };
 
 // gift_credit spends a redeemed experience voucher (giftCreditId) on exactly
-// the flight it was for.
+// the flight it was for. online is a card at the gateway (spec 020).
 export type PaymentMethod =
-  "pay_on_arrival" | "wallet" | "card" | "gift_credit";
+  "pay_on_arrival" | "wallet" | "online" | "gift_credit";
+
+// Where the card gateway sends the customer back (?checkout={id} is added).
+// The reference isn't known before booking, so the list forwards to the
+// booking the checkout paid for.
+const BOOKINGS_PATH = "/my-bookings";
 
 export type CreateBookingInput = {
   holdId: number;
@@ -95,7 +102,9 @@ export type CreateBookingInput = {
   coupon?: string;
 };
 
-// Turns a slot hold into a booking (POST /v1/bookings, members only).
+// Turns a slot hold into a booking (POST /v1/bookings, members only). With
+// online the booking comes back pending_payment with booking.checkout, the
+// gateway's page to open; it is confirmed once the checkout is paid.
 export async function createBooking(
   input: CreateBookingInput,
 ): Promise<ActionResult<Booking>> {
@@ -112,6 +121,9 @@ export async function createBooking(
       })),
       waiver_accepted: input.waiverAccepted,
       payment_method: input.paymentMethod,
+      ...(input.paymentMethod === "online"
+        ? { return_url: await siteUrl(BOOKINGS_PATH) }
+        : {}),
       ...(input.paymentMethod === "gift_credit" && input.giftCreditId
         ? { gift_credit_id: input.giftCreditId }
         : {}),
@@ -121,6 +133,27 @@ export async function createBooking(
         : {}),
     });
     return data.booking;
+  });
+}
+
+// A new card checkout for a booking still pending_payment by card, e.g. after
+// a declined card or a closed page (POST /v1/me/bookings/{reference}/checkout).
+// The previous open one is cancelled; at most 5 per booking
+// (checkout_limit_reached). The gateway sends the customer back to the
+// booking's page.
+export async function payBooking(
+  reference: string,
+): Promise<ActionResult<Checkout>> {
+  return runAction(async () => {
+    const { data } = await api.post<CheckoutResponse>(
+      `/v1/me/bookings/${encodeURIComponent(reference)}/checkout`,
+      {
+        return_url: await siteUrl(
+          `${BOOKINGS_PATH}/${encodeURIComponent(reference)}`,
+        ),
+      },
+    );
+    return data.checkout;
   });
 }
 

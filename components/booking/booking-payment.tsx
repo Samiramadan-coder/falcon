@@ -328,9 +328,8 @@ export default function BookingPayment({
       giftCreditId: creditPays ? giftCredit.id : undefined,
       coupon: creditPays ? undefined : coupon,
     });
-    setConfirming(false);
-
     if (!result.ok) {
+      setConfirming(false);
       // A passenger the API refused (too young…) is fixed in step 1, where
       // the passengers are: it opens with these values and the error on that
       // passenger. Step 1 gives the hold back once it has them.
@@ -345,6 +344,19 @@ export default function BookingPayment({
       if (selected === "wallet") reloadWallet();
       return;
     }
+    // A card booking waits for the gateway: open its page, which sends the
+    // customer back to the booking (/my-bookings?checkout=). The button keeps
+    // its spinner until the page goes.
+    const checkoutUrl =
+      result.data.status === "pending_payment"
+        ? result.data.checkout?.url
+        : null;
+    if (checkoutUrl) {
+      clearBookingDraft(aircraft.basePath);
+      window.location.assign(checkoutUrl);
+      return;
+    }
+    setConfirming(false);
     setBooking(result.data);
     clearBookingDraft(aircraft.basePath);
     // The confirm button is at the bottom: bring the confirmation into view.
@@ -384,18 +396,16 @@ export default function BookingPayment({
           },
         ]
       : []),
-    // Not listed at all until the backend turns online payment on, so
-    // customers aren't promised an option that may not come. Even then it
-    // can't be picked: nothing takes the payment yet.
-    // TODO(EFA-112): make it selectable once the card payment flow exists.
+    // Listed only while the dashboard's cardPayments feature is on; the
+    // booking would refuse it otherwise (payment_method_unavailable).
     ...(isFeatureOn("cardPayments")
       ? [
           {
-            key: "card" as const,
+            key: "online" as const,
             icon: CreditCard,
             title: t("payment.methods.card"),
-            note: t("payment.comingSoon"),
-            available: false,
+            note: t("payment.cardNote"),
+            available: true,
           },
         ]
       : []),
@@ -626,7 +636,8 @@ export default function BookingPayment({
             />
           ))}
         </div>
-        {walletShort && balance && price && (
+        {/* The wallet card already says "too low"; spell it out only while nothing else is picked. */}
+        {walletShort && !method && balance && price && (
           <p
             role="status"
             className="flex items-start gap-2 rounded-[14px] border border-border bg-foreground/5 px-4 py-3 text-[14px]"
@@ -761,9 +772,11 @@ export default function BookingPayment({
               ? t("payment.confirmOnArrival", { total })
               : selected === "wallet"
                 ? t("payment.confirmWallet", { total })
-                : creditPays
-                  ? t("payment.confirmGiftCredit")
-                  : t("payment.confirm")
+                : selected === "online"
+                  ? t("payment.confirmCard", { total })
+                  : creditPays
+                    ? t("payment.confirmGiftCredit")
+                    : t("payment.confirm")
         }
         className="h-14"
       />

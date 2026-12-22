@@ -1,6 +1,7 @@
 import {
   createLoader,
   parseAsInteger,
+  parseAsString,
   parseAsStringLiteral,
 } from "nuqs/server";
 
@@ -16,6 +17,8 @@ export type MyBookingStatus = (typeof myBookingStatuses)[number];
 export const myBookingsSearchParams = {
   status: parseAsStringLiteral(myBookingStatuses).withDefault("upcoming"),
   page: parseAsInteger.withDefault(1),
+  // A card payment the gateway sent the customer back from.
+  checkout: parseAsString,
 };
 
 export const loadMyBookingsSearchParams = createLoader(myBookingsSearchParams);

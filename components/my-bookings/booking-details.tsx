@@ -13,6 +13,9 @@ import { EVENT_TIME_ZONE } from "@/constants/events";
 import { TIME_24 } from "@/lib/time";
 import { Separator } from "@/components/ui/separator";
 import { getBusinessSettings } from "@/lib/business-settings";
+import type { Checkout } from "@/types/wallet";
+import CheckoutNotice from "@/components/reusable/checkout-notice";
+import PayBooking from "./pay-booking";
 import type { DateTimeFormatOptions } from "next-intl";
 import BookingStatusBadge from "./booking-status-badge";
 import { bookedMinutes, bookedName } from "./booking-display";
@@ -79,10 +82,14 @@ function Rows({ rows }: { rows: [string, ReactNode][] }) {
   );
 }
 
+// `checkout` is the card payment the gateway just sent the customer back
+// from, if any.
 export default async function BookingDetails({
   booking,
+  checkout = null,
 }: {
   booking: Booking;
+  checkout?: Checkout | null;
 }) {
   const t = await getTranslations("Pages.MyBookings");
   const format = await getFormatter();
@@ -117,6 +124,12 @@ export default async function BookingDetails({
   const weatherChoice = booking.weather?.choice ?? null;
 
   const cancellable = isCancellable(booking);
+  // A card booking not paid yet: the slot stays held while a checkout is
+  // open, and the booking is cancelled once the last one runs out.
+  const awaitingCard =
+    booking.status === "pending_payment" && payment.method === "online";
+  const openCheckout =
+    booking.checkout?.status === "pending" ? booking.checkout : null;
 
   // Never print a system code. Weather has its own section below when the
   // customer has a choice to make; otherwise it gets its label here. Other
@@ -129,7 +142,9 @@ export default async function BookingDetails({
         ? reason
         : reason === "weather" && !weatherChoice
           ? t("weather.title")
-          : null;
+          : reason === "payment_timeout"
+            ? t("details.paymentTimeout")
+            : null;
 
   return (
     <div className="flex flex-col gap-7">
@@ -163,6 +178,35 @@ export default async function BookingDetails({
           className="h-8 px-3.5 text-sm"
         />
       </div>
+
+      {checkout && (
+        <CheckoutNotice
+          checkout={checkout}
+          text={{
+            paid: t("checkout.paid"),
+            pending: t("checkout.pending"),
+            failed: checkout.failure
+              ? t("checkout.failed", { reason: checkout.failure.message })
+              : t("checkout.failedGeneric"),
+          }}
+        />
+      )}
+
+      {awaitingCard && (
+        <div className="flex flex-col gap-3 rounded-2xl border border-primary/30 bg-primary/8 p-5">
+          <p className="text-[14px]">
+            {openCheckout
+              ? t("pay.expires", {
+                  time: clock(openCheckout.expires_at, TIME_24),
+                })
+              : t("pay.note")}
+          </p>
+          <PayBooking
+            reference={booking.reference}
+            label={t("pay.action", { amount: money(price.total) })}
+          />
+        </div>
+      )}
 
       {booking.cancelled_at && (
         <div
@@ -314,8 +358,9 @@ export default async function BookingDetails({
         </div>
 
         <div className="flex flex-col gap-5">
-          {/* Only while there is a flight to check in for. */}
+          {/* Only while there is a flight to check in for, and it is paid for or payable on arrival. */}
           {pass.qr &&
+            booking.status !== "pending_payment" &&
             !booking.cancelled_at &&
             !booking.completed_at &&
             !pass.checked_in_at && (
