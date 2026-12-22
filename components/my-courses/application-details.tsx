@@ -10,7 +10,11 @@ import {
 } from "@/constants/academy";
 import type { Money } from "@/types/fleet";
 import type { Checkout } from "@/types/wallet";
-import type { AcademyPayChoice, CourseApplication } from "@/types/academy";
+import type {
+  AcademyPayChoice,
+  CourseApplication,
+  InstantPayMethod,
+} from "@/types/academy";
 import { Separator } from "@/components/ui/separator";
 import CheckoutNotice from "@/components/reusable/checkout-notice";
 import ApprovalSteps from "@/components/academy/approval-steps";
@@ -33,7 +37,7 @@ import {
 
 export type ApplicationActions = {
   // Wallet and card, as switched on; for the fee.
-  payMethods: Exclude<AcademyPayChoice, "pay_at_desk">[];
+  payMethods: InstantPayMethod[];
   walletBalance: Money | null;
   // To enroll once approved: the course price split as billed.
   enroll: {

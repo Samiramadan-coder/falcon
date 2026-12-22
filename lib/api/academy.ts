@@ -1,7 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { api } from "./client";
+import { api, toFormData } from "./client";
 import { siteUrl } from "./site-url";
 import { runAction, type ActionResult } from "./errors";
 import {
@@ -11,11 +11,20 @@ import {
 } from "@/constants/academy";
 import type {
   AcademyPayChoice,
+  BankTransfer,
+  BankTransferResponse,
   ApplicationResponse,
   CourseApplication,
   Enrollment,
   EnrollmentResponse,
+  InstantPayMethod,
 } from "@/types/academy";
+import {
+  RECEIPT_MAX_BYTES,
+  TRANSFER_REFERENCE_MAX,
+  isAllowedReceipt,
+  isIsoDate,
+} from "@/lib/bank-transfer";
 
 // The card gateway sends the customer back to return_url?checkout={id}.
 const cardReturn = async (method: string, path: string) =>
@@ -61,7 +70,7 @@ export async function applyToCourse(
 // checkout (an open one is cancelled).
 export async function payApplicationFee(
   reference: string,
-  paymentMethod: Exclude<AcademyPayChoice, "pay_at_desk">,
+  paymentMethod: InstantPayMethod,
   idempotencyKey: string,
 ): Promise<ActionResult<CourseApplication>> {
   return runAction(async () => {
@@ -126,7 +135,7 @@ export async function enrollFromApplication(
 export async function payInstallment(
   reference: string,
   number: number,
-  paymentMethod: Exclude<AcademyPayChoice, "pay_at_desk">,
+  paymentMethod: InstantPayMethod,
   idempotencyKey: string,
 ): Promise<ActionResult<Enrollment>> {
   return runAction(async () => {
@@ -140,5 +149,54 @@ export async function payInstallment(
     );
     if (paymentMethod === "wallet") refresh();
     return data.enrollment;
+  });
+}
+
+// Sends a bank transfer for the next unpaid installment (POST
+// /me/enrollments/{reference}/installments/{number}/bank-transfer,
+// multipart): the receipt, transferred_on (not after today, UAE) and an
+// optional transfer_reference. It waits for Finance (awaiting_confirmation);
+// one open transfer per installment. The same idempotency key on a retry
+// gives back the same transfer. Refused with transfer_pending,
+// installment_out_of_order, installment_already_paid, enrollment_not_active,
+// payment_method_unavailable (transfers switched off) or validation_failed
+// (receipt, transferred_on); the message says which, in the page's language.
+export async function sendBankTransfer(
+  reference: string,
+  number: number,
+  formData: FormData,
+  idempotencyKey: string,
+): Promise<ActionResult<BankTransfer>> {
+  return runAction(async () => {
+    const receipt = formData.get("receipt");
+    const transferredOn = formData.get("transferred_on");
+    const transferReference = formData.get("transfer_reference");
+
+    // The form checks these too; this guards direct calls to the action.
+    if (
+      !(receipt instanceof File) ||
+      !isAllowedReceipt(receipt) ||
+      receipt.size > RECEIPT_MAX_BYTES ||
+      typeof transferredOn !== "string" ||
+      !isIsoDate(transferredOn)
+    ) {
+      throw new Error("Invalid bank transfer");
+    }
+
+    const { data } = await api.post<BankTransferResponse>(
+      `/v1/me/enrollments/${encodeURIComponent(reference)}/installments/${number}/bank-transfer`,
+      toFormData({
+        receipt,
+        transferred_on: transferredOn,
+        transfer_reference:
+          typeof transferReference === "string"
+            ? transferReference.trim().slice(0, TRANSFER_REFERENCE_MAX) ||
+              undefined
+            : undefined,
+      }),
+      { headers: { "Idempotency-Key": idempotencyKey } },
+    );
+    refresh();
+    return data.transfer;
   });
 }

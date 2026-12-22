@@ -85,6 +85,17 @@ export type BusinessSettings = {
     topup_max: Money;
     topup_presets: Money[];
   };
+  // The club's bank account, for course installments paid by bank transfer
+  // (also printed on the corporate proforma).
+  payments: {
+    bank_transfer_enabled: boolean;
+    bank_name: string;
+    bank_account_name: string;
+    bank_iban: string;
+    bank_swift: string;
+    bank_transfer_note_en: string | null;
+    bank_transfer_note_ar: string | null;
+  };
   weather: {
     recheck_hours: number[];
   };

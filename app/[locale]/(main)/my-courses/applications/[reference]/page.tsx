@@ -70,7 +70,7 @@ export default async function ApplicationPage({
             settings.academy.max_installments,
           ),
           intervalDays: INSTALLMENT_INTERVAL_DAYS,
-          methods: methods.all,
+          methods: methods.enroll,
         }))
       : null,
     status === "rejected" || medicalDue ? getMyMembership() : null,

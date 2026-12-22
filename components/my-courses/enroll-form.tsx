@@ -28,7 +28,7 @@ function split(total: number, count: number) {
 }
 
 // Enrolling from an approved application: how many installments, and how
-// to pay the first one now (wallet, card or at the desk).
+// to pay the first one (wallet, card, bank transfer or at the desk).
 export default function EnrollForm({
   reference,
   price,
@@ -89,7 +89,9 @@ export default function EnrollForm({
         window.location.assign(checkout.url);
         return;
       }
-      toast.success(t("done"));
+      // A transfer is sent from the enrollment's page: the details and the
+      // receipt upload are there.
+      toast.success(t(method === "bank_transfer" ? "doneTransfer" : "done"));
       router.push(enrollmentHref(enrollment.reference));
     } finally {
       setSubmitting(false);
@@ -195,7 +197,9 @@ export default function EnrollForm({
       >
         {method === "pay_at_desk"
           ? t("submitDesk")
-          : t("submit", { amount: money(first, currency) })}
+          : method === "bank_transfer"
+            ? t("submitTransfer")
+            : t("submit", { amount: money(first, currency) })}
       </SubmitBtn>
     </form>
   );

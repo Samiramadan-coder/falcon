@@ -1421,11 +1421,13 @@
         "methods": {
           "wallet": "Wallet",
           "online": "Card",
+          "bank_transfer": "Bank transfer",
           "pay_at_desk": "At the club"
         },
         "walletBalance": "Balance: {amount}",
         "walletShort": "Your wallet balance doesn't cover this. Top it up, or pick another method.",
         "cardNote": "You'll pay on the secure card page, then come back here.",
+        "transferNote": "Transfer the amount to the club's bank account, then upload the receipt. Finance confirms it once it arrives.",
         "deskNote": "Pay at the club's desk; staff record it and the next step starts.",
         "noMethod": "Online payment isn't available right now."
       }
@@ -2747,7 +2749,8 @@
         "paid": "Paid",
         "due": "Due",
         "upcoming": "Upcoming",
-        "overdue": "Overdue"
+        "overdue": "Overdue",
+        "transfer_pending": "Transfer awaiting confirmation"
       },
       "methods": {
         "wallet": "Wallet",
@@ -2835,7 +2838,9 @@
         "submit": "Pay {amount} & enroll",
         "submitDesk": "Enroll — pay at the club",
         "submitting": "Enrolling…",
-        "done": "You're enrolled!"
+        "done": "You're enrolled!",
+        "submitTransfer": "Enroll — pay by bank transfer",
+        "doneTransfer": "You're enrolled. Send the transfer details to confirm your place."
       },
       "resubmit": {
         "intro": "Replace any document that was refused, then submit again. There's no second fee.",
@@ -2867,6 +2872,42 @@
         "viewApplication": "View the application",
         "learn": "Continue learning",
         "learnBody": "Lessons, module tests, practical sessions and your certificate."
+      },
+      "transfer": {
+        "detailsTitle": "Transfer to this account",
+        "noDetails": "The bank details aren't set yet. Contact the club for them before you transfer.",
+        "bank": "Bank",
+        "accountName": "Account name",
+        "iban": "IBAN",
+        "swift": "SWIFT",
+        "amount": "Amount to transfer",
+        "amountHint": "Transfer this exact amount, VAT included, so Finance can match it.",
+        "copy": "Copy: {label}",
+        "copied": "Copied",
+        "receipt": "Transfer receipt",
+        "choose": "Choose a JPG, PNG or PDF (up to {max} MB)",
+        "date": "Transfer date",
+        "reference": "Bank reference (optional)",
+        "submit": "Send transfer details",
+        "sending": "Sending…",
+        "sent": "Thanks! We'll confirm the payment once the transfer reaches us.",
+        "submittedAt": "Sent on",
+        "sentAmount": "Amount",
+        "sentReference": "Bank reference",
+        "viewReceipt": "View receipt",
+        "awaitingTitle": "Transfer awaiting confirmation",
+        "awaitingBody": "We received your transfer details. Finance will confirm the payment once it reaches our account; we'll notify you.",
+        "awaitingFirst": "We received your transfer details. Your enrollment starts once Finance confirms the payment; we'll notify you.",
+        "rejected": "Your last transfer wasn't accepted. Reason: {reason}",
+        "rejectedGeneric": "Your last transfer wasn't accepted.",
+        "payAgain": "You can pay again below.",
+        "errors": {
+          "receipt": "Upload the transfer receipt.",
+          "receiptType": "The receipt must be a JPG, PNG or PDF.",
+          "receiptSize": "The receipt must be {max} MB or smaller.",
+          "date": "Enter the date you made the transfer.",
+          "dateFuture": "The transfer date can't be in the future."
+        }
       },
       "medical": {
         "uploadTitle": "Step 2: your medical certificate",

@@ -1,3 +1,4 @@
+import { FileText } from "lucide-react";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { formatDate, formatDateTime } from "@/lib/time";
@@ -11,7 +12,12 @@ import {
 } from "@/constants/academy";
 import type { Money } from "@/types/fleet";
 import type { Checkout } from "@/types/wallet";
-import type { AcademyPayChoice, Enrollment } from "@/types/academy";
+import type { BusinessSettings } from "@/types/business-settings";
+import type {
+  BankTransfer,
+  Enrollment,
+  InstallmentPayMethod,
+} from "@/types/academy";
 import { payNowChoices } from "@/lib/academy";
 import { EVENT_TIME_ZONE } from "@/constants/events";
 import { Separator } from "@/components/ui/separator";
@@ -30,17 +36,21 @@ import {
 
 // One enrollment: whether the trainee is blocked, the next installment to
 // pay, the price and every installment with its invoice. `checkout` is the
-// card payment the gateway just sent the customer back from, if any.
+// card payment the gateway just sent the customer back from, if any. A
+// bank transfer waiting for Finance takes the place of the pay form; a
+// rejected one shows why, above the form to pay again.
 export default async function EnrollmentDetails({
   enrollment,
   checkout,
   payMethods,
   walletBalance,
+  bank,
 }: {
   enrollment: Enrollment;
   checkout: Checkout | null;
-  payMethods: Exclude<AcademyPayChoice, "pay_at_desk">[];
+  payMethods: InstallmentPayMethod[];
   walletBalance: Money | null;
+  bank: BusinessSettings["payments"] | null;
 }) {
   const [t, format, locale] = await Promise.all([
     getTranslations("Pages.MyCourses"),
@@ -62,6 +72,10 @@ export default async function EnrollmentDetails({
     : undefined;
   const openCheckout =
     next?.checkout?.status === "pending" ? next.checkout : null;
+  const transfer = next?.bank_transfer ?? null;
+  const awaiting = transfer?.status === "awaiting_confirmation";
+  const awaitingTransfer = (item: { bank_transfer: BankTransfer | null }) =>
+    item.bank_transfer?.status === "awaiting_confirmation";
   // Today at the club (Y-m-d), to tell a due installment from a later one.
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: EVENT_TIME_ZONE,
@@ -113,7 +127,10 @@ export default async function EnrollmentDetails({
         />
       )}
 
-      {enrollment.blocked && enrollment.blocked_reason && (
+      {/* Waiting for the first transfer: the panel below says so. */}
+      {enrollment.blocked &&
+        enrollment.blocked_reason &&
+        !(awaiting && enrollment.blocked_reason === "enrollment_not_active") && (
         <ActionPanel tone="danger">
           <p className="font-semibold">{t("enrollment.blockedTitle")}</p>
           <p className="text-[14px]">
@@ -140,7 +157,27 @@ export default async function EnrollmentDetails({
         </ActionPanel>
       )}
 
-      {next && (
+      {next && awaiting && transfer && (
+        <ActionPanel tone="info">
+          <div className="flex flex-col gap-1">
+            <p className="font-semibold">
+              {t("enrollment.nextTitle", {
+                number: next.number,
+                count: next.of,
+              })}{" "}
+              · {t("transfer.awaitingTitle")}
+            </p>
+            <p className="text-[14px] text-foreground-2">
+              {enrollment.status === "pending_payment"
+                ? t("transfer.awaitingFirst")
+                : t("transfer.awaitingBody")}
+            </p>
+          </div>
+          <TransferRows transfer={transfer} />
+        </ActionPanel>
+      )}
+
+      {next && !awaiting && (
         <ActionPanel tone={next.status === "overdue" ? "danger" : "primary"}>
           <div className="flex flex-col gap-1">
             <p className="font-semibold">
@@ -162,6 +199,14 @@ export default async function EnrollmentDetails({
                   })}
                 </p>
               )}
+            {transfer?.status === "rejected" && (
+              <p role="alert" className="text-[14px] text-destructive">
+                {transfer.reject_reason
+                  ? t("transfer.rejected", { reason: transfer.reject_reason })
+                  : t("transfer.rejectedGeneric")}
+                <span className="block">{t("transfer.payAgain")}</span>
+              </p>
+            )}
             {openCheckout && (
               <p className="text-[14px]">
                 {t("application.checkoutExpires", {
@@ -177,8 +222,15 @@ export default async function EnrollmentDetails({
               number: next.number,
             }}
             methods={payMethods}
+            initialMethod={
+              enrollment.payment_method === "bank_transfer" ||
+              transfer?.status === "rejected"
+                ? "bank_transfer"
+                : null
+            }
             walletBalance={walletBalance}
             total={next.total}
+            bank={bank}
           />
         </ActionPanel>
       )}
@@ -224,12 +276,14 @@ export default async function EnrollmentDetails({
                   })}
                 </span>
                 {/* The API calls every unpaid one "due"; a later date reads
-                    as upcoming. */}
+                    as upcoming, and a transfer waiting for Finance says so. */}
                 <CourseStatusBadge
                   status={
-                    installment.status === "due" && installment.due_on > today
-                      ? "upcoming"
-                      : installment.status
+                    installment.status !== "paid" && awaitingTransfer(installment)
+                      ? "transfer_pending"
+                      : installment.status === "due" && installment.due_on > today
+                        ? "upcoming"
+                        : installment.status
                   }
                 />
               </div>
@@ -269,5 +323,51 @@ export default async function EnrollmentDetails({
         </TextLink>
       </div>
     </div>
+  );
+}
+
+// What the customer sent with a bank transfer, and the receipt (a signed
+// link, good for 30 minutes after the page loads).
+async function TransferRows({ transfer }: { transfer: BankTransfer }) {
+  const [t, format, locale] = await Promise.all([
+    getTranslations("Pages.MyCourses.transfer"),
+    getFormatter(),
+    getLocale() as Promise<Locale>,
+  ]);
+
+  return (
+    <DetailRows
+      rows={[
+        [
+          t("sentAmount"),
+          formatMoney(transfer.amount.amount, transfer.amount.currency, locale),
+        ],
+        [t("date"), formatDate(format, transfer.transferred_on)],
+        [
+          t("sentReference"),
+          transfer.transfer_reference ? (
+            <span key="reference" dir="ltr">
+              {transfer.transfer_reference}
+            </span>
+          ) : null,
+        ],
+        [t("submittedAt"), formatDateTime(format, transfer.submitted_at)],
+        [
+          t("receipt"),
+          transfer.receipt ? (
+            <a
+              key="receipt"
+              href={transfer.receipt.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-primary underline-offset-4 hover:underline"
+            >
+              <FileText className="size-4" aria-hidden="true" />
+              {t("viewReceipt")}
+            </a>
+          ) : null,
+        ],
+      ]}
+    />
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, CreditCard, Wallet } from "lucide-react";
+import { Building2, CreditCard, Landmark, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import type { Money } from "@/types/fleet";
@@ -10,10 +10,11 @@ import { useMoney } from "@/components/booking/use-money";
 const icons = {
   wallet: Wallet,
   online: CreditCard,
+  bank_transfer: Landmark,
   pay_at_desk: Building2,
 } as const;
 
-// Wallet, card or the club's desk, as radio cards. Under the wallet: its
+// Wallet, card, bank transfer or the club's desk, as radio cards. Under the wallet: its
 // balance, and a warning when it can't cover `total`.
 export default function PaymentMethodPicker({
   id,
@@ -46,7 +47,9 @@ export default function PaymentMethodPicker({
           aria-labelledby={`${id}-label`}
           className={cn(
             "grid gap-2.5",
-            methods.length > 2 ? "sm:grid-cols-3" : "grid-cols-2",
+            methods.length === 2 || methods.length === 4
+              ? "grid-cols-2"
+              : "sm:grid-cols-3",
           )}
         >
           {methods.map((method) => {
@@ -92,6 +95,9 @@ export default function PaymentMethodPicker({
       )}
       {value === "online" && (
         <p className="text-[13px] text-foreground-2">{t("cardNote")}</p>
+      )}
+      {value === "bank_transfer" && (
+        <p className="text-[13px] text-foreground-2">{t("transferNote")}</p>
       )}
       {value === "pay_at_desk" && (
         <p className="text-[13px] text-foreground-2">{t("deskNote")}</p>

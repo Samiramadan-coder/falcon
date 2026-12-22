@@ -82,8 +82,19 @@ export type AcademyPaymentMethod =
   | "bank_transfer"
   | (string & {});
 
-// The methods a customer can pick: wallet and card at once, or the desk.
-export type AcademyPayChoice = "wallet" | "online" | "pay_at_desk";
+// The methods a customer can pick: wallet and card pay at once; a bank
+// transfer (course installments only) and the desk wait for staff.
+export type AcademyPayChoice =
+  | "wallet"
+  | "online"
+  | "bank_transfer"
+  | "pay_at_desk";
+
+// The methods that pay at once.
+export type InstantPayMethod = Extract<AcademyPayChoice, "wallet" | "online">;
+
+// What an installment can be paid with from its enrollment's page.
+export type InstallmentPayMethod = InstantPayMethod | "bank_transfer";
 
 // The course as an application or an enrollment carries it.
 export type CourseSummary = Pick<Course, "id" | "slug" | "kind" | "name"> & {
@@ -174,6 +185,30 @@ export type CourseApplication = {
   created_at: string;
 };
 
+// A bank transfer the customer sent for an installment (POST
+// /me/enrollments/{reference}/installments/{n}/bank-transfer). It waits for
+// Finance to confirm or reject it.
+export type BankTransfer = {
+  id: number;
+  status: "awaiting_confirmation" | "confirmed" | "rejected" | (string & {});
+  // The installment total.
+  amount: Money;
+  transfer_reference: string | null;
+  // YYYY-MM-DD.
+  transferred_on: string;
+  // Shown to the customer when rejected.
+  reject_reason: string | null;
+  // `url` is signed and works until `expires_at` (30 minutes).
+  receipt: {
+    mime: string;
+    size: number;
+    url: string;
+    expires_at: string;
+  } | null;
+  submitted_at: string;
+  decided_at: string | null;
+};
+
 export type EnrollmentStatus =
   | "pending_payment"
   | "active"
@@ -193,6 +228,8 @@ export type Installment = {
   payment_method: AcademyPaymentMethod | null;
   invoice: string | null;
   checkout: Checkout | null;
+  // The latest bank transfer sent for it, or null.
+  bank_transfer: BankTransfer | null;
 };
 
 // POST /me/applications/{reference}/enroll and GET /me/enrollments/{ref}.
@@ -240,4 +277,8 @@ export type ApplicationsResponse = Envelope<CourseApplication[]> & {
   meta: PageMeta;
 };
 export type EnrollmentResponse = Envelope<{ enrollment: Enrollment }>;
+export type BankTransferResponse = Envelope<{
+  transfer: BankTransfer;
+  enrollment: Enrollment;
+}>;
 export type EnrollmentsResponse = Envelope<Enrollment[]> & { meta: PageMeta };

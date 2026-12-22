@@ -18,7 +18,8 @@ export async function generateMetadata({
 }
 
 // Unknown references 404; other failures show error.tsx. ?checkout= is the
-// card payment the gateway sent the customer back from.
+// card payment the gateway sent the customer back from. Installments also
+// take a bank transfer when the dashboard has it on.
 export default async function EnrollmentPage({
   params,
   searchParams,
@@ -42,8 +43,9 @@ export default async function EnrollmentPage({
       <EnrollmentDetails
         enrollment={enrollment}
         checkout={checkout?.ok ? checkout.data : null}
-        payMethods={methods.online}
+        payMethods={methods.installment}
         walletBalance={wallet?.ok ? wallet.data.balance : null}
+        bank={methods.bank}
       />
     </Container>
   );

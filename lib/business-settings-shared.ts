@@ -86,6 +86,16 @@ export const DEFAULT_BUSINESS_SETTINGS: BusinessSettings = {
     topup_max: aed(10000),
     topup_presets: [aed(100), aed(250), aed(500), aed(1000)],
   },
+  // No bank details while the API is down, so no transfer is offered.
+  payments: {
+    bank_transfer_enabled: false,
+    bank_name: "",
+    bank_account_name: "",
+    bank_iban: "",
+    bank_swift: "",
+    bank_transfer_note_en: null,
+    bank_transfer_note_ar: null,
+  },
   weather: { recheck_hours: [24, 3, 1] },
 };
 

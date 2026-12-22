@@ -20,7 +20,10 @@ import type {
   CourseResponse,
   EnrollmentResponse,
   EnrollmentsResponse,
+  InstallmentPayMethod,
+  InstantPayMethod,
 } from "@/types/academy";
+import { getBusinessSettings } from "@/lib/business-settings";
 import type { MyMembership } from "@/types/membership";
 import { EVENT_TIME_ZONE } from "@/constants/events";
 import { getFeatures } from "@/lib/site-config";
@@ -211,21 +214,33 @@ export function applicationNextStep({
 }
 
 // How a customer can pay academy fees, as switched on: the wallet and a
-// card pay at once; the desk (enrolling and applying only) waits for staff.
+// card pay at once (`online`: the approval fee); the desk waits for staff
+// (`all`: applying). A bank transfer is for course installments only
+// (`enroll` for the first, `installment` for the rest), when the dashboard
+// turns it on (payments.bank_transfer_enabled); `bank` is the account to show.
 export async function academyPayMethods() {
-  const { isFeatureOn } = await getFeatures();
-  const online: Exclude<AcademyPayChoice, "pay_at_desk">[] = [
+  const [{ isFeatureOn }, { payments }] = await Promise.all([
+    getFeatures(),
+    getBusinessSettings(),
+  ]);
+  const online: InstantPayMethod[] = [
     ...(isFeatureOn("wallet") ? (["wallet"] as const) : []),
     ...(isFeatureOn("cardPayments") ? (["online"] as const) : []),
   ];
-  return { online, all: [...online, "pay_at_desk"] as AcademyPayChoice[] };
+  const bank = payments.bank_transfer_enabled ? payments : null;
+  const transfer = bank ? (["bank_transfer"] as const) : [];
+  return {
+    online,
+    all: [...online, "pay_at_desk"] as AcademyPayChoice[],
+    enroll: [...online, ...transfer, "pay_at_desk"] as AcademyPayChoice[],
+    installment: [...online, ...transfer] as InstallmentPayMethod[],
+    bank,
+  };
 }
 
 // The "pay at the desk, or now …" line names only the ways the page offers:
 // the `methods` select of the payDesk messages.
-export function payNowChoices(
-  methods: readonly Exclude<AcademyPayChoice, "pay_at_desk">[],
-) {
+export function payNowChoices(methods: readonly AcademyPayChoice[]) {
   const wallet = methods.includes("wallet");
   const card = methods.includes("online");
   return wallet && card ? "walletCard" : wallet ? "wallet" : card ? "card" : "none";
