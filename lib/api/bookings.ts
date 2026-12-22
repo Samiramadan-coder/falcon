@@ -26,6 +26,8 @@ export type QuoteInput = {
   // "HH:mm", a slot start or a departure.
   time: string;
   coupon?: string;
+  // Falcon Points to redeem; the quote reports how many apply.
+  points?: number;
 } & (
   | {
       type: "hourly";
@@ -63,6 +65,7 @@ export async function getBookingQuote(
               seats: input.seats,
             }),
         ...(input.coupon ? { coupon: input.coupon } : {}),
+        ...(input.points ? { points: input.points } : {}),
       },
     );
     return data.quote;
@@ -100,6 +103,9 @@ export type CreateBookingInput = {
   // A code checked with validateCoupon; the booking refuses one that
   // doesn't apply.
   coupon?: string;
+  // Falcon Points to redeem, as the quote applied them; the booking refuses
+  // more than it would apply.
+  points?: number;
 };
 
 // Turns a slot hold into a booking (POST /v1/bookings, members only). With
@@ -130,6 +136,9 @@ export async function createBooking(
       // The API refuses a coupon with a gift credit.
       ...(input.coupon && input.paymentMethod !== "gift_credit"
         ? { coupon: input.coupon }
+        : {}),
+      ...(input.points && input.paymentMethod !== "gift_credit"
+        ? { points: input.points }
         : {}),
     });
     return data.booking;

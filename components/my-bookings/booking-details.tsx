@@ -127,6 +127,7 @@ export default async function BookingDetails({
   };
 
   const { price, payment, refund, boarding_pass: pass } = booking;
+  const pointsValue = price.points?.redeemed ? price.points.value : 0;
   const weatherChoice = booking.weather?.choice ?? null;
 
   const cancellable = isCancellable(booking);
@@ -398,6 +399,7 @@ export default async function BookingDetails({
                 <CancelBooking
                   reference={booking.reference}
                   paidOnline={payment.method === "online"}
+                  pointsRedeemed={price.points?.redeemed ?? 0}
                 />
               </div>
             </Section>
@@ -413,9 +415,17 @@ export default async function BookingDetails({
                       : line.label[locale],
                     money(line.amount),
                   ]),
+                  // price.discount is the coupon plus any redeemed points.
                   [
                     t("details.discount"),
-                    price.discount > 0 && `−${money(price.discount)}`,
+                    price.discount - pointsValue > 0 &&
+                      `−${money(price.discount - pointsValue)}`,
+                  ],
+                  [
+                    t("details.pointsRedeemed", {
+                      count: format.number(price.points?.redeemed ?? 0),
+                    }),
+                    pointsValue > 0 && `−${money(pointsValue)}`,
                   ],
                 ]}
               />

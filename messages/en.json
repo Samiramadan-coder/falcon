@@ -2092,6 +2092,18 @@
         },
         "payOnArrivalNote": "You'll pay {total} at the reception desk on the day of your flight.",
         "haveCoupon": "Have a coupon code?",
+        "points": {
+          "use": "Use Falcon Points",
+          "balance": "You have {count} points, worth {value}",
+          "belowMinimum": "You need at least {count} points to use them.",
+          "applied": "{count} points ({value}) come off before VAT{remaining, plural, =0 {.} other {; {left} points stay in your balance.}}",
+          "line": "Falcon Points ({count} points)",
+          "notApplied": "Points can't be used on this booking.",
+          "reasons": {
+            "points_below_minimum": "You need the minimum number of points to use them.",
+            "points_insufficient": "You don't have enough points."
+          }
+        },
         "couponLabel": "Coupon code",
         "applyCoupon": "Apply",
         "couponApplied": "Coupon {code} applied.",
@@ -2205,6 +2217,7 @@
         "bookedOn": "Booked on {date}",
         "cancelledOn": "Cancelled on {date}",
         "paymentTimeout": "The card payment ran out of time before it was completed.",
+        "pointsRedeemed": "Falcon Points ({count} points)",
         "refund": "Refund",
         "refundAmount": "Amount refunded",
         "refundTo": "Refunded to",
@@ -2316,6 +2329,7 @@
           "bank_transfer": "Bank transfer"
         },
         "walletNote": "The refund reaches your wallet straight away.",
+        "pointsBack": "The {count, number} points you used go back to your balance.",
         "cardNote": "The refund goes back to your card automatically; your bank may take a few days to show it. Follow it on the refunds page.",
         "staffNote": "Our team processes the refund; follow it under Refunds.",
         "nothingBack": "Nothing was paid, so there is nothing to refund.",
@@ -2630,7 +2644,7 @@
           "earn": "Earned",
           "redeem": "Redeemed",
           "expire": "Expired",
-          "reverse": "Refunded",
+          "reverse": "Taken back on refund",
           "adjust": "Adjusted",
           "return": "Returned"
         },

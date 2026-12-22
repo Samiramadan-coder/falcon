@@ -38,12 +38,15 @@ type Preview =
 // Opens on the server's preview (rule, fee, refund and where it goes), so
 // the customer confirms exactly what the cancel will do.
 // `paidOnline`: paid by card at the gateway, which refunds it itself.
+// `pointsRedeemed`: Falcon Points spent on it, given back on cancel.
 export default function CancelBooking({
   reference,
   paidOnline = false,
+  pointsRedeemed = 0,
 }: {
   reference: string;
   paidOnline?: boolean;
+  pointsRedeemed?: number;
 }) {
   const t = useTranslations("Pages.MyBookings.cancel");
   const format = useFormatter();
@@ -148,6 +151,7 @@ export default function CancelBooking({
           <PreviewRows
             preview={preview.data}
             paidOnline={paidOnline}
+            pointsRedeemed={pointsRedeemed}
             money={money}
             dateTime={dateTime}
           />
@@ -205,11 +209,13 @@ export default function CancelBooking({
 function PreviewRows({
   preview,
   paidOnline,
+  pointsRedeemed,
   money,
   dateTime,
 }: {
   preview: CancellationPreview;
   paidOnline: boolean;
+  pointsRedeemed: number;
   money: (amount: number, currency: string) => string;
   dateTime: (iso: string) => string;
 }) {
@@ -267,6 +273,9 @@ function PreviewRows({
               destination === "card" && paidOnline
               ? t("cardNote")
               : t("staffNote")}
+        {pointsRedeemed > 0 && (
+          <> {t("pointsBack", { count: pointsRedeemed })}</>
+        )}
         {free && preview.free_until && (
           <> {t("freeUntil", { date: dateTime(preview.free_until) })}</>
         )}

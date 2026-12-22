@@ -12,8 +12,9 @@ export function quoteInputFor(
   aircraft: BookingAircraft,
   values: BookingValues,
   coupon?: string,
+  points?: number,
 ): QuoteInput {
-  const when = { date: values.date, time: values.time, coupon };
+  const when = { date: values.date, time: values.time, coupon, points };
   return aircraft.trial
     ? {
         ...when,

@@ -129,10 +129,20 @@ function MethodOption({
 // Step 3: the booking summary with the server's price (and an optional
 // coupon), how to pay, the terms, and confirm. Confirming turns the hold from
 // the review step into a booking (POST /v1/bookings).
+// The member's Falcon Points to redeem on this booking, null if unknown.
+export type PaymentPoints = {
+  balance: number;
+  minRedeem: number;
+  // Points worth AED 1.
+  perAed: number;
+} | null;
+
 export default function BookingPayment({
   aircraft,
+  points = null,
 }: {
   aircraft: BookingAircraft;
+  points?: PaymentPoints;
 }) {
   const t = useTranslations("Pages.Booking");
   const format = useFormatter();
@@ -160,10 +170,15 @@ export default function BookingPayment({
   const [terms, setTerms] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [booking, setBooking] = useState<Booking | null>(null);
+  // Redeem points: ask for the whole balance, the quote says how many apply
+  // (never more than the price before VAT).
+  const canRedeem = !!points && points.balance >= points.minRedeem;
+  const [usePoints, setUsePoints] = useState(false);
   const { state: quote, retry } = useBookingQuote(
     aircraft,
     draft?.values,
     coupon,
+    usePoints && canRedeem ? points.balance : undefined,
   );
   // The wallet option follows the wallet feature, like the /wallet page.
   const walletOn = isFeatureOn("wallet");
@@ -219,6 +234,15 @@ export default function BookingPayment({
   const currency = price?.currency ?? aircraft.hourlyPrice.currency;
   const amount = (value: number) => money(value, currency);
   const total = price ? amount(price.total) : "";
+  // Points the quote applies and what they take off (part of price.discount).
+  const pointsApplied = usePoints ? (price?.points.applied ?? 0) : 0;
+  const pointsValue =
+    price && pointsApplied > 0
+      ? (price.points.value ??
+        Math.round((pointsApplied * 100) / (points?.perAed ?? 100)))
+      : 0;
+  const pointsReason = usePoints ? (price?.points.reason ?? null) : null;
+  const couponDiscount = price ? price.discount - pointsValue : 0;
   const minutes = Math.floor((secondsLeft ?? 0) / 60);
   const seconds = String((secondsLeft ?? 0) % 60).padStart(2, "0");
 
@@ -327,6 +351,7 @@ export default function BookingPayment({
       paymentMethod: selected,
       giftCreditId: creditPays ? giftCredit.id : undefined,
       coupon: creditPays ? undefined : coupon,
+      points: creditPays || !pointsApplied ? undefined : pointsApplied,
     });
     if (!result.ok) {
       setConfirming(false);
@@ -505,10 +530,20 @@ export default function BookingPayment({
               ))}
             </dl>
             <dl className="flex flex-col gap-3 border-b border-border py-4">
-              {price && price.discount > 0 && (
+              {price && couponDiscount > 0 && (
                 <div className="flex justify-between gap-4 text-primary">
                   <dt>{t("summary.discount")}</dt>
-                  <dd className="font-semibold">−{amount(price.discount)}</dd>
+                  <dd className="font-semibold">−{amount(couponDiscount)}</dd>
+                </div>
+              )}
+              {pointsValue > 0 && (
+                <div className="flex justify-between gap-4 text-primary">
+                  <dt>
+                    {t("payment.points.line", {
+                      count: format.number(pointsApplied),
+                    })}
+                  </dt>
+                  <dd className="font-semibold">−{amount(pointsValue)}</dd>
                 </div>
               )}
               <div className="flex justify-between gap-4">
@@ -606,6 +641,62 @@ export default function BookingPayment({
           >
             {t("payment.haveCoupon")}
           </button>
+        )}
+
+        {/* A gift credit pays for everything: no points with it. */}
+        {points && points.balance > 0 && !creditPays && (
+          <div className="flex flex-col gap-2 rounded-[14px] border border-border bg-foreground/5 px-4 py-3 text-[14px]">
+            <div className="flex items-start gap-3">
+              <Checkbox
+                id="booking-points"
+                checked={usePoints && canRedeem}
+                disabled={!canRedeem}
+                onCheckedChange={(checked) => setUsePoints(checked === true)}
+                className="mt-0.5 size-5"
+              />
+              <label
+                htmlFor="booking-points"
+                className={cn(
+                  "flex flex-col gap-0.5",
+                  canRedeem ? "cursor-pointer" : "opacity-60",
+                )}
+              >
+                <span className="font-semibold">{t("payment.points.use")}</span>
+                <span className="text-[13px] text-foreground-2">
+                  {t("payment.points.balance", {
+                    count: format.number(points.balance),
+                    value: money(
+                      Math.floor((points.balance * 100) / points.perAed),
+                      currency,
+                    ),
+                  })}
+                </span>
+              </label>
+            </div>
+            {!canRedeem ? (
+              <p className="text-[13px] text-foreground-2">
+                {t("payment.points.belowMinimum", {
+                  count: format.number(points.minRedeem),
+                })}
+              </p>
+            ) : pointsValue > 0 ? (
+              <p role="status" className="text-[13px] text-primary">
+                {t("payment.points.applied", {
+                  count: format.number(pointsApplied),
+                  value: amount(pointsValue),
+                  left: format.number(points.balance - pointsApplied),
+                  remaining: points.balance - pointsApplied,
+                })}
+              </p>
+            ) : pointsReason ? (
+              <p role="status" className="text-[13px] text-destructive">
+                {pointsReason === "points_below_minimum" ||
+                pointsReason === "points_insufficient"
+                  ? t(`payment.points.reasons.${pointsReason}`)
+                  : t("payment.points.notApplied")}
+              </p>
+            ) : null}
+          </div>
         )}
       </section>
 

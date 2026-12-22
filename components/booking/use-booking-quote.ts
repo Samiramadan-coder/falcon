@@ -22,10 +22,11 @@ export function useBookingQuote(
   aircraft: BookingAircraft,
   values: BookingValues | undefined,
   coupon?: string,
+  points?: number,
 ): { state: QuoteState; retry: () => void } {
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
-  const input = values ? quoteInputFor(aircraft, values, coupon) : null;
+  const input = values ? quoteInputFor(aircraft, values, coupon, points) : null;
   // The values are re-parsed from storage every render, so key on the text
   // of what is sent.
   const key = input ? `${JSON.stringify(input)}|${attempt}` : null;

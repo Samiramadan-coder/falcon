@@ -42,9 +42,13 @@ export type BookingQuote = {
     prices_include_vat: boolean;
     // Null when no coupon was sent; its shape when applied isn't known yet.
     coupon: unknown;
+    // What was asked, what applies (after the coupon, before VAT, never
+    // more than the price) and its value in fils; reason when it doesn't:
+    // points_guest, points_below_minimum, points_insufficient.
     points: {
       requested: number;
       applied: number;
+      value?: number;
       reason: string | null;
     };
   };
@@ -115,7 +119,10 @@ export type Booking = {
     needs_guardian?: boolean;
   }[];
   add_ons: { id: number; name: Translated; price: number }[];
-  price: Omit<BookingQuote["price"], "coupon" | "points">;
+  price: Omit<BookingQuote["price"], "coupon" | "points"> & {
+    // Falcon Points redeemed on it and their value (fils), part of discount.
+    points?: { redeemed: number; value: number } | null;
+  };
   payment: {
     method: string;
     status: "unpaid" | (string & {});

@@ -20,6 +20,7 @@ import {
   shouldPromoteMembership,
 } from "@/lib/membership";
 import { selfFlyDocuments } from "@/constants/membership";
+import { getMyPoints } from "@/lib/account";
 import { toBookingAddOns, toBookingAircraft } from "@/lib/booking-data";
 import Container from "@/components/reusable/container";
 import BackLink from "@/components/reusable/detail/back-link";
@@ -113,6 +114,7 @@ export default async function BookingStepPage({
     addOns,
     promoteMembership,
     membership,
+    points,
   ] = await Promise.all([
     loadSource(source, locale),
     requireCurrentUser(),
@@ -124,6 +126,10 @@ export default async function BookingStepPage({
     step === "details" ? shouldPromoteMembership() : Promise.resolve(false),
     // Cached per request, so this shares shouldPromoteMembership's call.
     step === "details" ? getMyMembership() : Promise.resolve(null),
+    // Points to redeem at payment; the step still works without them.
+    step === "payment"
+      ? getMyPoints().catch(() => null)
+      : Promise.resolve(null),
   ]);
   const aircraft = toBookingAircraft(
     detail,
@@ -210,7 +216,16 @@ export default async function BookingStepPage({
       ) : step === "review" ? (
         <BookingReview aircraft={aircraft} addOns={bookingAddOns} />
       ) : (
-        <BookingPayment aircraft={aircraft} />
+        <BookingPayment
+          aircraft={aircraft}
+          points={
+            points && {
+              balance: points.balance,
+              minRedeem: points.rules.min_redeem_points,
+              perAed: points.rules.points_per_aed,
+            }
+          }
+        />
       )}
     </Container>
   );
