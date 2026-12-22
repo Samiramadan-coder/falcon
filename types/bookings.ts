@@ -131,6 +131,10 @@ export type Booking = {
     meeting_point?: Translated | null;
     gate?: string | null;
   };
+  // The tax invoice number once paid in full (spec 014), else null.
+  invoice: string | null;
+  // Falcon Points it earns, or has earned once paid; 0 when none.
+  points_earned: number;
   notes: string | null;
   channel: string;
   cancelled_at: string | null;

@@ -4,7 +4,6 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { RotateCw } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -40,7 +39,6 @@ type Preview =
 // the customer confirms exactly what the cancel will do.
 export default function CancelBooking({ reference }: { reference: string }) {
   const t = useTranslations("Pages.MyBookings.cancel");
-  const router = useRouter();
   const format = useFormatter();
   const money = useMoney();
   const [open, setOpen] = useState(false);
@@ -77,9 +75,9 @@ export default function CancelBooking({ reference }: { reference: string }) {
         setError(result.message);
         return;
       }
+      // cancelBooking refreshes the page.
       toast.success(t("done"));
       setOpen(false);
-      router.refresh();
     } finally {
       setSubmitting(false);
     }
@@ -215,18 +213,21 @@ function PreviewRows({
 
   return (
     <div className="flex flex-col gap-4 text-[15px]">
-      <p
-        className={cn(
-          "rounded-xl px-4 py-3",
-          free
-            ? "bg-emerald-500/12 text-emerald-400"
-            : "bg-primary/12 text-primary",
-        )}
-      >
-        {free
-          ? t("rules.free_window")
-          : t("rules.late", { percent: preview.refund_percent })}
-      </p>
+      {/* Nothing paid: the rule has nothing to refund, the note says so. */}
+      {paid.amount > 0 && (
+        <p
+          className={cn(
+            "rounded-xl px-4 py-3",
+            free
+              ? "bg-emerald-500/12 text-emerald-400"
+              : "bg-primary/12 text-primary",
+          )}
+        >
+          {free
+            ? t("rules.free_window")
+            : t("rules.late", { percent: preview.refund_percent })}
+        </p>
+      )}
 
       <dl className="flex flex-col gap-3">
         <Row label={t("paid")} value={money(paid.amount, paid.currency)} />

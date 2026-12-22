@@ -7,7 +7,8 @@ import {
   ShieldCheck,
   UserRoundCheck,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
+import type { SelfFlyDocument } from "@/constants/membership";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Controller,
@@ -142,6 +143,7 @@ export default function BookingForm({
   lead,
   showMembershipLink,
   canSelfFly,
+  selfFlyDocuments = [],
   prefill = {},
 }: {
   aircraft: BookingAircraft;
@@ -152,14 +154,22 @@ export default function BookingForm({
   // Whether the API lets this user fly Self-Fly (an active membership and
   // the documents); otherwise its card is shown but can't be picked.
   canSelfFly: boolean;
+  // An active member kept off Self-Fly: the documents still needed.
+  selfFlyDocuments?: SelfFlyDocument[];
   // Prefilled from the signed-in user's profile.
-  lead: { fullName: string; phone: string; dateOfBirth: string | null };
+  lead: {
+    fullName: string;
+    phone: string;
+    dateOfBirth: string | null;
+    idNumber: string;
+  };
   // Picks made before the flow; ones this aircraft (or, for Self-Fly, this
   // user) can't take are dropped, a date the calendar doesn't offer is
   // cleared, and TimeSlots clears a time that isn't available.
   prefill?: BookingPrefill;
 }) {
   const t = useTranslations();
+  const format = useFormatter();
   const router = useRouter();
   const today = useToday();
   const money = useMoney();
@@ -209,6 +219,7 @@ export default function BookingForm({
           ...emptyTraveller(),
           name: lead.fullName,
           dateOfBirth: lead.dateOfBirth ?? "",
+          idNumber: lead.idNumber,
         },
         ...Array.from({ length: initialPassengers - 1 }, emptyTraveller),
       ],
@@ -560,19 +571,44 @@ export default function BookingForm({
                     className="size-4 shrink-0 text-primary"
                     aria-hidden="true"
                   />
-                  {t("Pages.Booking.form.selfFlyNote")}
+                  {canSelfFly
+                    ? t("Pages.Booking.form.selfFlyEligible")
+                    : selfFlyDocuments.length > 0
+                      ? t("Pages.Booking.form.selfFlyDocuments", {
+                          documents: format.list(
+                            selfFlyDocuments.map((key) =>
+                              t(`Pages.Membership.selfFlyDocuments.${key}`),
+                            ),
+                            { type: "conjunction" },
+                          ),
+                        })
+                      : t("Pages.Booking.form.selfFlyNote")}
                 </p>
-                {showMembershipLink && (
+                {selfFlyDocuments.length > 0 ? (
                   <Link
                     href="/membership"
                     className="inline-flex w-fit items-center gap-1.5 text-[14px] font-semibold text-primary hover:underline"
                   >
-                    {t("Pages.Booking.form.learnMembership")}
+                    {t("Pages.Booking.form.selfFlyDocumentsLink")}
                     <ArrowRight
                       className="size-3.5 rtl:-scale-x-100"
                       aria-hidden="true"
                     />
                   </Link>
+                ) : (
+                  !canSelfFly &&
+                  showMembershipLink && (
+                    <Link
+                      href="/membership"
+                      className="inline-flex w-fit items-center gap-1.5 text-[14px] font-semibold text-primary hover:underline"
+                    >
+                      {t("Pages.Booking.form.learnMembership")}
+                      <ArrowRight
+                        className="size-3.5 rtl:-scale-x-100"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  )
                 )}
               </div>
             )}

@@ -347,6 +347,8 @@ export default function BookingPayment({
     }
     setBooking(result.data);
     clearBookingDraft(aircraft.basePath);
+    // The confirm button is at the bottom: bring the confirmation into view.
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const methods: {
@@ -549,6 +551,8 @@ export default function BookingPayment({
               <Input
                 id="booking-coupon"
                 value={couponCode}
+                // Opened by "Have a coupon?", so the code goes straight in.
+                autoFocus
                 autoComplete="off"
                 autoCapitalize="characters"
                 placeholder={t("payment.couponLabel")}

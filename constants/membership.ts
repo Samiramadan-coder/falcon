@@ -44,6 +44,29 @@ export type MembershipPathway = (typeof membershipPathways)[number]["key"];
 export type PathwayPrice = { amount: number; total: number };
 export type PathwayPrices = Record<MembershipPathway, PathwayPrice | null>;
 
+// The documents keeping an active member off Self-Fly, from the API's
+// self_fly.reasons. Each key maps to `Pages.Membership.selfFlyDocuments.<key>`;
+// a code the API adds later reads as "other".
+const selfFlyDocumentReasons = [
+  "personal_document_missing",
+  "licence_document_missing",
+  "medical_document_missing",
+] as const;
+export type SelfFlyDocument = (typeof selfFlyDocumentReasons)[number] | "other";
+
+export function selfFlyDocuments(
+  reasons: readonly string[],
+): SelfFlyDocument[] {
+  const keys = reasons
+    .filter((reason) => reason !== "membership_not_active")
+    .map((reason): SelfFlyDocument =>
+      (selfFlyDocumentReasons as readonly string[]).includes(reason)
+        ? (reason as SelfFlyDocument)
+        : "other",
+    );
+  return [...new Set(keys)];
+}
+
 // The pathway suggested from the answers; administration assigns the final
 // one after reviewing the documents.
 export function suggestPathway(

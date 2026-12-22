@@ -1,5 +1,6 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { api } from "./client";
 import { runAction, type ActionResult } from "./errors";
 import type {
@@ -153,6 +154,7 @@ export async function reviewBooking(
       `/v1/bookings/${encodeURIComponent(reference)}/review`,
       { rating: input.rating, ...(comment ? { comment } : {}) },
     );
+    refresh();
     return data.review;
   });
 }
@@ -185,6 +187,8 @@ export async function cancelBooking(
       `/v1/me/bookings/${encodeURIComponent(reference)}/cancel`,
       trimmed ? { reason: trimmed } : {},
     );
+    // The booking page shows the cancelled status from the same response.
+    refresh();
     return data.cancellation;
   });
 }
@@ -208,6 +212,7 @@ export async function chooseAfterWeather(
         ? { choice: "reschedule", date: input.date, time: input.time }
         : { choice: input.choice },
     );
+    refresh();
     return data.booking;
   });
 }

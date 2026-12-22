@@ -146,6 +146,12 @@
       "applyAgain": "Apply again",
       "price": "{amount} AED",
       "withVat": "{amount} with {vat}% VAT",
+      "selfFlyDocuments": {
+        "personal_document_missing": "your ID",
+        "licence_document_missing": "your pilot licence",
+        "medical_document_missing": "your medical certificate",
+        "other": "your documents"
+      },
       "status": {
         "ariaLabel": "Your membership status",
         "title": "Your membership",
@@ -198,7 +204,8 @@
           },
           "active": {
             "label": "Active",
-            "hint": "Your membership is active. You can book Self-Fly flights."
+            "hint": "Your membership is active. You can book Self-Fly flights.",
+            "documentsHint": "Your membership is active, but Self-Fly needs {documents} approved and valid. Upload them in the documents section, or wait for staff to review them."
           },
           "rejected": {
             "label": "Rejected",
@@ -1948,6 +1955,9 @@
         "pilotFee": "+{price}/hr",
         "noPilotFee": "No pilot fee",
         "selfFlyNote": "Self-Fly is available to active club members. Apply for membership to qualify.",
+        "selfFlyEligible": "Your membership and documents qualify you for Self-Fly.",
+        "selfFlyDocuments": "Your membership is active, but Self-Fly needs {documents} approved and valid.",
+        "selfFlyDocumentsLink": "Check your documents",
         "learnMembership": "Learn about membership",
         "passengers": "Passengers",
         "seatsLeft": {
@@ -1976,7 +1986,7 @@
         "addOns": "Add-ons",
         "addOnPrice": "+{price}",
         "idPlaceholder": "ID number",
-        "idHint": "We save this to your profile so you only enter it once.",
+        "idHint": "As on the ID or passport you'll bring on the day.",
         "cancellationPolicy": "Read full Cancellation Policy",
         "loadingTimes": "Loading departure times",
         "timesError": "We couldn't load the departure times.",
@@ -2211,7 +2221,12 @@
         "methods": {
           "wallet": "Wallet",
           "card": "Card",
-          "pay_on_arrival": "Pay on arrival"
+          "online": "Card",
+          "pay_on_arrival": "Pay on arrival",
+          "cash": "Cash",
+          "card_terminal": "Card at the desk",
+          "bank_transfer": "Bank transfer",
+          "gift_credit": "Gift credit"
         },
         "paymentStatuses": {
           "unpaid": "Unpaid",
@@ -2221,6 +2236,9 @@
         },
         "paymentReference": "Reference",
         "paidOn": "Paid on",
+        "invoice": "Tax invoice",
+        "pointsEarned": "Falcon Points earned",
+        "pointsToEarn": "Falcon Points you'll earn",
         "contact": "Contact",
         "name": "Name",
         "phone": "Phone",
@@ -2261,7 +2279,7 @@
       },
       "cancel": {
         "manage": "Manage booking",
-        "policy": "Cancel for free up to the cut-off before your flight; a late cancel refunds only part of what you paid. See exactly what comes back before you confirm.",
+        "policy": "Cancel with a full refund up to {hours, plural, one {# hour} other {# hours}} before your flight. {percent, plural, =0 {After that, nothing is refunded.} =100 {After that, you still get it all back.} other {After that, #% of what you paid comes back.}} See exactly what comes back before you confirm.",
         "action": "Cancel booking",
         "title": "Cancel this booking?",
         "description": "Booking {reference}. The slot is released as soon as you confirm.",
@@ -3281,5 +3299,8 @@
     "title": "Page not found",
     "description": "The page you are looking for does not exist or has moved.",
     "home": "Back to home"
+  },
+  "Common": {
+    "close": "Close"
   }
 }

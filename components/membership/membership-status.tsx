@@ -6,7 +6,7 @@ import * as motion from "motion/react-client";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
-import { membershipSteps } from "@/constants/membership";
+import { membershipSteps, selfFlyDocuments } from "@/constants/membership";
 import {
   getMembershipState,
   getMyMembership,
@@ -32,7 +32,10 @@ const CARD_STATUSES = new Set<Status>(["active", "expired", "suspended"]);
 
 const inProgress = { pill: "border-primary text-primary", dot: "bg-primary" };
 const danger = { pill: "border-danger text-danger", dot: "bg-danger" };
-const muted = { pill: "border-muted-foreground text-muted-foreground", dot: "bg-muted-foreground" };
+const muted = {
+  pill: "border-muted-foreground text-muted-foreground",
+  dot: "bg-muted-foreground",
+};
 
 const statusStyles: Record<Status, { pill: string; dot: string }> = {
   notMember: muted,
@@ -95,6 +98,11 @@ export default async function MembershipStatus() {
     settings.membership.renewal_window_days,
   );
   const validUntil = info?.membership?.valid_until;
+  // An active member the API keeps off Self-Fly: the documents it waits for.
+  const missingDocuments =
+    info && !info.self_fly.eligible
+      ? selfFlyDocuments(info.self_fly.reasons)
+      : [];
   const { pill, dot } = statusStyles[status];
   const reason = SHOW_REASON.has(status)
     ? info?.membership?.stage_reason
@@ -124,7 +132,16 @@ export default async function MembershipStatus() {
             ? t("Pages.Membership.status.states.pathwayInProgress.courseHint", {
                 course: courseName,
               })
-            : t(`Pages.Membership.status.states.${status}.hint`);
+            : status === "active" && missingDocuments.length > 0
+              ? t("Pages.Membership.status.states.active.documentsHint", {
+                  documents: format.list(
+                    missingDocuments.map((key) =>
+                      t(`Pages.Membership.selfFlyDocuments.${key}`),
+                    ),
+                    { type: "conjunction" },
+                  ),
+                })
+              : t(`Pages.Membership.status.states.${status}.hint`);
 
   return (
     <motion.section
@@ -202,9 +219,7 @@ export default async function MembershipStatus() {
         </dl>
       )}
 
-      <p className="text-[14px] leading-relaxed text-foreground-2">
-        {hint}
-      </p>
+      <p className="text-[14px] leading-relaxed text-foreground-2">{hint}</p>
 
       {reason && (
         <p className="rounded-xl border border-danger/30 bg-danger/5 px-4 py-3 text-[14px] leading-relaxed text-danger">
@@ -219,7 +234,10 @@ export default async function MembershipStatus() {
       {needsMedical && <DocumentUpload kind="medical" />}
 
       {course && status === "pathwayInProgress" && (
-        <Button asChild className="h-auto self-start rounded-2xl px-7 py-3.5 text-sm">
+        <Button
+          asChild
+          className="h-auto self-start rounded-2xl px-7 py-3.5 text-sm"
+        >
           <Link href={`/academy/${course.slug}`}>
             {t("Pages.Membership.status.states.pathwayInProgress.courseLink", {
               course: courseName,

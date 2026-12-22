@@ -14,7 +14,12 @@ import {
 } from "@/constants/booking";
 import { getFeatures } from "@/lib/site-config";
 import { requireCurrentUser } from "@/lib/api/sessions";
-import { getMyMembership, shouldPromoteMembership } from "@/lib/membership";
+import {
+  getMyMembership,
+  isMembershipActive,
+  shouldPromoteMembership,
+} from "@/lib/membership";
+import { selfFlyDocuments } from "@/constants/membership";
 import { toBookingAddOns, toBookingAircraft } from "@/lib/booking-data";
 import Container from "@/components/reusable/container";
 import BackLink from "@/components/reusable/detail/back-link";
@@ -178,11 +183,20 @@ export default async function BookingStepPage({
             addOns={bookingAddOns}
             showMembershipLink={promoteMembership}
             canSelfFly={!!membership?.self_fly.eligible}
+            selfFlyDocuments={
+              membership &&
+              !membership.self_fly.eligible &&
+              isMembershipActive(membership)
+                ? selfFlyDocuments(membership.self_fly.reasons)
+                : []
+            }
             prefill={formPrefill}
             lead={{
               fullName: user.name,
               phone: user.mobile,
               dateOfBirth: user.date_of_birth,
+              // The profile has no ID number; a member's uploaded ID has one.
+              idNumber: membership?.documents.personal?.number ?? "",
             }}
           />
         ) : (

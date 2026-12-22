@@ -3,7 +3,7 @@ import ReviewForm from "./review-form";
 import CancelBooking from "./cancel-booking";
 import WeatherChoice from "./weather-choice";
 import type { ReactNode } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Download } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import ReviewStars from "./review-stars";
 import { formatMoney } from "@/lib/money";
@@ -12,6 +12,7 @@ import type { Booking } from "@/types/bookings";
 import { EVENT_TIME_ZONE } from "@/constants/events";
 import { TIME_24 } from "@/lib/time";
 import { Separator } from "@/components/ui/separator";
+import { getBusinessSettings } from "@/lib/business-settings";
 import type { DateTimeFormatOptions } from "next-intl";
 import BookingStatusBadge from "./booking-status-badge";
 import { bookedMinutes, bookedName } from "./booking-display";
@@ -86,6 +87,7 @@ export default async function BookingDetails({
   const t = await getTranslations("Pages.MyBookings");
   const format = await getFormatter();
   const locale = (await getLocale()) as Locale;
+  const { cancellation } = await getBusinessSettings();
   const money = (amount: number) =>
     formatMoney(amount, booking.price.currency, locale);
 
@@ -336,7 +338,12 @@ export default async function BookingDetails({
           {cancellable && (
             <Section title={t("cancel.manage")}>
               <div className="flex flex-col gap-4">
-                <p className="text-foreground-2">{t("cancel.policy")}</p>
+                <p className="text-foreground-2">
+                  {t("cancel.policy", {
+                    hours: cancellation.full_refund_hours,
+                    percent: cancellation.late_refund_percent,
+                  })}
+                </p>
                 <CancelBooking reference={booking.reference} />
               </div>
             </Section>
@@ -400,6 +407,31 @@ export default async function BookingDetails({
                 [
                   t("details.paidOn"),
                   payment.paid_at && clock(payment.paid_at, dateTime),
+                ],
+                // Issued once the booking is paid in full.
+                [
+                  t("details.invoice"),
+                  booking.invoice && (
+                    <a
+                      key="invoice"
+                      href={`/api/invoices/${encodeURIComponent(booking.invoice)}`}
+                      target="_blank"
+                      rel="noopener"
+                      className="inline-flex items-center gap-1.5 text-primary underline-offset-4 hover:underline"
+                    >
+                      <Download className="size-4" aria-hidden="true" />
+                      <span dir="ltr">{booking.invoice}</span>
+                    </a>
+                  ),
+                ],
+                [
+                  t(
+                    payment.status === "paid"
+                      ? "details.pointsEarned"
+                      : "details.pointsToEarn",
+                  ),
+                  booking.points_earned > 0 &&
+                    format.number(booking.points_earned),
                 ],
               ]}
             />
