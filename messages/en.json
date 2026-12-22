@@ -2205,6 +2205,9 @@
         "bookedOn": "Booked on {date}",
         "cancelledOn": "Cancelled on {date}",
         "paymentTimeout": "The card payment ran out of time before it was completed.",
+        "refund": "Refund",
+        "refundAmount": "Amount refunded",
+        "refundTo": "Refunded to",
         "flight": "Flight details",
         "time": "Time",
         "pilot": "Pilot",
@@ -2572,7 +2575,7 @@
       "partlyRefunded": "Partly refunded",
       "pdf": "PDF",
       "pdfLabel": "Open invoice {number} as PDF",
-      "empty": "You have no invoices yet. One is issued for every booking once it is paid in full.",
+      "empty": "You have no invoices yet. One is issued with every payment you make.",
       "toBookings": "Go to my bookings"
     },
     "Refunds": {
@@ -2595,7 +2598,8 @@
       "destinations": {
         "wallet": "wallet",
         "card": "card",
-        "cash": "cash"
+        "cash": "cash",
+        "bank_transfer": "bank transfer"
       }
     },
     "Wallet": {

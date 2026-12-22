@@ -1,5 +1,6 @@
 import type { Money, Translated } from "@/types/fleet";
 import type { Checkout } from "@/types/wallet";
+import type { Refund } from "@/types/account";
 
 // One priced line, e.g. the flight, the pilot or an add-on. Amounts are in
 // minor units (fils).
@@ -143,6 +144,9 @@ export type Booking = {
   channel: string;
   cancelled_at: string | null;
   cancel_reason: string | null;
+  // The refund of a cancelled, paid booking: to the wallet at once, to the
+  // card through the gateway, or a request for staff.
+  refund: Refund | null;
   completed_at: string | null;
   // True once staff mark the flight completed, until it is reviewed.
   can_review: boolean;

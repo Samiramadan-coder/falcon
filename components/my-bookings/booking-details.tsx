@@ -92,6 +92,7 @@ export default async function BookingDetails({
   checkout?: Checkout | null;
 }) {
   const t = await getTranslations("Pages.MyBookings");
+  const tRefund = await getTranslations("Pages.Refunds");
   const format = await getFormatter();
   const locale = (await getLocale()) as Locale;
   const { cancellation } = await getBusinessSettings();
@@ -120,7 +121,12 @@ export default async function BookingDetails({
     return t.has(key) ? t(key) : value;
   };
 
-  const { price, payment, boarding_pass: pass } = booking;
+  const refundLabel = (group: "statuses", value: string) => {
+    const key = `${group}.${value}` as Parameters<typeof tRefund>[0];
+    return tRefund.has(key) ? tRefund(key) : value;
+  };
+
+  const { price, payment, refund, boarding_pass: pass } = booking;
   const weatherChoice = booking.weather?.choice ?? null;
 
   const cancellable = isCancellable(booking);
@@ -481,6 +487,42 @@ export default async function BookingDetails({
               ]}
             />
           </Section>
+
+          {refund && (
+            <Section title={t("details.refund")}>
+              <Rows
+                rows={[
+                  [t("columns.status"), refundLabel("statuses", refund.status)],
+                  [
+                    t("details.refundAmount"),
+                    formatMoney(
+                      refund.amount.amount,
+                      refund.amount.currency,
+                      locale,
+                    ),
+                  ],
+                  [
+                    tRefund("fee"),
+                    refund.fee.amount > 0 &&
+                      formatMoney(
+                        refund.fee.amount,
+                        refund.fee.currency,
+                        locale,
+                      ),
+                  ],
+                  [
+                    t("details.refundTo"),
+                    label("details.methods", refund.destination),
+                  ],
+                  [
+                    tRefund("decidedOn"),
+                    refund.decided_at && clock(refund.decided_at, dateTime),
+                  ],
+                  [tRefund("decision"), refund.decision_reason],
+                ]}
+              />
+            </Section>
+          )}
 
           <Section title={t("details.contact")}>
             <Rows

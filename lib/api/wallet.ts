@@ -47,7 +47,7 @@ export async function topUpWallet(
   return runAction(async () => {
     const { data } = await api.post<CheckoutResponse>("/v1/me/wallet/top-up", {
       amount,
-      payment_method: "card",
+      payment_method: "online",
       return_url: await siteUrl("/wallet"),
     });
     return data.checkout;
