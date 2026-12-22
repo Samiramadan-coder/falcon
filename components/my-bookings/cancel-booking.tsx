@@ -37,7 +37,14 @@ type Preview =
 
 // Opens on the server's preview (rule, fee, refund and where it goes), so
 // the customer confirms exactly what the cancel will do.
-export default function CancelBooking({ reference }: { reference: string }) {
+// `paidOnline`: paid by card at the gateway, which refunds it itself.
+export default function CancelBooking({
+  reference,
+  paidOnline = false,
+}: {
+  reference: string;
+  paidOnline?: boolean;
+}) {
   const t = useTranslations("Pages.MyBookings.cancel");
   const format = useFormatter();
   const money = useMoney();
@@ -140,6 +147,7 @@ export default function CancelBooking({ reference }: { reference: string }) {
         ) : (
           <PreviewRows
             preview={preview.data}
+            paidOnline={paidOnline}
             money={money}
             dateTime={dateTime}
           />
@@ -196,10 +204,12 @@ export default function CancelBooking({ reference }: { reference: string }) {
 
 function PreviewRows({
   preview,
+  paidOnline,
   money,
   dateTime,
 }: {
   preview: CancellationPreview;
+  paidOnline: boolean;
   money: (amount: number, currency: string) => string;
   dateTime: (iso: string) => string;
 }) {
@@ -253,7 +263,10 @@ function PreviewRows({
           ? t(paid.amount > 0 ? "nothingBackLate" : "nothingBack")
           : destination === "wallet"
             ? t("walletNote")
-            : t("staffNote")}
+            : // Paid online: the gateway refunds it; paid at the desk: staff do.
+              destination === "card" && paidOnline
+              ? t("cardNote")
+              : t("staffNote")}
         {free && preview.free_until && (
           <> {t("freeUntil", { date: dateTime(preview.free_until) })}</>
         )}

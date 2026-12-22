@@ -2316,6 +2316,7 @@
           "bank_transfer": "Bank transfer"
         },
         "walletNote": "The refund reaches your wallet straight away.",
+        "cardNote": "The refund goes back to your card automatically; your bank may take a few days to show it. Follow it on the refunds page.",
         "staffNote": "Our team processes the refund; follow it under Refunds.",
         "nothingBack": "Nothing was paid, so there is nothing to refund.",
         "nothingBackLate": "This late cancellation refunds nothing of what you paid.",

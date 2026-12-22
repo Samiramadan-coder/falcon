@@ -395,7 +395,10 @@ export default async function BookingDetails({
                     percent: cancellation.late_refund_percent,
                   })}
                 </p>
-                <CancelBooking reference={booking.reference} />
+                <CancelBooking
+                  reference={booking.reference}
+                  paidOnline={payment.method === "online"}
+                />
               </div>
             </Section>
           )}
