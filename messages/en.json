@@ -1138,6 +1138,13 @@
           "invoice": "Invoice"
         },
         "dueOn": "Payment due {date}",
+        "delivery": "Delivery",
+        "deliveries": {
+          "digital": "Digital",
+          "email": "Email",
+          "printed": "Printed cards"
+        },
+        "deliverTo": "For {name}",
         "quote": "From quote",
         "placedOn": "Placed on",
         "paid": "Paid",

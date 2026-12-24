@@ -167,6 +167,13 @@ export type CorporateOrder = {
   company: { id: number; name: string; trn: string | null; address: string | null };
   quote_number: string | null;
   payment_method: CorporatePaymentMethod;
+  // Where printed cards go; the rest are null for digital and email.
+  delivery: {
+    method: CorporateDelivery;
+    address: string | null;
+    contact_name: string | null;
+    phone: string | null;
+  } | null;
   price: CorporatePrice;
   total: Money;
   paid: Money;

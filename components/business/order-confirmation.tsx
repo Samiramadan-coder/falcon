@@ -134,6 +134,28 @@ export default async function OrderConfirmation({
               </dd>
             )}
           </div>
+          {order.delivery && (
+            <div>
+              <dt className="text-foreground-2">{t("delivery")}</dt>
+              <dd className="font-bold">
+                {t(`deliveries.${order.delivery.method}`)}
+              </dd>
+              {order.delivery.address && (
+                <dd className="text-foreground-2">{order.delivery.address}</dd>
+              )}
+              {order.delivery.contact_name && (
+                <dd className="text-foreground-2">
+                  {t("deliverTo", { name: order.delivery.contact_name })}
+                  {order.delivery.phone && (
+                    <>
+                      {" · "}
+                      <bdi dir="ltr">{order.delivery.phone}</bdi>
+                    </>
+                  )}
+                </dd>
+              )}
+            </div>
+          )}
           {order.quote_number && (
             <div>
               <dt className="text-foreground-2">{t("quote")}</dt>

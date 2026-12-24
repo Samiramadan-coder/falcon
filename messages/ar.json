@@ -1138,6 +1138,13 @@
           "invoice": "فاتورة"
         },
         "dueOn": "الدفع مستحق في {date}",
+        "delivery": "التسليم",
+        "deliveries": {
+          "digital": "رقمي",
+          "email": "بريد إلكتروني",
+          "printed": "بطاقات مطبوعة"
+        },
+        "deliverTo": "إلى {name}",
         "quote": "من عرض السعر",
         "placedOn": "تاريخ الطلب",
         "paid": "المدفوع",
