@@ -6,10 +6,17 @@ import LabeledField, {
 
 import { cn, getErrorMessage } from "@/lib/utils";
 import { useMemo, useState } from "react";
-import { useForm } from "react-hook-form";
-import { useTranslations } from "next-intl";
-import { ChevronDown } from "lucide-react";
+import { Controller, useForm } from "react-hook-form";
+import { useLocale, useTranslations } from "next-intl";
+import { getDirection, type Locale } from "@/i18n/routing";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { FieldError } from "@/components/ui/field";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { contactSubjects } from "@/constants/contact";
@@ -38,11 +45,13 @@ const API_FIELDS: Record<string, keyof ContactValues> = {
 
 export default function ContactForm() {
   const t = useTranslations();
+  const locale = useLocale() as Locale;
   const schema = useMemo(() => contactSchema(t), [t]);
   const [sent, setSent] = useState(false);
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     setError,
@@ -161,28 +170,51 @@ export default function ContactForm() {
             label={t("Pages.Contact.form.fields.subject")}
             error={errors.subject}
           >
-            <div className="relative">
-              <select
-                id="subject"
-                aria-invalid={!!errors.subject}
-                className={cn(controlClassName, "appearance-none pe-11")}
-                {...register("subject")}
-              >
-                <option value="" disabled>
-                  {t("Pages.Contact.form.fields.subjectPlaceholder")}
-                </option>
-                {contactSubjects.map((subject) => (
-                  <option key={subject} value={subject}>
-                    {t(`Pages.Contact.form.subjects.${subject}`)}
-                  </option>
-                ))}
-              </select>
+            <Controller
+              control={control}
+              name="subject"
+              render={({ field }) => (
+                <Select
+                  // An empty value shows the placeholder.
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  name={field.name}
+                  dir={getDirection(locale)}
+                >
+                  <SelectTrigger
+                    id="subject"
+                    ref={field.ref}
+                    onBlur={field.onBlur}
+                    aria-invalid={!!errors.subject}
+                    className={cn(
+                      controlClassName,
+                      "data-[size=default]:h-13 dark:bg-background dark:hover:bg-background data-placeholder:text-foreground-2/40 [&_svg:not([class*='size-'])]:size-5",
+                    )}
+                  >
+                    <SelectValue
+                      placeholder={t(
+                        "Pages.Contact.form.fields.subjectPlaceholder",
+                      )}
+                    />
+                  </SelectTrigger>
 
-              <ChevronDown
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 inset-e-3.5 my-auto size-5 text-foreground-2/70"
-              />
-            </div>
+                  <SelectContent
+                    position="popper"
+                    className="rounded-[14px] border border-border bg-card"
+                  >
+                    {contactSubjects.map((subject) => (
+                      <SelectItem
+                        key={subject}
+                        value={subject}
+                        className="py-2 text-[15px]"
+                      >
+                        {t(`Pages.Contact.form.subjects.${subject}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
           </LabeledField>
         </div>
 

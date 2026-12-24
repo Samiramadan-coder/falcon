@@ -1616,7 +1616,7 @@
         "description": "Open days, fly-ins and airshows. Free events need one registration, paid events let you bring friends and family.",
         "free": "Free",
         "price": "AED {amount}",
-        "placesLeft": "{price}, {count} places left",
+        "placesLeft": "{price}, {count, plural, one {# place left} other {# places left}}",
         "soldOut": "{price}, sold out"
       },
       "gift": {

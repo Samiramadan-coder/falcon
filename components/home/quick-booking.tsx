@@ -1,9 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, CircleAlert } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { CircleAlert } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { getDirection, type Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useRouter } from "@/i18n/navigation";
 import { useToday } from "@/hooks/use-today";
 import { serializeBookingSearchParams } from "@/lib/booking-search-params";
@@ -46,14 +54,77 @@ const leftCellClassName = "md:border-e";
 const labelClassName = "text-[13px] leading-none text-foreground-2/80";
 const fieldClassName =
   "w-full appearance-none bg-transparent pe-6 text-[18px] font-medium leading-tight outline-none disabled:cursor-default";
-const optionClassName = "bg-background text-foreground";
 
-function Chevron() {
+// One cell of the bar as a shadcn Select: the whole cell is the trigger, with
+// its label above the value. The chevron hides while there is nothing to pick.
+function BarSelect({
+  label,
+  value,
+  options,
+  onChange,
+  disabled = false,
+  placeholder,
+  ltr = false,
+  className,
+}: {
+  label: string;
+  value: string;
+  options: { value: string; label: string }[];
+  onChange: (value: string) => void;
+  disabled?: boolean;
+  // Shown while there are no options.
+  placeholder?: string;
+  // Times read left to right in both languages.
+  ltr?: boolean;
+  className?: string;
+}) {
+  const locale = useLocale() as Locale;
+
   return (
-    <ChevronDown
-      aria-hidden="true"
-      className="pointer-events-none absolute end-5 bottom-4.5 size-4 text-foreground-2/70"
-    />
+    <Select
+      value={value}
+      onValueChange={onChange}
+      disabled={disabled}
+      dir={getDirection(locale)}
+    >
+      {/* Named by its own text: the label, then the value. */}
+      <SelectTrigger
+        className={cn(
+          cellClassName,
+          "h-auto! w-full items-stretch justify-start rounded-none border-0 border-b bg-transparent dark:bg-transparent dark:hover:bg-foreground/4 py-4 ps-6 pe-6 text-start focus-visible:ring-0 disabled:opacity-100 data-placeholder:text-foreground-2 lg:border-b-0",
+          "[&>svg]:absolute [&>svg]:inset-e-5 [&>svg]:bottom-4.5 [&>svg]:text-foreground-2/70 disabled:[&>svg]:hidden",
+          className,
+        )}
+      >
+        <span className={labelClassName}>{label}</span>
+        <span
+          dir={ltr && options.length > 0 ? "ltr" : undefined}
+          className={cn(
+            fieldClassName,
+            "block truncate",
+            options.length === 0 && "text-[15px] text-foreground-2",
+            // Still at the cell's start on an Arabic page.
+            ltr && options.length > 0 && "rtl:text-end",
+          )}
+        >
+          <SelectValue placeholder={placeholder} />
+        </span>
+      </SelectTrigger>
+      <SelectContent
+        position="popper"
+        className="rounded-[14px] border border-border bg-card"
+      >
+        {options.map((option) => (
+          <SelectItem
+            key={option.value}
+            value={option.value}
+            className="py-2 text-[15px]"
+          >
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
 
@@ -196,27 +267,20 @@ export default function QuickBooking({
           : "lg:grid-cols-[1.3fr_1.4fr_1fr_1fr_1fr_auto]",
       )}
     >
-      <label className={cn(cellClassName, leftCellClassName)}>
-        <span className={labelClassName}>
-          {t("Pages.Home.booking.experience")}
-        </span>
-        <select
-          value={choice.key}
-          onChange={(event) => {
-            change(setExperience)(event.target.value as BookingExperience);
-            setItemSlug("");
-            setGuests(1);
-          }}
-          className={fieldClassName}
-        >
-          {choices.map(({ key }) => (
-            <option key={key} value={key} className={optionClassName}>
-              {t(`Pages.Home.booking.experiences.${key}`)}
-            </option>
-          ))}
-        </select>
-        <Chevron />
-      </label>
+      <BarSelect
+        label={t("Pages.Home.booking.experience")}
+        value={choice.key}
+        options={choices.map(({ key }) => ({
+          value: key,
+          label: t(`Pages.Home.booking.experiences.${key}`),
+        }))}
+        onChange={(value) => {
+          change(setExperience)(value as BookingExperience);
+          setItemSlug("");
+          setGuests(1);
+        }}
+        className={leftCellClassName}
+      />
 
       {academy || !item ? (
         <p
@@ -229,31 +293,20 @@ export default function QuickBooking({
         </p>
       ) : (
         <>
-          <label className={cellClassName}>
-            <span className={labelClassName}>
-              {t(
-                item.trialRoute
-                  ? "Pages.Home.booking.route"
-                  : "Pages.Home.booking.aircraft",
-              )}
-            </span>
-            <select
-              value={item.trialRoute ?? item.slug}
-              disabled={choice.items.length === 1}
-              onChange={(event) => change(setItemSlug)(event.target.value)}
-              className={cn(fieldClassName, "truncate")}
-            >
-              {choice.items.map((entry) => {
-                const value = entry.trialRoute ?? entry.slug;
-                return (
-                  <option key={value} value={value} className={optionClassName}>
-                    {entry.name}
-                  </option>
-                );
-              })}
-            </select>
-            {choice.items.length > 1 && <Chevron />}
-          </label>
+          <BarSelect
+            label={t(
+              item.trialRoute
+                ? "Pages.Home.booking.route"
+                : "Pages.Home.booking.aircraft",
+            )}
+            value={item.trialRoute ?? item.slug}
+            disabled={choice.items.length === 1}
+            options={choice.items.map((entry) => ({
+              value: entry.trialRoute ?? entry.slug,
+              label: entry.name,
+            }))}
+            onChange={change(setItemSlug)}
+          />
 
           <label className={cn(cellClassName, leftCellClassName)}>
             <span className={labelClassName}>
@@ -274,63 +327,27 @@ export default function QuickBooking({
             />
           </label>
 
-          <label className={cellClassName}>
-            <span className={labelClassName}>
-              {t("Pages.Home.booking.time")}
-            </span>
-            <select
-              value={departure}
-              disabled={times.length === 0}
-              aria-busy={!!date && !day}
-              onChange={(event) => change(setTime)(event.target.value)}
-              dir={times.length > 0 ? "ltr" : undefined}
-              className={cn(
-                fieldClassName,
-                "truncate",
-                times.length === 0 && "text-[15px] text-foreground-2",
-              )}
-            >
-              {times.length > 0 ? (
-                times.map((slot) => (
-                  <option key={slot} value={slot} className={optionClassName}>
-                    {slot}
-                  </option>
-                ))
-              ) : (
-                <option value="" className={optionClassName}>
-                  {timeLabel}
-                </option>
-              )}
-            </select>
-            {times.length > 0 && <Chevron />}
-          </label>
+          <BarSelect
+            label={t("Pages.Home.booking.time")}
+            value={departure}
+            disabled={times.length === 0}
+            placeholder={timeLabel}
+            ltr
+            options={times.map((slot) => ({ value: slot, label: slot }))}
+            onChange={change(setTime)}
+          />
 
-          <label
-            className={cn(cellClassName, leftCellClassName, "md:border-b-0")}
-          >
-            <span className={labelClassName}>
-              {t("Pages.Home.booking.guests")}
-            </span>
-            <select
-              value={passengers}
-              disabled={seats === 1}
-              onChange={(event) =>
-                change(setGuests)(Number(event.target.value))
-              }
-              className={fieldClassName}
-            >
-              {Array.from({ length: seats }, (_, index) => (
-                <option
-                  key={index}
-                  value={index + 1}
-                  className={optionClassName}
-                >
-                  {t("Pages.Home.booking.passengers", { count: index + 1 })}
-                </option>
-              ))}
-            </select>
-            {seats > 1 && <Chevron />}
-          </label>
+          <BarSelect
+            label={t("Pages.Home.booking.guests")}
+            value={String(passengers)}
+            disabled={seats === 1}
+            options={Array.from({ length: seats }, (_, index) => ({
+              value: String(index + 1),
+              label: t("Pages.Home.booking.passengers", { count: index + 1 }),
+            }))}
+            onChange={(value) => change(setGuests)(Number(value))}
+            className={cn(leftCellClassName, "md:border-b-0")}
+          />
         </>
       )}
 
