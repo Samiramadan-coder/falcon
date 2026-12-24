@@ -2493,7 +2493,7 @@
         "paidOn": "Paid on",
         "invoice": "Tax invoice",
         "downloadInvoice": "Download",
-        "payOnArrival": "Pay {amount} at the desk before check-in. Your tickets are valid once it's recorded."
+        "payOnArrival": "Pay {amount} at the desk before you go in. Your tickets are ready; we record the payment when you arrive."
       },
       "pay": {
         "action": "Pay {amount} by card",
