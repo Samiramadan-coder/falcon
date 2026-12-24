@@ -178,7 +178,7 @@ export type CorporateOrder = {
   due_on: string | null;
   checkout: { id: number; url: string | null; status: string } | null;
   // The tax invoice's number, once paid in full.
-  invoice: { number: string } | null;
+  invoice: string | null;
   cancelled: { at: string; reason: string | null } | null;
   proforma_url: string | null;
   vouchers_url: string | null;

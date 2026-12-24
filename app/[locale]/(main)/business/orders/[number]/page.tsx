@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/api/sessions";
+import { getCheckout } from "@/lib/api/wallet";
+import { firstParam } from "@/lib/first-param";
 import {
   companyLogoSrc,
   getCorporateOrder,
@@ -40,7 +42,11 @@ export default async function BusinessOrderPage({
     // The voucher list's filters and page.
     loadVoucherSearchParams(searchParams),
   ]);
-  const order = await getCorporateOrder(number);
+  const checkoutId = firstParam(query.checkout);
+  const [order, checkout] = await Promise.all([
+    getCorporateOrder(number),
+    checkoutId ? getCheckout(checkoutId) : null,
+  ]);
   if (!order) notFound();
 
   const withLogo = order.price.logo && order.status !== "cancelled";
@@ -53,7 +59,7 @@ export default async function BusinessOrderPage({
     <Container className="max-w-240 mt-21.25 px-5 py-10 md:px-14 md:py-15">
       <OrderConfirmation
         order={order}
-        returnedFromCard={typeof query.checkout === "string"}
+        checkout={checkout?.ok ? checkout.data : null}
       >
         {withLogo && (
           <OrderLogo

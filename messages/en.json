@@ -1152,7 +1152,8 @@
           },
           "awaiting_payment": {
             "title": "Waiting for payment",
-            "description": "Pay the balance by bank transfer using the details on the proforma invoice, with {number} as the reference. Your vouchers are issued once the full amount is received."
+            "description": "Pay the balance by bank transfer using the details on the proforma invoice, with {number} as the reference. Your vouchers are issued once the full amount is received.",
+            "cardDescription": "Pay the balance by card. Your vouchers are issued as soon as the payment is confirmed."
           },
           "paid": {
             "title": "Payment received",
@@ -1194,7 +1195,9 @@
         "card": {
           "paid": "Your card payment was received.",
           "pending": "Confirming your card payment with the bank…",
-          "failed": "The card payment did not go through. You can pay by bank transfer instead."
+          "failed": "The card payment didn't go through: {reason}",
+          "failedGeneric": "The card payment didn't go through. You can try again.",
+          "pay": "Pay {amount} by card"
         },
         "vouchers": {
           "title": "Vouchers",

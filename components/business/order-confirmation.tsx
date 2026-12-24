@@ -7,7 +7,9 @@ import { businessRoutes, orderStatusKey } from "@/constants/business";
 import { buttonVariants } from "@/components/ui/button";
 import CheckoutNotice from "@/components/reusable/checkout-notice";
 import CorporateTotals from "@/components/business/corporate-totals";
+import PayOrder from "@/components/business/orders/pay-order";
 import type { CorporateOrder } from "@/types/corporate";
+import type { Checkout } from "@/types/wallet";
 
 const documentClassName = cn(
   buttonVariants({ variant: "outline" }),
@@ -19,12 +21,13 @@ const documentClassName = cn(
 // carry no signature or stamp.
 export default async function OrderConfirmation({
   order,
-  returnedFromCard,
+  checkout,
   children,
 }: {
   order: CorporateOrder;
-  // The customer came back from the card gateway (?checkout=).
-  returnedFromCard: boolean;
+  // The card payment the gateway just sent the customer back from
+  // (?checkout=), or null.
+  checkout: Checkout | null;
   // Under the status: the order's vouchers.
   children?: React.ReactNode;
 }) {
@@ -38,6 +41,12 @@ export default async function OrderConfirmation({
   const status = orderStatusKey(order.status);
   const date = (value: string) =>
     format.dateTime(new Date(value), { dateStyle: "long" });
+  // A card order still owing: it can be paid (again) by card from here.
+  const payByCard =
+    order.payment_method === "card" &&
+    order.status === "awaiting_payment" &&
+    order.balance.amount > 0 &&
+    checkout?.status !== "pending";
 
   return (
     <div className="flex flex-col gap-8">
@@ -51,13 +60,15 @@ export default async function OrderConfirmation({
         </h1>
       </header>
 
-      {returnedFromCard && (
+      {checkout && (
         <CheckoutNotice
-          checkout={{ status: order.balance.amount > 0 ? "pending" : "paid" }}
+          checkout={checkout}
           text={{
             paid: t("card.paid"),
             pending: t("card.pending"),
-            failed: t("card.failed"),
+            failed: checkout.failure
+              ? t("card.failed", { reason: checkout.failure.message })
+              : t("card.failedGeneric"),
           }}
         />
       )}
@@ -70,8 +81,16 @@ export default async function OrderConfirmation({
           {t(`status.${status}.title`)}
         </h2>
         <p className="max-w-[60ch] text-[15px] text-foreground-2">
-          {t(`status.${status}.description`, { number: order.number })}
+          {status === "awaiting_payment" && order.payment_method === "card"
+            ? t("status.awaiting_payment.cardDescription")
+            : t(`status.${status}.description`, { number: order.number })}
         </p>
+        {payByCard && (
+          <PayOrder
+            number={order.number}
+            label={t("card.pay", { amount: money(order.balance) })}
+          />
+        )}
         {order.status === "pending_approval" && order.approval?.reason && (
           <p className="text-[14px] text-foreground-2/80">
             {t(`approval.${order.approval.reason}`)}
@@ -150,7 +169,7 @@ export default async function OrderConfirmation({
       <div className="flex flex-wrap gap-3">
         {order.invoice ? (
           <a
-            href={`/api/invoices/${encodeURIComponent(order.invoice.number)}`}
+            href={`/api/invoices/${encodeURIComponent(order.invoice)}`}
             target="_blank"
             rel="noopener noreferrer"
             className={documentClassName}

@@ -149,9 +149,7 @@ export async function uploadCompanyLogo(
 
 // Card payment of an order's whole balance (POST
 // /v1/corporate/orders/{number}/checkout); the customer is sent to `url` and
-// comes back to the order page.
-// TODO(EFA-112): cards are off until the gateway is live. The request body
-// (return_url) has not been exercised yet; check it when EFA-112 lands.
+// comes back to the order page with ?checkout={id}.
 export async function payOrderByCard(
   number: string,
 ): Promise<ActionResult<{ url: string }>> {
