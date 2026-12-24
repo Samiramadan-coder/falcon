@@ -22,8 +22,14 @@ export function notificationHref(
     case "bookings":
       return withTail("/my-bookings");
     case "tickets":
-    case "events":
-      return withTail("/tickets");
+    case "events": {
+      // efa://events/tickets/EFA-EV-00001 (or tickets/EFA-EV-00001): the
+      // registration's page; efa://events/{slug}: the event itself.
+      const reference = rest.find((part) => /^EFA-EV-/i.test(part));
+      if (reference) return `/tickets/${reference}`;
+      if (area === "events" && rest.length === 1) return `/events/${tail}`;
+      return "/tickets";
+    }
     case "wallet":
       return "/wallet";
     case "invoices":

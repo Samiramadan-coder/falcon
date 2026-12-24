@@ -52,6 +52,11 @@ export async function enablePush() {
 // the member signed out.
 export async function registerThisBrowser() {
   const token = await fetchPushToken();
-  if (!token) return;
-  await registerPushDevice(token, `Web (${navigator.platform || "browser"})`);
+  if (!token) throw new Error("No push token");
+  const result = await registerPushDevice(
+    token,
+    `Web (${navigator.platform || "browser"})`,
+  );
+  // An action result, not a throw: surface it to the provider's catch.
+  if (!result.ok) throw new Error(result.message);
 }
