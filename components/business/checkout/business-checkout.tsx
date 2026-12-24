@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
-import { businessRoutes } from "@/constants/business";
+import { businessRoutes, openPaymentMethods } from "@/constants/business";
 import { SIGN_IN_PATH, callbackQuery } from "@/lib/auth-routes";
 import {
   payOrderByCard,
@@ -211,15 +211,14 @@ function CheckoutBody({
   // The chosen method closes if the total changes (invoice needs a minimum).
   // Card stays out of reach while the cardPayments switch is off (EFA-112).
   useEffect(() => {
-    const open = price?.payment_methods.filter(
+    if (!price) return;
+    const open = openPaymentMethods(price, catalog).filter(
       (method) => method !== "card" || cardsOn,
     );
-    if (paymentMethod === "card" && !cardsOn) {
-      setValue("paymentMethod", open?.[0] ?? "bank_transfer");
-    } else if (open && !open.includes(paymentMethod) && open[0]) {
-      setValue("paymentMethod", open[0]);
+    if (!open.includes(paymentMethod)) {
+      setValue("paymentMethod", open[0] ?? "bank_transfer");
     }
-  }, [price, paymentMethod, cardsOn, setValue]);
+  }, [price, catalog, paymentMethod, cardsOn, setValue]);
 
   const [step, setStep] = useState<CheckoutStep>(
     resumeReview ? "review" : "company",

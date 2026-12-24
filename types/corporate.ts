@@ -103,7 +103,9 @@ export type CorporatePrice = {
   validity_months: number;
   logo: boolean;
   delivery: CorporateDelivery;
-  payment_methods: CorporatePaymentMethod[];
+  // Only from POST /corporate/price: a saved quote's price has none (see
+  // openPaymentMethods).
+  payment_methods?: CorporatePaymentMethod[];
 };
 
 // What the pricing function takes; also the checkout draft.

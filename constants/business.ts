@@ -1,5 +1,26 @@
 import type { Contact } from "@/lib/contact";
-import type { CorporateOrderStatus } from "@/types/corporate";
+import type {
+  CorporateCatalog,
+  CorporateOrderStatus,
+  CorporatePaymentMethod,
+  CorporatePrice,
+} from "@/types/corporate";
+
+// The ways this total can be paid: the price's own list, or for a saved
+// quote (whose price has none) the catalog's, without invoice below its
+// minimum total.
+export const openPaymentMethods = (
+  price: CorporatePrice | null,
+  catalog: CorporateCatalog,
+): CorporatePaymentMethod[] => {
+  if (price?.payment_methods) return price.payment_methods;
+  if (!price) return catalog.payment_methods;
+  return catalog.payment_methods.filter(
+    (method) =>
+      method !== "invoice" ||
+      price.total.amount >= catalog.invoice_min_total.amount,
+  );
+};
 
 // Each key maps to `Pages.ForBusiness.products.<key>.shortTitle`. Prices
 // and the rest of the products come from the catalog.

@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { getDirection, type Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
+import { openPaymentMethods } from "@/constants/business";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useMoney } from "@/components/booking/use-money";
 import { useFeatures } from "@/components/reusable/site-config-provider";
@@ -38,7 +39,7 @@ export default function PaymentMethodOptions({
   const locale = useLocale() as Locale;
   const money = useMoney();
   const { isFeatureOn } = useFeatures();
-  const open = price?.payment_methods ?? catalog.payment_methods;
+  const open = openPaymentMethods(price, catalog);
   const cardsOn = isFeatureOn("cardPayments");
 
   return (
