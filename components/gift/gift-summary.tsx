@@ -5,8 +5,8 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { cn, formatAed } from "@/lib/utils";
 import { FieldError } from "@/components/ui/field";
-import { getGiftPricing } from "@/lib/gift-pricing";
-import type { GiftPaymentMethod, GiftRouteOption } from "@/types/gift";
+import { getGiftPricing, type GiftItem } from "@/lib/gift-pricing";
+import type { GiftPaymentMethod } from "@/types/gift";
 import {
   ArrowLeft,
   CreditCard,
@@ -72,7 +72,7 @@ function Note({ children }: { children: React.ReactNode }) {
 // wallet or by card at the gateway. Signed-out visitors sign in first.
 export default function GiftSummary({
   values,
-  route,
+  item,
   signedIn,
   paying,
   error,
@@ -80,7 +80,7 @@ export default function GiftSummary({
   onPay,
 }: {
   values: GiftValues;
-  route: GiftRouteOption | undefined;
+  item: GiftItem;
   signedIn: boolean;
   paying: boolean;
   error?: string;
@@ -107,10 +107,15 @@ export default function GiftSummary({
     // Only when a new error comes in.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [error]);
-  const pricing = getGiftPricing(values, route, {
+  const pricing = getGiftPricing(values, item, {
     vatRate: vatRate(settings),
     pricesIncludeVat: settings.tax.prices_include_vat,
   });
+  const hourly = values.type === "experience" && values.product === "hourly";
+  // "2 seats" for a trial, "2 hrs" for an hourly voucher.
+  const quantity = hourly
+    ? t("Pages.Booking.form.hours", { count: values.hours })
+    : t("Pages.GiftAFlight.seats", { count: values.seats });
   const price = (amount: number) =>
     t("Pages.GiftAFlight.price", { amount: formatAed(amount) });
   const total = price(pricing.total);
@@ -124,9 +129,9 @@ export default function GiftSummary({
       ? t("Pages.GiftAFlight.summary.valueVoucher", {
           amount: formatAed(values.amountAed),
         })
-      : `${route?.name[locale] ?? ""} · ${t("Pages.GiftAFlight.seats", {
-          count: values.seats,
-        })}`;
+      : hourly
+        ? `${item.aircraft?.name[locale] ?? ""} · ${quantity} · ${t("Pages.GiftAFlight.summary.withPilot")}`
+        : `${item.route?.name[locale] ?? ""} · ${quantity}`;
 
   const methodOptions: {
     key: GiftPaymentMethod;
@@ -299,7 +304,7 @@ export default function GiftSummary({
             <>
               <Row
                 label={t("Pages.GiftAFlight.summary.seatLine", {
-                  seats: t("Pages.GiftAFlight.seats", { count: values.seats }),
+                  seats: quantity,
                   price: price(pricing.unitAed),
                 })}
                 value={price(pricing.subtotal)}

@@ -4,23 +4,29 @@ import { cn, formatAed } from "@/lib/utils";
 import { giftConfig } from "@/constants/gift";
 import type { Locale } from "@/i18n/routing";
 import type { GiftValues } from "@/lib/validations/gift";
-import type { GiftRouteOption } from "@/types/gift";
+import type { GiftItem } from "@/lib/gift-pricing";
 import ImagePlaceholder from "@/components/reusable/image-placeholder";
 
 // The voucher as the recipient will see it; re-renders as the form changes.
 export default function GiftCardPreview({
   values,
-  route,
+  item,
   code,
 }: {
   values: GiftValues;
-  route: GiftRouteOption | undefined;
+  item: GiftItem;
   code?: string;
 }) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const isValue = values.type === "value";
-  const image = isValue ? giftConfig.valueImage : route?.cover;
+  const hourly = !isValue && values.product === "hourly";
+  const { route, aircraft } = item;
+  const image = isValue
+    ? giftConfig.valueImage
+    : hourly
+      ? aircraft?.cover
+      : route?.cover;
   const recipient = values.recipientName.trim();
   const sender = values.senderName.trim();
   const message = values.message.trim();
@@ -67,15 +73,26 @@ export default function GiftCardPreview({
                   amount:
                     values.amountAed > 0 ? formatAed(values.amountAed) : "—",
                 })
-              : (route?.name[locale] ??
-                t("Pages.GiftAFlight.preview.trialFlight"))}
+              : hourly
+                ? (aircraft?.name[locale] ??
+                  t("Pages.GiftAFlight.preview.hourlyFlight"))
+                : (route?.name[locale] ??
+                  t("Pages.GiftAFlight.preview.trialFlight"))}
           </p>
           <p className="text-[14px] font-semibold text-primary">
             {isValue
               ? t("Pages.GiftAFlight.preview.valueSubtitle")
-              : t("Pages.GiftAFlight.preview.experienceSubtitle", {
-                  seats: t("Pages.GiftAFlight.seats", { count: values.seats }),
-                })}
+              : hourly
+                ? t("Pages.GiftAFlight.preview.hourlySubtitle", {
+                    hours: t("Pages.Booking.form.hours", {
+                      count: values.hours,
+                    }),
+                  })
+                : t("Pages.GiftAFlight.preview.experienceSubtitle", {
+                    seats: t("Pages.GiftAFlight.seats", {
+                      count: values.seats,
+                    }),
+                  })}
           </p>
           <p
             className={cn(

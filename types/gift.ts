@@ -100,6 +100,20 @@ export type GiftRouteOption = {
   cover: string | null;
 };
 
+// An aircraft an hourly voucher can be for, built on the server from
+// GET /v1/aircraft: only those flown with a Falcons pilot. An hour costs the
+// aircraft's hourly price plus the pilot's fee.
+export type GiftAircraftOption = {
+  id: number;
+  slug: string;
+  name: Translated;
+  hourlyPrice: Money;
+  pilotFeePerHour: Money;
+  minHours: number;
+  maxHours: number;
+  cover: string | null;
+};
+
 type Envelope<T> = { success: boolean; message: string; data: T };
 
 type PageMeta = {

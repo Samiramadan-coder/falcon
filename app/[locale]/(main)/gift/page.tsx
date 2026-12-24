@@ -4,7 +4,8 @@ import { dashboardMetadata } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/api/sessions";
 import { getTrialRoutes } from "@/lib/trial-routes";
-import type { GiftRouteOption } from "@/types/gift";
+import { getFleet } from "@/lib/fleet";
+import type { GiftAircraftOption, GiftRouteOption } from "@/types/gift";
 import Container from "@/components/reusable/container";
 import GiftBuilder from "@/components/gift/gift-builder";
 import FeatureGate from "@/components/reusable/feature-gate";
@@ -44,11 +45,40 @@ async function loadGiftRoutes(): Promise<GiftRouteOption[]> {
   }
 }
 
+// The aircraft an hourly voucher can be for: those flown with a Falcons
+// pilot. If they fail to load, the hourly option says none are on sale.
+async function loadGiftAircraft(): Promise<GiftAircraftOption[]> {
+  try {
+    const fleet = await getFleet();
+
+    return fleet
+      .filter((aircraft) => aircraft.pilot_allowed && !aircraft.archived)
+      .toSorted((a, b) => a.sort_order - b.sort_order)
+      .map((aircraft) => ({
+        id: aircraft.id,
+        slug: aircraft.slug,
+        name: aircraft.name,
+        hourlyPrice: aircraft.hourly_price,
+        pilotFeePerHour: aircraft.pilot_fee_per_hour,
+        minHours: aircraft.min_hours,
+        maxHours: aircraft.max_hours,
+        cover:
+          aircraft.images.toSorted((a, b) => a.sort_order - b.sort_order)[0]
+            ?.url ?? null,
+      }));
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("[gift] Could not load the aircraft", error);
+    return [];
+  }
+}
+
 // Gated here, not in a layout, so /gift/redeem keeps its own flag.
 export default async function GiftPage() {
-  const [settings, routes, user] = await Promise.all([
+  const [settings, routes, aircraft, user] = await Promise.all([
     getBusinessSettings(),
     loadGiftRoutes(),
+    loadGiftAircraft(),
     getCurrentUser(),
   ]);
 
@@ -58,6 +88,7 @@ export default async function GiftPage() {
         <BusinessSettingsProvider value={settings}>
           <GiftBuilder
             routes={routes}
+            aircraft={aircraft}
             signedIn={!!user}
             senderName={user?.name ?? ""}
           />

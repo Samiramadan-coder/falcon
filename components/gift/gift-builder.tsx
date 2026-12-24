@@ -10,7 +10,13 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toAed } from "@/lib/business-settings-shared";
 import PageHeading from "@/components/main/page-heading";
-import type { Gift, GiftPaymentMethod, GiftRouteOption } from "@/types/gift";
+import type {
+  Gift,
+  GiftAircraftOption,
+  GiftPaymentMethod,
+  GiftRouteOption,
+} from "@/types/gift";
+import type { GiftItem } from "@/lib/gift-pricing";
 import { useMemo, useRef, useState } from "react";
 import { giftSchema, type GiftValues } from "@/lib/validations/gift";
 import { usePageHeader } from "@/components/reusable/site-config-provider";
@@ -18,16 +24,21 @@ import { useBusinessSettings } from "@/components/reusable/business-settings-pro
 
 type Step = "form" | "payment" | "done";
 
-// Starts on the middle preset and the first route, signed by the visitor.
+// Starts on the middle preset, the first route and the first aircraft for
+// its shortest booking, signed by the visitor.
 const getDefaultValues = (
   presetsAed: number[],
   routes: GiftRouteOption[],
+  aircraft: GiftAircraftOption[],
   senderName: string,
 ): GiftValues => ({
   type: "value",
   amountAed: presetsAed[Math.floor(presetsAed.length / 2)] ?? 0,
+  product: "trial",
   trialRouteId: routes[0]?.id ?? 0,
   seats: 1,
+  aircraftId: aircraft[0]?.id ?? 0,
+  hours: aircraft[0]?.minHours ?? 1,
   recipientName: "",
   recipientEmail: "",
   recipientPhone: "",
@@ -42,10 +53,12 @@ const getDefaultValues = (
 // live card preview alongside every step.
 export default function GiftBuilder({
   routes,
+  aircraft,
   signedIn,
   senderName,
 }: {
   routes: GiftRouteOption[];
+  aircraft: GiftAircraftOption[];
   signedIn: boolean;
   senderName: string;
 }) {
@@ -53,8 +66,14 @@ export default function GiftBuilder({
   const { gifts } = useBusinessSettings();
   const schema = useMemo(() => giftSchema(t, gifts), [t, gifts]);
   const defaultValues = useMemo(
-    () => getDefaultValues(gifts.value_presets.map(toAed), routes, senderName),
-    [gifts, routes, senderName],
+    () =>
+      getDefaultValues(
+        gifts.value_presets.map(toAed),
+        routes,
+        aircraft,
+        senderName,
+      ),
+    [gifts, routes, aircraft, senderName],
   );
   const form = useForm<GiftValues>({
     resolver: zodResolver(schema),
@@ -68,7 +87,10 @@ export default function GiftBuilder({
   // One key per visit to the payment step: retrying the same gift (say after
   // a timeout) can't buy it twice, editing it makes a new one.
   const idempotencyKey = useRef<string>("");
-  const route = routes.find((option) => option.id === values.trialRouteId);
+  const item: GiftItem = {
+    route: routes.find((option) => option.id === values.trialRouteId),
+    aircraft: aircraft.find((option) => option.id === values.aircraftId),
+  };
 
   const goTo = (next: Step) => {
     if (next === "payment") idempotencyKey.current = crypto.randomUUID();
@@ -140,6 +162,7 @@ export default function GiftBuilder({
             <GiftForm
               form={form}
               routes={routes}
+              aircraft={aircraft}
               onSubmit={() => goTo("payment")}
             />
           )}
@@ -147,7 +170,7 @@ export default function GiftBuilder({
           {step === "payment" && (
             <GiftSummary
               values={values}
-              route={route}
+              item={item}
               signedIn={signedIn}
               paying={paying}
               error={payError}
@@ -164,7 +187,7 @@ export default function GiftBuilder({
         <div className="order-1 flex min-w-0 flex-col gap-4 lg:sticky lg:top-24 lg:order-2 lg:self-start">
           <GiftCardPreview
             values={values}
-            route={route}
+            item={item}
             code={gift?.code ?? undefined}
           />
 

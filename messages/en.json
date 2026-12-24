@@ -510,7 +510,7 @@
       "another": "Redeem another code"
     },
     "GiftAFlight": {
-      "description": "Choose wallet credit or a ready-made trial flight, write your message and we send the voucher when you choose. Valid for {months, plural, one {# month} other {# months}}.",
+      "description": "Choose wallet credit, a trial flight or flight hours with a pilot, write your message and we send the voucher when you choose. Valid for {months, plural, one {# month} other {# months}}.",
       "title": "Give someone the sky",
       "paymentTitle": "Payment",
       "doneTitle": "Your gift is ready",
@@ -527,13 +527,31 @@
           },
           "experience": {
             "title": "Experience voucher",
-            "description": "A specific trial flight and number of seats. The recipient only picks the date and time."
+            "description": "A trial flight or flight hours with a pilot. The recipient only picks the date and time."
           }
         },
         "amountLegend": "2. Amount",
         "otherAmount": "Other amount",
         "amountNote": "Minimum AED {min}. Value vouchers carry no VAT.",
         "routeLegend": "2. Route and seats",
+        "hourlyLegend": "2. Aircraft and hours",
+        "productLabel": "Experience",
+        "products": {
+          "trial": {
+            "title": "Trial flight",
+            "description": "A set route, by the seat."
+          },
+          "hourly": {
+            "title": "Flight hours",
+            "description": "An aircraft for a number of hours, with a Falcons pilot."
+          }
+        },
+        "aircraftLabel": "Aircraft",
+        "hourMeta": "{price} per hour, pilot included",
+        "hoursLabel": "Number of hours",
+        "fewerHours": "Fewer hours",
+        "moreHours": "More hours",
+        "noAircraft": "No aircraft can be gifted by the hour right now. A value voucher still works for any flight.",
         "routeLabel": "Route",
         "flightMeta": "{minutes} min · {price} per seat",
         "seatsLabel": "Number of seats",
@@ -568,7 +586,8 @@
         "recipientEmail": "Enter a valid email address.",
         "senderName": "Enter your name.",
         "deliverOn": "Choose a delivery date from today onwards.",
-        "route": "Choose a trial flight."
+        "route": "Choose a trial flight.",
+        "aircraft": "Pick an aircraft."
       },
       "preview": {
         "label": "Gift card preview",
@@ -576,6 +595,8 @@
         "kickerValue": "Gift voucher",
         "kickerExperience": "Experience voucher",
         "trialFlight": "Trial flight",
+        "hourlyFlight": "Flight hours",
+        "hourlySubtitle": "{hours} with a Falcons pilot · you pick the date and time",
         "valueSubtitle": "Credit added to your wallet",
         "experienceSubtitle": "{seats} · you pick the date and time",
         "to": "To {name}",
@@ -592,6 +613,7 @@
         "valueVoucher": "AED {amount} wallet voucher",
         "for": "for {name}",
         "seatLine": "{seats} × {price}",
+        "withPilot": "with a Falcons pilot",
         "vat": "VAT ({rate}%)",
         "valueNoVat": "Value voucher (no VAT)",
         "total": "Total",
@@ -2567,6 +2589,9 @@
       "redeemedOn": "Redeemed",
       "expiresOn": "Valid until",
       "paid": "Paid",
+      "amount": "Amount",
+      "pendingNote": "The payment didn't go through, so the gift wasn't sent and its code can't be used. It is cancelled if left unpaid.",
+      "buyAgain": "Buy the gift again",
       "usedOn": "Used",
       "useBy": "Use by",
       "booking": "Booking",

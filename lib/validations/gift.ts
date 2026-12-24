@@ -21,10 +21,20 @@ export const giftSchema = (t: T, gifts: BusinessSettings["gifts"]) =>
 
       amountAed: z.number(),
 
+      // What an experience voucher buys: a trial route's seats, or an
+      // aircraft's hours with a Falcons pilot.
+      product: z.enum(["trial", "hourly"]),
+
       // A trial route from GET /v1/trial-routes; 0 while none is picked.
       trialRouteId: z.number().int(),
 
       seats: z.number().int().min(1).max(giftConfig.maxSeats),
+
+      // An aircraft from GET /v1/aircraft; 0 while none is picked. The form
+      // keeps the hours within its range.
+      aircraftId: z.number().int(),
+
+      hours: z.number().int().min(1),
 
       recipientName: z
         .string()
@@ -66,12 +76,21 @@ export const giftSchema = (t: T, gifts: BusinessSettings["gifts"]) =>
         });
       }
 
-      if (values.type === "experience" && values.trialRouteId <= 0) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["trialRouteId"],
-          message: t("Pages.GiftAFlight.validation.route"),
-        });
+      if (values.type === "experience") {
+        if (values.product === "trial" && values.trialRouteId <= 0) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["trialRouteId"],
+            message: t("Pages.GiftAFlight.validation.route"),
+          });
+        }
+        if (values.product === "hourly" && values.aircraftId <= 0) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["aircraftId"],
+            message: t("Pages.GiftAFlight.validation.aircraft"),
+          });
+        }
       }
 
       if (

@@ -70,6 +70,9 @@ function GiftCard({ gift }: { gift: Gift }) {
   const date = useDate();
   const label = useGiftLabel();
   const sent = gift.direction === "sent";
+  // A card purchase that wasn't paid: not sent, and the API offers no new
+  // checkout for it (it turns void if left unpaid), so it is bought again.
+  const unpaid = sent && gift.status === "pending";
 
   return (
     <li className={cardClassName}>
@@ -104,11 +107,28 @@ function GiftCard({ gift }: { gift: Gift }) {
         )}
         {sent && gift.price && (
           <Fact
-            label={t("paid")}
+            label={unpaid ? t("amount") : t("paid")}
             value={money(gift.price.total.amount, gift.price.total.currency)}
           />
         )}
       </dl>
+
+      {unpaid && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="max-w-[46ch] text-[14px] text-foreground-2">
+            {t("pendingNote")}
+          </p>
+          <Link
+            href="/gift"
+            className={cn(
+              buttonVariants({ variant: "outline" }),
+              "h-11 rounded-xl px-5 font-semibold",
+            )}
+          >
+            {t("buyAgain")}
+          </Link>
+        </div>
+      )}
 
       {gift.message?.trim() && (
         <p className="line-clamp-3 text-pretty wrap-break-word text-[14px] leading-relaxed text-foreground-2">

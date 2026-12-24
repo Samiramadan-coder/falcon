@@ -28,12 +28,20 @@ export async function buyGift(
     const product =
       values.type === "value"
         ? { kind: "value", amount: Math.round(values.amountAed * 100) }
-        : {
-            kind: "experience",
-            product: "trial",
-            trial_route_id: values.trialRouteId,
-            seats: values.seats,
-          };
+        : values.product === "hourly"
+          ? {
+              // Always flown by a Falcons pilot.
+              kind: "experience",
+              product: "hourly",
+              aircraft_id: values.aircraftId,
+              hours: values.hours,
+            }
+          : {
+              kind: "experience",
+              product: "trial",
+              trial_route_id: values.trialRouteId,
+              seats: values.seats,
+            };
     const phone = values.recipientPhone.trim();
     const message = values.message.trim();
 
