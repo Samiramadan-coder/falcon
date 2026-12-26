@@ -50,9 +50,10 @@ const statusOf = ({ status, recipient }: PortalVoucher) =>
         ? "sent"
         : "scheduled";
 
-// Only these can be given more time.
+// Only these can be given more time. An expired code too: the API still keeps
+// it as ready.
 const canExtend = ({ status }: PortalVoucher) =>
-  status === "ready" || status === "booked";
+  status === "ready" || status === "booked" || status === "expired";
 
 export default function PortalVoucherTable({
   vouchers,
@@ -67,7 +68,7 @@ export default function PortalVoucherTable({
   const extendable = vouchers.filter(canExtend);
   const selected = vouchers.filter(({ code }) => picked.includes(code));
   const date = (value: string) =>
-    formatDate(format, value, { dateStyle: "medium" });
+    formatDate(format, value);
 
   return (
     <div className="flex flex-col gap-3">
