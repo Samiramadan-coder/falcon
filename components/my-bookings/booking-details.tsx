@@ -223,7 +223,8 @@ export default async function BookingDetails({
         </div>
       )}
 
-      {voucherCode && (
+      {/* Cancelled: the voucher may be free again, so it covers nothing. */}
+      {voucherCode && !booking.cancelled_at && (
         <p className="rounded-2xl border border-primary/30 bg-primary/8 px-5 py-4 text-[15px] font-semibold">
           {voucherCompany
             ? tVoucher("coveredBy", {

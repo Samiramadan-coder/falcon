@@ -63,7 +63,6 @@ export default async function CompanyVoucherBookPage({
             : t("company.label")
         }
         title={voucher.product?.name[locale] ?? t("company.bookTitle")}
-        description={t("company.bookDescription")}
       />
       {routes.length > 0 ? (
         <CompanyVoucherBooking

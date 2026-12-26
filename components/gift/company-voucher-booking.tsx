@@ -170,6 +170,9 @@ export default function CompanyVoucherBooking({
       onSubmit={handleSubmit(book)}
       className="flex min-w-0 flex-col gap-5"
     >
+      <p className="text-foreground-2">
+        {t("Pages.GiftRedeem.company.bookDescription")}
+      </p>
       {routes.length > 1 && (
         <SectionCard
           id="voucher-route"
