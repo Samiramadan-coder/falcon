@@ -17,8 +17,9 @@ export default function HeroPlane() {
       className="pointer-events-none relative z-1 my-3 me-6 w-[62vw] self-end md:absolute md:inset-s-[46%] md:top-47.5 md:m-0 md:w-95 lg:w-110 rtl:-scale-x-100"
     >
       <motion.div
-        initial={{ opacity: 0, x: "-35%" }}
-        animate={{ opacity: 1, x: "0%" }}
+        // Visible from the server HTML; only its place is animated (EFA-324).
+        initial={{ x: "-35%" }}
+        animate={{ x: "0%" }}
         transition={{ duration: 1.6, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
       >
         <motion.div {...float()} className="relative">

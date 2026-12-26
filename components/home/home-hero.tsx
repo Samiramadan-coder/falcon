@@ -21,13 +21,6 @@ import { bookingExperiences } from "@/constants/home";
 import { aircraftBookingHref, aircraftHref } from "@/constants/fleet";
 import { scenicFlightBookingHref, scenicFlightHref } from "@/constants/flights";
 
-// Fades in after the headline has risen.
-const fadeLate = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1 },
-  transition: { duration: 0.7, ease: "easeOut", delay: 1 },
-} as const;
-
 // What the quick booking bar offers: each experience whose page is open,
 // with the aircraft (or trial routes) it can be booked on. An experience
 // whose list fails to load, or has nothing to book, is left out.
@@ -171,7 +164,7 @@ export default async function HomeHero({
             >
               {section?.title ?? t("Pages.Home.hero.title")}
             </motion.h1>
-            <motion.div {...fadeLate}>
+            <motion.div {...rise(0.12)}>
               <p className="text-pretty text-[18px] leading-[1.55] md:text-[20px]">
                 {section?.subtitle ?? t("Pages.Home.hero.description")}
               </p>
@@ -184,7 +177,7 @@ export default async function HomeHero({
           </div>
 
           <motion.div
-            {...fadeLate}
+            {...rise(0.12)}
             className="flex flex-col gap-1.5 text-[14px] leading-snug text-foreground-2/80 md:items-end md:text-end"
           >
             {features.isFeatureOn("liveWeather") && (
@@ -196,12 +189,12 @@ export default async function HomeHero({
           </motion.div>
         </div>
 
-        <motion.div {...fadeLate} className="mt-10 hidden md:block">
+        <motion.div {...rise(0.12)} className="mt-10 hidden md:block">
           <CompassStrip />
         </motion.div>
 
         {choices.length > 0 && (
-          <motion.div {...fadeLate} className="mt-8 md:mt-0">
+          <motion.div {...rise(0.12)} className="mt-8 md:mt-0">
             <QuickBooking choices={choices} />
           </motion.div>
         )}

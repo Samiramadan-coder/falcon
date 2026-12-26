@@ -14,10 +14,12 @@ export const fadeUp = (delay = 0): MotionProps => ({
   transition: { duration: 0.7, ease: "easeOut", delay },
 });
 
-// Hero entrance, played once on page load.
+// Hero entrance, played once on page load. It only moves: starting at opacity
+// 0 would keep the text hidden until the JavaScript runs, and the largest
+// paint waits for it (EFA-324).
 export const rise = (delay = 0): MotionProps => ({
-  initial: { opacity: 0, y: 26 },
-  animate: { opacity: 1, y: 0 },
+  initial: { y: 26 },
+  animate: { y: 0 },
   transition: { duration: 1.1, ease: easeOutExpo, delay },
 });
 
