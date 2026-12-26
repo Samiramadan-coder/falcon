@@ -25,10 +25,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import BoardingPassQr from "@/components/booking/boarding-pass-qr";
 import CopyCode from "@/components/business/orders/copy-code";
 import type { PortalVoucher } from "@/types/portal";
 import ExtensionDialog from "./extension-dialog";
+import VoucherQr from "./voucher-qr";
 
 const statusClassName: Record<string, string> = {
   unassigned: "bg-foreground/10 text-foreground-2",
@@ -89,7 +89,7 @@ export default function PortalVoucherTable({
         <Table className="[&_td]:px-3 [&_td]:py-3 [&_th]:px-3 [&_th]:text-start">
           <TableHeader>
             <TableRow>
-              <TableHead className="w-10">
+              <TableHead className="w-10 ps-4! pe-0!">
                 <Checkbox
                   aria-label={t("selectAll")}
                   disabled={!extendable.length}
@@ -123,7 +123,7 @@ export default function PortalVoucherTable({
 
               return (
                 <TableRow key={code}>
-                  <TableCell>
+                  <TableCell className="ps-4! pe-0!">
                     <Checkbox
                       aria-label={t("select", { code })}
                       disabled={!canExtend(voucher)}
@@ -230,8 +230,8 @@ export default function PortalVoucherTable({
                 </DialogDescription>
               </DialogHeader>
               <div className="flex justify-center">
-                <BoardingPassQr
-                  qr={`${window.location.origin}${redeemHref(shown.code)}`}
+                <VoucherQr
+                  url={`${window.location.origin}${redeemHref(shown.code)}`}
                   label={t("showQr", { code: shown.code })}
                 />
               </div>

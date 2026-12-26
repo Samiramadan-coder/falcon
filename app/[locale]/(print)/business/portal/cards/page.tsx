@@ -14,7 +14,7 @@ import {
 import { businessRoutes } from "@/constants/business";
 import BackLink from "@/components/reusable/detail/back-link";
 import PageNav from "@/components/reusable/page-nav";
-import BoardingPassQr from "@/components/booking/boarding-pass-qr";
+import VoucherQr from "@/components/business/portal/voucher-qr";
 import PrintButton from "@/components/business/portal/print-button";
 
 // Ten cards a sheet, up to the most the API gives in one page.
@@ -115,8 +115,8 @@ export default async function PortalCardsPage({
                 <span>{t("scan")}</span>
               </span>
             </div>
-            <BoardingPassQr
-              qr={card.url}
+            <VoucherQr
+              url={card.url}
               label={card.code}
               size={96}
               className="shrink-0 p-0"
