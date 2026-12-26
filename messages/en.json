@@ -2986,7 +2986,8 @@
           "payment": "Payment",
           "refund": "Refund",
           "adjustment": "Adjustment",
-          "gift": "Gift"
+          "gift": "Gift",
+          "voucher": "Company voucher"
         }
       },
       "checkout": {

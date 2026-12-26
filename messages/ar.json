@@ -2986,7 +2986,8 @@
           "payment": "دفع",
           "refund": "استرداد",
           "adjustment": "تعديل",
-          "gift": "هدية"
+          "gift": "هدية",
+          "voucher": "قسيمة شركة"
         }
       },
       "checkout": {
