@@ -19,8 +19,24 @@ type Column = (typeof COLUMNS)[number];
 const REQUIRED: Column[] = ["name", "email", "experience"];
 
 export type Recipient = Record<Column, string> & { id: number };
-export type RecipientProduct = { key: string; name: Translated };
-export type RecipientError = Exclude<Column, "message">;
+export type RecipientProduct = {
+  key: string;
+  name: Translated;
+  // The company's codes for it with nobody on them yet.
+  unassigned: number;
+};
+// "duplicate" is the same email on an earlier row; "none" and "notEnough" are
+// about the company's codes for the row's experience.
+export type RecipientError =
+  | Exclude<Column, "message">
+  | "duplicate"
+  | "none"
+  | "notEnough";
+export type RecipientCheck = {
+  errors: RecipientError[];
+  // Where a duplicate's email was first, as an index of the list.
+  firstIndex?: number;
+};
 
 // RFC 4180: quoted cells may hold separators, new lines and "" for a quote.
 // Excel saves with ";" in some regions, so the header decides.
@@ -109,9 +125,9 @@ const isRealDate = (value: string) => {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 };
 
-// The cells that need fixing. An empty language or date is fine: the next
-// step fills it.
-export function recipientErrors(
+// The cells of one row that need fixing. An empty language or date is fine:
+// the next step fills it.
+function rowErrors(
   row: Recipient,
   products: RecipientProduct[],
   // YYYY-MM-DD, UAE date.
@@ -120,9 +136,9 @@ export function recipientErrors(
   const errors: RecipientError[] = [];
   if (!row.name.trim()) errors.push("name");
   if (!EMAIL.test(row.email.trim())) errors.push("email");
-  if (!products.some(({ key }) => key === row.experience)) {
-    errors.push("experience");
-  }
+  const product = products.find(({ key }) => key === row.experience);
+  if (!product) errors.push("experience");
+  else if (!product.unassigned) errors.push("none");
   if (row.language && !["en", "ar"].includes(row.language)) {
     errors.push("language");
   }
@@ -130,6 +146,34 @@ export function recipientErrors(
     errors.push("send_on");
   }
   return errors;
+}
+
+// What the API would refuse, row by row, in the list's order: it takes one
+// voucher per email and only experiences the company has codes left for.
+export function checkRecipients(
+  rows: Recipient[],
+  products: RecipientProduct[],
+  today: string,
+): RecipientCheck[] {
+  const emails = new Map<string, number>();
+  const used = new Map<string, number>();
+
+  return rows.map((row, index) => {
+    const errors = rowErrors(row, products, today);
+
+    const email = row.email.trim().toLowerCase();
+    const firstIndex = email ? emails.get(email) : undefined;
+    if (firstIndex !== undefined) errors.push("duplicate");
+    else if (email) emails.set(email, index);
+
+    const product = products.find(({ key }) => key === row.experience);
+    if (product?.unassigned) {
+      const count = (used.get(product.key) ?? 0) + 1;
+      used.set(product.key, count);
+      if (count > product.unassigned) errors.push("notEnough");
+    }
+    return { errors, firstIndex };
+  });
 }
 
 const cell = (value: string) =>

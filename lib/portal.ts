@@ -70,6 +70,37 @@ export const getPortalVouchers = (
     },
   });
 
+// The most codes one page can hold.
+const MAX_PER_PAGE = 100;
+
+// How many codes with nobody on them the company has, per product key. One
+// request while they fit on a page; more than that, one count per product.
+export async function getUnassignedCounts(
+  productKeys: string[],
+): Promise<Record<string, number>> {
+  const load = (query: { product?: string; per_page: number }) =>
+    api.get<PortalVouchersResponse>("/v1/portal/vouchers", {
+      query: { status: "unassigned", ...query },
+    });
+
+  const { data, meta } = await load({ per_page: MAX_PER_PAGE });
+  if (meta.total <= data.length) {
+    const counts: Record<string, number> = {};
+    for (const { product } of data) {
+      counts[product.key] = (counts[product.key] ?? 0) + 1;
+    }
+    return counts;
+  }
+  return Object.fromEntries(
+    await Promise.all(
+      productKeys.map(async (product) => {
+        const { meta } = await load({ product, per_page: 1 });
+        return [product, meta.total] as const;
+      }),
+    ),
+  );
+}
+
 export const getPortalOrders = (page: number, perPage = 10) =>
   api.get<CorporateOrdersResponse>("/v1/portal/orders", {
     query: { page: Math.max(1, page), per_page: perPage },

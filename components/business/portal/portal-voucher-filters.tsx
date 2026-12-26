@@ -36,7 +36,7 @@ export default function PortalVoucherFilters({
 }: {
   // Of the whole company, whatever else is filtered.
   counts: Record<StatusKey | typeof ALL, number>;
-  products: RecipientProduct[];
+  products: Pick<RecipientProduct, "key" | "name">[];
   orders: string[];
   children: React.ReactNode;
 }) {

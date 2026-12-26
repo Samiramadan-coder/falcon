@@ -1461,7 +1461,8 @@
             "experiences": "In the experience column, use one of these:",
             "upload": "Upload a CSV",
             "template": "Download the template",
-            "manual": "Type them in"
+            "manual": "Type them in",
+            "count": "{count, plural, one {# voucher} other {# vouchers}}"
           },
           "errors": {
             "size": "The file is larger than 1 MB.",
@@ -1475,7 +1476,7 @@
             "title": "Check the list",
             "counts": "{total, plural, one {# person} other {# people}}, {invalid, plural, =0 {nothing to fix} one {# to fix} other {# to fix}}.",
             "tooMany": "There are more people than unassigned vouchers ({count}). Remove some rows or buy more vouchers.",
-            "shown": "Showing the first {shown} of {total}. Rows to fix come first.",
+            "shown": "Rows {from} to {to}",
             "name": "Name, row {row}",
             "namePlaceholder": "Name",
             "email": "Email, row {row}",
@@ -1487,10 +1488,18 @@
             "errors": {
               "name": "Enter a name.",
               "email": "Enter a valid email.",
-              "experience": "Pick an experience.",
+              "experience": "Pick an experience you have vouchers for.",
               "language": "The language must be en or ar.",
-              "send_on": "The send date must be today or later (YYYY-MM-DD)."
-            }
+              "send_on": "The send date must be today or later (YYYY-MM-DD).",
+              "duplicate": "This email is already on row {row}.",
+              "none": "Your company has no unassigned vouchers for this experience.",
+              "notEnough": "Only {count, plural, one {# voucher is} other {# vouchers are}} left for this experience."
+            },
+            "rowHint": "Row numbers are the ones in the file, where row 1 is the header.",
+            "row": "Row",
+            "previous": "Previous",
+            "next": "Next",
+            "nextToFix": "Next row to fix"
           },
           "message": {
             "title": "Message and day",
@@ -1506,7 +1515,6 @@
             "text": "{now} by email right now, {later} scheduled. This can't be undone.",
             "today": "Today",
             "more": "And {count} more.",
-            "row": "Row {row}:",
             "send": "Send {count, plural, one {# voucher} other {# vouchers}}"
           },
           "done": {
