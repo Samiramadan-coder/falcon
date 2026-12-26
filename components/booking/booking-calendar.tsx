@@ -21,6 +21,7 @@ const weekdays = [1, 2, 3, 4, 5, 6, 7].map((day) => isoDate(2023, 0, day));
 export default function BookingCalendar({
   value,
   today,
+  maxDate,
   invalid,
   describedBy,
   onChange,
@@ -29,6 +30,9 @@ export default function BookingCalendar({
   value: string;
   // YYYY-MM-DD; "" until the browser has rendered (see useToday).
   today: string;
+  // YYYY-MM-DD: the last day to offer, when sooner than the booking window's
+  // (a voucher's expiry).
+  maxDate?: string;
   invalid: boolean;
   describedBy?: string;
   onChange: (date: string) => void;
@@ -52,7 +56,8 @@ export default function BookingCalendar({
     return <div className="h-90" aria-hidden="true" />;
   }
 
-  const lastDate = lastBookableDate(today, settings);
+  const windowEnd = lastBookableDate(today, settings);
+  const lastDate = maxDate && maxDate < windowEnd ? maxDate : windowEnd;
   const [todayYear, todayMonth] = today.split("-").map(Number);
   const [lastYear, lastMonth] = lastDate.split("-").map(Number);
   const monthIndex = (y: number, m: number) => y * 12 + m;

@@ -195,6 +195,8 @@ export type WeatherChoiceState = {
   rescheduled_at: string | null;
 };
 
+export type VoucherOutcome = "returned" | "forfeited";
+
 // GET /v1/me/bookings/{reference}/cancel-preview: what cancelling now does.
 // The cancel itself gives exactly this.
 export type CancellationPreview = {
@@ -217,6 +219,13 @@ export type CancellationPreview = {
     | (string & {});
   // completed for the wallet, pending for staff, null when nothing comes back.
   refund_status: string | null;
+  // Only for a booking paid with a company voucher: whether the code can be
+  // used again (returned) or is spent (forfeited). ASSUMED from EFA-314, which
+  // is not live yet: the API may send the outcome alone or with its message.
+  voucher_outcome?:
+    | VoucherOutcome
+    | { outcome: VoucherOutcome; message?: Translated | string | null }
+    | null;
 };
 
 export type CancellationPreviewResponse = {

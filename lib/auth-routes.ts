@@ -27,6 +27,8 @@ export const PROTECTED_ROUTES: readonly string[] = [
   // The member's gift vouchers and booking credits. Buying (/gift) and
   // redeeming (/gift/redeem) stay public and ask to sign in at the last step.
   "/my-gifts",
+  // Booking the flight of a company voucher.
+  "/gift/redeem/book",
   // The customer's event tickets and registrations.
   "/tickets",
   // The customer's course applications and enrollments.

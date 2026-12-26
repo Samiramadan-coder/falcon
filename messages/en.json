@@ -496,8 +496,8 @@
     "GiftRedeem": {
       "eyebrow": "Redeem a gift",
       "title": "You have a gift",
-      "description": "Enter your gift code (EFA-GV-XXXXXX). Wallet credit is added right away, and a flight voucher becomes a booking credit for that flight.",
-      "codeLabel": "Gift code",
+      "description": "Enter your gift code (EFA‑GV‑XXXXXX) or a company voucher code (EFA‑B‑XXXX‑XXXX). Wallet credit is added right away, a gifted flight becomes a booking credit, and a company voucher opens the booking.",
+      "codeLabel": "Gift or voucher code",
       "submit": "Redeem gift",
       "emptyPreview": "Your gift card appears here once you enter a valid code. Gifts are valid for {months, plural, one {# month} other {# months}} from purchase.",
       "signIn": "Sign in to redeem",
@@ -507,7 +507,54 @@
       "creditDone": "Saved as a booking credit for this flight. Use it by {date}.",
       "toWallet": "Go to wallet",
       "toCredits": "See my booking credits",
-      "another": "Redeem another code"
+      "another": "Redeem another code",
+      "company": {
+        "label": "Company voucher",
+        "from": "A voucher from {company}",
+        "credit": "{amount} wallet credit",
+        "flight": "{minutes, plural, one {# minute} other {# minutes}} · one seat",
+        "check": "Check voucher",
+        "readyFlight": "This voucher is ready. Book your flight and fly by {date}, with nothing to pay.",
+        "readyCredit": "This voucher is ready. Add the credit to your wallet by {date}.",
+        "book": "Book your flight",
+        "signInToBook": "Sign in to book",
+        "addToWallet": "Add to my wallet",
+        "states": {
+          "ready": {
+            "title": "Ready",
+            "text": "This voucher is ready to use until {date}."
+          },
+          "booked": {
+            "title": "Booked",
+            "text": "A flight is already booked with this voucher. Find it in My bookings on the account that booked it."
+          },
+          "used": {
+            "title": "Used",
+            "text": "This voucher has already been used."
+          },
+          "expired": {
+            "title": "Expired",
+            "text": "This voucher ended on {date}. Ask the company that gave it to you whether it can be extended."
+          },
+          "not_active": {
+            "title": "Not active",
+            "text": "This voucher can't be used right now. Contact the company that gave it to you."
+          },
+          "void": {
+            "title": "Cancelled",
+            "text": "This voucher was cancelled. Contact the company that gave it to you."
+          }
+        },
+        "bookTitle": "Book your voucher flight",
+        "bookDescription": "Pick a time and tell us who is flying. The voucher covers the whole price.",
+        "back": "Back to the voucher",
+        "route": "Choose your route",
+        "flyBy": "The voucher is valid until {date}.",
+        "confirm": "Confirm booking",
+        "coveredBy": "Covered by {company} voucher {code}",
+        "covered": "Covered by company voucher {code}",
+        "noRoutes": "No flight can be booked with this voucher online right now. Contact us and we will book it for you."
+      }
     },
     "GiftAFlight": {
       "description": "Choose wallet credit, a trial flight or flight hours with a pilot, write your message and we send the voucher when you choose. Valid for {months, plural, one {# month} other {# months}}.",
@@ -2290,7 +2337,8 @@
           "cash": "Cash",
           "card_terminal": "Card at the desk",
           "bank_transfer": "Bank transfer",
-          "gift_credit": "Gift credit"
+          "gift_credit": "Gift credit",
+          "corporate_voucher": "Company voucher"
         },
         "paymentStatuses": {
           "unpaid": "Unpaid",
@@ -2375,7 +2423,11 @@
         "keep": "Keep booking",
         "confirm": "Cancel booking",
         "confirming": "Cancelling…",
-        "done": "Your booking is cancelled."
+        "done": "Your booking is cancelled.",
+        "voucher": {
+          "returned": "Your company voucher can be used again after you cancel.",
+          "forfeited": "Your company voucher can't be used again: it is too late to get it back."
+        }
       },
       "weather": {
         "title": "Cancelled for weather",

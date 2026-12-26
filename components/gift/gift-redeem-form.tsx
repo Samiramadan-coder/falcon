@@ -8,6 +8,10 @@ import { formatDate } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { redeemGift } from "@/lib/api/gift";
 import { SIGN_IN_PATH, callbackQuery } from "@/lib/auth-routes";
+import { lookupVoucher } from "@/lib/api/company-vouchers";
+import { isCompanyCode, redeemHref } from "@/lib/company-voucher";
+import type { ActionResult } from "@/lib/api/errors";
+import type { VoucherLookup } from "@/types/company-voucher";
 import type { RedeemGiftResponse } from "@/types/gift";
 import { Input } from "@/components/ui/input";
 import { buttonVariants } from "@/components/ui/button";
@@ -16,6 +20,7 @@ import SubmitBtn from "@/components/reusable/submit-btn";
 import LabeledField, {
   controlClassName,
 } from "@/components/reusable/labeled-field";
+import CompanyVoucherCard from "./company-voucher-card";
 import { useGiftLabel } from "./use-gift-label";
 
 const linkClassName =
@@ -95,44 +100,55 @@ function RedeemedGift({
 }
 
 // Gift code entry (POST /v1/gifts/redeem). Signed-out visitors are sent to
-// sign in and come back here with the code still filled in.
+// sign in and come back here with the code still filled in. A company voucher
+// (EFA-B-…) is looked up first, signed in or not, and its card leads on.
 export default function GiftRedeemForm({
   signedIn,
   initialCode,
+  initialVoucher,
   emptyText,
 }: {
   signedIn: boolean;
   initialCode: string;
+  // The lookup of a company code in `initialCode`.
+  initialVoucher: ActionResult<VoucherLookup> | null;
   emptyText: string;
 }) {
   const t = useTranslations("Pages.GiftRedeem");
+  const tCommon = useTranslations("Auth.Common");
   const [code, setCode] = useState(initialCode);
-  const [error, setError] = useState<string>();
+  const [error, setError] = useState(
+    initialVoucher && !initialVoucher.ok ? initialVoucher.message : undefined,
+  );
+  const [voucher, setVoucher] = useState(
+    initialVoucher?.ok ? initialVoucher.data : null,
+  );
   const [redeeming, setRedeeming] = useState(false);
   const [redeemed, setRedeemed] = useState<Redeemed | null>(null);
   const trimmed = code.trim();
+  const company = isCompanyCode(trimmed);
 
   const redeem = async () => {
     if (!trimmed) return;
     setRedeeming(true);
     setError(undefined);
-    const result = await redeemGift(trimmed);
+    setVoucher(null);
+    const [found, gift] = company
+      ? [await lookupVoucher(trimmed).catch(() => null), null]
+      : [null, await redeemGift(trimmed).catch(() => null)];
     setRedeeming(false);
-    if (!result.ok) {
-      setError(result.message);
-      return;
-    }
-    setRedeemed(result.data);
+    if (found?.ok) setVoucher(found.data);
+    else if (gift?.ok) setRedeemed(gift.data);
+    else setError((found ?? gift)?.message ?? tCommon("genericError"));
   };
 
   const another = () => {
     setRedeemed(null);
+    setVoucher(null);
     setCode("");
   };
 
-  const callback = trimmed
-    ? `/gift/redeem?code=${encodeURIComponent(trimmed)}`
-    : "/gift/redeem";
+  const callback = trimmed ? redeemHref(trimmed) : "/gift/redeem";
 
   return (
     <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,480px)_minmax(0,1fr)] lg:gap-14">
@@ -153,7 +169,8 @@ export default function GiftRedeemForm({
               setCode(event.target.value);
               setError(undefined);
             }}
-            placeholder="EFA-GV-XXXXXX"
+            placeholder="EFA-GV-XXXXXX / EFA-B-XXXX-XXXX"
+            maxLength={32}
             autoComplete="off"
             autoCapitalize="characters"
             spellCheck={false}
@@ -161,7 +178,7 @@ export default function GiftRedeemForm({
             aria-describedby={error ? "gift-code-error" : undefined}
             className={cn(
               controlClassName,
-              "h-14 rounded-2xl text-start font-mono text-[18px] tracking-[0.08em] uppercase md:text-[18px] placeholder:tracking-normal placeholder:normal-case",
+              "h-14 rounded-2xl text-start font-mono text-[18px] tracking-[0.08em] uppercase md:text-[18px] placeholder:text-[15px] placeholder:tracking-normal placeholder:normal-case",
             )}
           />
         </LabeledField>
@@ -171,9 +188,9 @@ export default function GiftRedeemForm({
           errors={[{ message: error }]}
         />
 
-        {signedIn ? (
+        {signedIn || company ? (
           <SubmitBtn disabled={!trimmed} loading={redeeming}>
-            {t("submit")}
+            {t(company ? "company.check" : "submit")}
             <ArrowRight className="size-4.5 rtl:rotate-180" aria-hidden />
           </SubmitBtn>
         ) : (
@@ -192,7 +209,14 @@ export default function GiftRedeemForm({
         )}
       </form>
 
-      {redeemed ? (
+      {voucher ? (
+        <CompanyVoucherCard
+          key={voucher.code}
+          voucher={voucher}
+          signedIn={signedIn}
+          onAnother={another}
+        />
+      ) : redeemed ? (
         <RedeemedGift redeemed={redeemed} onAnother={another} />
       ) : (
         <div className="flex max-w-[44ch] items-start gap-3 text-[15px] leading-relaxed text-foreground-2/80">

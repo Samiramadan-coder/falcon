@@ -5,6 +5,8 @@ import PageHeading from "@/components/main/page-heading";
 import GiftRedeemForm from "@/components/gift/gift-redeem-form";
 import { getBusinessSettings } from "@/lib/business-settings";
 import { getCurrentUser } from "@/lib/api/sessions";
+import { lookupVoucher } from "@/lib/api/company-vouchers";
+import { isCompanyCode } from "@/lib/company-voucher";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Pages.GiftRedeem");
@@ -12,7 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("eyebrow") };
 }
 
-// `?code=` comes from the gift email and back from signing in.
+// `?code=` comes from the gift email, a company voucher's QR code, and back
+// from signing in.
 export default async function GiftRedeemPage({
   searchParams,
 }: PageProps<"/[locale]/gift/redeem">) {
@@ -22,6 +25,10 @@ export default async function GiftRedeemPage({
     getCurrentUser(),
     searchParams,
   ]);
+  const initialCode = typeof code === "string" ? code.slice(0, 32) : "";
+  const initialVoucher = isCompanyCode(initialCode)
+    ? await lookupVoucher(initialCode)
+    : null;
 
   return (
     <Container className="mt-21.25 flex max-w-275 flex-col gap-10 py-12 md:py-16">
@@ -34,8 +41,11 @@ export default async function GiftRedeemPage({
       />
 
       <GiftRedeemForm
+        // A new ?code= starts over.
+        key={initialCode}
         signedIn={!!user}
-        initialCode={typeof code === "string" ? code.slice(0, 32) : ""}
+        initialCode={initialCode}
+        initialVoucher={initialVoucher}
         emptyText={t("emptyPreview", {
           months: settings.gifts.validity_months,
         })}

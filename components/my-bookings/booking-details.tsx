@@ -19,6 +19,7 @@ import PayBooking from "./pay-booking";
 import type { DateTimeFormatOptions } from "next-intl";
 import BookingStatusBadge from "./booking-status-badge";
 import { bookedMinutes, bookedName } from "./booking-display";
+import { getVoucherCompany } from "@/lib/voucher-company";
 import BoardingPassQr from "@/components/booking/boarding-pass-qr";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -93,6 +94,7 @@ export default async function BookingDetails({
 }) {
   const t = await getTranslations("Pages.MyBookings");
   const tRefund = await getTranslations("Pages.Refunds");
+  const tVoucher = await getTranslations("Pages.GiftRedeem.company");
   const format = await getFormatter();
   const locale = (await getLocale()) as Locale;
   const { cancellation } = await getBusinessSettings();
@@ -127,6 +129,12 @@ export default async function BookingDetails({
   };
 
   const { price, payment, refund, boarding_pass: pass } = booking;
+  // A company voucher paid for it: payment.reference is its code.
+  const voucherCode =
+    payment.method === "corporate_voucher" ? payment.reference : null;
+  const voucherCompany = voucherCode
+    ? await getVoucherCompany(voucherCode)
+    : null;
   const pointsValue = price.points?.redeemed ? price.points.value : 0;
   const weatherChoice = booking.weather?.choice ?? null;
 
@@ -213,6 +221,17 @@ export default async function BookingDetails({
             label={t("pay.action", { amount: money(price.total) })}
           />
         </div>
+      )}
+
+      {voucherCode && (
+        <p className="rounded-2xl border border-primary/30 bg-primary/8 px-5 py-4 text-[15px] font-semibold">
+          {voucherCompany
+            ? tVoucher("coveredBy", {
+                company: voucherCompany,
+                code: voucherCode,
+              })
+            : tVoucher("covered", { code: voucherCode })}
+        </p>
       )}
 
       {booking.cancelled_at && (

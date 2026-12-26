@@ -24,8 +24,16 @@ import { useMoney } from "./use-money";
 
 // After POST /v1/bookings: the reference and boarding pass QR to show at the
 // airfield, when to arrive, and what is still to pay.
-export default function BookingDone({ booking }: { booking: Booking }) {
+export default function BookingDone({
+  booking,
+  voucherCompany,
+}: {
+  booking: Booking;
+  // The company whose voucher paid for it.
+  voucherCompany?: string;
+}) {
   const t = useTranslations("Pages.Booking.done");
+  const tVoucher = useTranslations("Pages.GiftRedeem.company");
   const tFooter = useTranslations("Footer");
   const format = useFormatter();
   const locale = useLocale() as Locale;
@@ -71,9 +79,16 @@ export default function BookingDone({ booking }: { booking: Booking }) {
     ...(pass.gate ? [[t("gate"), pass.gate] as [string, string]] : []),
     [
       t("payment"),
-      t(
-        `methods.${["pay_on_arrival", "wallet", "gift_credit"].includes(booking.payment.method) ? (booking.payment.method as "pay_on_arrival" | "wallet" | "gift_credit") : "other"}`,
-      ),
+      booking.payment.method === "corporate_voucher"
+        ? voucherCompany
+          ? tVoucher("coveredBy", {
+              company: voucherCompany,
+              code: booking.payment.reference ?? "",
+            })
+          : tVoucher("covered", { code: booking.payment.reference ?? "" })
+        : t(
+            `methods.${["pay_on_arrival", "wallet", "gift_credit"].includes(booking.payment.method) ? (booking.payment.method as "pay_on_arrival" | "wallet" | "gift_credit") : "other"}`,
+          ),
     ],
     [t("total"), money(booking.price.total, booking.price.currency)],
   ];
