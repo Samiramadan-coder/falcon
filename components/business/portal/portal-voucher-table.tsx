@@ -175,12 +175,9 @@ export default function PortalVoucherTable({
                         <span className="block font-semibold">
                           {recipient.name}
                         </span>
-                        <bdi
-                          dir="ltr"
-                          className="block text-[13px] text-foreground-2"
-                        >
-                          {recipient.email}
-                        </bdi>
+                        <span className="block text-[13px] text-foreground-2">
+                          <bdi dir="ltr">{recipient.email}</bdi>
+                        </span>
                         {(recipient.sent_at || recipient.send_on) && (
                           <span className="block text-[13px] text-foreground-2">
                             {recipient.sent_at
