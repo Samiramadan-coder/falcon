@@ -77,6 +77,9 @@ export const businessRoutes = {
   vouchers: "/business/portal/vouchers",
   cards: "/business/portal/cards",
   send: "/business/portal/send",
+  // Opens the form on one person, for a voucher of this product.
+  sendProduct: (key: string) =>
+    `/business/portal/send?experience=${encodeURIComponent(key)}`,
   invoices: "/business/portal/invoices",
   company: "/business/portal/company",
   // Back to `url` (a path here) after editing.

@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { QrCode } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/time";
 import { redeemHref } from "@/lib/company-voucher";
+import { businessRoutes } from "@/constants/business";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -189,6 +191,17 @@ export default function PortalVoucherTable({
                           </span>
                         )}
                       </>
+                    ) : status === "unassigned" ? (
+                      <Link
+                        href={businessRoutes.sendProduct(voucher.product.key)}
+                        aria-label={t("assignLabel", { code })}
+                        className={cn(
+                          buttonVariants({ variant: "outline" }),
+                          "h-10 rounded-xl px-3.5 text-[13px] font-semibold text-primary",
+                        )}
+                      >
+                        {t("assign")}
+                      </Link>
                     ) : (
                       "—"
                     )}

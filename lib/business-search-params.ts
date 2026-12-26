@@ -54,6 +54,9 @@ export const portalVoucherParams = {
   page: parseAsInteger.withDefault(1),
 };
 
+// ?experience= is the product key of the voucher being assigned.
+export const loadSendParams = createLoader({ experience: parseAsString });
+
 export type PortalVoucherFilter = inferParserType<typeof portalVoucherParams>;
 
 export const loadPortalVoucherParams = createLoader(portalVoucherParams);

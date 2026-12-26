@@ -1422,6 +1422,8 @@
           "sendsOn": "Goes out {date}",
           "qr": "QR code",
           "showQr": "QR code of {code}",
+          "assign": "Assign",
+          "assignLabel": "Assign {code}",
           "qrHint": "Scanning it opens the page to use this voucher.",
           "pagination": "Voucher pages",
           "empty": "Your vouchers appear here once an order is paid and issued.",
@@ -1496,6 +1498,7 @@
               "notEnough": "Only {count, plural, one {# voucher is} other {# vouchers are}} left for this experience."
             },
             "rowHint": "Row numbers are the ones in the file, where row 1 is the header.",
+            "assignHint": "Add the person to send this voucher to. We pick one of your unassigned codes for the experience, so it can differ from the one you clicked.",
             "row": "Row",
             "previous": "Previous",
             "next": "Next",

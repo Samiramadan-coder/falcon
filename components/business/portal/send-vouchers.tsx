@@ -52,6 +52,16 @@ const selectClassName = cn(cellClassName, "w-full data-[size=default]:h-11");
 
 const pageOf = (index: number) => Math.floor(index / PAGE_ROWS);
 
+const emptyRow = (id: number, experience: string): Recipient => ({
+  id,
+  name: "",
+  email: "",
+  experience,
+  language: "",
+  send_on: "",
+  message: "",
+});
+
 type ServerRow = { row: number; messages: string[] };
 
 // data.rows of recipients_invalid; anything else reads as no rows.
@@ -77,8 +87,11 @@ function serverRows(data: unknown): ServerRow[] {
 export default function SendVouchers({
   products,
   unassigned,
+  assign,
 }: {
   products: RecipientProduct[];
+  // Starts on one person for this product, instead of on the file.
+  assign?: string;
   // Codes with nobody on them yet: the most that can be sent.
   unassigned: number;
 }) {
@@ -88,10 +101,14 @@ export default function SendVouchers({
   const locale = useLocale() as Locale;
   const today = useToday(EVENT_TIME_ZONE);
   const fileInput = useRef<HTMLInputElement>(null);
-  const nextId = useRef(0);
+  const nextId = useRef(1);
 
-  const [step, setStep] = useState<Step>("file");
-  const [rows, setRows] = useState<Recipient[]>([]);
+  const [step, setStep] = useState<Step>(assign ? "check" : "file");
+  const [rows, setRows] = useState<Recipient[]>(() =>
+    assign ? [emptyRow(0, assign)] : [],
+  );
+  // The list came from a file, so its row numbers mean something.
+  const [fromFile, setFromFile] = useState(false);
   const [language, setLanguage] = useState<Locale>(locale);
   const [sendOn, setSendOn] = useState("");
   const [message, setMessage] = useState("");
@@ -117,15 +134,8 @@ export default function SendVouchers({
     setStep(next);
   };
 
-  const blankRow = (): Recipient => ({
-    id: nextId.current++,
-    name: "",
-    email: "",
-    experience: owned.length === 1 ? owned[0].key : "",
-    language: "",
-    send_on: "",
-    message: "",
-  });
+  const blankRow = () =>
+    emptyRow(nextId.current++, owned.length === 1 ? owned[0].key : "");
 
   const readFile = async (file: File) => {
     setError(undefined);
@@ -150,6 +160,7 @@ export default function SendVouchers({
     const loaded = parsed.rows.map((row) => ({ ...row, id: nextId.current++ }));
     // In the file's order, so the row numbers match it.
     setRows(loaded);
+    setFromFile(true);
     setRefused({});
     // Opens where the first mistake is.
     const first = checkRecipients(loaded, products, today).findIndex(
@@ -378,6 +389,7 @@ export default function SendVouchers({
               disabled={!unassigned || !today}
               onClick={() => {
                 setRows([blankRow()]);
+                setFromFile(false);
                 setRefused({});
                 setPage(0);
                 go("check");
@@ -405,7 +417,9 @@ export default function SendVouchers({
             </p>
           )}
           {alert}
-          <p className="text-[14px] text-foreground-2">{t("check.rowHint")}</p>
+          <p className="text-[14px] text-foreground-2">
+            {t(assign && !fromFile ? "check.assignHint" : "check.rowHint")}
+          </p>
           <ul className="flex flex-col gap-3">
             {rows.slice(start, start + PAGE_ROWS).map((row, offset) => {
               const index = start + offset;
