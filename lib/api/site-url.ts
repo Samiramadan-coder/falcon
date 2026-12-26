@@ -2,7 +2,12 @@ import "server-only";
 
 import { cookies, headers } from "next/headers";
 import { splitLocale } from "@/lib/auth-routes";
-import { routing, savedLocale, type Locale } from "@/i18n/routing";
+import {
+  localePath,
+  routing,
+  savedLocale,
+  type Locale,
+} from "@/i18n/routing";
 
 // The language of the page the request comes from. Card checkouts are opened
 // from Server Actions, where next-intl's getLocale() throws (it reads the
@@ -23,14 +28,18 @@ async function requestLocale(requestHeaders: Headers): Promise<Locale> {
   return savedLocale(cookie) ?? routing.defaultLocale;
 }
 
-// An absolute URL to a page of this site in the current language, for the
-// card gateway's return_url: "/wallet" → "https://host/ar/wallet".
-export async function siteUrl(pathname: string) {
+// The address the site is opened on, e.g. "https://host".
+export async function siteOrigin() {
   const requestHeaders = await headers();
-  const locale = await requestLocale(requestHeaders);
   const host =
     requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
   const protocol = requestHeaders.get("x-forwarded-proto") ?? "https";
-  const prefix = locale === routing.defaultLocale ? "" : `/${locale}`;
-  return `${protocol}://${host}${prefix}${pathname}`;
+  return `${protocol}://${host}`;
+}
+
+// An absolute URL to a page of this site in the current language, for the
+// card gateway's return_url: "/wallet" → "https://host/ar/wallet".
+export async function siteUrl(pathname: string) {
+  const locale = await requestLocale(await headers());
+  return `${await siteOrigin()}${localePath(locale, pathname)}`;
 }

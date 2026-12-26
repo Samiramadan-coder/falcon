@@ -36,6 +36,14 @@ export async function dashboardMetadata(
   };
 }
 
+// A page with only our own texts (no seo entry in the dashboard), also as Open
+// Graph so a shared link shows them.
+export const pageMetadata = (title: string, description: string): Metadata => ({
+  title,
+  description,
+  openGraph: { title, description },
+});
+
 // A detail page's metadata (aircraft, route, course, event): its name and
 // description, also as Open Graph, and its first image as the sharing image
 // when it has one, so a shared link shows the item rather than nothing.

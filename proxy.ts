@@ -19,17 +19,12 @@ import { featuresForHref, isHrefOn } from "./lib/site-features";
 import { getProxyFeatures } from "./lib/site-config-source";
 
 import createMiddleware from "next-intl/middleware";
-import { routing, type Locale } from "./i18n/routing";
+import { localePath as localize, routing } from "./i18n/routing";
 import { NextResponse, type NextRequest } from "next/server";
 
 const handleI18nRouting = createMiddleware(routing);
 
 const OVERRIDE_HEADERS = "x-middleware-override-headers";
-
-const localize = (locale: Locale, pathname: string) =>
-  locale === routing.defaultLocale
-    ? pathname
-    : `/${locale}${pathname === "/" ? "" : pathname}`;
 
 // Adds a header to the request the page sees. next-intl may already have
 // overridden the request headers (to pass the locale), so merge with those

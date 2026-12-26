@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { loadBusinessSearchParams } from "@/lib/business-search-params";
+import { pageMetadata } from "@/lib/seo";
 import { getCurrentUser } from "@/lib/api/sessions";
 import {
   companyLogoSrc,
@@ -13,9 +14,9 @@ import Container from "@/components/reusable/container";
 import PackageBuilder from "@/components/business/build/package-builder";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("Pages.ForBusiness.build");
+  const t = await getTranslations("Pages.ForBusiness");
 
-  return { title: t("title") };
+  return pageMetadata(t("build.title"), t("hero.description"));
 }
 
 // Design a corporate voucher package: quantities, validity, logo and delivery,

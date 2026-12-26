@@ -4,6 +4,7 @@ import Container from "@/components/reusable/container";
 import PageHeading from "@/components/main/page-heading";
 import GiftRedeemForm from "@/components/gift/gift-redeem-form";
 import { getBusinessSettings } from "@/lib/business-settings";
+import { pageMetadata } from "@/lib/seo";
 import { getCurrentUser } from "@/lib/api/sessions";
 import { lookupVoucher } from "@/lib/api/company-vouchers";
 import { isCompanyCode } from "@/lib/company-voucher";
@@ -11,7 +12,7 @@ import { isCompanyCode } from "@/lib/company-voucher";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Pages.GiftRedeem");
 
-  return { title: t("eyebrow") };
+  return pageMetadata(t("eyebrow"), t("description"));
 }
 
 // `?code=` comes from the gift email, a company voucher's QR code, and back

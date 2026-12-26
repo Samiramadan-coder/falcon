@@ -9,6 +9,12 @@ export const routing = defineRouting({
 
 export type Locale = (typeof routing.locales)[number];
 
+// "/fleet" → "/ar/fleet"; the default language has no prefix.
+export const localePath = (locale: Locale, pathname: string) =>
+  locale === routing.defaultLocale
+    ? pathname
+    : `/${locale}${pathname === "/" ? "" : pathname}`;
+
 const rtlLocales: readonly Locale[] = ["ar"];
 
 // A locale saved on the account (User.language), or undefined if unsupported.
