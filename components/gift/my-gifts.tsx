@@ -61,7 +61,7 @@ function Fact({ label, value }: { label: string; value: React.ReactNode }) {
 
 function useDate() {
   const format = useFormatter();
-  return (date: string) => formatDate(format, date, { dateStyle: "medium" });
+  return (date: string) => formatDate(format, date);
 }
 
 function GiftCard({ gift }: { gift: Gift }) {

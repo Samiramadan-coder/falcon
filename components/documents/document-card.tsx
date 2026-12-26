@@ -52,7 +52,7 @@ export default function DocumentCard({
     status === "rejected" || status === "expired";
   const formOpen = needsUpload || replacing;
   const day = (value: string) =>
-    formatDate(format, value, { dateStyle: "medium" });
+    formatDate(format, value);
 
   return (
     <section className={cardClassName}>

@@ -45,9 +45,7 @@ async function Team() {
                   ),
                   member.joined_at &&
                     t("joined", {
-                      date: formatDate(format, member.joined_at, {
-                        dateStyle: "medium",
-                      }),
+                      date: formatDate(format, member.joined_at),
                     }),
                 ]}
               />

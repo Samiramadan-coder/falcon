@@ -61,9 +61,7 @@ export default function CompanyVoucherCard({
   // A state added to the API later reads as one that can't be used.
   const state = states.find((item) => item === voucher.state) ?? "not_active";
   const isCredit = voucher.kind === "wallet_credit";
-  const expiresOn = formatDate(format, voucher.expires_on, {
-    dateStyle: "medium",
-  });
+  const expiresOn = formatDate(format, voucher.expires_on);
   const title = voucher.credit
     ? t("company.credit", {
         amount: money(voucher.credit.amount, voucher.credit.currency),

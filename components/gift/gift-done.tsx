@@ -25,7 +25,7 @@ export default function GiftDone({
   const [copied, setCopied] = useState(false);
 
   const day = (date: string) =>
-    formatDate(format, date, { dateStyle: "medium" });
+    formatDate(format, date);
   const code = gift.code ?? "";
 
   const copy = async () => {

@@ -334,9 +334,7 @@ export default function GiftSummary({
         <p className="text-[14px] text-foreground-2/80">
           {values.deliveryMode === "date"
             ? t("Pages.GiftAFlight.summary.deliveredOn", {
-                date: formatDate(format, values.deliverOn, {
-                  dateStyle: "medium",
-                }),
+                date: formatDate(format, values.deliverOn),
               })
             : t("Pages.GiftAFlight.summary.sentNow")}
         </p>

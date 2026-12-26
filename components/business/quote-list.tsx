@@ -23,9 +23,7 @@ export default async function QuoteList({
   return (
     <ul className="flex flex-col gap-3">
       {quotes.map((quote) => {
-        const date = formatDate(format, quote.valid_until, {
-          dateStyle: "medium",
-        });
+        const date = formatDate(format, quote.valid_until);
 
         return (
           <AccountRow

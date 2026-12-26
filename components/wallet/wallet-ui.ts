@@ -46,5 +46,5 @@ export function useNumber() {
 export function useDate() {
   const format = useFormatter();
   // YYYY-MM-DD as that day; full timestamps on the club's clock.
-  return (date: string) => formatDate(format, date, { dateStyle: "medium" });
+  return (date: string) => formatDate(format, date);
 }

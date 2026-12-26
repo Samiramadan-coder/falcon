@@ -45,9 +45,7 @@ async function Invoices({ page }: { page: number }) {
                   <bdi key="order" dir="ltr">
                     {invoice.invoiced_for.reference}
                   </bdi>,
-                  formatDate(format, invoice.issued_at, {
-                    dateStyle: "medium",
-                  }),
+                  formatDate(format, invoice.issued_at),
                 ]}
               />
             }

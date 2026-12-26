@@ -1,5 +1,6 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { formatDate } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { formatMoney } from "@/lib/money";
 import { businessRoutes, orderStatusKey } from "@/constants/business";
@@ -55,9 +56,7 @@ export default async function OrderList({
             details={
               <Details
                 parts={[
-                  format.dateTime(new Date(order.created_at), {
-                    dateStyle: "medium",
-                  }),
+                  formatDate(format, order.created_at),
                   t("orders.vouchers", { count: order.voucher_count }),
                 ]}
               />

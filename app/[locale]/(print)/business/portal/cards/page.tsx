@@ -108,9 +108,7 @@ export default async function PortalCardsPage({
                   {card.code}
                 </bdi>
                 {t("validUntil", {
-                  date: formatDate(format, card.expires_on, {
-                    dateStyle: "medium",
-                  }),
+                  date: formatDate(format, card.expires_on),
                 })}
                 <span>{t("scan")}</span>
               </span>

@@ -97,7 +97,7 @@ export default async function HomeMembership({
   const validUntil = info?.membership?.valid_until;
   const cardNumber = info?.membership?.card_number;
   const day = (value: string) =>
-    formatDate(format, value, { dateStyle: "medium" });
+    formatDate(format, value);
   const price = (amount: number) =>
     t("Pages.Home.membership.price", { amount: formatAmount(amount) });
   const strong = (chunks: React.ReactNode) => (

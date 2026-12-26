@@ -1,10 +1,10 @@
 import { RotateCcw } from "lucide-react";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { formatDate } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { formatMoney } from "@/lib/money";
 import type { Refund } from "@/types/account";
-import { EVENT_TIME_ZONE } from "@/constants/events";
 import { Badge } from "@/components/ui/badge";
 import {
   AccountEmpty,
@@ -34,11 +34,7 @@ export default async function RefundList({ refunds }: { refunds: Refund[] }) {
     const key = `${group}.${value}` as Parameters<typeof t>[0];
     return t.has(key) ? t(key) : value;
   };
-  const date = (iso: string) =>
-    format.dateTime(new Date(iso), {
-      dateStyle: "medium",
-      timeZone: EVENT_TIME_ZONE,
-    });
+  const date = (iso: string) => formatDate(format, iso);
   const money = (amount: number, currency: string) =>
     formatMoney(amount, currency, locale);
 

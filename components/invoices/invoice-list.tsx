@@ -2,10 +2,10 @@ import { FileText } from "lucide-react";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { formatDate } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { formatMoney } from "@/lib/money";
 import type { Invoice, Refund } from "@/types/account";
-import { EVENT_TIME_ZONE } from "@/constants/events";
 import { buttonVariants } from "@/components/ui/button";
 import {
   AccountEmpty,
@@ -94,10 +94,7 @@ export default async function InvoiceList({
                   <span key="number" dir="ltr">
                     {invoice.number}
                   </span>,
-                  format.dateTime(new Date(invoice.issued_at), {
-                    dateStyle: "medium",
-                    timeZone: EVENT_TIME_ZONE,
-                  }),
+                  formatDate(format, invoice.issued_at),
                   <span key="reference" dir="ltr">
                     {invoice.invoiced_for.reference}
                   </span>,

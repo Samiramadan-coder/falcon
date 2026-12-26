@@ -69,11 +69,7 @@ function RedeemedGift({
         {isValue
           ? t("valueDone")
           : t("creditDone", {
-              date: formatDate(
-                format,
-                credit?.expires_on ?? gift.expires_on,
-                { dateStyle: "medium" },
-              ),
+              date: formatDate(format, credit?.expires_on ?? gift.expires_on),
             })}
       </p>
 

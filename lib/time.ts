@@ -22,11 +22,12 @@ const SHORT_DATE = { day: "numeric", month: "short", year: "numeric" } as const;
 
 // A calendar day (YYYY-MM-DD), e.g. "14 Dec 2026". Read and shown in UTC, so
 // it's the same day whatever the time zone of the browser or the server. A
-// full timestamp shows its day on the club's clock.
+// full timestamp shows its day on the club's clock. No dateStyle "medium": in
+// Arabic it prints numbers only ("20/12/2026"), the default names the month.
 export const formatDate = (
   format: Formatter,
   value: string,
-  options: DateOptions | { dateStyle: "medium" | "long" } = SHORT_DATE,
+  options: DateOptions | { dateStyle: "long" } = SHORT_DATE,
 ) =>
   value.length === 10
     ? format.dateTime(new Date(`${value}T00:00:00Z`), {

@@ -219,7 +219,7 @@ export default function CompanyVoucherBooking({
         id="voucher-date"
         title={t("Pages.Booking.form.dateTime")}
         description={t("Pages.GiftRedeem.company.flyBy", {
-          date: formatDate(format, voucher.expires_on, { dateStyle: "medium" }),
+          date: formatDate(format, voucher.expires_on),
         })}
       >
         <Controller

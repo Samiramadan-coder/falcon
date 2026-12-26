@@ -55,7 +55,7 @@ export default function ExtensionDialog({
     !expiresOn || expiresOn <= latest
       ? t("dateError", {
           date: latest
-            ? formatDate(format, latest, { dateStyle: "medium" })
+            ? formatDate(format, latest)
             : "",
         })
       : undefined;

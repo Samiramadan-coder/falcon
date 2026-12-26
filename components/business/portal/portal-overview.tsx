@@ -130,7 +130,7 @@ async function ExtensionRequests({ requests }: { requests: ExtensionRequest[] })
   ]);
   if (!requests.length) return null;
   const date = (value: string) =>
-    formatDate(format, value, { dateStyle: "medium" });
+    formatDate(format, value);
 
   return (
     <SectionCard id="portal-extensions" title={t("listTitle")}>

@@ -41,9 +41,7 @@ async function VoucherRow({ voucher }: { voucher: CorporateVoucher }) {
           {voucher.product.name[locale]}
           {" · "}
           {t("expiresOn", {
-            date: formatDate(format, voucher.expires_on, {
-              dateStyle: "medium",
-            }),
+            date: formatDate(format, voucher.expires_on),
           })}
         </p>
       </div>
