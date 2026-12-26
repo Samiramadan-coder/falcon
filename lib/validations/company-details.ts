@@ -3,7 +3,7 @@ import type { T } from "@/types/common";
 import type { CorporateCompany, CorporateCompanyDetails } from "@/types/corporate";
 
 // A company's details, asked for on its first order and edited later on
-// /business/company.
+// /business/portal/company.
 
 const NAME_MIN = 2;
 const PHONE_MIN_DIGITS = 7;

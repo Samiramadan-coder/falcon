@@ -5,6 +5,7 @@ import { formatMoney } from "@/lib/money";
 import { businessRoutes, orderStatusKey } from "@/constants/business";
 import { Badge } from "@/components/ui/badge";
 import { AccountRow, Details } from "@/components/reusable/account-list";
+import BuyAgain from "@/components/business/portal/buy-again";
 import type { CorporateOrder } from "@/types/corporate";
 
 const statusClassName: Partial<
@@ -21,8 +22,11 @@ const statusClassName: Partial<
 // The company's orders; a row opens the order with its codes and invoices.
 export default async function OrderList({
   orders,
+  buyAgain = false,
 }: {
   orders: CorporateOrder[];
+  // Offers to order the same again.
+  buyAgain?: boolean;
 }) {
   const [t, format, locale] = await Promise.all([
     getTranslations("Pages.ForBusiness"),
@@ -72,6 +76,22 @@ export default async function OrderList({
               >
                 {t(`order.status.${status}.title`)}
               </Badge>
+            }
+            action={
+              buyAgain && (
+                <BuyAgain
+                  number={order.number}
+                  input={{
+                    lines: order.price.lines.map(({ product, quantity }) => ({
+                      product,
+                      quantity,
+                    })),
+                    validity_months: order.price.validity_months,
+                    logo: order.price.logo,
+                    delivery: order.price.delivery,
+                  }}
+                />
+              )
             }
           />
         );

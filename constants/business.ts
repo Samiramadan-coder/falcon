@@ -73,11 +73,16 @@ export const businessRoutes = {
     `/business/checkout?quote=${encodeURIComponent(number)}`,
   quotes: "/business/quotes",
   quote: (number: string) => `/business/quotes/${encodeURIComponent(number)}`,
-  company: "/business/company",
+  portal: "/business/portal",
+  vouchers: "/business/portal/vouchers",
+  cards: "/business/portal/cards",
+  send: "/business/portal/send",
+  invoices: "/business/portal/invoices",
+  company: "/business/portal/company",
   // Back to `url` (a path here) after editing.
   companyFrom: (url: string) =>
-    `/business/company?callbackUrl=${encodeURIComponent(url)}`,
-  orders: "/business/orders",
+    `/business/portal/company?callbackUrl=${encodeURIComponent(url)}`,
+  orders: "/business/portal/orders",
   order: (number: string) => `/business/orders/${encodeURIComponent(number)}`,
 } as const;
 

@@ -1,5 +1,7 @@
 import {
   createLoader,
+  createSerializer,
+  type inferParserType,
   parseAsInteger,
   parseAsString,
   parseAsStringLiteral,
@@ -28,3 +30,33 @@ export const voucherSearchParams = {
 };
 
 export const loadVoucherSearchParams = createLoader(voucherSearchParams);
+
+// "assigned" and "unassigned" split the ready codes; "expiring" are the ready
+// ones ending within 30 days.
+export const portalVoucherStatuses = [
+  "ready",
+  "unassigned",
+  "assigned",
+  "booked",
+  "used",
+  "expiring",
+  "expired",
+  "void",
+] as const;
+
+// Every code of the company, in the portal: ?q= is part of a code or the
+// recipient's name or email.
+export const portalVoucherParams = {
+  status: parseAsStringLiteral(portalVoucherStatuses),
+  q: parseAsString,
+  product: parseAsString,
+  order: parseAsString,
+  page: parseAsInteger.withDefault(1),
+};
+
+export type PortalVoucherFilter = inferParserType<typeof portalVoucherParams>;
+
+export const loadPortalVoucherParams = createLoader(portalVoucherParams);
+
+// The filters as "?status=…", or "" for none.
+export const portalVoucherSearch = createSerializer(portalVoucherParams);

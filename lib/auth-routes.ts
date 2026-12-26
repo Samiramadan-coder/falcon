@@ -39,10 +39,10 @@ export const PROTECTED_ROUTES: readonly string[] = [
   "/refunds",
   // The member's in-app notifications.
   "/notifications",
-  // A company's corporate orders and details. The business pages, checkout and quotes stay
+  // A company's portal and orders. The business pages, checkout and quotes stay
   // public and ask to sign in only to place the order.
   "/business/orders",
-  "/business/company",
+  "/business/portal",
 ];
 
 // Signed-in visitors are sent to the home page (or back to callbackUrl).

@@ -9,7 +9,7 @@ import { getMyCompany } from "@/lib/corporate";
 import { shouldPromoteMembership } from "@/lib/membership";
 import {
   accountMenu,
-  companyOrdersMenuItem,
+  businessPortalMenuItem,
   membershipMenuItem,
   type AccountMenuItem,
 } from "@/constants/profile";
@@ -84,7 +84,7 @@ export default async function AccountMenu() {
   const items = [
     ...(promoteMembership ? [membershipMenuItem] : []),
     ...accountMenu.flatMap((item) =>
-      company && item.key === "gifts" ? [item, companyOrdersMenuItem] : [item],
+      company && item.key === "gifts" ? [item, businessPortalMenuItem] : [item],
     ),
   ];
 

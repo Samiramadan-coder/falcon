@@ -1302,12 +1302,9 @@
       },
       "orders": {
         "title": "Company orders",
-        "description": "Your voucher orders and their status. Open one for its codes and invoices.",
         "empty": "Your company has no voucher orders yet.",
-        "browse": "See the packages",
         "vouchers": "{count, plural, one {# voucher} other {# vouchers}}",
         "pagination": "Order pages",
-        "company": "Company details",
         "quotes": "My quotes"
       },
       "companyLogo": {
@@ -1332,9 +1329,7 @@
         "saving": "Saving…",
         "saved": "Company details saved.",
         "ownerOnly": "Only the owner of the company account can change these details.",
-        "empty": "You have no company on file yet. It is added with your first order.",
-        "back": "Back to checkout",
-        "backToOrders": "Back to company orders"
+        "back": "Back to checkout"
       },
       "quotes": {
         "title": "My quotes",
@@ -1346,6 +1341,210 @@
         "endedOn": "Ended {date}",
         "pagination": "Quote pages",
         "back": "Back to my quotes"
+      },
+      "portal": {
+        "title": "Business portal",
+        "trn": "TRN",
+        "buyMore": "Buy more vouchers",
+        "browse": "See the packages",
+        "noCompany": "Your account has no company yet. It is added with your first voucher order, and your vouchers, orders and invoices appear here.",
+        "onHold": "Your company account is on hold, so its vouchers can't be sent or used. Contact our team to reopen it.",
+        "tabs": {
+          "overview": "Overview",
+          "vouchers": "Vouchers",
+          "send": "Send to recipients",
+          "orders": "Orders",
+          "invoices": "Invoices",
+          "company": "Company"
+        },
+        "overview": {
+          "redemption": "Redemption",
+          "flown": "flown",
+          "flownText": "{used} of {total, plural, one {# voucher} other {# vouchers}} flown.",
+          "tiles": {
+            "issued": "Vouchers bought",
+            "used": "Flown",
+            "booked": "Booked",
+            "assigned": "Sent, not booked",
+            "unassigned": "Not assigned yet",
+            "expiring": "Expiring in 30 days"
+          },
+          "expiringTitle": "{count, plural, one {# voucher expires} other {# vouchers expire}} within 30 days",
+          "expiringText": "Send them out, or select them to ask for more time before they end.",
+          "expiringAction": "View and extend",
+          "balanceDue": "Balance due on {count, plural, one {# unpaid order} other {# unpaid orders}}",
+          "credit": "Credit available, of a {limit} limit",
+          "printed": "Printed cards",
+          "recentOrders": "Recent orders",
+          "allOrders": "All orders"
+        },
+        "vouchers": {
+          "download": "Download codes (CSV)",
+          "cards": "Printable cards",
+          "searchLabel": "Code, name or email",
+          "search": "Search",
+          "productLabel": "Experience",
+          "productAll": "All experiences",
+          "orderLabel": "Order",
+          "orderAll": "All orders",
+          "statusLabel": "Voucher status",
+          "filters": {
+            "all": "All",
+            "unassigned": "Not assigned",
+            "assigned": "Sent",
+            "booked": "Booked",
+            "used": "Flown",
+            "expiring": "Expiring soon",
+            "expired": "Expired",
+            "void": "Cancelled"
+          },
+          "statuses": {
+            "unassigned": "Not assigned",
+            "scheduled": "Scheduled",
+            "sent": "Sent",
+            "booked": "Booked",
+            "used": "Flown",
+            "expired": "Expired",
+            "void": "Cancelled"
+          },
+          "columns": {
+            "code": "Code",
+            "product": "Experience",
+            "status": "Status",
+            "recipient": "Recipient",
+            "expires": "Valid until"
+          },
+          "selected": "{count, plural, one {# voucher} other {# vouchers}} selected",
+          "selectHint": "Select vouchers to ask for more time.",
+          "selectAll": "Select all on this page",
+          "select": "Select {code}",
+          "sentOn": "Sent {date}",
+          "sendsOn": "Goes out {date}",
+          "qr": "QR code",
+          "showQr": "QR code of {code}",
+          "qrHint": "Scanning it opens the page to use this voucher.",
+          "pagination": "Voucher pages",
+          "empty": "Your vouchers appear here once an order is paid and issued.",
+          "noMatch": "No vouchers match."
+        },
+        "extension": {
+          "action": "Request extension",
+          "title": "Ask for more time",
+          "text": "For {count, plural, one {# voucher} other {# vouchers}}. Our team reviews the request and lets you know.",
+          "date": "New last day",
+          "dateError": "Pick a day after {date}.",
+          "reason": "Reason",
+          "reasonError": "Tell us why you need more time.",
+          "submit": "Send request",
+          "done": "Request sent. We will let you know.",
+          "listTitle": "Extension requests",
+          "requested": "{count, plural, one {# voucher} other {# vouchers}} until {date}",
+          "statuses": {
+            "pending": "In review",
+            "approved": "Approved",
+            "rejected": "Declined"
+          }
+        },
+        "send": {
+          "steps": {
+            "file": "List",
+            "check": "Check",
+            "message": "Message",
+            "confirm": "Send"
+          },
+          "back": "Back",
+          "next": "Continue",
+          "file": {
+            "title": "Who gets a voucher?",
+            "unassigned": "{count, plural, =0 {You have no unassigned vouchers to send.} one {You have # unassigned voucher.} other {You have # unassigned vouchers.}}",
+            "text": "Fill in the template with a name, an email and an experience on each row, up to {max} rows. Language (en or ar), send_on (YYYY-MM-DD) and message are optional.",
+            "experiences": "In the experience column, use one of these:",
+            "upload": "Upload a CSV",
+            "template": "Download the template",
+            "manual": "Type them in"
+          },
+          "errors": {
+            "size": "The file is larger than 1 MB.",
+            "encoding": "The file isn't UTF-8. Save it as \"CSV UTF-8\" and try again.",
+            "columns": "The file needs the columns name, email and experience.",
+            "empty": "The file has no rows.",
+            "tooMany": "The file has more than {max} rows. Split it and send it in parts.",
+            "unsure": "Check the vouchers list before sending again: this list may already have gone out."
+          },
+          "check": {
+            "title": "Check the list",
+            "counts": "{total, plural, one {# person} other {# people}}, {invalid, plural, =0 {nothing to fix} one {# to fix} other {# to fix}}.",
+            "tooMany": "There are more people than unassigned vouchers ({count}). Remove some rows or buy more vouchers.",
+            "shown": "Showing the first {shown} of {total}. Rows to fix come first.",
+            "name": "Name, row {row}",
+            "namePlaceholder": "Name",
+            "email": "Email, row {row}",
+            "experience": "Experience, row {row}",
+            "experiencePlaceholder": "Experience",
+            "remove": "Remove row {row}",
+            "add": "Add a person",
+            "clear": "Set in the next step",
+            "errors": {
+              "name": "Enter a name.",
+              "email": "Enter a valid email.",
+              "experience": "Pick an experience.",
+              "language": "The language must be en or ar.",
+              "send_on": "The send date must be today or later (YYYY-MM-DD)."
+            }
+          },
+          "message": {
+            "title": "Message and day",
+            "text": "Used for every row that doesn't have its own in the file.",
+            "date": "Send on",
+            "dateHint": "Empty sends today. A later day goes out at 09:00, Al Ain time.",
+            "language": "Email language",
+            "body": "Your message (optional)",
+            "placeholder": "e.g. Thank you for a great year. Enjoy the view!"
+          },
+          "confirm": {
+            "title": "Send {count, plural, one {# voucher} other {# vouchers}}?",
+            "text": "{now} by email right now, {later} scheduled. This can't be undone.",
+            "today": "Today",
+            "more": "And {count} more.",
+            "row": "Row {row}:",
+            "send": "Send {count, plural, one {# voucher} other {# vouchers}}"
+          },
+          "done": {
+            "title": "{count, plural, one {# voucher} other {# vouchers}} assigned",
+            "text": "{now} sent now, {later} scheduled.",
+            "vouchers": "See the vouchers",
+            "again": "Send more"
+          }
+        },
+        "orders": {
+          "buyAgain": "Buy again",
+          "buyAgainLabel": "Buy order {number} again"
+        },
+        "invoices": {
+          "empty": "Your tax invoices appear here once an order is paid in full.",
+          "tax": "Tax invoice",
+          "open": "View",
+          "openLabel": "View invoice {number}",
+          "pagination": "Invoice pages"
+        },
+        "team": {
+          "title": "Team",
+          "text": "The people who can open this portal. Contact our team to add or remove someone.",
+          "you": "{name} (you)",
+          "owner": "Owner",
+          "member": "Member",
+          "joined": "Since {date}"
+        },
+        "cards": {
+          "title": "Printable cards",
+          "text": "{count, plural, one {# card} other {# cards}} on this page. Print them, or choose \"Save as PDF\" in the print window.",
+          "empty": "No ready vouchers match these filters.",
+          "print": "Print",
+          "back": "Back to vouchers",
+          "validUntil": "Valid until {date}",
+          "scan": "Scan to book",
+          "pagination": "Card pages"
+        }
       }
     },
     "Academy": {
@@ -1842,9 +2041,9 @@
           "title": "My Gifts",
           "description": "Vouchers you sent and received, booking credits"
         },
-        "companyOrders": {
-          "title": "Company Orders",
-          "description": "Voucher orders, codes and invoices"
+        "businessPortal": {
+          "title": "Business Portal",
+          "description": "Company vouchers, orders and invoices"
         }
       }
     },

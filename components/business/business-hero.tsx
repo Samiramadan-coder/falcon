@@ -84,8 +84,8 @@ export default async function BusinessHero() {
               {t("Pages.ForBusiness.hero.seePackages")}
             </PillLink>
             {company && (
-              <PillLink href={businessRoutes.orders} variant="ghost">
-                {t("Pages.ForBusiness.orders.title")}
+              <PillLink href={businessRoutes.portal} variant="ghost">
+                {t("Pages.ForBusiness.portal.title")}
               </PillLink>
             )}
             {showQuotes && (
