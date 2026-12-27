@@ -3,7 +3,11 @@
 import { refresh } from "next/cache";
 import { api, toFormData } from "./client";
 import { runAction, type ActionResult } from "./errors";
-import type { RecipientsResponse, RecipientsResult } from "@/types/portal";
+import type {
+  RecipientsResponse,
+  RecipientsResult,
+  ResendVoucherResponse,
+} from "@/types/portal";
 
 // Gives each row of the CSV a code and emails it, now or on its send_on day
 // (POST /v1/portal/recipients). All or nothing: one bad row and none is sent
@@ -20,6 +24,18 @@ export async function sendVouchers(
       { timeout: 60_000 },
     );
     return data;
+  });
+}
+
+// Emails a voucher again to the person it was sent to, in their language
+// (POST /v1/portal/vouchers/{code}/resend). Three an hour per code (429); 409
+// once it is used, cancelled or expired.
+export async function resendVoucher(code: string): Promise<ActionResult> {
+  return runAction(async () => {
+    await api.post<ResendVoucherResponse>(
+      `/v1/portal/vouchers/${encodeURIComponent(code)}/resend`,
+    );
+    refresh();
   });
 }
 

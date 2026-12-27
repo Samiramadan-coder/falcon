@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { RotateCw } from "lucide-react";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
-import type { Locale } from "@/i18n/routing";
+import { useFormatter, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -207,19 +206,6 @@ export default function CancelBooking({
   );
 }
 
-// null unless the API says what happens to a voucher (EFA-314).
-function voucherOutcome(preview: CancellationPreview, locale: Locale) {
-  const value = preview.voucher_outcome;
-  if (!value) return null;
-  const { outcome, message = null } =
-    typeof value === "string" ? { outcome: value } : value;
-  if (outcome !== "returned" && outcome !== "forfeited") return null;
-  return {
-    outcome,
-    message: typeof message === "object" ? message?.[locale] : message,
-  };
-}
-
 function PreviewRows({
   preview,
   paidOnline,
@@ -234,9 +220,8 @@ function PreviewRows({
   dateTime: (iso: string) => string;
 }) {
   const t = useTranslations("Pages.MyBookings.cancel");
-  const locale = useLocale() as Locale;
   const { paid, fee, refund, destination } = preview;
-  const voucher = voucherOutcome(preview, locale);
+  const outcome = preview.voucher_outcome;
   const free = preview.rule === "free_window";
   const nothingBack = destination === "none" || refund.amount === 0;
   const destinationKey = `destinations.${destination}` as Parameters<
@@ -281,16 +266,16 @@ function PreviewRows({
       </dl>
 
       {/* What happens to the company voucher that paid for it. */}
-      {voucher && (
+      {outcome && (
         <p
           className={cn(
             "rounded-xl px-4 py-3",
-            voucher.outcome === "returned"
+            outcome === "returned"
               ? "bg-emerald-500/12 text-emerald-400"
               : "bg-destructive/12 text-destructive",
           )}
         >
-          {voucher.message ?? t(`voucher.${voucher.outcome}`)}
+          {preview.voucher_message || t(`voucher.${outcome}`)}
         </p>
       )}
 

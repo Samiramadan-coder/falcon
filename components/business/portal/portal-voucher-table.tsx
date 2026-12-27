@@ -30,6 +30,7 @@ import {
 import CopyCode from "@/components/business/orders/copy-code";
 import type { PortalVoucher } from "@/types/portal";
 import ExtensionDialog from "./extension-dialog";
+import ResendVoucher from "./resend-voucher";
 import VoucherQr from "./voucher-qr";
 
 const statusClassName: Record<string, string> = {
@@ -51,6 +52,16 @@ const statusOf = ({ status, recipient }: PortalVoucher) =>
       : recipient.sent_at
         ? "sent"
         : "scheduled";
+
+// A used voucher wasn't always flown.
+const labelOf = (voucher: PortalVoucher) =>
+  voucher.status === "used" && voucher.used_reason
+    ? `usedReasons.${voucher.used_reason}`
+    : `statuses.${statusOf(voucher)}`;
+
+// The API sends a voucher again only while it can still be flown.
+const canResend = ({ status, recipient }: PortalVoucher) =>
+  !!recipient?.sent_at && (status === "ready" || status === "booked");
 
 // Only these can be given more time. An expired code too: the API still keeps
 // it as ready.
@@ -121,7 +132,7 @@ export default function PortalVoucherTable({
             {vouchers.map((voucher) => {
               const { code, recipient, booking } = voucher;
               const status = statusOf(voucher);
-              const statusKey = `statuses.${status}` as "statuses.sent";
+              const statusKey = labelOf(voucher) as "statuses.sent";
               const usable = voucher.status === "ready";
 
               return (
@@ -189,6 +200,9 @@ export default function PortalVoucherTable({
                                   date: date(recipient.send_on ?? ""),
                                 })}
                           </span>
+                        )}
+                        {canResend(voucher) && (
+                          <ResendVoucher code={code} email={recipient.email} />
                         )}
                       </>
                     ) : status === "unassigned" ? (

@@ -1359,11 +1359,11 @@
         },
         "overview": {
           "redemption": "Redemption",
-          "flown": "flown",
-          "flownText": "{used} of {total, plural, one {# voucher} other {# vouchers}} flown.",
+          "flown": "used",
+          "flownText": "{used} of {total, plural, one {# voucher} other {# vouchers}} used.",
           "tiles": {
             "issued": "Vouchers bought",
-            "used": "Flown",
+            "used": "Used",
             "booked": "Booked",
             "assigned": "Sent, not booked",
             "unassigned": "Not assigned yet",
@@ -1376,7 +1376,26 @@
           "credit": "Credit available, of a {limit} limit",
           "printed": "Printed cards",
           "recentOrders": "Recent orders",
-          "allOrders": "All orders"
+          "allOrders": "All orders",
+          "activity": {
+            "title": "Recent activity",
+            "empty": "What happens to your vouchers shows here.",
+            "someone": "The voucher holder",
+            "types": {
+              "sent": "<what></what> sent to <who></who>",
+              "resent": "<what></what> sent again to <who></who>",
+              "booked": "<who></who> booked <what></what> for <when></when>",
+              "credited": "<who></who> added <what></what> to a wallet",
+              "flown": "<who></who> flew <what></what>",
+              "cancelled": "<who></who>: booking for <what></what> cancelled",
+              "no_show": "<who></who> did not show up for <what></what>",
+              "reinstated": "<what></what> given back to <who></who>"
+            },
+            "outcomes": {
+              "returned": "The voucher can be used again.",
+              "forfeited": "The voucher counts as used."
+            }
+          }
         },
         "vouchers": {
           "download": "Download codes (CSV)",
@@ -1393,7 +1412,7 @@
             "unassigned": "Not assigned",
             "assigned": "Sent",
             "booked": "Booked",
-            "used": "Flown",
+            "used": "Used",
             "expiring": "Expiring soon",
             "expired": "Expired",
             "void": "Cancelled"
@@ -1403,7 +1422,7 @@
             "scheduled": "Scheduled",
             "sent": "Sent",
             "booked": "Booked",
-            "used": "Flown",
+            "used": "Used",
             "expired": "Expired",
             "void": "Cancelled"
           },
@@ -1427,7 +1446,17 @@
           "qrHint": "Scanning it opens the page to use this voucher.",
           "pagination": "Voucher pages",
           "empty": "Your vouchers appear here once an order is paid and issued.",
-          "noMatch": "No vouchers match."
+          "noMatch": "No vouchers match.",
+          "usedReasons": {
+            "flown": "Flown",
+            "late_cancellation": "Used: cancelled late",
+            "no_show": "Used: no-show",
+            "credited": "Used: wallet credit"
+          },
+          "resend": "Resend",
+          "resending": "Sending…",
+          "resendLabel": "Send {code} again to {email}",
+          "resent": "Sent again to {email}."
         },
         "extension": {
           "action": "Request extension",

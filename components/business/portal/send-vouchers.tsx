@@ -120,6 +120,8 @@ export default function SendVouchers({
   const [page, setPage] = useState(0);
   const [result, setResult] = useState<RecipientsResult | null>(null);
 
+  // What the first person is numbered: the file's own rows, or 1 when typed in.
+  const firstNumber = fromFile ? FIRST_ROW : 1;
   const checks = checkRecipients(rows, products, today);
   const isInvalid = (index: number) => checks[index].errors.length > 0;
   const invalid = rows.filter((_, index) => isInvalid(index)).length;
@@ -417,13 +419,15 @@ export default function SendVouchers({
             </p>
           )}
           {alert}
-          <p className="text-[14px] text-foreground-2">
-            {t(assign && !fromFile ? "check.assignHint" : "check.rowHint")}
-          </p>
+          {(fromFile || assign) && (
+            <p className="text-[14px] text-foreground-2">
+              {t(fromFile ? "check.rowHint" : "check.assignHint")}
+            </p>
+          )}
           <ul className="flex flex-col gap-3">
             {rows.slice(start, start + PAGE_ROWS).map((row, offset) => {
               const index = start + offset;
-              const number = index + FIRST_ROW;
+              const number = index + firstNumber;
               const { errors, firstIndex } = checks[index];
               const reasons = refused[row.id] ?? [];
               const wrongExperience = (
@@ -520,7 +524,7 @@ export default function SendVouchers({
                       {errors.map((key) => (
                         <span key={key}>
                           {t(`check.errors.${key}`, {
-                            row: (firstIndex ?? 0) + FIRST_ROW,
+                            row: (firstIndex ?? 0) + firstNumber,
                             count:
                               products.find((p) => p.key === row.experience)
                                 ?.unassigned ?? 0,
@@ -560,8 +564,8 @@ export default function SendVouchers({
             <div className="flex flex-wrap items-center gap-3 text-[14px]">
               <span className="text-foreground-2" aria-live="polite">
                 {t("check.shown", {
-                  from: start + FIRST_ROW,
-                  to: Math.min(start + PAGE_ROWS, rows.length) + FIRST_ROW - 1,
+                  from: start + firstNumber,
+                  to: Math.min(start + PAGE_ROWS, rows.length) + firstNumber - 1,
                 })}
               </span>
               <Button

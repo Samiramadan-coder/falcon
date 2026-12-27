@@ -219,13 +219,11 @@ export type CancellationPreview = {
     | (string & {});
   // completed for the wallet, pending for staff, null when nothing comes back.
   refund_status: string | null;
-  // Only for a booking paid with a company voucher: whether the code can be
-  // used again (returned) or is spent (forfeited). ASSUMED from EFA-314, which
-  // is not live yet: the API may send the outcome alone or with its message.
-  voucher_outcome?:
-    | VoucherOutcome
-    | { outcome: VoucherOutcome; message?: Translated | string | null }
-    | null;
+  // Only for a booking paid with a company voucher, null otherwise: whether
+  // the code can be used again (returned) or is spent (forfeited), and the
+  // sentence that says so, in the request's language.
+  voucher_outcome: VoucherOutcome | null;
+  voucher_message: string | null;
 };
 
 export type CancellationPreviewResponse = {

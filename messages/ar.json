@@ -1376,7 +1376,26 @@
           "credit": "الائتمان المتاح من حد {limit}",
           "printed": "البطاقات المطبوعة",
           "recentOrders": "أحدث الطلبات",
-          "allOrders": "كل الطلبات"
+          "allOrders": "كل الطلبات",
+          "activity": {
+            "title": "آخر النشاط",
+            "empty": "يظهر هنا ما يحدث لقسائمك.",
+            "someone": "حامل القسيمة",
+            "types": {
+              "sent": "إرسال <what></what> إلى <who></who>",
+              "resent": "إعادة إرسال <what></what> إلى <who></who>",
+              "booked": "حجز <who></who>: <what></what> في <when></when>",
+              "credited": "إضافة <what></what> إلى محفظة <who></who>",
+              "flown": "إتمام رحلة <who></who>: <what></what>",
+              "cancelled": "إلغاء حجز <who></who>: <what></what>",
+              "no_show": "غياب <who></who> عن رحلة: <what></what>",
+              "reinstated": "إعادة <what></what> إلى <who></who>"
+            },
+            "outcomes": {
+              "returned": "يمكن استخدام القسيمة مرة أخرى.",
+              "forfeited": "احتُسبت القسيمة مستخدمة."
+            }
+          }
         },
         "vouchers": {
           "download": "تنزيل الرموز (CSV)",
@@ -1427,7 +1446,17 @@
           "qrHint": "مسحه يفتح صفحة استخدام هذه القسيمة.",
           "pagination": "صفحات القسائم",
           "empty": "تظهر قسائمك هنا بعد سداد الطلب وإصدارها.",
-          "noMatch": "لا توجد قسائم مطابقة."
+          "noMatch": "لا توجد قسائم مطابقة.",
+          "usedReasons": {
+            "flown": "تمت الرحلة",
+            "late_cancellation": "مستخدمة: إلغاء متأخر",
+            "no_show": "مستخدمة: عدم حضور",
+            "credited": "مستخدمة: رصيد محفظة"
+          },
+          "resend": "إعادة الإرسال",
+          "resending": "جارٍ الإرسال…",
+          "resendLabel": "إعادة إرسال {code} إلى {email}",
+          "resent": "أُعيد الإرسال إلى {email}."
         },
         "extension": {
           "action": "طلب تمديد",

@@ -12,13 +12,14 @@ import OrderList from "@/components/business/orders/order-list";
 import SectionCard from "@/components/business/section-card";
 import type { CorporateOrder } from "@/types/corporate";
 import type { ExtensionRequest } from "@/types/portal";
+import RecentActivity from "./recent-activity";
 
 const RADIUS = 54;
 const LENGTH = 2 * Math.PI * RADIUS;
 
 const expiringHref = `${businessRoutes.vouchers}${portalVoucherSearch({ status: "expiring" })}`;
 
-// The share of the company's vouchers that have been flown.
+// The share of the company's vouchers that have been used.
 function RedemptionRing({
   percent,
   label,
@@ -298,6 +299,7 @@ export default async function PortalOverview() {
         </dl>
       )}
 
+      <RecentActivity activity={overview.recent_activity} />
       <CardsTracker orders={recent} />
       <ExtensionRequests requests={requests} />
 

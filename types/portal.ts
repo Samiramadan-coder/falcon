@@ -35,6 +35,30 @@ export type PortalOverview = {
   extension_requests_pending: number;
   // The newest five.
   recent_orders: CorporateOrder[];
+  // The last six things that happened to the company's vouchers, newest first.
+  recent_activity: PortalActivity[];
+};
+
+export type PortalActivity = {
+  type:
+    | "sent"
+    | "resent"
+    | "booked"
+    // Turned into wallet credit.
+    | "credited"
+    | "flown"
+    | "cancelled"
+    | "no_show"
+    | "reinstated"
+    | (string & {});
+  at: string;
+  code: string;
+  // The name the company gave.
+  recipient: string | null;
+  product: { key: string; name: Translated };
+  flight: { name: Translated; starts_at: string } | null;
+  // What a cancellation or no-show did to the voucher.
+  outcome: "returned" | "forfeited" | null;
 };
 
 export type PortalVoucher = {
@@ -42,6 +66,14 @@ export type PortalVoucher = {
   code: string;
   // A ready code is assigned once it has a recipient.
   status: CorporateVoucherStatus;
+  // null unless used; credited is wallet credit.
+  used_reason:
+    | "flown"
+    | "late_cancellation"
+    | "no_show"
+    | "credited"
+    | (string & {})
+    | null;
   product: { key: string; name: Translated };
   kind: "experience" | "wallet_credit";
   // YYYY-MM-DD
@@ -108,3 +140,4 @@ export type PortalInvoicesResponse = Page<Invoice>;
 export type PortalTeamResponse = Envelope<{ team: PortalTeamMember[] }>;
 export type ExtensionRequestsResponse = Page<ExtensionRequest>;
 export type RecipientsResponse = Envelope<RecipientsResult>;
+export type ResendVoucherResponse = Envelope<{ voucher: PortalVoucher }>;
