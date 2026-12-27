@@ -30,7 +30,7 @@ export default async function NotificationsBellServer({
   return (
     <>
       {/* The mobile menu repeats the bell: register the browser only once. */}
-      {!asLink && <PushProvider />}
+      {!asLink && <PushProvider latest={page?.data ?? null} />}
       <NotificationsBell
         notifications={page?.data ?? []}
         unreadCount={page?.meta.unread_count ?? 0}
