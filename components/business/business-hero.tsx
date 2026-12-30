@@ -131,6 +131,7 @@ export default async function BusinessHero() {
                         `Pages.ForBusiness.products.${voucher.product}.shortTitle`,
                       )}
                       code={voucher.code}
+                      image={voucher.image}
                       logoLabel={t("Pages.ForBusiness.voucher.logo")}
                       voucherLabel={t("Pages.ForBusiness.voucher.label")}
                     />

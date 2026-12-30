@@ -1,3 +1,7 @@
+import type { StaticImageData } from "next/image";
+import sunriseDesert from "@/public/images/exp-sunrise-desert.png";
+import paramotor from "@/public/images/fleet-paramotor.png";
+import gyro from "@/public/images/fleet-gyro.png";
 import type { Contact } from "@/lib/contact";
 import type {
   CorporateCatalog,
@@ -28,10 +32,14 @@ export type HeroProductKey = "scenic" | "poweredParachute" | "gyrocopter";
 
 // The three vouchers fanned out in the hero, back to front.
 export const heroVouchers = [
-  { product: "scenic", code: "EFA-2026-0147" },
-  { product: "poweredParachute", code: "EFA-2026-0148" },
-  { product: "gyrocopter", code: "EFA-2026-0149" },
-] as const satisfies readonly { product: HeroProductKey; code: string }[];
+  { product: "scenic", code: "EFA-2026-0147", image: sunriseDesert },
+  { product: "poweredParachute", code: "EFA-2026-0148", image: paramotor },
+  { product: "gyrocopter", code: "EFA-2026-0149", image: gyro },
+] as const satisfies readonly {
+  product: HeroProductKey;
+  code: string;
+  image: StaticImageData;
+}[];
 
 // Each key maps to `Pages.ForBusiness.steps.items.<key>`.
 export const businessSteps = ["choose", "pay", "deliver", "track"] as const;
