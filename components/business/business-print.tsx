@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Check } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getCorporateCatalog } from "@/lib/corporate";
@@ -7,6 +8,7 @@ import PillLink from "@/components/reusable/pill-link";
 import * as motion from "motion/react-client";
 import { fadeUp } from "@/lib/motion";
 import VoucherQr from "./voucher-qr";
+import giftBox from "@/public/images/biz-gift-box.png";
 
 export default async function BusinessPrint() {
   const [t, locale, catalog] = await Promise.all([
@@ -67,9 +69,17 @@ export default async function BusinessPrint() {
       <motion.div {...fadeUp()}>
         <div
           aria-hidden="true"
-          className="flex aspect-4/3 w-full items-center justify-center overflow-hidden rounded-[32px] border border-border bg-linear-to-br from-primary/15 via-card to-card"
+          className="relative aspect-4/3 w-full overflow-hidden rounded-[32px] border border-border"
         >
-          <div className="w-[68%] -rotate-5 rtl:rotate-5">
+          <Image
+            src={giftBox}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 700px, 100vw"
+            placeholder="blur"
+            className="object-cover rtl:-scale-x-100"
+          />
+          <div className="absolute end-[5%] bottom-[8%] w-[64%] -rotate-5 rtl:rotate-5">
             <div className="flex aspect-8/5 w-full gap-3 rounded-[18px] border border-primary/50 bg-linear-to-br from-card-2 to-card p-4 shadow-[0_28px_60px_rgba(0,0,0,0.5)]">
               <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
                 <span className="self-start rounded-md border border-dashed border-foreground/40 px-2 py-1 text-[12px] leading-none text-foreground-2">
