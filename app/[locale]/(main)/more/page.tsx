@@ -22,7 +22,7 @@ async function ProfileSummarySection() {
 
 export default function ProfilePage() {
   return (
-    <div className="mx-auto mt-21.25 max-w-290 px-5 pt-[clamp(48px,8vw,72px)] pb-[clamp(72px,9vw,120px)]">
+    <div className="mx-auto mt-21.25 max-w-290 px-5 md:max-xl:px-14 pt-[clamp(48px,8vw,72px)] pb-[clamp(72px,9vw,120px)]">
       <Suspense fallback={<ProfileSkeleton />}>
         <ProfileSummarySection />
       </Suspense>

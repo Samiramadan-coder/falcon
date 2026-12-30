@@ -16,7 +16,7 @@ export default function FlightsSkeleton() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-6 min-[600px]:grid-cols-2 min-[900px]:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 min-[600px]:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 3 }, (_, index) => (
           <div
             key={index}

@@ -55,7 +55,7 @@ export default async function AircraftCard({
                 alt=""
                 fill
                 loading={eager ? "eager" : "lazy"}
-                sizes="(min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw"
+                sizes="(min-width: 1280px) 33vw, (min-width: 600px) 50vw, 100vw"
                 className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
               />
               <div
@@ -124,7 +124,7 @@ export default async function AircraftCard({
               {t("Pages.Fleet.beforeVat")}
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-primary">
+          <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[15px] font-semibold text-primary">
             {t("Pages.Fleet.viewBook")}
             <ArrowRight
               className="size-4 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"

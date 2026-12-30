@@ -101,7 +101,8 @@ export default function PortalVoucherTable({
       </div>
 
       <div className="rounded-2xl border border-border bg-card">
-        <Table className="[&_td]:px-3 [&_td]:py-3 [&_th]:px-3 [&_th]:text-start">
+        {/* Small tablets fold the expiry date under the experience. */}
+        <Table className="md:max-lg:[&_td]:px-2 md:max-lg:[&_th]:px-2 [&_td]:px-3 [&_td]:py-3 [&_th]:px-3 [&_th]:text-start">
           <TableHeader>
             <TableRow>
               <TableHead className="w-10 ps-4! pe-0!">
@@ -121,7 +122,12 @@ export default function PortalVoucherTable({
               </TableHead>
               {(["code", "product", "status", "recipient", "expires"] as const).map(
                 (column) => (
-                  <TableHead key={column}>{t(`columns.${column}`)}</TableHead>
+                  <TableHead
+                    key={column}
+                    className={cn(column === "expires" && "md:max-lg:hidden")}
+                  >
+                    {t(`columns.${column}`)}
+                  </TableHead>
                 ),
               )}
               <TableHead>
@@ -162,8 +168,11 @@ export default function PortalVoucherTable({
                       {voucher.order}
                     </bdi>
                   </TableCell>
-                  <TableCell className="min-w-44 whitespace-normal">
+                  <TableCell className="min-w-44 whitespace-normal md:max-lg:min-w-28">
                     {voucher.product.name[locale]}
+                    <span className="hidden text-[13px] text-foreground-2 md:max-lg:block">
+                      {t("columns.expires")} {date(voucher.expires_on)}
+                    </span>
                   </TableCell>
                   <TableCell>
                     <Badge
@@ -190,7 +199,12 @@ export default function PortalVoucherTable({
                           {recipient.name}
                         </span>
                         <span className="block text-[13px] text-foreground-2">
-                          <bdi dir="ltr">{recipient.email}</bdi>
+                          <bdi
+                            dir="ltr"
+                            className="md:max-lg:whitespace-normal md:max-lg:break-all"
+                          >
+                            {recipient.email}
+                          </bdi>
                         </span>
                         {(recipient.sent_at || recipient.send_on) && (
                           <span className="block text-[13px] text-foreground-2">
@@ -220,7 +234,9 @@ export default function PortalVoucherTable({
                       "—"
                     )}
                   </TableCell>
-                  <TableCell>{date(voucher.expires_on)}</TableCell>
+                  <TableCell className="md:max-lg:hidden">
+                    {date(voucher.expires_on)}
+                  </TableCell>
                   <TableCell>
                     {usable && (
                       <Button

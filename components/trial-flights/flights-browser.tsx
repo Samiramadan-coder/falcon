@@ -63,9 +63,15 @@ export default function FlightsBrowser({
         )}
       >
         {flights.length > 0 ? (
-          <ul className="grid grid-cols-1 gap-6 min-[600px]:grid-cols-2 min-[900px]:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-6 min-[600px]:grid-cols-2 xl:grid-cols-3">
             {flights.map((flight) => (
-              <li key={flight.id}>{flight.card}</li>
+              // Alone on the last of two columns, it takes the whole row.
+              <li
+                key={flight.id}
+                className="min-[600px]:max-xl:last:odd:col-span-2"
+              >
+                {flight.card}
+              </li>
             ))}
           </ul>
         ) : (

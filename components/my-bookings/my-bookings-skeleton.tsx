@@ -2,13 +2,14 @@ import { cn } from "@/lib/utils";
 
 const blockClassName = "animate-pulse rounded-lg bg-foreground/8";
 
-// Placeholder for the tabs and the list: cards on phones, the table from md.
+// Placeholder for the tabs and the list: cards on phones and small tablets, the
+// table from lg.
 export function MyBookingsSkeleton() {
   return (
     <div className="mt-7 flex flex-col gap-6" aria-hidden="true">
       <div className={cn(blockClassName, "h-12 w-64 rounded-2xl")} />
 
-      <div className="flex flex-col gap-3 md:hidden">
+      <div className="grid gap-3 md:grid-cols-2 lg:hidden">
         {Array.from({ length: 3 }, (_, index) => (
           <div
             key={index}
@@ -29,7 +30,7 @@ export function MyBookingsSkeleton() {
         ))}
       </div>
 
-      <div className="hidden overflow-hidden rounded-2xl border border-border bg-card md:block">
+      <div className="hidden overflow-hidden rounded-2xl border border-border bg-card lg:block">
         <div className="h-12 border-b border-border" />
         {Array.from({ length: 4 }, (_, index) => (
           <div

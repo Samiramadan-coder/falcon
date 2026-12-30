@@ -33,8 +33,8 @@ const columns = [
 const bookingHref = (booking: Booking) =>
   `/my-bookings/${encodeURIComponent(booking.reference)}`;
 
-// A table from md up; a card per booking on phones, where seven columns
-// don't fit.
+// A table from lg up; a card per booking on phones and small tablets, where
+// seven columns don't fit.
 export default async function MyBookingsTable({
   bookings,
 }: {
@@ -74,7 +74,7 @@ export default async function MyBookingsTable({
 
   return (
     <>
-      <ul className="flex flex-col gap-3 md:hidden">
+      <ul className="grid gap-3 md:grid-cols-2 lg:hidden">
         {rows.map((row) => (
           <li
             key={row.booking.reference}
@@ -117,14 +117,14 @@ export default async function MyBookingsTable({
         ))}
       </ul>
 
-      <div className="hidden overflow-hidden rounded-2xl border border-border bg-card md:block">
+      <div className="hidden overflow-hidden rounded-2xl border border-border bg-card lg:block">
         <Table className="text-[15px]">
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               {columns.map((column) => (
                 <TableHead
                   key={column}
-                  className="h-12 px-5 text-start text-sm font-semibold text-foreground-2 last:text-end"
+                  className="h-12 px-5 text-start lg:max-xl:px-3 text-sm font-semibold text-foreground-2 last:text-end"
                 >
                   {t(`columns.${column}`)}
                 </TableHead>
@@ -137,7 +137,7 @@ export default async function MyBookingsTable({
               // The reference link stretches over the row, so the whole row
               // opens the booking.
               <TableRow key={row.booking.reference} className="relative">
-                <TableCell className="px-5 py-4 font-semibold">
+                <TableCell className="px-5 py-4 lg:max-xl:px-3 font-semibold">
                   <Link
                     href={row.href}
                     className="text-primary underline-offset-4 after:absolute after:inset-0 hover:underline"
@@ -145,20 +145,20 @@ export default async function MyBookingsTable({
                     {row.booking.reference}
                   </Link>
                 </TableCell>
-                <TableCell className="px-5 py-4">
+                <TableCell className="px-5 py-4 lg:max-xl:px-3">
                   <div className="font-semibold">{row.name}</div>
                   <div className="text-sm text-foreground-2">{row.type}</div>
                 </TableCell>
-                <TableCell className="px-5 py-4">
+                <TableCell className="px-5 py-4 lg:max-xl:px-3">
                   <div>{row.date}</div>
                   <div className="text-sm text-foreground-2">{row.time}</div>
                 </TableCell>
-                <TableCell className="px-5 py-4">{row.duration}</TableCell>
-                <TableCell className="px-5 py-4">{row.booking.seats}</TableCell>
-                <TableCell className="px-5 py-4">
+                <TableCell className="px-5 py-4 lg:max-xl:px-3">{row.duration}</TableCell>
+                <TableCell className="px-5 py-4 lg:max-xl:px-3">{row.booking.seats}</TableCell>
+                <TableCell className="px-5 py-4 lg:max-xl:px-3">
                   <BookingStatusBadge status={row.booking.status} />
                 </TableCell>
-                <TableCell className="px-5 py-4 text-end font-semibold">
+                <TableCell className="px-5 py-4 lg:max-xl:px-3 text-end font-semibold">
                   {row.total}
                 </TableCell>
               </TableRow>

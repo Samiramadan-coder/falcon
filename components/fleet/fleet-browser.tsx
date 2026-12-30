@@ -7,7 +7,10 @@ import { useQueryState } from "nuqs";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { aircraftCategories, fleetSearchParams } from "@/lib/fleet-search-params";
+import {
+  aircraftCategories,
+  fleetSearchParams,
+} from "@/lib/fleet-search-params";
 
 // The cards are rendered on the server, already filtered by the API to the
 // category in the URL. Picking a tab updates ?category= and the page reloads
@@ -39,9 +42,7 @@ export default function FleetBrowser({
     <Tabs
       value={tab}
       onValueChange={(value) =>
-        setCategory(
-          aircraftCategories.find((item) => item === value) ?? null,
-        )
+        setCategory(aircraftCategories.find((item) => item === value) ?? null)
       }
       className="gap-8"
     >
@@ -89,9 +90,15 @@ export default function FleetBrowser({
         )}
       >
         {visible.length > 0 ? (
-          <ul className="grid grid-cols-1 gap-6 min-[600px]:grid-cols-2 min-[900px]:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-6 min-[600px]:grid-cols-2 xl:grid-cols-3">
             {visible.map((item) => (
-              <li key={item.id}>{item.card}</li>
+              // Alone on the last of two columns, it takes the whole row.
+              <li
+                key={item.id}
+                className="min-[600px]:max-xl:last:odd:col-span-2"
+              >
+                {item.card}
+              </li>
             ))}
           </ul>
         ) : (

@@ -63,7 +63,7 @@ export function DetailBookingBar({
   label,
 }: Price & { href: string; label: string }) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-border bg-card/95 px-5 py-3 backdrop-blur-md min-[900px]:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-border bg-card/95 px-5 py-3 md:px-14 backdrop-blur-md min-[900px]:hidden">
       <div>
         <p className="flex items-baseline gap-1.5">
           <Amount price={price} className="text-[24px]" />

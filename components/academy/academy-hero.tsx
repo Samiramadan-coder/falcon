@@ -44,7 +44,7 @@ export default function AcademyHero({
           title={t("title")}
           description={t("description")}
           subtitleClassName="flex items-center gap-3.5 before:h-px before:w-10 before:bg-primary"
-          titleClassName="max-w-195 text-[44px] font-black md:text-[76px]"
+          titleClassName="max-w-195 text-[44px] font-black leading-[0.98] md:text-[76px]"
         />
         {children}
       </Container>

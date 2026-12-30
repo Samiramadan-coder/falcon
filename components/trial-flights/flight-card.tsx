@@ -36,7 +36,7 @@ export default async function FlightCard({
           alt=""
           fill
           loading={eager ? "eager" : "lazy"}
-          sizes="(min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw"
+          sizes="(min-width: 1280px) 33vw, (min-width: 600px) 50vw, 100vw"
           className="object-cover"
         />
       ) : (
@@ -82,7 +82,7 @@ export default async function FlightCard({
               {t("perSeat")}
             </span>
           </p>
-          <span className="inline-flex h-11 items-center gap-1.5 rounded-full bg-primary px-5 text-[15px] font-semibold text-primary-foreground transition-[filter] group-hover:brightness-110">
+          <span className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-primary px-5 text-[15px] font-semibold text-primary-foreground transition-[filter] group-hover:brightness-110">
             {t("book")}
             <ArrowRight
               className="size-4 rtl:-scale-x-100"

@@ -39,7 +39,7 @@ export default function CourseHero({
 
       <motion.div
         {...rise(0.1)}
-        className="absolute inset-x-5 bottom-7 mx-auto max-w-340 sm:inset-x-8"
+        className="absolute inset-x-5 bottom-7 mx-auto max-w-340 sm:inset-x-8 md:max-xl:inset-x-14"
       >
         <span className="mb-3.5 inline-block rounded-2xl border border-primary/40 bg-primary/14 px-3.5 py-1.25 text-[14px] font-semibold text-primary">
           {category}

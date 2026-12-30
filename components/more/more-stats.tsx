@@ -64,7 +64,7 @@ export default async function ProfileStats() {
   ];
 
   return (
-    <div className="mb-7 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3.5">
+    <div className="mb-7 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3.5 md:max-lg:grid-cols-2">
       {stats.map(({ label, value, href, muted }) => {
         const content = (
           <>

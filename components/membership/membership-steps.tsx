@@ -14,7 +14,7 @@ export default async function MembershipSteps() {
           <motion.li
             key={key}
             {...fadeUp(index * 0.08)}
-            className="rounded-2xl border border-border bg-card p-5"
+            className="rounded-2xl border border-border bg-card p-5 md:max-lg:last:odd:col-span-full"
           >
             <span className="text-[14px] font-bold text-primary">
               {index + 1}

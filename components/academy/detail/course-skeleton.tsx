@@ -14,7 +14,7 @@ export default function CourseSkeleton() {
         </div>
       </div>
 
-      <div className="mx-auto w-full max-w-340 px-5 pt-10 sm:px-8">
+      <div className="mx-auto w-full max-w-340 px-5 pt-10 sm:px-8 md:max-xl:px-14">
         <div className="grid grid-cols-1 gap-8 min-[900px]:grid-cols-[1fr_320px] min-[900px]:items-start">
           <div className="flex min-w-0 flex-col gap-11">
             <div className="flex flex-col gap-2">

@@ -93,7 +93,7 @@ export function CourseBookingCard({
 // Stands in for the booking card below 900px, pinned to the bottom.
 export function CourseBookingBar({ price, currency, href, label }: Booking) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-border bg-card/95 px-5 py-3.5 backdrop-blur-md min-[900px]:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-border bg-card/95 px-5 py-3.5 md:px-14 backdrop-blur-md min-[900px]:hidden">
       <p className="text-[18px] font-bold text-primary">
         {amount(price)}{" "}
         <span className="text-[14px] font-normal text-muted-foreground">{currency}</span>

@@ -23,7 +23,7 @@ export default async function ContactFollow() {
           </p>
         </div>
 
-        <ul className="flex flex-wrap gap-3">
+        <ul className="flex flex-wrap gap-3 md:shrink-0">
           {socialLinks.map((social) => (
             <li key={social.platform}>
               <a

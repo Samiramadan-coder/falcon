@@ -78,7 +78,7 @@ export function AccountEmpty({
 // The layout every account record page shares, after the reference design:
 // a narrow column under the page heading.
 export const accountPageClassName =
-  "mt-21.25 container max-w-180 py-10 md:py-15";
+  "mt-21.25 container max-w-180 py-10 md:py-15 md:max-xl:px-8";
 
 // The parts that are there, with " · " between them.
 export function Details({ parts }: { parts: React.ReactNode[] }) {

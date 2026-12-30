@@ -32,7 +32,7 @@ export default function DetailHero({
       <Link
         href={back.href}
         aria-label={back.label}
-        className="absolute inset-s-5 top-5 flex size-11 items-center justify-center rounded-full border border-border bg-background/60 backdrop-blur-sm transition-colors hover:border-foreground/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="absolute inset-s-5 top-5 md:max-xl:inset-s-14 flex size-11 items-center justify-center rounded-full border border-border bg-background/60 backdrop-blur-sm transition-colors hover:border-foreground/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         <ArrowLeft
           className="size-5 rtl:-scale-x-100"
@@ -43,7 +43,7 @@ export default function DetailHero({
 
       <motion.div
         {...rise(0.1)}
-        className="absolute inset-x-5 bottom-7 mx-auto max-w-340 sm:inset-x-8"
+        className="absolute inset-x-5 bottom-7 mx-auto max-w-340 sm:inset-x-8 md:max-xl:inset-x-14"
       >
         <GalleryDots />
         <div className="mb-3 flex flex-wrap items-center gap-2.5">

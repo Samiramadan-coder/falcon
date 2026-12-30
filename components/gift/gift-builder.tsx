@@ -156,7 +156,7 @@ export default function GiftBuilder({
         animated
       />
 
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-14">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)] xl:grid-cols-[minmax(0,1fr)_minmax(0,520px)] xl:gap-14">
         <div className="order-2 min-w-0 lg:order-1">
           {step === "form" && (
             <GiftForm

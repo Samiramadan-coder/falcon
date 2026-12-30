@@ -30,13 +30,13 @@ export default async function AboutCta() {
 
       <motion.div
         {...fadeUp()}
-        className="relative flex w-full flex-col gap-6 p-6 md:flex-row md:items-end md:justify-between md:gap-10 md:p-14"
+        className="relative flex w-full flex-col gap-6 p-6 md:gap-8 md:p-12 xl:flex-row xl:items-end xl:justify-between xl:gap-10 xl:p-14"
       >
-        <h2 className="text-balance font-big-shoulders text-[52px] font-extrabold leading-[0.9] md:text-[96px] rtl:leading-[1.15] rtl:md:text-[80px]">
+        <h2 className="text-balance font-big-shoulders text-[52px] font-extrabold leading-[0.9] md:text-[80px] xl:text-[96px] rtl:leading-[1.15] rtl:md:text-[68px] rtl:xl:text-[80px]">
           {t("Pages.About.cta.title")}
         </h2>
 
-        <div className="flex flex-wrap gap-3 md:shrink-0">
+        <div className="flex flex-wrap gap-3 xl:shrink-0">
           {isHrefOn("/fleet") && (
             <PillLink href="/fleet">{t("Pages.About.cta.book")}</PillLink>
           )}
