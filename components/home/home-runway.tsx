@@ -160,27 +160,30 @@ export default function HomeRunway({
             ))}
           </ol>
 
+          {/* On tablets it fills the screen above the caption; the photo is
+              cropped at the sides, so heights on it stay in place. */}
           <div
             ref={panelRef}
-            className="relative mx-auto min-h-55 w-full overflow-hidden @container-size md:aspect-[2.356] md:min-h-0 md:w-(--panel-width)"
+            className="relative mx-auto min-h-55 w-full overflow-hidden @container-size md:aspect-[2.356] md:min-h-0 md:w-(--panel-width) tablet:aspect-auto tablet:h-[calc(100svh-150px)] tablet:w-full"
           >
             <Image
               src={runway}
               alt={t("Pages.Home.runway.imageAlt")}
               fill
-              sizes="100vw"
+              // Cropped on tablets, so it is drawn wider than the screen.
+              sizes="(min-width: 768px) and (max-aspect-ratio: 3/2) 236vh, 100vw"
               placeholder="blur"
-              className="object-cover md:object-fill rtl:-scale-x-100"
+              className="object-cover md:object-fill tablet:object-cover rtl:-scale-x-100"
             />
             <div
               aria-hidden="true"
               className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(13,24,40,0.55)_0%,rgba(13,24,40,0.15)_30%,transparent_45%)]"
             />
 
-            <div className="absolute inset-x-5 top-5 flex flex-col gap-3 md:inset-e-auto md:inset-s-[3.5cqw] md:top-[3.5cqw] md:max-w-[38cqw] md:gap-2">
+            <div className="absolute inset-x-5 top-5 flex flex-col gap-3 md:inset-e-auto md:inset-s-[3.5cqw] md:top-[3.5cqw] md:max-w-[38cqw] md:gap-2 tablet:inset-s-14 tablet:top-[min(5cqw,4cqh)] tablet:max-w-[64cqw] tablet:gap-4">
               <h2
                 id="home-runway-title"
-                className="text-balance font-big-shoulders text-[30px] font-extrabold leading-[0.9] [text-shadow:0_1px_8px_rgba(8,14,24,0.85)] md:text-[clamp(28px,3.6cqw,64px)] rtl:leading-[1.15] rtl:md:text-[clamp(26px,3.2cqw,56px)]"
+                className="text-balance font-big-shoulders text-[30px] font-extrabold leading-[0.9] [text-shadow:0_1px_8px_rgba(8,14,24,0.85)] md:text-[clamp(28px,3.6cqw,64px)] tablet:text-[clamp(36px,min(6.5cqw,8cqh),80px)] rtl:leading-[1.15] rtl:md:text-[clamp(26px,3.2cqw,56px)] rtl:tablet:text-[clamp(32px,min(5.6cqw,7cqh),68px)]"
               >
                 {title ?? t("Pages.Home.runway.title")}
               </h2>
@@ -188,7 +191,7 @@ export default function HomeRunway({
                   the box keeps its size as the text changes. */}
               <div
                 aria-live="polite"
-                className="hidden w-fit max-w-[34cqw] rounded-xl bg-[rgba(10,18,32,0.55)] px-3 py-2 backdrop-blur-sm md:grid"
+                className="hidden w-fit max-w-[34cqw] rounded-xl bg-[rgba(10,18,32,0.55)] px-3 py-2 backdrop-blur-sm md:grid tablet:max-w-[56cqw] tablet:px-4 tablet:py-3"
               >
                 {steps.map((step, index) => {
                   const current = index === captionIndex;
@@ -198,7 +201,7 @@ export default function HomeRunway({
                       key={index}
                       aria-hidden={!current}
                       className={cn(
-                        "col-start-1 row-start-1 text-pretty text-[clamp(12px,1.2cqw,17px)] leading-[1.35] text-foreground-2 transition-[opacity,translate] duration-250 ease-out motion-reduce:transition-none",
+                        "col-start-1 row-start-1 text-pretty text-[clamp(12px,1.2cqw,17px)] leading-[1.35] text-foreground-2 tablet:text-[17px] transition-[opacity,translate] duration-250 ease-out motion-reduce:transition-none",
                         current
                           ? "translate-y-0 opacity-100"
                           : "translate-y-2 opacity-0",
@@ -233,11 +236,11 @@ export default function HomeRunway({
                   >
                     <span
                       aria-hidden="true"
-                      className="flex size-[clamp(18px,2.1cqw,30px)] shrink-0 items-center justify-center rounded-xs bg-primary font-big-shoulders text-[clamp(13px,1.5cqw,21px)] font-extrabold leading-none text-[#2b2f36]"
+                      className="flex size-[clamp(18px,2.1cqw,30px)] tablet:size-[clamp(22px,2.8cqw,32px)] shrink-0 items-center justify-center rounded-xs bg-primary font-big-shoulders text-[clamp(13px,1.5cqw,21px)] tablet:text-[clamp(16px,2cqw,22px)] font-extrabold leading-none text-[#2b2f36]"
                     >
                       {index + 1}
                     </span>
-                    <h3 className="whitespace-nowrap font-big-shoulders text-[clamp(13px,1.6cqw,22px)] font-bold leading-none">
+                    <h3 className="whitespace-nowrap font-big-shoulders text-[clamp(13px,1.6cqw,22px)] tablet:text-[clamp(16px,2.1cqw,24px)] font-bold leading-none">
                       <span className="sr-only">{index + 1}. </span>
                       {step.title}
                     </h3>
@@ -261,7 +264,7 @@ export default function HomeRunway({
                 style={
                   reduceMotion ? parked : { left: 0, x, opacity: shadowOpacity }
                 }
-                className="pointer-events-none absolute bottom-[calc(25.5%-2cqh)] h-[4cqh] w-[40%] md:w-[22%]"
+                className="pointer-events-none absolute bottom-[calc(25.5%-2cqh)] h-[4cqh] w-[40%] md:w-[22%] tablet:bottom-[24.5%] tablet:h-[2.5cqh] tablet:w-[34%]"
               >
                 <div className="absolute inset-x-[10%] inset-y-0 rounded-[50%] bg-[#2b2f36]/70 blur-md" />
               </motion.div>
@@ -274,12 +277,12 @@ export default function HomeRunway({
                     ? parked
                     : { left: 0, x, y, rotate, transformOrigin: "62% 96%" }
                 }
-                className="pointer-events-none absolute bottom-[25.5%] w-[40%] will-change-transform md:w-[22%]"
+                className="pointer-events-none absolute bottom-[25.5%] w-[40%] will-change-transform md:w-[22%] tablet:w-[34%]"
               >
                 <Image
                   src={sidePlane}
                   alt=""
-                  sizes="(min-width: 768px) 22vw, 40vw"
+                  sizes="(min-width: 768px) 34vw, 40vw"
                   className="h-auto w-full"
                   style={{
                     filter:

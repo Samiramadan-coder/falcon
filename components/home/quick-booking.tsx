@@ -48,12 +48,13 @@ type Loaded =
   { key: string; ok: true; data: DayAvailability } | { key: string; ok: false };
 
 const cellClassName =
-  "relative flex min-w-0 cursor-pointer flex-col gap-1 border-b border-foreground/16 px-6 py-4 transition-colors hover:bg-foreground/4 focus-within:bg-foreground/6 lg:border-e lg:border-b-0";
-// The left-hand cells of the two-column (tablet) layout.
-const leftCellClassName = "md:border-e";
+  "relative flex min-w-0 cursor-pointer flex-col gap-1 border-b border-foreground/16 px-6 py-4 transition-colors hover:bg-foreground/4 focus-within:bg-foreground/6 md:border-e xl:border-b-0";
+// Tablets get two rows of three: the end of the first, and the second.
+const rowEndClassName = "md:border-e-0 xl:border-e";
+const lastRowClassName = "md:border-b-0";
 const labelClassName = "text-[13px] leading-none text-foreground-2/80";
 const fieldClassName =
-  "w-full appearance-none bg-transparent pe-6 text-[18px] font-medium leading-tight outline-none disabled:cursor-default";
+  "w-full appearance-none bg-transparent pe-6 text-[18px] font-medium leading-tight outline-none md:max-lg:text-[16px] disabled:cursor-default";
 
 // One cell of the bar as a shadcn Select: the whole cell is the trigger, with
 // its label above the value. The chevron hides while there is nothing to pick.
@@ -91,7 +92,7 @@ function BarSelect({
       <SelectTrigger
         className={cn(
           cellClassName,
-          "h-auto! w-full items-stretch justify-start rounded-none border-0 border-b bg-transparent py-4 ps-6 pe-6 text-start focus-visible:ring-0 disabled:opacity-100 data-placeholder:text-foreground-2 lg:border-b-0",
+          "h-auto! w-full items-stretch justify-start rounded-none border-0 border-b bg-transparent py-4 ps-6 pe-6 text-start focus-visible:ring-0 disabled:opacity-100 data-placeholder:text-foreground-2 xl:border-b-0",
           "[&>svg]:absolute [&>svg]:inset-e-5 [&>svg]:bottom-4.5 [&>svg]:text-foreground-2/70 disabled:[&>svg]:hidden",
           className,
         )}
@@ -261,10 +262,10 @@ export default function QuickBooking({
         submit();
       }}
       className={cn(
-        "grid overflow-hidden rounded-[22px] border border-foreground/16 bg-foreground/7 backdrop-blur-[14px] md:grid-cols-2",
+        "grid overflow-hidden rounded-[22px] border border-foreground/16 bg-foreground/7 backdrop-blur-[14px] md:grid-cols-[1.35fr_1.15fr_1.1fr]",
         academy
-          ? "lg:grid-cols-[1.3fr_4fr_auto]"
-          : "lg:grid-cols-[1.3fr_1.4fr_1fr_1fr_1fr_auto]",
+          ? "xl:grid-cols-[1.3fr_4fr_auto]"
+          : "xl:grid-cols-[1.3fr_1.4fr_1fr_1fr_1fr_auto]",
       )}
     >
       <BarSelect
@@ -279,13 +280,14 @@ export default function QuickBooking({
           setItemSlug("");
           setGuests(1);
         }}
-        className={leftCellClassName}
+        className={academy ? lastRowClassName : undefined}
       />
 
       {academy || !item ? (
         <p
           className={cn(
             cellClassName,
+            lastRowClassName,
             "cursor-default justify-center text-[15px] text-foreground-2 hover:bg-transparent",
           )}
         >
@@ -308,7 +310,7 @@ export default function QuickBooking({
             onChange={change(setItemSlug)}
           />
 
-          <label className={cn(cellClassName, leftCellClassName)}>
+          <label className={cn(cellClassName, rowEndClassName)}>
             <span className={labelClassName}>
               {t("Pages.Home.booking.date")}
             </span>
@@ -335,6 +337,7 @@ export default function QuickBooking({
             ltr
             options={times.map((slot) => ({ value: slot, label: slot }))}
             onChange={change(setTime)}
+            className={lastRowClassName}
           />
 
           <BarSelect
@@ -346,20 +349,15 @@ export default function QuickBooking({
               label: t("Pages.Home.booking.passengers", { count: index + 1 }),
             }))}
             onChange={(value) => change(setGuests)(Number(value))}
-            className={cn(leftCellClassName, "md:border-b-0")}
+            className={lastRowClassName}
           />
         </>
       )}
 
-      <div
-        className={cn(
-          "flex items-center p-3",
-          academy && "md:col-span-2 lg:col-span-1",
-        )}
-      >
+      <div className="flex items-center p-3">
         <button
           type="submit"
-          className="inline-flex w-full cursor-pointer items-center justify-center whitespace-nowrap rounded-full bg-primary px-6 py-3.25 text-[15px] font-bold text-primary-foreground transition-[filter] hover:brightness-110 lg:w-auto"
+          className="inline-flex w-full cursor-pointer items-center justify-center whitespace-nowrap rounded-full bg-primary px-6 py-3.25 text-[15px] md:max-lg:px-4 font-bold text-primary-foreground transition-[filter] hover:brightness-110 xl:w-auto"
         >
           {t(
             academy

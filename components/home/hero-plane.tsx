@@ -14,7 +14,7 @@ export default function HeroPlane() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none relative z-1 my-3 me-6 w-[62vw] self-end md:absolute md:inset-s-[46%] md:top-47.5 md:m-0 md:w-95 lg:w-110 rtl:-scale-x-100"
+      className="pointer-events-none relative z-1 my-3 me-6 w-[62vw] self-end md:absolute md:inset-s-[46%] md:top-32 md:m-0 md:w-95 lg:top-47.5 lg:w-110 rtl:-scale-x-100"
     >
       <motion.div
         // Visible from the server HTML; only its place is animated (EFA-324).

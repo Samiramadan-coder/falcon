@@ -86,10 +86,12 @@ export default async function HomeRoutes({
                 <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6">
                   <h3
                     className={cn(
-                      "text-balance font-big-shoulders font-semibold leading-[0.95] rtl:leading-[1.2]",
+                      "text-balance font-big-shoulders font-semibold",
                       featured
-                        ? "max-w-80 text-[40px] lg:text-[64px]"
-                        : "text-[30px] md:text-[40px]",
+                        ? "max-w-80 text-[40px] lg:text-[48px] xl:text-[64px]"
+                        : "text-[30px] md:text-[40px] lg:max-xl:text-[32px]",
+                      // After the sizes: cn drops a line height set before one.
+                      "leading-[0.95] rtl:leading-[1.2]",
                     )}
                   >
                     {route.name[locale]}

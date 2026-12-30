@@ -52,16 +52,16 @@ export default async function HomeCta({
 
       <motion.div
         {...fadeUp()}
-        className="relative flex w-full flex-col gap-6 p-6 md:flex-row md:items-end md:justify-between md:gap-10 md:p-14"
+        className="relative flex w-full flex-col gap-6 p-6 md:gap-8 md:p-12 xl:flex-row xl:items-end xl:justify-between xl:gap-10 xl:p-14"
       >
-        <h2 className="text-balance font-big-shoulders text-[60px] font-extrabold leading-[0.88] md:text-[120px] rtl:leading-[1.1] rtl:md:text-[96px]">
+        <h2 className="text-balance font-big-shoulders text-[60px] font-extrabold leading-[0.88] md:text-[96px] xl:text-[120px] rtl:leading-[1.1] rtl:md:text-[80px] rtl:xl:text-[96px]">
           {section?.title ? (
             <LtrNumbers text={section.title} />
           ) : (
             t.rich("Pages.Home.cta.title", { time: ltr })
           )}
         </h2>
-        <div className="flex flex-wrap gap-3 md:shrink-0">
+        <div className="flex flex-wrap gap-3 xl:shrink-0">
           <HomeButtons buttons={buttons} />
           <a
             href={contact.links.phone}

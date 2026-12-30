@@ -2,6 +2,12 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* Tablets and other squarish screens, either way up. */
+@custom-variant tablet {
+  @media (min-width: 48rem) and (max-aspect-ratio: 3/2) {
+    @slot;
+  }
+}
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

@@ -23,7 +23,7 @@ export default function MembershipCard({
     <motion.div
       {...fadeUp(0.15)}
       aria-hidden={sample ? "true" : undefined}
-      className="w-full max-w-160 justify-self-center lg:max-w-none"
+      className="w-full max-w-130 justify-self-center xl:max-w-none"
     >
       <div className="relative flex aspect-[1.6/1] w-full flex-col justify-between overflow-hidden rounded-[26px] border border-primary/40 bg-[radial-gradient(120%_140%_at_100%_0%,#2c4a7c_0%,#13284b_55%,#0b1830_100%)] p-5 shadow-[0_32px_64px_rgba(20,36,58,0.4)] md:p-8">
         <Plane

@@ -2,7 +2,7 @@ import Image from "next/image";
 import { fadeUp } from "@/lib/motion";
 import { Link } from "@/i18n/navigation";
 import { getEvents } from "@/lib/events";
-import { formatAmount } from "@/lib/utils";
+import { cn, formatAmount } from "@/lib/utils";
 import { CalendarDays } from "lucide-react";
 import type { Locale } from "@/i18n/routing";
 import * as motion from "motion/react-client";
@@ -48,14 +48,28 @@ export default async function HomeEvents({
           const cover = event.images.toSorted(
             (a, b) => a.sort_order - b.sort_order,
           )[0];
+          // The odd one out in the two tablet columns takes the whole row.
+          const wide = index % 2 === 0 && index === shown.length - 1;
 
           return (
-            <motion.li key={event.id} {...fadeUp(index * 0.1)} className="flex">
+            <motion.li
+              key={event.id}
+              {...fadeUp(index * 0.1)}
+              className={cn("flex", wide && "md:max-lg:col-span-2")}
+            >
               <Link
                 href={eventHref(event.slug)}
-                className="group flex w-full flex-col overflow-hidden rounded-[28px] border border-border bg-card"
+                className={cn(
+                  "group flex w-full flex-col overflow-hidden rounded-[28px] border border-border bg-card",
+                  wide && "md:max-lg:flex-row",
+                )}
               >
-                <div className="relative flex h-60 items-center justify-center overflow-hidden bg-foreground/5">
+                <div
+                  className={cn(
+                    "relative flex h-60 items-center justify-center overflow-hidden bg-foreground/5",
+                    wide && "md:max-lg:w-1/2 md:max-lg:shrink-0",
+                  )}
+                >
                   {cover ? (
                     <Image
                       src={cover.url}

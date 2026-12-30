@@ -109,11 +109,11 @@ export default async function HomeMembership({
       id="membership"
       // The rule parts it from the academy above; first on the band (the
       // academy switched off) it would be a stray line, so it goes.
-      className="grid scroll-mt-24 items-center gap-12 border-ink/15 not-first:border-t not-first:pt-18 md:not-first:pt-30 lg:grid-cols-2 lg:gap-16"
+      className="grid scroll-mt-24 items-center gap-12 border-ink/15 not-first:border-t not-first:pt-18 md:not-first:pt-24 xl:grid-cols-2 xl:gap-16 xl:not-first:pt-30"
     >
       <motion.div {...fadeUp()} className="flex flex-col gap-8">
         <div className="flex flex-col gap-5">
-          <h2 className="text-balance font-big-shoulders text-[52px] font-extrabold leading-[0.9] md:text-[88px] rtl:leading-[1.15] rtl:md:text-[72px]">
+          <h2 className="text-balance font-big-shoulders text-[52px] font-extrabold leading-[0.9] md:text-[72px] xl:text-[88px] rtl:leading-[1.15] rtl:md:text-[60px] rtl:xl:text-[72px]">
             {section?.title ?? t("Pages.Home.membership.title")}
           </h2>
           <p className="max-w-140 text-pretty text-[19px] leading-relaxed text-ink-2">

@@ -163,7 +163,7 @@ export default async function Home() {
                 className="h-30 bg-linear-to-b from-background to-paper"
               />
               <div className="bg-paper text-ink">
-                <Container className="flex max-w-332 flex-col gap-18 py-10 md:gap-30 md:py-16">
+                <Container className="flex max-w-332 flex-col gap-18 py-10 md:gap-24 md:py-16 md:max-xl:px-14 xl:gap-30">
                   {content}
                 </Container>
               </div>
@@ -178,7 +178,7 @@ export default async function Home() {
         return (
           <Container
             key={key}
-            className="flex max-w-332 flex-col gap-24 py-16 md:gap-30 md:py-20"
+            className="flex max-w-332 flex-col gap-24 py-16 md:py-20 md:max-xl:px-14 xl:gap-30"
           >
             {content}
           </Container>

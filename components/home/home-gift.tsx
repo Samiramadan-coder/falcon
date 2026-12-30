@@ -80,7 +80,7 @@ export default async function HomeGift({
             className="absolute inset-0 bg-linear-to-r from-background/95 via-background/60 to-background/10 rtl:bg-linear-to-l"
           />
           <div className="relative flex w-full max-w-140 flex-col items-start gap-6 p-6 md:p-12">
-            <h2 className="text-balance font-big-shoulders text-[48px] font-extrabold leading-[0.9] md:text-[72px] rtl:leading-[1.15] rtl:md:text-[60px]">
+            <h2 className="text-balance font-big-shoulders text-[48px] font-extrabold leading-[0.9] md:text-[72px] lg:max-xl:text-[56px] rtl:leading-[1.15] rtl:md:text-[60px]">
               {section?.title ?? t("Pages.Home.gift.title")}
             </h2>
             <p className="max-w-115 text-pretty text-[18px] leading-relaxed text-foreground-2">
@@ -122,7 +122,7 @@ export default async function HomeGift({
           {...fadeUp(0.1)}
           className="flex flex-col gap-6 rounded-[32px] border border-border bg-card p-6 md:p-12"
         >
-          <h2 className="text-balance font-big-shoulders text-[44px] font-extrabold leading-[0.92] md:text-[64px] rtl:leading-[1.15] rtl:md:text-[54px]">
+          <h2 className="text-balance font-big-shoulders text-[44px] font-extrabold leading-[0.92] md:text-[64px] lg:max-xl:text-[52px] rtl:leading-[1.15] rtl:md:text-[54px]">
             {t("Pages.Home.points.title")}
           </h2>
           <p className="text-pretty text-[18px] leading-relaxed text-foreground-2">

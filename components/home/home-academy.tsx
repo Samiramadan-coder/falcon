@@ -44,18 +44,18 @@ export default async function HomeAcademy({
   return (
     <section
       id="academy"
-      className="grid scroll-mt-24 items-start gap-10 lg:grid-cols-2 lg:gap-14"
+      className="grid scroll-mt-24 items-start gap-10 xl:grid-cols-2 xl:gap-14"
     >
       <motion.div
         {...fadeUp()}
-        className="relative h-105 w-full overflow-hidden rounded-[28px] md:h-160"
+        className="relative h-105 w-full overflow-hidden rounded-[28px] xl:h-160"
       >
         <DashboardImage
           image={section?.image}
           alt={t("Pages.Home.academy.imageAlt")}
           // The band is light, so the box is drawn in ink.
           placeholderClassName="bg-ink/8 text-ink/30"
-          sizes="(min-width: 1024px) 640px, 100vw"
+          sizes="(min-width: 1280px) 640px, 100vw"
           className="object-cover"
         />
       </motion.div>
@@ -79,7 +79,7 @@ export default async function HomeAcademy({
               >
                 <Link
                   href={courseHref(course.slug)}
-                  className="group flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-5"
+                  className="group flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-5 md:max-xl:flex-nowrap"
                 >
                   <div className="min-w-0">
                     <h3 className="font-big-shoulders text-[28px] font-semibold leading-tight transition-opacity group-hover:opacity-70 md:text-[34px] rtl:leading-[1.25]">
@@ -92,7 +92,7 @@ export default async function HomeAcademy({
                       })}
                     </p>
                   </div>
-                  <div className="flex items-center gap-6">
+                  <div className="flex shrink-0 items-center gap-6">
                     {course.installments_allowed && (
                       <span className="hidden text-[14px] text-ink-2 sm:block">
                         {t("Pages.Home.academy.installments")}

@@ -50,7 +50,7 @@ export default async function Footer() {
 
   return (
     <footer className="border-t border-border bg-background">
-      <div className="mx-auto max-w-332 px-5 pt-16 pb-10">
+      <div className="mx-auto max-w-332 px-5 pt-16 pb-10 md:max-xl:px-14">
         <div
           // One track per column left, between the brand and the address.
           className="grid gap-12 sm:grid-cols-2 lg:grid-cols-(--footer-cols) lg:gap-8"

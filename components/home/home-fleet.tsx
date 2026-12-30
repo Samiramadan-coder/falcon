@@ -79,7 +79,13 @@ export default async function HomeFleet({
         description={section?.subtitle ?? t("Pages.Home.fleet.description")}
       />
 
-      <ul className="mt-10 grid grid-cols-1 gap-6 md:mt-14 md:grid-cols-2 lg:grid-cols-3">
+      <ul
+        className={cn(
+          "mt-10 grid grid-cols-1 gap-6 md:mt-14 md:grid-cols-2",
+          // Two would leave a gap beside them on a tablet.
+          shown.length > 2 ? "lg:grid-cols-3" : "xl:grid-cols-3",
+        )}
+      >
         {shown.map((item, index) => {
           const name = item.name[locale];
           const seats = Math.max(item.seats_with_pilot, item.seats_self_fly);

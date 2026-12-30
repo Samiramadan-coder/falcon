@@ -148,7 +148,7 @@ export default async function HomeHero({
 
       <div className="relative z-2 mt-auto flex w-full flex-col px-5 pt-4 pb-6 md:px-14 md:pb-14">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-130">
+          <div className="min-w-0 max-w-130">
             {section?.eyebrow && (
               <motion.p
                 {...rise()}
@@ -178,7 +178,7 @@ export default async function HomeHero({
 
           <motion.div
             {...rise(0.12)}
-            className="flex flex-col gap-1.5 text-[14px] leading-snug text-foreground-2/80 md:items-end md:text-end"
+            className="flex flex-col gap-1.5 text-[14px] leading-snug text-foreground-2/80 md:shrink-0 md:items-end md:text-end"
           >
             {features.isFeatureOn("liveWeather") && (
               <Suspense fallback={null}>

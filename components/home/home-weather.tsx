@@ -72,7 +72,7 @@ export default async function HomeWeather({
       {...fadeUp()}
       id="weather"
       aria-labelledby="weather-title"
-      className="grid scroll-mt-24 gap-8 rounded-[28px] border border-border bg-card p-6 md:p-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.75fr)_minmax(0,0.95fr)] lg:items-center lg:gap-12"
+      className="grid scroll-mt-24 gap-8 rounded-[28px] border border-border bg-card p-6 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.6fr)] md:items-center md:p-8 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.75fr)_minmax(0,0.95fr)] xl:gap-12"
     >
       {/* Now */}
       <div className="flex flex-col gap-2">
@@ -143,12 +143,12 @@ export default async function HomeWeather({
         </div>
       )}
 
-      {/* Per aircraft category */}
-      <ul className="flex flex-col divide-y divide-border">
+      {/* Per aircraft category: a row of columns under the rest on tablets. */}
+      <ul className="flex flex-col divide-y divide-border md:max-xl:col-span-full md:max-xl:grid md:max-xl:auto-cols-fr md:max-xl:grid-flow-col md:max-xl:gap-4 md:max-xl:divide-y-0 md:max-xl:border-t md:max-xl:border-border md:max-xl:pt-6">
         {now.aircraft_types.map(({ category, status }) => (
           <li
             key={category}
-            className="flex items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0"
+            className="flex items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0 md:max-xl:flex-col md:max-xl:items-start md:max-xl:gap-1 md:max-xl:py-0"
           >
             <span className="text-[15px] text-foreground">
               {t(`Pages.Home.weather.categories.${category}`)}
