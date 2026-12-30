@@ -1,5 +1,6 @@
 import {
   createLoader,
+  createSerializer,
   parseAsInteger,
   parseAsStringLiteral,
 } from "nuqs/server";
@@ -32,3 +33,6 @@ export const loadNotificationsSearchParams = createLoader(
 export const tabCategory = (
   tab: NotificationsTab,
 ): NotificationCategory | undefined => (tab === "all" ? undefined : tab);
+
+// The tab and page as "?tab=…", or "" for the defaults.
+export const notificationsSearch = createSerializer(notificationsSearchParams);

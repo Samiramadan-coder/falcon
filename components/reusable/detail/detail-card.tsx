@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-// The cards of an application's and an enrollment's page, as on a ticket's.
+// The cards of a booking's, a ticket's or a course's page.
 export function DetailCard({
   title,
   children,
@@ -45,27 +45,47 @@ export function DetailRows({ rows }: { rows: [string, ReactNode][] }) {
   );
 }
 
-// One row of a <dl>, for lists that mix it with other content.
+// One row of a <dl>, for lists that mix it with other content. `strong` is
+// for the total.
 export function DetailRow({
   label,
   value,
+  strong = false,
+  className,
 }: {
   label: string;
   value: ReactNode;
+  strong?: boolean;
+  className?: string;
 }) {
   return (
-    <div className="flex justify-between gap-4">
-      <dt className="text-foreground-2">{label}</dt>
-      <dd className="text-end font-semibold">{value}</dd>
+    <div
+      className={cn(
+        "flex justify-between gap-4",
+        strong && "text-lg font-bold",
+        className,
+      )}
+    >
+      <dt className={cn(!strong && "text-foreground-2")}>{label}</dt>
+      <dd className={cn("text-end font-semibold", strong && "text-primary")}>
+        {value}
+      </dd>
     </div>
   );
 }
 
 // A tax invoice number that downloads the PDF.
-export function InvoiceLink({ number }: { number: string }) {
+export function InvoiceLink({
+  number,
+  newTab = false,
+}: {
+  number: string;
+  newTab?: boolean;
+}) {
   return (
     <a
       href={`/api/invoices/${encodeURIComponent(number)}`}
+      {...(newTab && { target: "_blank", rel: "noopener" })}
       className="inline-flex items-center gap-1.5 text-primary underline-offset-4 hover:underline"
     >
       <Download className="size-4" aria-hidden="true" />

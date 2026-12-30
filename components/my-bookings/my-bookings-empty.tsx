@@ -39,7 +39,7 @@ export default async function MyBookingsEmpty() {
                   buttonVariants({ variant: primary ? "default" : "outline" }),
                   "h-13 rounded-xl px-7.5 font-semibold",
                   !primary &&
-                    "border-primary bg-transparent text-primary hover:bg-primary/10 hover:text-primary dark:border-primary dark:bg-transparent",
+                    "border-primary bg-transparent text-primary hover:bg-primary/10 hover:text-primary",
                 )}
               >
                 {t(`actions.${key}`)}

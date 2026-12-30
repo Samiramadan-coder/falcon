@@ -10,8 +10,7 @@ import { useToday } from "@/hooks/use-today";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import TimeSlots from "@/components/booking/time-slots";
 import BookingCalendar from "@/components/booking/booking-calendar";
-import { EVENT_TIME_ZONE } from "@/constants/events";
-import { TIME_24 } from "@/lib/time";
+import { formatDateTime } from "@/lib/time";
 import { chooseAfterWeather } from "@/lib/api/bookings";
 import type {
   Booking,
@@ -38,14 +37,7 @@ export default function WeatherChoice({
 }) {
   const t = useTranslations("Pages.MyBookings.weather");
   const format = useFormatter();
-  const dateTime = (iso: string) =>
-    format.dateTime(new Date(iso), {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      ...TIME_24,
-      timeZone: EVENT_TIME_ZONE,
-    });
+  const dateTime = (iso: string) => formatDateTime(format, iso);
 
   if (!choice.open) {
     return (

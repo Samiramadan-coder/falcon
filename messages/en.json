@@ -521,8 +521,7 @@
         "addToWallet": "Add to my wallet",
         "states": {
           "ready": {
-            "title": "Ready",
-            "text": "This voucher is ready to use until {date}."
+            "title": "Ready"
           },
           "booked": {
             "title": "Booked",
@@ -2600,12 +2599,7 @@
         "upcoming": "Upcoming",
         "past": "Past"
       },
-      "pagination": {
-        "label": "Bookings pages",
-        "previous": "Previous",
-        "next": "Next",
-        "page": "Page {page} of {total}"
-      },
+      "pagination": "Bookings pages",
       "seatsCount": "{count, plural, one {# seat} other {# seats}}",
       "review": {
         "title": "Rate your flight",
@@ -2727,12 +2721,7 @@
         "events": "No event notifications.",
         "documents": "No document notifications."
       },
-      "pagination": {
-        "label": "Notification pages",
-        "previous": "Previous",
-        "next": "Next",
-        "page": "Page {page} of {total}"
-      },
+      "pagination": "Notification pages",
       "push": {
         "description": "Get notified on this device, even when the site is closed.",
         "enable": "Turn on",
@@ -2754,12 +2743,7 @@
         "past": "You have no past tickets.",
         "registrations": "You haven't registered for any events yet."
       },
-      "pagination": {
-        "label": "Ticket pages",
-        "previous": "Previous",
-        "next": "Next",
-        "page": "Page {page} of {total}"
-      },
+      "pagination": "Ticket pages",
       "ticketCount": "{count, plural, one {# ticket} other {# tickets}}",
       "showQr": "Show QR code",
       "statuses": {
@@ -2815,7 +2799,6 @@
         },
         "paidOn": "Paid on",
         "invoice": "Tax invoice",
-        "downloadInvoice": "Download",
         "payOnArrival": "Pay {amount} at the desk before you go in. Your tickets are ready; we record the payment when you arrive."
       },
       "pay": {
@@ -3242,7 +3225,8 @@
         "expiredBody": "The medical certificate on file has expired. Upload a new one; once Falcon approves it, you can enroll.",
         "pendingTitle": "Medical certificate under review",
         "pendingBody": "Falcon is checking your medical certificate. You can enroll once it's approved."
-      }
+      },
+      "pagination": "Course pages"
     },
     "Learning": {
       "hub": {
@@ -3522,7 +3506,8 @@
         "holder": "Holder",
         "course": "Course",
         "issuedOn": "Issued on"
-      }
+      },
+      "pagination": "Certificate pages"
     }
   },
   "Auth": {
@@ -3620,7 +3605,6 @@
       "title": "Enter verification code",
       "description": "We’ve sent a {length}-digit code to {destination}.",
       "label": "Verification Code",
-      "placeholder": "000000",
       "submit": "Verify & Continue",
       "noCode": "Didn’t get a code?",
       "resend": "Resend",
@@ -3710,6 +3694,11 @@
     "home": "Back to home"
   },
   "Common": {
-    "close": "Close"
+    "close": "Close",
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page} of {total}"
+    }
   }
 }

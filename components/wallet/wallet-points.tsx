@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useDate } from "@/hooks/use-date";
+import { translateOr } from "@/lib/translate-or";
 import { Link } from "@/i18n/navigation";
 import { getDirection, type Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
@@ -32,7 +34,6 @@ import {
   panelRowClassName,
   tabsListClassName,
   tabsTriggerClassName,
-  useDate,
   useNumber,
 } from "./wallet-ui";
 
@@ -241,10 +242,7 @@ function PointsHistory({
     filter === "all"
       ? entries
       : entries.filter((entry) => entry.type === filter);
-  const typeLabel = (type: string) => {
-    const key = `types.${type}` as Parameters<typeof t>[0];
-    return t.has(key) ? t(key) : type;
-  };
+  const typeLabel = (type: string) => translateOr(t, `types.${type}`, type);
 
   return (
     <section className={cardClassName}>

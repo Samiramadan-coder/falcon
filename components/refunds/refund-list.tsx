@@ -1,5 +1,6 @@
 import { RotateCcw } from "lucide-react";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import { translateOr } from "@/lib/translate-or";
 import { Link } from "@/i18n/navigation";
 import { formatDate } from "@/lib/time";
 import { cn } from "@/lib/utils";
@@ -30,10 +31,8 @@ export default async function RefundList({ refunds }: { refunds: Refund[] }) {
   if (!refunds.length) return <AccountEmpty>{t("empty")}</AccountEmpty>;
 
   // The API's raw value for anything not translated yet.
-  const label = (group: "statuses" | "destinations", value: string) => {
-    const key = `${group}.${value}` as Parameters<typeof t>[0];
-    return t.has(key) ? t(key) : value;
-  };
+  const label = (group: "statuses" | "destinations", value: string) =>
+    translateOr(t, `${group}.${value}`, value);
   const date = (iso: string) => formatDate(format, iso);
   const money = (amount: number, currency: string) =>
     formatMoney(amount, currency, locale);

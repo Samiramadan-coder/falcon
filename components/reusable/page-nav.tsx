@@ -23,7 +23,7 @@ export default async function PageNav({
 }) {
   if (lastPage <= 1) return null;
 
-  const t = await getTranslations("Pages.MyBookings.pagination");
+  const t = await getTranslations("Common.pagination");
 
   return (
     <nav

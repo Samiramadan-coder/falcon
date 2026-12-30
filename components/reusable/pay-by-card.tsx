@@ -5,26 +5,31 @@ import { CreditCard } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { payBooking } from "@/lib/api/bookings";
+import type { ActionResult } from "@/lib/api/errors";
 
-// Opens a new card checkout for a booking still awaiting its card payment,
-// e.g. after a declined card or a closed page, and goes to the gateway's
-// page. The gateway sends the customer back here with ?checkout=.
-export default function PayBooking({
+// Opens a new card checkout for something still awaiting payment, e.g. after
+// a declined card or a closed page, and goes to the gateway's page. The
+// gateway sends the customer back to it with ?checkout=. `pay` is the server
+// action that opens the checkout.
+export default function PayByCard({
   reference,
+  pay,
   label,
+  className = "h-11 w-full cursor-pointer rounded-xl text-[15px] font-semibold",
 }: {
   reference: string;
+  pay: (reference: string) => Promise<ActionResult<{ url: string }>>;
   label: string;
+  className?: string;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
-  const pay = () => {
+  const openCheckout = () => {
     setError(null);
     startTransition(async () => {
-      const result = await payBooking(reference);
+      const result = await pay(reference);
       if (result.ok) {
         window.location.assign(result.data.url);
         return;
@@ -40,8 +45,8 @@ export default function PayBooking({
       <Button
         type="button"
         disabled={pending}
-        onClick={pay}
-        className="h-11 w-full cursor-pointer rounded-xl text-[15px] font-semibold"
+        onClick={openCheckout}
+        className={className}
       >
         {pending ? <Spinner /> : <CreditCard aria-hidden="true" />}
         {label}

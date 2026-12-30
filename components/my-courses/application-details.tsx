@@ -33,7 +33,7 @@ import {
   DetailRows,
   InvoiceLink,
   TextLink,
-} from "./detail-card";
+} from "@/components/reusable/detail/detail-card";
 
 export type ApplicationActions = {
   // Wallet and card, as switched on; for the fee.

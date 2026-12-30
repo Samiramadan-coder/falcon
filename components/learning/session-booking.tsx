@@ -30,14 +30,14 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import FormError from "@/components/reusable/form-error";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import BookingCalendar from "@/components/booking/booking-calendar";
-import { DetailCard } from "@/components/my-courses/detail-card";
+import { DetailCard } from "@/components/reusable/detail/detail-card";
 
 type Loaded =
   | { key: string; ok: true; data: SessionAvailability }
   | { key: string; ok: false; message: string };
 
 const selectClassName =
-  "h-12 w-full rounded-[14px] border-border bg-background text-[15px] dark:bg-background dark:hover:bg-background";
+  "h-12 w-full rounded-[14px] border-border bg-background text-[15px]";
 
 // Books a practical session or the checkride: the kind, in person or online,
 // the aircraft (in person), a day, a start time and an instructor free at

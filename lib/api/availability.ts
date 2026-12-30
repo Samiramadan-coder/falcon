@@ -1,6 +1,7 @@
 "use server";
 
 import { api } from "./client";
+import { DATE_PATTERN } from "@/lib/time";
 import { runAction, type ActionResult } from "./errors";
 import type {
   AircraftAvailability,
@@ -8,8 +9,6 @@ import type {
   TrialRouteAvailability,
   TrialRouteAvailabilityResponse,
 } from "@/types/availability";
-
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 // The departure slots for one aircraft on one day (UAE date), for a flight
 // of `hours`. Public, but never cached: slots fill up and go past.

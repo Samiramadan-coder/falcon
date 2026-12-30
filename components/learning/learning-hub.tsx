@@ -21,7 +21,7 @@ import {
   DetailCard,
   DetailRows,
   TextLink,
-} from "@/components/my-courses/detail-card";
+} from "@/components/reusable/detail/detail-card";
 import ProgressBar from "./progress-bar";
 import StatusIcon from "./status-icon";
 import SessionsList from "./sessions-list";

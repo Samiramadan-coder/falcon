@@ -1,4 +1,5 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import { translateOr } from "@/lib/translate-or";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { formatMoney } from "@/lib/money";
@@ -137,8 +138,6 @@ async function ExtensionRequests({ requests }: { requests: ExtensionRequest[] })
     <SectionCard id="portal-extensions" title={t("listTitle")}>
       <ul className="divide-y divide-border">
         {requests.map((request) => {
-          const statusKey = `statuses.${request.status}` as "statuses.pending";
-
           return (
             <li
               key={request.id}
@@ -164,7 +163,7 @@ async function ExtensionRequests({ requests }: { requests: ExtensionRequest[] })
                     "bg-foreground/10 text-foreground-2",
                 )}
               >
-                {t.has(statusKey) ? t(statusKey) : request.status}
+                {translateOr(t, `statuses.${request.status}`, request.status)}
               </Badge>
             </li>
           );

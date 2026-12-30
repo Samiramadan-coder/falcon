@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  VERIFICATION_CODE_LENGTH,
   resetPasswordSchema,
   type ResetPasswordValues,
 } from "@/lib/validations/auth";
@@ -16,20 +15,19 @@ import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { Input } from "@/components/ui/input";
+import { setActionErrors } from "@/lib/form-errors";
 import { getErrorMessage } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import OtpInput from "@/components/reusable/otp-input";
+import CodeField from "./code-field";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import LabeledField from "@/components/reusable/labeled-field";
 import { callbackTarget } from "@/lib/auth-routes";
 import { checkResetCode, resetPassword } from "@/lib/api/auth";
 
 const PASSWORD_FIELDS = ["password", "password_confirmation"] as const;
-
-type PasswordField = (typeof PASSWORD_FIELDS)[number];
 
 // Error codes that mean the code itself is the problem, so the customer is
 // sent back to the code step.
@@ -114,22 +112,12 @@ export default function ResetPasswordForm({
           return;
         }
 
-        const fieldErrors = Object.entries(result.fieldErrors ?? {}).filter(
-          (entry): entry is [PasswordField, string] =>
-            PASSWORD_FIELDS.includes(entry[0] as PasswordField),
-        );
-
-        fieldErrors.forEach(([field, message], index) =>
-          setError(field, { message }, { shouldFocus: index === 0 }),
-        );
-
         // Errors on `login` have no field here, so they show as the form's.
-        if (fieldErrors.length === 0) {
-          setError("root", {
-            message: result.fieldErrors?.login ?? result.message,
-          });
-        }
-
+        setActionErrors(
+          setError,
+          { ...result, message: result.fieldErrors?.login ?? result.message },
+          PASSWORD_FIELDS,
+        );
         return;
       }
 
@@ -152,24 +140,11 @@ export default function ResetPasswordForm({
           void onCheckCode();
         }}
       >
-        <div className="flex flex-col gap-2.5">
-          <Controller
-            control={control}
-            name="code"
-            render={({ field }) => (
-              <OtpInput
-                {...field}
-                id="code"
-                length={VERIFICATION_CODE_LENGTH}
-                aria-label={t("Auth.Verification.label")}
-                aria-invalid={!!errors.code}
-                aria-required
-                autoFocus
-              />
-            )}
-          />
-          <FieldError className="text-center text-sm" errors={[errors.code]} />
-        </div>
+        <Controller
+          control={control}
+          name="code"
+          render={({ field }) => <CodeField field={field} error={errors.code} />}
+        />
 
         <FieldError className="text-center" errors={[errors.root]} />
 

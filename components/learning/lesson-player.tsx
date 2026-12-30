@@ -12,7 +12,7 @@ import type { Lesson } from "@/types/learning";
 import { Button } from "@/components/ui/button";
 import FormError from "@/components/reusable/form-error";
 import SubmitBtn from "@/components/reusable/submit-btn";
-import { ActionLink, ActionPanel } from "@/components/my-courses/detail-card";
+import { ActionLink, ActionPanel } from "@/components/reusable/detail/detail-card";
 
 type Next = { kind: "lesson" | "test" | "hub"; href: string };
 

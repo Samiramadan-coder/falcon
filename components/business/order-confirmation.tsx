@@ -7,7 +7,8 @@ import { businessRoutes, orderStatusKey } from "@/constants/business";
 import { buttonVariants } from "@/components/ui/button";
 import CheckoutNotice from "@/components/reusable/checkout-notice";
 import CorporateTotals from "@/components/business/corporate-totals";
-import PayOrder from "@/components/business/orders/pay-order";
+import PayByCard from "@/components/reusable/pay-by-card";
+import { payOrderByCard } from "@/lib/api/corporate";
 import type { CorporateOrder } from "@/types/corporate";
 import type { Checkout } from "@/types/wallet";
 
@@ -86,9 +87,11 @@ export default async function OrderConfirmation({
             : t(`status.${status}.description`, { number: order.number })}
         </p>
         {payByCard && (
-          <PayOrder
-            number={order.number}
+          <PayByCard
+            reference={order.number}
+            pay={payOrderByCard}
             label={t("card.pay", { amount: money(order.balance) })}
+            className="h-12 w-fit cursor-pointer gap-2 rounded-full px-6 font-bold"
           />
         )}
         {order.status === "pending_approval" && order.approval?.reason && (

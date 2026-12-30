@@ -1,15 +1,5 @@
+import type { Envelope, Page } from "@/types/api";
 import type { Money, Translated } from "@/types/fleet";
-
-type Envelope<T> = { success: boolean; message: string; data: T };
-
-type PageMeta = {
-  current_page: number;
-  per_page: number;
-  total: number;
-  last_page: number;
-};
-
-type Page<T> = Envelope<T[]> & { meta: PageMeta };
 
 // A tax invoice (GET /v1/me/invoices). Issued once, when a booking is paid
 // in full, and never changed.

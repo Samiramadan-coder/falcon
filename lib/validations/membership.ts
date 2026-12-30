@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DATE_PATTERN } from "@/lib/time";
 import type { T } from "@/types/common";
 import {
   aircraftCategories,
@@ -11,7 +12,6 @@ import {
   isAllowedMembershipFile,
 } from "@/lib/membership-documents";
 
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_FLIGHT_HOURS = 100_000;
 
 const file = z.custom<File>((value) => value instanceof File).nullable();

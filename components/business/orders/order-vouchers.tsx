@@ -1,5 +1,6 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Download } from "lucide-react";
+import { translateOr } from "@/lib/translate-or";
 import type { Locale } from "@/i18n/routing";
 import { formatDate } from "@/lib/time";
 import { cn } from "@/lib/utils";
@@ -26,7 +27,6 @@ async function VoucherRow({ voucher }: { voucher: CorporateVoucher }) {
     getFormatter(),
     getLocale() as Promise<Locale>,
   ]);
-  const statusKey = `statuses.${voucher.status}` as Parameters<typeof t.has>[0];
 
   return (
     <li className="flex items-center justify-between gap-4 py-3.5">
@@ -53,7 +53,7 @@ async function VoucherRow({ voucher }: { voucher: CorporateVoucher }) {
         )}
       >
         {/* The API's raw value for statuses not translated yet. */}
-        {t.has(statusKey) ? t(statusKey as "statuses.ready") : voucher.status}
+        {translateOr(t, `statuses.${voucher.status}`, voucher.status)}
       </Badge>
     </li>
   );

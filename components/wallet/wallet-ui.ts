@@ -1,7 +1,6 @@
 "use client";
 
-import { useFormatter, useLocale } from "next-intl";
-import { formatDate } from "@/lib/time";
+import { useLocale } from "next-intl";
 
 // Shared look of the /wallet cards.
 export const cardClassName =
@@ -41,10 +40,4 @@ export function useNumber() {
       minimumFractionDigits: Number.isInteger(value) ? 0 : fraction,
       maximumFractionDigits: fraction,
     }).format(value);
-}
-
-export function useDate() {
-  const format = useFormatter();
-  // YYYY-MM-DD as that day; full timestamps on the club's clock.
-  return (date: string) => formatDate(format, date);
 }

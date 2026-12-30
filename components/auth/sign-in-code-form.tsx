@@ -16,22 +16,19 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { savedLocale } from "@/i18n/routing";
 import { Input } from "@/components/ui/input";
-import { cn, getErrorMessage } from "@/lib/utils";
+import { cn, getErrorMessage, isolateLtr } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { Controller, useForm } from "react-hook-form";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useCountdown } from "@/hooks/use-countdown";
+import ResendCode from "./resend-code";
 import { zodResolver } from "@hookform/resolvers/zod";
-import OtpInput from "@/components/reusable/otp-input";
+import CodeField from "./code-field";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import LabeledField from "@/components/reusable/labeled-field";
 import { callbackLocale, callbackTarget } from "@/lib/auth-routes";
 import { requestSignInCode, verifySignInCode } from "@/lib/api/auth";
-
-// Unicode "left-to-right isolate" and "pop directional isolate", so a masked
-// phone number isn't reordered inside Arabic text.
-const LRI = String.fromCodePoint(0x2066);
-const PDI = String.fromCodePoint(0x2069);
 
 // Passwordless sign in: the mobile first (/auth/login/phone/request), then
 // the 6-digit code sent to it (/auth/login/phone/verify).
@@ -45,14 +42,8 @@ export default function SignInCodeForm({
   const schema = useMemo(() => signInCodeVerifySchema(t), [t]);
   // Where the code went (masked), once it was sent.
   const [destination, setDestination] = useState<string | null>(null);
-  const [resendIn, setResendIn] = useState(0);
+  const [resendIn, setResendIn] = useCountdown(0);
   const [isSending, setIsSending] = useState(false);
-
-  useEffect(() => {
-    if (resendIn <= 0) return;
-    const timer = setTimeout(() => setResendIn((value) => value - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [resendIn]);
 
   const {
     control,
@@ -178,52 +169,26 @@ export default function SignInCodeForm({
       <p className="text-center text-[15px] text-foreground-2">
         {t("Auth.SignInCode.sentTo", {
           length: VERIFICATION_CODE_LENGTH,
-          destination: `${LRI}${destination}${PDI}`,
+          destination: isolateLtr(destination),
         })}
       </p>
 
-      <div className="flex flex-col gap-2.5">
-        <Controller
-          control={control}
-          name="code"
-          render={({ field }) => (
-            <OtpInput
-              {...field}
-              id="code"
-              length={VERIFICATION_CODE_LENGTH}
-              aria-label={t("Auth.Verification.label")}
-              aria-invalid={!!errors.code}
-              aria-required
-              autoFocus
-            />
-          )}
-        />
-        <FieldError className="text-center text-sm" errors={[errors.code]} />
-      </div>
+      <Controller
+        control={control}
+        name="code"
+        render={({ field }) => <CodeField field={field} error={errors.code} />}
+      />
 
       <FieldError className="text-center" errors={[errors.root]} />
 
       <SubmitBtn label={t("Auth.SignIn.submit")} loading={isSubmitting} />
 
       <div className="flex flex-col items-center gap-2 text-[14px] text-foreground-2">
-        <p>
-          {t("Auth.Verification.noCode")}{" "}
-          {resendIn > 0 ? (
-            <span aria-live="polite">
-              {t("Auth.Verification.resendIn", { seconds: resendIn })}
-            </span>
-          ) : (
-            <Button
-              type="button"
-              variant="link"
-              className="h-auto cursor-pointer p-0 text-[14px]"
-              disabled={isSending || isSubmitting}
-              onClick={sendCode}
-            >
-              {t("Auth.Verification.resend")}
-            </Button>
-          )}
-        </p>
+        <ResendCode
+          seconds={resendIn}
+          disabled={isSending || isSubmitting}
+          onResend={sendCode}
+        />
         <Button
           type="button"
           variant="link"

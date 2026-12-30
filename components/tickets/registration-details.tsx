@@ -1,21 +1,26 @@
-import type { ReactNode } from "react";
-import { ArrowLeft, Download } from "lucide-react";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import { translateOr } from "@/lib/translate-or";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { cn } from "@/lib/utils";
-import { TIME_24 } from "@/lib/time";
+import { formatDateTime } from "@/lib/time";
 import { formatMoney } from "@/lib/money";
-import { EVENT_TIME_ZONE, eventHref, ticketsHref } from "@/constants/events";
+import { eventHref, ticketsHref } from "@/constants/events";
 import type { EventRegistration } from "@/types/events";
 import type { Checkout } from "@/types/wallet";
 import { Separator } from "@/components/ui/separator";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  BackLink,
+  DetailCard,
+  DetailRow,
+  DetailRows,
+  InvoiceLink,
+} from "@/components/reusable/detail/detail-card";
 import BoardingPassQr from "@/components/booking/boarding-pass-qr";
 import CheckoutNotice from "@/components/reusable/checkout-notice";
 import TicketStatusBadge from "./ticket-status-badge";
 import CancelRegistration from "./cancel-registration";
-import PayRegistration from "./pay-registration";
+import PayByCard from "@/components/reusable/pay-by-card";
+import { payEventRegistration } from "@/lib/api/event-registrations";
 import { eventWhen } from "./event-when";
 
 // A free registration before the event starts, or one still waiting for its
@@ -27,48 +32,6 @@ function isCancellable({ status, payment, event }: EventRegistration) {
   return (
     status === "pending_payment" ||
     (status === "confirmed" && payment.status === "free")
-  );
-}
-
-function Section({
-  title,
-  children,
-  className,
-}: {
-  title: string;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <Card
-      className={cn(
-        "gap-5 rounded-2xl py-6 text-[15px] ring-border [--card-spacing:--spacing(6)]",
-        className,
-      )}
-    >
-      <CardHeader>
-        <CardTitle className="font-big-shoulders text-xl font-extrabold">
-          {title}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>{children}</CardContent>
-    </Card>
-  );
-}
-
-// Label on the start, value on the end. Rows with no value are left out.
-function Rows({ rows }: { rows: [string, ReactNode][] }) {
-  return (
-    <dl className="flex flex-col gap-3">
-      {rows
-        .filter(([, value]) => value != null && value !== false && value !== "")
-        .map(([label, value]) => (
-          <div key={label} className="flex justify-between gap-4">
-            <dt className="text-foreground-2">{label}</dt>
-            <dd className="text-end font-semibold">{value}</dd>
-          </div>
-        ))}
-    </dl>
   );
 }
 
@@ -93,19 +56,10 @@ export default async function RegistrationDetails({
   const { date, time } = await eventWhen(event);
   const money = (amount: { amount: number; currency: string }) =>
     formatMoney(amount.amount, amount.currency, locale);
-  const dateTime = (iso: string) =>
-    format.dateTime(new Date(iso), {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      ...TIME_24,
-      timeZone: EVENT_TIME_ZONE,
-    });
+  const dateTime = (iso: string) => formatDateTime(format, iso);
   // Falls back to the API's raw value for anything not translated yet.
-  const label = (group: string, value: string) => {
-    const key = `${group}.${value}` as Parameters<typeof t>[0];
-    return t.has(key) ? t(key) : value;
-  };
+  const label = (group: string, value: string) =>
+    translateOr(t, `${group}.${value}`, value);
 
   const eventName = event.name[locale];
   const awaitingPayment = registration.status === "pending_payment";
@@ -119,13 +73,7 @@ export default async function RegistrationDetails({
 
   return (
     <div className="flex flex-col gap-6">
-      <Link
-        href={ticketsHref()}
-        className="flex w-fit items-center gap-2 text-sm font-semibold text-foreground-2 hover:text-foreground"
-      >
-        <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
-        {t("details.back")}
-      </Link>
+      <BackLink href={ticketsHref()} label={t("details.back")} />
 
       <header className="flex flex-col gap-2">
         <p className="text-sm text-foreground-2">
@@ -172,8 +120,9 @@ export default async function RegistrationDetails({
               {t("pay.expires", { time: dateTime(openCheckout.expires_at) })}
             </p>
           )}
-          <PayRegistration
+          <PayByCard
             reference={registration.reference}
+            pay={payEventRegistration}
             label={t("pay.action", { amount: money(price.total) })}
           />
         </div>
@@ -187,8 +136,8 @@ export default async function RegistrationDetails({
           </p>
         )}
 
-      <Section title={t("details.event")}>
-        <Rows
+      <DetailCard title={t("details.event")}>
+        <DetailRows
           rows={[
             [t("details.date"), date],
             [t("details.time"), <span key="time" dir="ltr">{time}</span>],
@@ -201,9 +150,9 @@ export default async function RegistrationDetails({
         >
           {t("details.viewEvent")}
         </Link>
-      </Section>
+      </DetailCard>
 
-      <Section title={t("details.tickets")}>
+      <DetailCard title={t("details.tickets")}>
         <ul className="grid gap-4 sm:grid-cols-2">
           {registration.tickets.map((ticket) => (
             <li
@@ -248,35 +197,28 @@ export default async function RegistrationDetails({
             </li>
           ))}
         </ul>
-      </Section>
+      </DetailCard>
 
-      <Section title={t("details.price")}>
+      <DetailCard title={t("details.price")}>
         <dl className="flex flex-col gap-3">
           {!free && (
             <>
               {price.lines.map((line) => (
-                <div key={line.key} className="flex justify-between gap-4">
-                  <dt className="text-foreground-2">
-                    {line.label[locale]} × {line.quantity}
-                  </dt>
-                  <dd className="text-end font-semibold">
-                    {money(line.amount)}
-                  </dd>
-                </div>
+                <DetailRow
+                  key={line.key}
+                  label={`${line.label[locale]} × ${line.quantity}`}
+                  value={money(line.amount)}
+                />
               ))}
-              <div className="flex justify-between gap-4">
-                <dt className="text-foreground-2">{t("details.subtotal")}</dt>
-                <dd className="text-end font-semibold">
-                  {money(price.subtotal)}
-                </dd>
-              </div>
+              <DetailRow
+                label={t("details.subtotal")}
+                value={money(price.subtotal)}
+              />
               {price.vat.amount > 0 && (
-                <div className="flex justify-between gap-4">
-                  <dt className="text-foreground-2">
-                    {t("details.vat", { rate: price.vat_rate_percent })}
-                  </dt>
-                  <dd className="text-end font-semibold">{money(price.vat)}</dd>
-                </div>
+                <DetailRow
+                  label={t("details.vat", { rate: price.vat_rate_percent })}
+                  value={money(price.vat)}
+                />
               )}
             </>
           )}
@@ -293,11 +235,11 @@ export default async function RegistrationDetails({
             </p>
           )}
         </dl>
-      </Section>
+      </DetailCard>
 
       {!free && (
-        <Section title={t("details.payment")}>
-          <Rows
+        <DetailCard title={t("details.payment")}>
+          <DetailRows
             rows={[
               [t("details.method"), label("details.methods", payment.method)],
               [
@@ -311,19 +253,12 @@ export default async function RegistrationDetails({
               [
                 t("details.invoice"),
                 registration.invoice ? (
-                  <a
-                    key="invoice"
-                    href={`/api/invoices/${encodeURIComponent(registration.invoice)}`}
-                    className="inline-flex items-center gap-1.5 text-primary underline-offset-4 hover:underline"
-                  >
-                    <Download className="size-4" aria-hidden="true" />
-                    <span dir="ltr">{registration.invoice}</span>
-                  </a>
+                  <InvoiceLink key="invoice" number={registration.invoice} />
                 ) : null,
               ],
             ]}
           />
-        </Section>
+        </DetailCard>
       )}
 
       {cancellable && (

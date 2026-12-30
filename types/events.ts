@@ -1,3 +1,4 @@
+import type { Envelope, Page } from "@/types/api";
 import type { Locale } from "@/i18n/routing";
 import type { Money, Translated } from "@/types/fleet";
 import type { Checkout } from "@/types/wallet";
@@ -58,15 +59,6 @@ export type EventResponse = {
 };
 
 // ---- Registrations and tickets (Customer → Events, spec 022) ----
-
-type Envelope<T> = { success: boolean; message: string; data: T };
-
-type PageMeta = {
-  current_page: number;
-  per_page: number;
-  total: number;
-  last_page: number;
-};
 
 // The event as a registration or ticket carries it.
 export type RegistrationEvent = Pick<
@@ -156,9 +148,7 @@ export type RegistrationResponse = Envelope<{
   registration: EventRegistration;
 }>;
 
-export type RegistrationsResponse = Envelope<EventRegistration[]> & {
-  meta: PageMeta;
-};
+export type RegistrationsResponse = Page<EventRegistration>;
 
 // GET /v1/me/tickets: a pending or active ticket of my registrations.
 export type MyTicket = RegistrationTicket & {
@@ -171,7 +161,7 @@ export type MyTicket = RegistrationTicket & {
   };
 };
 
-export type MyTicketsResponse = Envelope<MyTicket[]> & { meta: PageMeta };
+export type MyTicketsResponse = Page<MyTicket>;
 
 // POST /v1/me/event-registrations/{reference}/checkout.
 export type EventCheckoutResponse = Envelope<{ checkout: EventCheckout }>;

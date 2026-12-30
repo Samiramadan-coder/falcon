@@ -7,6 +7,7 @@ import {
 } from "@/components/reusable/account-list";
 import {
   loadNotificationsSearchParams,
+  notificationsSearch,
   tabCategory,
 } from "@/lib/notifications-search-params";
 import { getMyNotifications } from "@/lib/notifications";
@@ -15,7 +16,7 @@ import NotificationList from "@/components/notifications/notification-list";
 import NotificationsTabs from "@/components/notifications/notifications-tabs";
 import MarkAllReadButton from "@/components/notifications/mark-all-read-button";
 import NotificationsHeading from "@/components/notifications/notifications-heading";
-import NotificationsPagination from "@/components/notifications/notifications-pagination";
+import PageNav from "@/components/reusable/page-nav";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Pages.Notifications");
@@ -48,8 +49,11 @@ export default async function NotificationsPage({
             <AccountEmpty>{t(`empty.${tab}`)}</AccountEmpty>
           )}
 
-          <NotificationsPagination
-            tab={tab}
+          <PageNav
+            label={t("pagination")}
+            href={(page) =>
+              `/notifications${notificationsSearch({ tab, page })}`
+            }
             page={meta.current_page}
             lastPage={meta.last_page}
           />

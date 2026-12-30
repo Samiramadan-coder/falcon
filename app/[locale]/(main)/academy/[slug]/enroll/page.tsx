@@ -17,7 +17,7 @@ import { applicationHref, courseHref } from "@/constants/academy";
 import { formatMoney } from "@/lib/money";
 import { splitVat } from "@/lib/academy-pricing";
 import Container from "@/components/reusable/container";
-import { BackLink } from "@/components/my-courses/detail-card";
+import { BackLink } from "@/components/reusable/detail/detail-card";
 import ApprovalSteps from "@/components/academy/approval-steps";
 import CourseApplyForm from "@/components/academy/apply/course-apply-form";
 import type { ApprovalFeeAmounts } from "@/components/academy/apply/approval-fee";

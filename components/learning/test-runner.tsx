@@ -27,7 +27,7 @@ import {
   ActionLink,
   ActionPanel,
   DetailCard,
-} from "@/components/my-courses/detail-card";
+} from "@/components/reusable/detail/detail-card";
 import TestFacts from "./test-facts";
 import TestReviewList from "./test-review";
 

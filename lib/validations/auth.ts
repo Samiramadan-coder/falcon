@@ -139,10 +139,6 @@ export const signInCodeVerifySchema = (t: T) =>
     code: codeField(t),
   });
 
-export type SignInCodeRequestInput = z.input<
-  ReturnType<typeof signInCodeRequestSchema>
->;
-
 export type SignInCodeRequestValues = z.output<
   ReturnType<typeof signInCodeRequestSchema>
 >;

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+import { loadPageSearchParams } from "@/lib/page-search-params";
 import { getMyCertificates } from "@/lib/learning";
 import { CERTIFICATES_PATH, MY_COURSES_PATH } from "@/constants/academy";
 import { buttonVariants } from "@/components/ui/button";
+import PageNav from "@/components/reusable/page-nav";
 import Container from "@/components/reusable/container";
 import {
   AccountEmpty,
@@ -20,27 +21,16 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("metaTitle") };
 }
 
-const linkClassName = cn(
-  buttonVariants({ variant: "outline" }),
-  "h-10 rounded-xl px-4 font-semibold",
-);
-
 // Signed-in only (/more is in PROTECTED_ROUTES); error.tsx shows if the
 // fetch fails.
 export default async function CertificatesPage({
   searchParams,
 }: PageProps<"/[locale]/more/certificates">) {
-  const raw = (await searchParams).page;
-  const page = Math.max(1, Number(Array.isArray(raw) ? raw[0] : raw) || 1);
-  const [t, pagination, { data, meta }] = await Promise.all([
+  const { page } = await loadPageSearchParams(searchParams);
+  const [t, { data, meta }] = await Promise.all([
     getTranslations("Pages.Certificates"),
-    getTranslations("Pages.Tickets.pagination"),
     getMyCertificates(page),
   ]);
-  const href = (target: number) => ({
-    pathname: CERTIFICATES_PATH,
-    query: target > 1 ? { page: String(target) } : {},
-  });
 
   return (
     <Container className={accountPageClassName}>
@@ -64,32 +54,12 @@ export default async function CertificatesPage({
           <CertificateList certificates={data} />
         )}
 
-        {meta.last_page > 1 && (
-          <nav
-            aria-label={pagination("label")}
-            className="mt-6 flex items-center justify-between gap-4"
-          >
-            {page > 1 ? (
-              <Link href={href(page - 1)} className={linkClassName}>
-                <ChevronLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
-                {pagination("previous")}
-              </Link>
-            ) : (
-              <span />
-            )}
-            <span className="text-sm text-foreground-2">
-              {pagination("page", { page, total: meta.last_page })}
-            </span>
-            {page < meta.last_page ? (
-              <Link href={href(page + 1)} className={linkClassName}>
-                {pagination("next")}
-                <ChevronRight aria-hidden="true" className="size-4 rtl:rotate-180" />
-              </Link>
-            ) : (
-              <span />
-            )}
-          </nav>
-        )}
+        <PageNav
+          label={t("pagination")}
+          page={meta.current_page}
+          lastPage={meta.last_page}
+          href={(target) => `${CERTIFICATES_PATH}?page=${target}`}
+        />
       </div>
     </Container>
   );

@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { translateOr } from "@/lib/translate-or";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 
@@ -22,7 +23,6 @@ export default async function TicketStatusBadge({
   className?: string;
 }) {
   const t = await getTranslations("Pages.Tickets.statuses");
-  const key = status as Parameters<typeof t>[0];
 
   return (
     <Badge
@@ -33,7 +33,7 @@ export default async function TicketStatusBadge({
       )}
     >
       {/* Falls back to the API's raw value for statuses not translated yet. */}
-      {t.has(key) ? t(key) : status}
+      {translateOr(t, status, status)}
     </Badge>
   );
 }

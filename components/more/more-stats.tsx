@@ -1,4 +1,4 @@
-import { unstable_rethrow } from "next/navigation";
+import { orNull } from "@/lib/or-null";
 import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -9,14 +9,6 @@ import { getMyBookings } from "@/lib/my-bookings";
 
 const statClassName =
   "block rounded-2xl border border-border bg-card px-5 py-4.5 transition-colors";
-
-// A balance the page can do without: "—" if it fails to load. The sign-in
-// redirect of an expired session still goes through.
-const orNull = <T,>(promise: Promise<T>) =>
-  promise.catch((error) => {
-    unstable_rethrow(error);
-    return null;
-  });
 
 // The license stays static until its API is wired.
 export default async function ProfileStats() {

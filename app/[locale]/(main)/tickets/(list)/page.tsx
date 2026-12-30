@@ -11,7 +11,10 @@ import {
   AccountEmpty,
   accountPageClassName,
 } from "@/components/reusable/account-list";
-import { loadTicketsSearchParams } from "@/lib/tickets-search-params";
+import {
+  loadTicketsSearchParams,
+  ticketsSearch,
+} from "@/lib/tickets-search-params";
 import {
   getMyEventRegistrations,
   getMyTickets,
@@ -20,7 +23,7 @@ import TicketList from "@/components/tickets/ticket-list";
 import TicketsTabs from "@/components/tickets/tickets-tabs";
 import TicketsHeading from "@/components/tickets/tickets-heading";
 import RegistrationList from "@/components/tickets/registration-list";
-import TicketsPagination from "@/components/tickets/tickets-pagination";
+import PageNav from "@/components/reusable/page-nav";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Pages.Tickets");
@@ -88,8 +91,9 @@ export default async function TicketsPage({
             <TicketList tickets={tickets!.data} />
           )}
 
-          <TicketsPagination
-            tab={tab}
+          <PageNav
+            label={t("pagination")}
+            href={(page) => `/tickets${ticketsSearch({ tab, page })}`}
             page={meta.current_page}
             lastPage={meta.last_page}
           />

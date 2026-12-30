@@ -1,3 +1,4 @@
+import type { Envelope } from "@/types/api";
 import type { Booking } from "@/types/bookings";
 import type { Money, Translated } from "@/types/fleet";
 
@@ -37,8 +38,6 @@ export type VoucherLookup = {
   expires_on: string;
   routes: VoucherRoute[] | null;
 };
-
-type Envelope<T> = { success: boolean; message: string; data: T };
 
 export type VoucherLookupResponse = Envelope<{ voucher: VoucherLookup }>;
 

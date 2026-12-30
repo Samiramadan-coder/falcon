@@ -1,6 +1,8 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { useDate } from "@/hooks/use-date";
+import { translateOr } from "@/lib/translate-or";
 import { Link } from "@/i18n/navigation";
 import { getDirection, type Locale } from "@/i18n/routing";
 import type { Gift } from "@/types/gift";
@@ -13,7 +15,6 @@ import {
   cardTitleClassName,
   tabsListClassName,
   tabsTriggerClassName,
-  useDate,
 } from "./wallet-ui";
 
 const boxes = ["sent", "received"] as const;
@@ -23,7 +24,6 @@ function GiftRow({ gift }: { gift: Gift }) {
   const label = useGiftLabel();
   const date = useDate();
   const sent = gift.direction === "sent";
-  const statusKey = `statuses.${gift.status}` as Parameters<typeof t>[0];
 
   return (
     <li className="flex items-center justify-between gap-4 rounded-2xl border border-border bg-background/60 px-4 py-4">
@@ -50,7 +50,7 @@ function GiftRow({ gift }: { gift: Gift }) {
         className="h-7 shrink-0 px-3 text-[12px] font-semibold"
       >
         {/* The API's raw value for statuses not translated yet. */}
-        {t.has(statusKey) ? t(statusKey) : gift.status}
+        {translateOr(t, `statuses.${gift.status}`, gift.status)}
       </Badge>
     </li>
   );

@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { DetailRow } from "@/components/reusable/detail/detail-card";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import { useMoney } from "@/components/booking/use-money";
 import {
@@ -326,10 +327,10 @@ export default function EventJoinDialog({
 
           <dl className="flex flex-col gap-2.5 rounded-xl border border-border bg-background/40 p-4 text-[14px]">
             {isFree ? (
-              <Row label={t("total")} value={t("free")} strong />
+              <DetailRow label={t("total")} value={t("free")} strong className="text-[16px]" />
             ) : (
               <>
-                <Row
+                <DetailRow
                   label={t("subtotal", {
                     count: quantity,
                     price: money(unitPrice.amount, currency),
@@ -337,13 +338,13 @@ export default function EventJoinDialog({
                   value={money(subtotal, currency)}
                 />
                 {vat > 0 && (
-                  <Row
+                  <DetailRow
                     label={t("vat", { rate: options.vatRatePercent })}
                     value={money(vat, currency)}
                   />
                 )}
                 <Separator />
-                <Row label={t("total")} value={money(total, currency)} strong />
+                <DetailRow label={t("total")} value={money(total, currency)} strong className="text-[16px]" />
                 {options.pricesIncludeVat && (
                   <p className="text-[12px] text-foreground-2">
                     {t("vatIncluded")}
@@ -380,29 +381,5 @@ export default function EventJoinDialog({
         </form>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function Row({
-  label,
-  value,
-  strong = false,
-}: {
-  label: string;
-  value: string;
-  strong?: boolean;
-}) {
-  return (
-    <div
-      className={cn(
-        "flex justify-between gap-4",
-        strong && "text-[16px] font-bold",
-      )}
-    >
-      <dt className={cn(!strong && "text-foreground-2")}>{label}</dt>
-      <dd className={cn("text-end font-semibold", strong && "text-primary")}>
-        {value}
-      </dd>
-    </div>
   );
 }

@@ -1,17 +1,9 @@
+import type { Envelope, Page } from "@/types/api";
 import type { Translated } from "@/types/fleet";
 import type { AircraftCategory } from "@/types/fleet";
 import type { CourseSummary } from "@/types/academy";
 
 // The learning side of an enrollment (spec: Customer / Academy / Learning).
-
-type Envelope<T> = { success: boolean; message: string; data: T };
-
-type PageMeta = {
-  current_page: number;
-  per_page: number;
-  total: number;
-  last_page: number;
-};
 
 export type LessonStatus = "open" | "locked" | "completed";
 
@@ -314,9 +306,7 @@ export type AvailabilityResponse = Envelope<{
 }>;
 export type SessionResponse = Envelope<{ session: TrainingSession }>;
 export type SessionsResponse = Envelope<{ sessions: TrainingSession[] }>;
-export type CertificatesResponse = Envelope<Certificate[]> & {
-  meta: PageMeta;
-};
+export type CertificatesResponse = Page<Certificate>;
 export type PublicCertificateResponse = Envelope<{
   certificate: PublicCertificate;
 }>;

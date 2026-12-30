@@ -5,8 +5,8 @@ import {
   parseAsString,
   parseAsStringLiteral,
 } from "nuqs/server";
+import { DATE_PATTERN } from "@/lib/time";
 
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_PATTERN = /^\d{2}:\d{2}$/;
 
 // ?date=2026-12-24&time=09:00&passengers=2&pilot=self_fly on a booking flow's

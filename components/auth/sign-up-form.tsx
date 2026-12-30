@@ -18,6 +18,7 @@ import { useTranslations } from "next-intl";
 import { signUp } from "@/lib/api/auth";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Input } from "@/components/ui/input";
+import { setActionErrors } from "@/lib/form-errors";
 import { cn, getErrorMessage } from "@/lib/utils";
 import { FieldError } from "@/components/ui/field";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -33,8 +34,6 @@ const SIGN_UP_FIELDS = [
   "password_confirmation",
   "terms",
 ] as const;
-
-type SignUpField = (typeof SIGN_UP_FIELDS)[number];
 
 export default function SignUpForm({ callbackUrl }: { callbackUrl?: string }) {
   const t = useTranslations();
@@ -71,18 +70,7 @@ export default function SignUpForm({ callbackUrl }: { callbackUrl?: string }) {
       }
 
       if (!result.ok) {
-        const fieldErrors = Object.entries(result.fieldErrors ?? {}).filter(
-          (entry): entry is [SignUpField, string] =>
-            SIGN_UP_FIELDS.includes(entry[0] as SignUpField),
-        );
-
-        fieldErrors.forEach(([field, message], index) =>
-          setError(field, { message }, { shouldFocus: index === 0 }),
-        );
-
-        if (fieldErrors.length === 0) {
-          setError("root", { message: result.message });
-        }
+        setActionErrors(setError, result, SIGN_UP_FIELDS);
 
         return;
       }

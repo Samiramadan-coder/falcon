@@ -10,8 +10,11 @@ import MyBookingsTabs from "@/components/my-bookings/my-bookings-tabs";
 import MyBookingsEmpty from "@/components/my-bookings/my-bookings-empty";
 import MyBookingsTable from "@/components/my-bookings/my-bookings-table";
 import MyBookingsHeading from "@/components/my-bookings/my-bookings-heading";
-import { loadMyBookingsSearchParams } from "@/lib/my-bookings-search-params";
-import MyBookingsPagination from "@/components/my-bookings/my-bookings-pagination";
+import {
+  loadMyBookingsSearchParams,
+  myBookingsSearch,
+} from "@/lib/my-bookings-search-params";
+import PageNav from "@/components/reusable/page-nav";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Pages.MyBookings");
@@ -61,8 +64,9 @@ export default async function Page({
             <AccountEmpty>{t("empty.past")}</AccountEmpty>
           )}
 
-          <MyBookingsPagination
-            status={status}
+          <PageNav
+            label={t("pagination")}
+            href={(page) => `/my-bookings${myBookingsSearch({ status, page })}`}
             page={meta.current_page}
             lastPage={meta.last_page}
           />

@@ -14,7 +14,7 @@ import type {
   NotificationChannel as Channel,
   User,
 } from "@/types/common";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import ProfileCard from "./profile-card";
 
 type Preferences = User["notification_preferences"];
 
@@ -105,86 +105,78 @@ export default function NotificationPreferences({
   };
 
   return (
-    <Card className="gap-5 rounded-2xl ring-border [--card-spacing:--spacing(6)]">
-      <CardHeader className="gap-4">
-        <div className="flex items-center gap-3 text-sm text-primary before:block before:h-px before:w-6 before:bg-current">
-          {t("eyebrow")}
-        </div>
-        <CardTitle className="font-big-shoulders text-xl font-extrabold">
-          {t("title")}
-        </CardTitle>
-      </CardHeader>
-
-      <CardContent>
-        <form onSubmit={onSubmit} className="flex flex-col gap-5">
-          <div role="table" aria-label={t("title")}>
-            {/* Channel column headers */}
-            <div
-              role="row"
-              className="flex items-center gap-4 border-b border-border pb-3 text-sm text-foreground-2"
-            >
-              <span role="columnheader" className="flex-1">
-                <span className="sr-only">{t("title")}</span>
-              </span>
-              {CHANNELS.map((channel) => (
-                <span
-                  key={channel}
-                  role="columnheader"
-                  className="w-16 text-center"
-                >
-                  {t(channel)}
-                </span>
-              ))}
-            </div>
-
-            {CATEGORIES.map((category) => (
-              <div
-                key={category}
-                role="row"
-                className="flex items-center gap-4 border-b border-border py-3.5"
+    <ProfileCard
+      eyebrow={t("eyebrow")}
+      title={t("title")}
+    >
+      <form onSubmit={onSubmit} className="flex flex-col gap-5">
+        <div role="table" aria-label={t("title")}>
+          {/* Channel column headers */}
+          <div
+            role="row"
+            className="flex items-center gap-4 border-b border-border pb-3 text-sm text-foreground-2"
+          >
+            <span role="columnheader" className="flex-1">
+              <span className="sr-only">{t("title")}</span>
+            </span>
+            {CHANNELS.map((channel) => (
+              <span
+                key={channel}
+                role="columnheader"
+                className="w-16 text-center"
               >
-                <span role="rowheader" className="flex flex-1 flex-col text-[15px]">
-                  {t(`categories.${category}`)}
-                  {ALWAYS_ON.includes(category) && (
-                    <span className="text-xs text-foreground-2">
-                      {t("alwaysOn")}
-                    </span>
-                  )}
-                </span>
-
-                {CHANNELS.map((channel) => (
-                  <span
-                    key={channel}
-                    role="cell"
-                    className="flex w-16 justify-center"
-                  >
-                    <Switch
-                      size="lg"
-                      checked={preferences[category][channel]}
-                      onCheckedChange={(checked) =>
-                        toggle(category, channel, checked)
-                      }
-                      disabled={isPending || ALWAYS_ON.includes(category)}
-                      aria-label={`${t(`categories.${category}`)} – ${t(channel)}`}
-                      className="cursor-pointer"
-                    />
-                  </span>
-                ))}
-              </div>
+                {t(channel)}
+              </span>
             ))}
           </div>
 
-          <SubmitBtn
-            label={t("save")}
-            loadingLabel={t("saving")}
-            loading={isPending}
-            disabled={
-              Object.keys(changedPreferences(saved, preferences)).length === 0
-            }
-            className="h-auto w-auto self-start rounded-2xl px-7 py-3.5 text-sm"
-          />
-        </form>
-      </CardContent>
-    </Card>
+          {CATEGORIES.map((category) => (
+            <div
+              key={category}
+              role="row"
+              className="flex items-center gap-4 border-b border-border py-3.5"
+            >
+              <span role="rowheader" className="flex flex-1 flex-col text-[15px]">
+                {t(`categories.${category}`)}
+                {ALWAYS_ON.includes(category) && (
+                  <span className="text-xs text-foreground-2">
+                    {t("alwaysOn")}
+                  </span>
+                )}
+              </span>
+
+              {CHANNELS.map((channel) => (
+                <span
+                  key={channel}
+                  role="cell"
+                  className="flex w-16 justify-center"
+                >
+                  <Switch
+                    size="lg"
+                    checked={preferences[category][channel]}
+                    onCheckedChange={(checked) =>
+                      toggle(category, channel, checked)
+                    }
+                    disabled={isPending || ALWAYS_ON.includes(category)}
+                    aria-label={`${t(`categories.${category}`)} – ${t(channel)}`}
+                    className="cursor-pointer"
+                  />
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+
+        <SubmitBtn
+          label={t("save")}
+          loadingLabel={t("saving")}
+          loading={isPending}
+          disabled={
+            Object.keys(changedPreferences(saved, preferences)).length === 0
+          }
+          className="h-auto w-auto self-start rounded-2xl px-7 py-3.5 text-sm"
+        />
+      </form>
+    </ProfileCard>
   );
 }

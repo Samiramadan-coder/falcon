@@ -9,7 +9,7 @@ import {
   ActionPanel,
   BackLink,
   DetailCard,
-} from "@/components/my-courses/detail-card";
+} from "@/components/reusable/detail/detail-card";
 import SessionBooking from "@/components/learning/session-booking";
 import SessionsList from "@/components/learning/sessions-list";
 import type { SessionKind } from "@/types/learning";

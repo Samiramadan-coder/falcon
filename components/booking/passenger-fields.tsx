@@ -2,13 +2,13 @@
 
 import { ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { DATE_PATTERN } from "@/lib/time";
 import { useWatch, type UseFormReturn } from "react-hook-form";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { useToday } from "@/hooks/use-today";
 import { ageOn, passengerAgeRules } from "@/lib/passenger-age";
 import {
-  DATE_PATTERN,
   WEIGHT_MAX_KG,
   WEIGHT_MIN_KG,
   type BookingValues,

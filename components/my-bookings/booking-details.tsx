@@ -1,11 +1,9 @@
-import { cn } from "@/lib/utils";
 import ReviewForm from "./review-form";
 import CancelBooking from "./cancel-booking";
 import WeatherChoice from "./weather-choice";
 import type { ReactNode } from "react";
-import { ArrowLeft, Download } from "lucide-react";
-import { Link } from "@/i18n/navigation";
 import ReviewStars from "./review-stars";
+import { translateOr } from "@/lib/translate-or";
 import { formatMoney } from "@/lib/money";
 import type { Locale } from "@/i18n/routing";
 import type { Booking } from "@/types/bookings";
@@ -15,14 +13,20 @@ import { Separator } from "@/components/ui/separator";
 import { getBusinessSettings } from "@/lib/business-settings";
 import type { Checkout } from "@/types/wallet";
 import CheckoutNotice from "@/components/reusable/checkout-notice";
-import PayBooking from "./pay-booking";
+import PayByCard from "@/components/reusable/pay-by-card";
+import { payBooking } from "@/lib/api/bookings";
 import type { DateTimeFormatOptions } from "next-intl";
 import BookingStatusBadge from "./booking-status-badge";
 import { bookedMinutes, bookedName } from "./booking-display";
 import { getVoucherCompany } from "@/lib/voucher-company";
 import BoardingPassQr from "@/components/booking/boarding-pass-qr";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  BackLink,
+  DetailCard,
+  DetailRows,
+  InvoiceLink,
+} from "@/components/reusable/detail/detail-card";
 
 const CANCELLABLE_STATUSES: string[] = ["confirmed", "pending_payment"];
 
@@ -40,48 +44,6 @@ function isCancellable(booking: Booking) {
 // cancel_reason is free text when the customer cancels, but a system code
 // (a single snake_case token such as "weather") when the platform does.
 const SYSTEM_REASON = /^[a-z]+(?:_[a-z]+)*$/;
-
-function Section({
-  title,
-  children,
-  className,
-}: {
-  title: string;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <Card
-      className={cn(
-        "gap-5 rounded-2xl py-6 text-[15px] ring-border [--card-spacing:--spacing(6)]",
-        className,
-      )}
-    >
-      <CardHeader>
-        <CardTitle className="font-big-shoulders text-xl font-extrabold">
-          {title}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>{children}</CardContent>
-    </Card>
-  );
-}
-
-// Label on the start, value on the end. Rows with no value are left out.
-function Rows({ rows }: { rows: [string, ReactNode][] }) {
-  return (
-    <dl className="flex flex-col gap-3">
-      {rows
-        .filter(([, value]) => value != null && value !== false && value !== "")
-        .map(([label, value]) => (
-          <div key={label} className="flex justify-between gap-4">
-            <dt className="text-foreground-2">{label}</dt>
-            <dd className="text-end font-semibold">{value}</dd>
-          </div>
-        ))}
-    </dl>
-  );
-}
 
 // `checkout` is the card payment the gateway just sent the customer back
 // from, if any.
@@ -118,15 +80,8 @@ export default async function BookingDetails({
   } as const;
 
   // Falls back to the API's raw value for anything not translated yet.
-  const label = (group: string, value: string) => {
-    const key = `${group}.${value}` as Parameters<typeof t>[0];
-    return t.has(key) ? t(key) : value;
-  };
-
-  const refundLabel = (group: "statuses", value: string) => {
-    const key = `${group}.${value}` as Parameters<typeof tRefund>[0];
-    return tRefund.has(key) ? tRefund(key) : value;
-  };
+  const label = (group: string, value: string) =>
+    translateOr(t, `${group}.${value}`, value);
 
   const { price, payment, refund, boarding_pass: pass } = booking;
   // A company voucher paid for it: payment.reference is its code.
@@ -163,13 +118,7 @@ export default async function BookingDetails({
 
   return (
     <div className="flex flex-col gap-7">
-      <Link
-        href="/my-bookings"
-        className="flex w-fit items-center gap-2 text-sm font-semibold text-foreground-2 hover:text-foreground"
-      >
-        <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
-        {t("details.back")}
-      </Link>
+      <BackLink href="/my-bookings" label={t("details.back")} />
 
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-2">
@@ -216,8 +165,9 @@ export default async function BookingDetails({
                 })
               : t("pay.note")}
           </p>
-          <PayBooking
+          <PayByCard
             reference={booking.reference}
+            pay={payBooking}
             label={t("pay.action", { amount: money(price.total) })}
           />
         </div>
@@ -254,13 +204,13 @@ export default async function BookingDetails({
       <div className="grid items-start gap-5 lg:grid-cols-[1fr_24rem]">
         <div className="flex flex-col gap-5">
           {weatherChoice && (
-            <Section title={t("weather.title")}>
+            <DetailCard title={t("weather.title")}>
               <WeatherChoice booking={booking} choice={weatherChoice} />
-            </Section>
+            </DetailCard>
           )}
 
-          <Section title={t("details.flight")}>
-            <Rows
+          <DetailCard title={t("details.flight")}>
+            <DetailRows
               rows={[
                 [
                   t("columns.service"),
@@ -304,11 +254,11 @@ export default async function BookingDetails({
                 ],
               ]}
             />
-          </Section>
+          </DetailCard>
 
           {/* Once staff mark the flight completed; a review is sent once. */}
           {(booking.review || booking.can_review) && (
-            <Section title={t("review.title")}>
+            <DetailCard title={t("review.title")}>
               {booking.review ? (
                 <div className="flex flex-col gap-3">
                   <div className="flex flex-wrap items-center justify-between gap-3">
@@ -331,10 +281,10 @@ export default async function BookingDetails({
               ) : (
                 <ReviewForm reference={booking.reference} />
               )}
-            </Section>
+            </DetailCard>
           )}
 
-          <Section title={t("details.passengers")}>
+          <DetailCard title={t("details.passengers")}>
             <ul className="flex flex-col gap-4">
               {booking.passengers.map((passenger, index) => (
                 <li
@@ -373,14 +323,14 @@ export default async function BookingDetails({
                 </li>
               ))}
             </ul>
-          </Section>
+          </DetailCard>
 
           {booking.notes && (
-            <Section title={t("details.notes")}>
+            <DetailCard title={t("details.notes")}>
               <p className="whitespace-pre-line text-foreground-2">
                 {booking.notes}
               </p>
-            </Section>
+            </DetailCard>
           )}
         </div>
 
@@ -391,7 +341,7 @@ export default async function BookingDetails({
             !booking.cancelled_at &&
             !booking.completed_at &&
             !pass.checked_in_at && (
-              <Section title={t("details.boardingPass")}>
+              <DetailCard title={t("details.boardingPass")}>
                 <div className="flex flex-col items-center gap-3 text-center">
                   <BoardingPassQr
                     qr={pass.qr}
@@ -404,11 +354,11 @@ export default async function BookingDetails({
                     {t("details.qrHint")}
                   </p>
                 </div>
-              </Section>
+              </DetailCard>
             )}
 
           {cancellable && (
-            <Section title={t("cancel.manage")}>
+            <DetailCard title={t("cancel.manage")}>
               <div className="flex flex-col gap-4">
                 <p className="text-foreground-2">
                   {t("cancel.policy", {
@@ -422,12 +372,12 @@ export default async function BookingDetails({
                   pointsRedeemed={price.points?.redeemed ?? 0}
                 />
               </div>
-            </Section>
+            </DetailCard>
           )}
 
-          <Section title={t("details.price")}>
+          <DetailCard title={t("details.price")}>
             <div className="flex flex-col gap-3">
-              <Rows
+              <DetailRows
                 rows={[
                   ...price.lines.map((line): [string, ReactNode] => [
                     line.quantity > 1
@@ -450,7 +400,7 @@ export default async function BookingDetails({
                 ]}
               />
               <Separator />
-              <Rows
+              <DetailRows
                 rows={[
                   [t("details.subtotal"), money(price.subtotal)],
                   [
@@ -470,10 +420,10 @@ export default async function BookingDetails({
                 </p>
               )}
             </div>
-          </Section>
+          </DetailCard>
 
-          <Section title={t("details.payment")}>
-            <Rows
+          <DetailCard title={t("details.payment")}>
+            <DetailRows
               rows={[
                 [t("details.method"), label("details.methods", payment.method)],
                 [
@@ -496,16 +446,11 @@ export default async function BookingDetails({
                 [
                   t("details.invoice"),
                   booking.invoice && (
-                    <a
+                    <InvoiceLink
                       key="invoice"
-                      href={`/api/invoices/${encodeURIComponent(booking.invoice)}`}
-                      target="_blank"
-                      rel="noopener"
-                      className="inline-flex items-center gap-1.5 text-primary underline-offset-4 hover:underline"
-                    >
-                      <Download className="size-4" aria-hidden="true" />
-                      <span dir="ltr">{booking.invoice}</span>
-                    </a>
+                      number={booking.invoice}
+                      newTab
+                    />
                   ),
                 ],
                 [
@@ -519,13 +464,20 @@ export default async function BookingDetails({
                 ],
               ]}
             />
-          </Section>
+          </DetailCard>
 
           {refund && (
-            <Section title={t("details.refund")}>
-              <Rows
+            <DetailCard title={t("details.refund")}>
+              <DetailRows
                 rows={[
-                  [t("columns.status"), refundLabel("statuses", refund.status)],
+                  [
+                    t("columns.status"),
+                    translateOr(
+                      tRefund,
+                      `statuses.${refund.status}`,
+                      refund.status,
+                    ),
+                  ],
                   [
                     t("details.refundAmount"),
                     formatMoney(
@@ -554,11 +506,11 @@ export default async function BookingDetails({
                   [tRefund("decision"), refund.decision_reason],
                 ]}
               />
-            </Section>
+            </DetailCard>
           )}
 
-          <Section title={t("details.contact")}>
-            <Rows
+          <DetailCard title={t("details.contact")}>
+            <DetailRows
               rows={[
                 [t("details.name"), booking.contact.name],
                 [
@@ -575,7 +527,7 @@ export default async function BookingDetails({
                 ],
               ]}
             />
-          </Section>
+          </DetailCard>
         </div>
       </div>
     </div>

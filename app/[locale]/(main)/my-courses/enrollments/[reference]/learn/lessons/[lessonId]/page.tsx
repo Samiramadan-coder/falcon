@@ -13,7 +13,7 @@ import Container from "@/components/reusable/container";
 import { accountPageClassName } from "@/components/reusable/account-list";
 import LessonPlayer from "@/components/learning/lesson-player";
 import LessonBlocked from "@/components/learning/lesson-blocked";
-import { BackLink } from "@/components/my-courses/detail-card";
+import { BackLink } from "@/components/reusable/detail/detail-card";
 
 const lessonIdOf = (value: string) => {
   const id = Number(value);

@@ -1,5 +1,5 @@
 import * as motion from "motion/react-client";
-import { unstable_rethrow } from "next/navigation";
+import { orNull } from "@/lib/or-null";
 import { getLocale, getTranslations } from "next-intl/server";
 import { fadeUp } from "@/lib/motion";
 import { formatAmount } from "@/lib/utils";
@@ -16,14 +16,6 @@ import { formatMoney } from "@/lib/money";
 import type { Locale } from "@/i18n/routing";
 import DashboardImage from "@/components/reusable/dashboard-image";
 import { cn } from "@/lib/utils";
-
-// Numbers the section can do without: left out if they fail to load. The
-// sign-in redirect of an expired session still goes through.
-const orNull = <T,>(promise: Promise<T>) =>
-  promise.catch((error) => {
-    unstable_rethrow(error);
-    return null;
-  });
 
 // The signed-in member's live balance and points; null for guests.
 async function getMemberNumbers() {

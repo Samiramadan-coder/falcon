@@ -15,13 +15,9 @@ import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import AuthCard from "@/components/auth/auth-card";
 import { getLocale, getTranslations } from "next-intl/server";
+import { isolateLtr } from "@/lib/utils";
 import { VERIFICATION_CODE_LENGTH } from "@/lib/validations/auth";
 import VerificationForm from "@/components/auth/verification-form";
-
-// Unicode "left-to-right isolate" and "pop directional isolate". Written as
-// code points because the characters themselves are invisible.
-const LRI = String.fromCodePoint(0x2066);
-const PDI = String.fromCodePoint(0x2069);
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Auth.Verification");
@@ -54,7 +50,7 @@ export default async function VerifyOtpPage({
         length: VERIFICATION_CODE_LENGTH,
         // Isolated as left-to-right (LRI … PDI) so a phone number like
         // "+97150*****64" doesn't get reordered inside Arabic text.
-        destination: `${LRI}${pending.destination}${PDI}`,
+        destination: isolateLtr(pending.destination),
       })}
     >
       <VerificationForm

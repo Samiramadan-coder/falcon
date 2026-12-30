@@ -7,7 +7,7 @@ import { formatDate } from "@/lib/time";
 import { verifyCertificate } from "@/lib/learning";
 import Container from "@/components/reusable/container";
 import { accountPageClassName } from "@/components/reusable/account-list";
-import { DetailRows } from "@/components/my-courses/detail-card";
+import { DetailRows } from "@/components/reusable/detail/detail-card";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Pages.Certificates.verify");

@@ -1,3 +1,4 @@
+import type { Envelope, Page } from "@/types/api";
 import type { Money, Translated } from "@/types/fleet";
 
 // Corporate vouchers (EFA-61): GET /v1/corporate/catalog, POST
@@ -224,17 +225,6 @@ export type CorporateCompanyDetails = {
   contact_name?: string;
   email?: string;
   phone?: string;
-};
-
-type Envelope<T> = { success: boolean; message: string; data: T };
-
-type Page<T> = Envelope<T[]> & {
-  meta: {
-    current_page: number;
-    per_page: number;
-    total: number;
-    last_page: number;
-  };
 };
 
 export type CorporateCatalogResponse = Envelope<CorporateCatalog>;

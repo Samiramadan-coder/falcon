@@ -2,7 +2,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { formatMoney } from "@/lib/money";
 import { Separator } from "@/components/ui/separator";
 import type { Money } from "@/types/fleet";
-import { DetailRow } from "@/components/my-courses/detail-card";
+import { DetailRow } from "@/components/reusable/detail/detail-card";
 import { applyCardClassName, applyCardTitleClassName } from "./shared";
 
 // The administrative approval fee: from the settings before applying, from

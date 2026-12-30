@@ -1,7 +1,7 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { formatDate } from "@/lib/time";
 import { formatMoney } from "@/lib/money";
-import { ActionPanel, TextLink } from "@/components/my-courses/detail-card";
+import { ActionPanel, TextLink } from "@/components/reusable/detail/detail-card";
 
 // Why a lesson can't be opened (GET /lessons/{id} answers 422): earlier
 // lessons or tests first, an installment overdue (data.number, due_on,

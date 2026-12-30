@@ -1,13 +1,5 @@
+import type { Envelope, Page } from "@/types/api";
 import type { Money } from "@/types/fleet";
-
-type Envelope<T> = { success: boolean; message: string; data: T };
-
-type PageMeta = {
-  current_page: number;
-  per_page: number;
-  total: number;
-  last_page: number;
-};
 
 // GET /v1/me/wallet: the signed-in member's wallet.
 export type Wallet = {
@@ -51,9 +43,7 @@ export type WalletResponse = Envelope<{
   latest_entries: WalletEntry[];
 }>;
 
-export type WalletEntriesResponse = Envelope<WalletEntry[]> & {
-  meta: PageMeta;
-};
+export type WalletEntriesResponse = Page<WalletEntry>;
 
 // Filters of GET /v1/me/wallet/entries, as on the /wallet URL.
 export type WalletEntriesFilter = {

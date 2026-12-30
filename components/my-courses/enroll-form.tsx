@@ -15,7 +15,7 @@ import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
 import FormError from "@/components/reusable/form-error";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import { useMoney } from "@/components/booking/use-money";
-import { DetailRow } from "./detail-card";
+import { DetailRow } from "@/components/reusable/detail/detail-card";
 import PaymentMethodPicker, {
   isWalletShort,
 } from "@/components/academy/payment-method-picker";

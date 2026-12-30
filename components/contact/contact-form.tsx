@@ -188,7 +188,7 @@ export default function ContactForm() {
                     aria-invalid={!!errors.subject}
                     className={cn(
                       controlClassName,
-                      "data-[size=default]:h-13 dark:bg-background dark:hover:bg-background data-placeholder:text-foreground-2/40 [&_svg:not([class*='size-'])]:size-5",
+                      "data-[size=default]:h-13 data-placeholder:text-foreground-2/40 [&_svg:not([class*='size-'])]:size-5",
                     )}
                   >
                     <SelectValue

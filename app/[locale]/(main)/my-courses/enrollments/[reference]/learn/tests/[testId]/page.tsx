@@ -6,7 +6,7 @@ import { getLearning, getTestAttempts } from "@/lib/learning";
 import { learnHref, lessonHref } from "@/constants/academy";
 import Container from "@/components/reusable/container";
 import { accountPageClassName } from "@/components/reusable/account-list";
-import { BackLink } from "@/components/my-courses/detail-card";
+import { BackLink } from "@/components/reusable/detail/detail-card";
 import TestRunner from "@/components/learning/test-runner";
 
 const testIdOf = (value: string) => {

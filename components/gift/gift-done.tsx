@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import { Check, Copy, Info } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { formatDate } from "@/lib/time";
+import { useCopy } from "@/hooks/use-copy";
+import { useDate } from "@/hooks/use-date";
 import type { Gift } from "@/types/gift";
 import { useMoney } from "@/components/booking/use-money";
 import { useGiftLabel } from "./use-gift-label";
@@ -19,24 +19,12 @@ export default function GiftDone({
   onAnother: () => void;
 }) {
   const t = useTranslations();
-  const format = useFormatter();
   const money = useMoney();
   const label = useGiftLabel();
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopy();
 
-  const day = (date: string) =>
-    formatDate(format, date);
+  const day = useDate();
   const code = gift.code ?? "";
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
-    }
-  };
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
@@ -70,7 +58,7 @@ export default function GiftDone({
 
       <button
         type="button"
-        onClick={copy}
+        onClick={() => copy(code)}
         className="inline-flex h-13 w-fit cursor-pointer items-center gap-2 rounded-full border border-border px-6 text-[15px] font-bold transition-colors hover:border-primary"
       >
         {copied ? (

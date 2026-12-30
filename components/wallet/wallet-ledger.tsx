@@ -3,6 +3,8 @@
 import { useTransition } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useDate } from "@/hooks/use-date";
+import { translateOr } from "@/lib/translate-or";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import {
@@ -19,7 +21,6 @@ import {
   cardTitleClassName,
   chipClassName,
   panelClassName,
-  useDate,
 } from "./wallet-ui";
 
 // Every movement of the wallet, straight from GET /me/wallet/entries. The
@@ -55,10 +56,7 @@ export default function WalletLedger({
     );
   };
 
-  const typeLabel = (type: string) => {
-    const key = `types.${type}` as Parameters<typeof t>[0];
-    return t.has(key) ? t(key) : type;
-  };
+  const typeLabel = (type: string) => translateOr(t, `types.${type}`, type);
 
   return (
     <section className={cardClassName}>

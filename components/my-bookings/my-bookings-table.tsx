@@ -1,3 +1,4 @@
+import { translateOr } from "@/lib/translate-or";
 import {
   Table,
   TableBody,
@@ -49,10 +50,7 @@ export default async function MyBookingsTable({
   const day = { day: "numeric", month: "short", year: "numeric" } as const;
 
   // Falls back to the API's raw value for types not translated yet.
-  const typeLabel = (type: string) => {
-    const key = `types.${type}` as Parameters<typeof t>[0];
-    return t.has(key) ? t(key) : type;
-  };
+  const typeLabel = (type: string) => translateOr(t, `types.${type}`, type);
 
   const rows = bookings.map((booking) => ({
     booking,

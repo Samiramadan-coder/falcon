@@ -1,5 +1,6 @@
 import {
   createLoader,
+  createSerializer,
   parseAsInteger,
   parseAsString,
   parseAsStringLiteral,
@@ -9,8 +10,6 @@ import {
 // past list tickets (GET /me/tickets?when=), registrations every
 // registration, cancelled ones too (GET /me/event-registrations).
 export const ticketsTabs = ["upcoming", "past", "registrations"] as const;
-
-export type TicketsTab = (typeof ticketsTabs)[number];
 
 // ?tab=past&page=2. No `tab`, or an unknown value, means upcoming.
 // ?checkout= is a card payment the gateway sent the customer back from.
@@ -22,3 +21,6 @@ export const ticketsSearchParams = {
 };
 
 export const loadTicketsSearchParams = createLoader(ticketsSearchParams);
+
+// The tab and page as "?tab=…", or "" for the defaults.
+export const ticketsSearch = createSerializer(ticketsSearchParams);

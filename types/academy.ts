@@ -1,3 +1,4 @@
+import type { Envelope, Page } from "@/types/api";
 import type { Locale } from "@/i18n/routing";
 import type { AircraftCategory, Money, Translated } from "@/types/fleet";
 import type { Checkout } from "@/types/wallet";
@@ -61,15 +62,6 @@ export type CourseResponse = {
 };
 
 // ── Applications and enrollments (spec: Customer / Academy) ─────────────────
-
-type Envelope<T> = { success: boolean; message: string; data: T };
-
-type PageMeta = {
-  current_page: number;
-  per_page: number;
-  total: number;
-  last_page: number;
-};
 
 // How a fee or an installment was paid. pay_at_desk while staff haven't
 // recorded it yet.
@@ -273,12 +265,10 @@ export type Enrollment = {
 };
 
 export type ApplicationResponse = Envelope<{ application: CourseApplication }>;
-export type ApplicationsResponse = Envelope<CourseApplication[]> & {
-  meta: PageMeta;
-};
+export type ApplicationsResponse = Page<CourseApplication>;
 export type EnrollmentResponse = Envelope<{ enrollment: Enrollment }>;
 export type BankTransferResponse = Envelope<{
   transfer: BankTransfer;
   enrollment: Enrollment;
 }>;
-export type EnrollmentsResponse = Envelope<Enrollment[]> & { meta: PageMeta };
+export type EnrollmentsResponse = Page<Enrollment>;

@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  VERIFICATION_CODE_LENGTH,
   verificationSchema,
   type VerificationValues,
 } from "@/lib/validations/auth";
@@ -10,12 +9,13 @@ import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { getErrorMessage } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { Controller, useForm } from "react-hook-form";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useCountdown } from "@/hooks/use-countdown";
+import ResendCode from "./resend-code";
 import { zodResolver } from "@hookform/resolvers/zod";
-import OtpInput from "@/components/reusable/otp-input";
+import CodeField from "./code-field";
 import SubmitBtn from "@/components/reusable/submit-btn";
 import { savedLocale } from "@/i18n/routing";
 import { callbackLocale, callbackTarget } from "@/lib/auth-routes";
@@ -39,14 +39,8 @@ export default function VerificationForm({
   const t = useTranslations();
   const router = useRouter();
   const schema = useMemo(() => verificationSchema(t), [t]);
-  const [resendIn, setResendIn] = useState(initial);
+  const [resendIn, setResendIn] = useCountdown(initial);
   const [isResending, setIsResending] = useState(false);
-
-  useEffect(() => {
-    if (resendIn <= 0) return;
-    const timer = setTimeout(() => setResendIn((value) => value - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [resendIn]);
 
   const {
     control,
@@ -114,47 +108,22 @@ export default function VerificationForm({
       className="flex flex-col gap-6"
       onSubmit={handleSubmit(onSubmit)}
     >
-      <div className="flex flex-col gap-2.5">
-        <Controller
-          control={control}
-          name="code"
-          render={({ field }) => (
-            <OtpInput
-              {...field}
-              id="code"
-              length={VERIFICATION_CODE_LENGTH}
-              aria-label={t("Auth.Verification.label")}
-              aria-invalid={!!errors.code}
-              aria-required
-              autoFocus
-            />
-          )}
-        />
-        <FieldError className="text-center text-sm" errors={[errors.code]} />
-      </div>
+      <Controller
+        control={control}
+        name="code"
+        render={({ field }) => <CodeField field={field} error={errors.code} />}
+      />
 
       <FieldError className="text-center" errors={[errors.root]} />
 
       <SubmitBtn label={t("Auth.Verification.submit")} loading={isSubmitting} />
 
-      <p className="text-center text-[14px] text-foreground-2">
-        {t("Auth.Verification.noCode")}{" "}
-        {resendIn > 0 ? (
-          <span aria-live="polite">
-            {t("Auth.Verification.resendIn", { seconds: resendIn })}
-          </span>
-        ) : (
-          <Button
-            type="button"
-            variant="link"
-            className="h-auto cursor-pointer p-0 text-[14px]"
-            disabled={isResending || isSubmitting}
-            onClick={onResend}
-          >
-            {t("Auth.Verification.resend")}
-          </Button>
-        )}
-      </p>
+      <ResendCode
+        seconds={resendIn}
+        disabled={isResending || isSubmitting}
+        onResend={onResend}
+        className="text-center text-[14px] text-foreground-2"
+      />
     </form>
   );
 }

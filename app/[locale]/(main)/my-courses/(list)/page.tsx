@@ -5,8 +5,12 @@ import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 import { getCheckout } from "@/lib/api/wallet";
 import { getMyApplications, getMyEnrollments } from "@/lib/academy";
-import { loadMyCoursesSearchParams } from "@/lib/my-courses-search-params";
-import { applicationHref, enrollmentHref } from "@/constants/academy";
+import { loadMyCoursesSearchParams, myCoursesSearch } from "@/lib/my-courses-search-params";
+import {
+  applicationHref,
+  enrollmentHref,
+  MY_COURSES_PATH,
+} from "@/constants/academy";
 import { buttonVariants } from "@/components/ui/button";
 import Container from "@/components/reusable/container";
 import {
@@ -17,7 +21,7 @@ import MyCoursesTabs from "@/components/my-courses/my-courses-tabs";
 import ApplicationList from "@/components/my-courses/application-list";
 import EnrollmentList from "@/components/my-courses/enrollment-list";
 import MyCoursesHeading from "@/components/my-courses/my-courses-heading";
-import MyCoursesPagination from "@/components/my-courses/my-courses-pagination";
+import PageNav from "@/components/reusable/page-nav";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Pages.MyCourses");
@@ -95,8 +99,9 @@ export default async function MyCoursesPage({
             <EnrollmentList enrollments={enrollments!.data} />
           )}
 
-          <MyCoursesPagination
-            tab={tab}
+          <PageNav
+            label={t("pagination")}
+            href={(page) => `${MY_COURSES_PATH}${myCoursesSearch({ tab, page })}`}
             page={meta.current_page}
             lastPage={meta.last_page}
           />

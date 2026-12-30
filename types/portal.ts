@@ -1,3 +1,4 @@
+import type { Envelope, Page } from "@/types/api";
 import type { Invoice } from "@/types/account";
 import type { Money, Translated } from "@/types/fleet";
 import type {
@@ -121,17 +122,6 @@ export type RecipientsResult = {
   assigned: number;
   sent_now: number;
   scheduled: number;
-};
-
-type Envelope<T> = { success: boolean; message: string; data: T };
-
-type Page<T> = Envelope<T[]> & {
-  meta: {
-    current_page: number;
-    per_page: number;
-    total: number;
-    last_page: number;
-  };
 };
 
 export type PortalOverviewResponse = Envelope<{ overview: PortalOverview }>;

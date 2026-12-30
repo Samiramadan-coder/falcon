@@ -91,7 +91,7 @@ function BarSelect({
       <SelectTrigger
         className={cn(
           cellClassName,
-          "h-auto! w-full items-stretch justify-start rounded-none border-0 border-b bg-transparent dark:bg-transparent dark:hover:bg-foreground/4 py-4 ps-6 pe-6 text-start focus-visible:ring-0 disabled:opacity-100 data-placeholder:text-foreground-2 lg:border-b-0",
+          "h-auto! w-full items-stretch justify-start rounded-none border-0 border-b bg-transparent py-4 ps-6 pe-6 text-start focus-visible:ring-0 disabled:opacity-100 data-placeholder:text-foreground-2 lg:border-b-0",
           "[&>svg]:absolute [&>svg]:inset-e-5 [&>svg]:bottom-4.5 [&>svg]:text-foreground-2/70 disabled:[&>svg]:hidden",
           className,
         )}

@@ -14,3 +14,8 @@ export const formatAmount = (value: number, fractionDigits = 0) =>
 // Whole dirhams without decimals, anything with fils to two places.
 export const formatAed = (value: number) =>
   formatAmount(value, Number.isInteger(value) ? 0 : 2);
+
+// Keeps a phone number or an email in one piece inside Arabic text: Unicode
+// "left-to-right isolate" … "pop directional isolate".
+export const isolateLtr = (text: string) =>
+  `${String.fromCodePoint(0x2066)}${text}${String.fromCodePoint(0x2069)}`;

@@ -6,7 +6,7 @@ import { formatMoney } from "@/lib/money";
 import { enrollmentHref, learnHref } from "@/constants/academy";
 import type { Enrollment } from "@/types/academy";
 import { AccountRow, Details } from "@/components/reusable/account-list";
-import { TextLink } from "./detail-card";
+import { TextLink } from "@/components/reusable/detail/detail-card";
 import CourseStatusBadge from "./course-status-badge";
 
 // Every enrollment, newest first: how much is paid and what's left. A row

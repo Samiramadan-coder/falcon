@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DATE_PATTERN } from "@/lib/time";
 import type { T } from "@/types/common";
 import { NOTES_MAX } from "@/constants/booking";
 import { ageOn } from "@/lib/passenger-age";
@@ -7,7 +8,6 @@ const NAME_MIN = 2;
 const ID_MIN = 5;
 // Digits with an optional leading +, spaces and dashes allowed.
 const PHONE_PATTERN = /^\+?[\d\s-]{7,20}$/;
-export const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 // Sanity bounds for a passenger's weight, in kg.
 export const WEIGHT_MIN_KG = 10;
 export const WEIGHT_MAX_KG = 250;

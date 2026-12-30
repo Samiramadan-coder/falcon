@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { useCopy } from "@/hooks/use-copy";
 import { Button } from "@/components/ui/button";
 
 // An icon button that copies `value`, with a tick for two seconds and a
@@ -10,30 +10,22 @@ export default function CopyButton({
   value,
   label,
   copiedLabel,
+  size = "icon-sm",
 }: {
   value: string;
   label: string;
   copiedLabel: string;
+  size?: "icon-sm" | "icon";
 }) {
-  const [copied, setCopied] = useState(false);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
-    }
-  };
+  const { copied, copy } = useCopy();
 
   return (
     <>
       <Button
         type="button"
         variant="ghost"
-        size="icon-sm"
-        onClick={copy}
+        size={size}
+        onClick={() => copy(value)}
         aria-label={label}
         className="shrink-0 cursor-pointer text-foreground-2 hover:text-primary"
       >

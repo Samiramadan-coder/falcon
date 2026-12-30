@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { QrCode } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { translateOr } from "@/lib/translate-or";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
@@ -132,7 +133,6 @@ export default function PortalVoucherTable({
             {vouchers.map((voucher) => {
               const { code, recipient, booking } = voucher;
               const status = statusOf(voucher);
-              const statusKey = labelOf(voucher) as "statuses.sent";
               const usable = voucher.status === "ready";
 
               return (
@@ -173,7 +173,7 @@ export default function PortalVoucherTable({
                           "bg-foreground/10 text-foreground-2",
                       )}
                     >
-                      {t.has(statusKey) ? t(statusKey) : status}
+                      {translateOr(t, labelOf(voucher), status)}
                     </Badge>
                     {booking && (
                       <span className="mt-1 block text-[13px] text-foreground-2">

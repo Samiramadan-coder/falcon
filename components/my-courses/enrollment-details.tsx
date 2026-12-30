@@ -32,7 +32,7 @@ import {
   DetailRows,
   InvoiceLink,
   TextLink,
-} from "./detail-card";
+} from "@/components/reusable/detail/detail-card";
 
 // One enrollment: whether the trainee is blocked, the next installment to
 // pay, the price and every installment with its invoice. `checkout` is the

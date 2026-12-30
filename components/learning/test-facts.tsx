@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import type { HubTest } from "@/types/learning";
-import { DetailRows } from "@/components/my-courses/detail-card";
+import { DetailRows } from "@/components/reusable/detail/detail-card";
 
 // A module test's rules and where the trainee stands, on the hub and on the
 // test's own page. `retakeAt` is when it opens again, already formatted.

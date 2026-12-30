@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslations } from "next-intl";
+import { setActionErrors } from "@/lib/form-errors";
 import { cn, getErrorMessage } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { FieldError } from "@/components/ui/field";
@@ -30,8 +31,6 @@ import {
 } from "@/lib/validations/auth";
 
 const SIGN_IN_FIELDS = ["login", "password"] as const;
-
-type SignInField = (typeof SIGN_IN_FIELDS)[number];
 
 export default function SignInForm({ callbackUrl }: { callbackUrl?: string }) {
   const router = useRouter();
@@ -69,18 +68,7 @@ export default function SignInForm({ callbackUrl }: { callbackUrl?: string }) {
       }
 
       if (!result.ok) {
-        const fieldErrors = Object.entries(result.fieldErrors ?? {}).filter(
-          (entry): entry is [SignInField, string] =>
-            SIGN_IN_FIELDS.includes(entry[0] as SignInField),
-        );
-
-        fieldErrors.forEach(([field, message], index) =>
-          setError(field, { message }, { shouldFocus: index === 0 }),
-        );
-
-        if (fieldErrors.length === 0) {
-          setError("root", { message: result.message });
-        }
+        setActionErrors(setError, result, SIGN_IN_FIELDS);
 
         return;
       }

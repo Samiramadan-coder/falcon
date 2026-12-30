@@ -1,3 +1,4 @@
+import type { Envelope, Page } from "@/types/api";
 import type { Aircraft, Money, Translated } from "@/types/fleet";
 import type { Checkout } from "@/types/wallet";
 
@@ -114,15 +115,6 @@ export type GiftAircraftOption = {
   cover: string | null;
 };
 
-type Envelope<T> = { success: boolean; message: string; data: T };
-
-type PageMeta = {
-  current_page: number;
-  per_page: number;
-  total: number;
-  last_page: number;
-};
-
 // checkout: the card payment page to open (payment_method online), else null.
 export type GiftResponse = Envelope<{
   gift: Gift & { checkout?: Checkout | null };
@@ -136,8 +128,6 @@ export type RedeemGiftResponse = Envelope<{
   booking_credit: BookingCredit | null;
 }>;
 
-export type MyGiftsResponse = Envelope<Gift[]> & { meta: PageMeta };
+export type MyGiftsResponse = Page<Gift>;
 
-export type BookingCreditsResponse = Envelope<BookingCredit[]> & {
-  meta: PageMeta;
-};
+export type BookingCreditsResponse = Page<BookingCredit>;

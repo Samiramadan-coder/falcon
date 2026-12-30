@@ -23,6 +23,7 @@ import { useMemo } from "react";
 import type { User } from "@/types/common";
 import { getDirection } from "@/i18n/routing";
 import { Input } from "@/components/ui/input";
+import { setActionErrors } from "@/lib/form-errors";
 import { cn, getErrorMessage } from "@/lib/utils";
 import { updateProfile } from "@/lib/api/profile";
 import { FieldError } from "@/components/ui/field";
@@ -31,11 +32,9 @@ import { COUNTRY_CODES } from "@/constants/countries";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocale, useTranslations } from "next-intl";
 import SubmitBtn from "@/components/reusable/submit-btn";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import ProfileCard from "./profile-card";
 
 const DETAIL_FIELDS = ["name", "date_of_birth", "nationality"] as const;
-
-type DetailField = (typeof DETAIL_FIELDS)[number];
 
 // The form's values for a user; dates may arrive as full ISO timestamps.
 function toFormValues(user: User): ProfileDetailsInput {
@@ -78,18 +77,7 @@ export default function ProfileDetails({ user }: { user: User }) {
       const result = await updateProfile(values);
 
       if (!result.ok) {
-        const fieldErrors = Object.entries(result.fieldErrors ?? {}).filter(
-          (entry): entry is [DetailField, string] =>
-            DETAIL_FIELDS.includes(entry[0] as DetailField),
-        );
-
-        fieldErrors.forEach(([field, message], index) =>
-          setError(field, { message }, { shouldFocus: index === 0 }),
-        );
-
-        if (fieldErrors.length === 0) {
-          setError("root", { message: result.message });
-        }
+        setActionErrors(setError, result, DETAIL_FIELDS);
         return;
       }
 
@@ -104,148 +92,140 @@ export default function ProfileDetails({ user }: { user: User }) {
   };
 
   return (
-    <Card className="gap-5 rounded-2xl ring-border [--card-spacing:--spacing(6)]">
-      <CardHeader className="gap-4">
-        <div className="flex items-center gap-3 text-sm text-primary before:block before:h-px before:w-6 before:bg-current">
-          {t("Pages.Profile.Details.eyebrow")}
-        </div>
-        <CardTitle className="font-big-shoulders text-xl font-extrabold">
-          {t("Pages.Profile.Details.title")}
-        </CardTitle>
-      </CardHeader>
-
-      <CardContent>
-        <form
-          noValidate
-          className="flex flex-col gap-4.5"
-          onSubmit={handleSubmit(onSubmit)}
+    <ProfileCard
+      eyebrow={t("Pages.Profile.Details.eyebrow")}
+      title={t("Pages.Profile.Details.title")}
+    >
+      <form
+        noValidate
+        className="flex flex-col gap-4.5"
+        onSubmit={handleSubmit(onSubmit)}
+      >
+        <LabeledField
+          id="name"
+          label={t("Pages.Profile.Details.name")}
+          error={errors.name}
         >
-          <LabeledField
+          <Input
             id="name"
-            label={t("Pages.Profile.Details.name")}
-            error={errors.name}
-          >
+            autoComplete="name"
+            aria-invalid={!!errors.name}
+            aria-required
+            className={controlClassName}
+            {...register("name")}
+          />
+        </LabeledField>
+
+        <div className="grid gap-4.5 sm:grid-cols-2">
+          {/* Read-only: a sign-in identity, not editable through /me. */}
+          <LabeledField id="mobile" label={t("Pages.Profile.Details.mobile")}>
             <Input
-              id="name"
-              autoComplete="name"
-              aria-invalid={!!errors.name}
-              aria-required
-              className={controlClassName}
-              {...register("name")}
-            />
-          </LabeledField>
-
-          <div className="grid gap-4.5 sm:grid-cols-2">
-            {/* Read-only: a sign-in identity, not editable through /me. */}
-            <LabeledField id="mobile" label={t("Pages.Profile.Details.mobile")}>
-              <Input
-                id="mobile"
-                type="tel"
-                dir="ltr"
-                readOnly
-                aria-describedby="identity-hint"
-                value={user.mobile ?? ""}
-                className={cn(controlClassName, "text-start opacity-70")}
-              />
-            </LabeledField>
-
-            <LabeledField
-              id="date_of_birth"
-              label={t("Pages.Profile.Details.dateOfBirth")}
-              error={errors.date_of_birth}
-            >
-              <Input
-                id="date_of_birth"
-                type="date"
-                autoComplete="bday"
-                max={new Date().toISOString().slice(0, 10)}
-                aria-invalid={!!errors.date_of_birth}
-                className={cn(controlClassName, "scheme-dark")}
-                {...register("date_of_birth")}
-              />
-            </LabeledField>
-          </div>
-
-          {/* Read-only, like the mobile above. */}
-          <LabeledField id="email" label={t("Pages.Profile.Details.email")}>
-            <Input
-              id="email"
-              type="email"
+              id="mobile"
+              type="tel"
               dir="ltr"
               readOnly
               aria-describedby="identity-hint"
-              value={user.email ?? ""}
+              value={user.mobile ?? ""}
               className={cn(controlClassName, "text-start opacity-70")}
             />
           </LabeledField>
 
-          <p id="identity-hint" className="-mt-2 text-sm text-muted-foreground">
-            {t("Pages.Profile.Details.identityHint")}
-          </p>
-
           <LabeledField
-            id="nationality"
-            label={t("Pages.Profile.Details.nationality")}
-            error={errors.nationality}
+            id="date_of_birth"
+            label={t("Pages.Profile.Details.dateOfBirth")}
+            error={errors.date_of_birth}
           >
-            <Controller
-              control={control}
-              name="nationality"
-              render={({ field }) => (
-                <Select
-                  // An empty value shows the placeholder.
-                  value={field.value}
-                  onValueChange={field.onChange}
-                  name={field.name}
-                  dir={getDirection(locale)}
-                >
-                  <SelectTrigger
-                    id="nationality"
-                    ref={field.ref}
-                    onBlur={field.onBlur}
-                    aria-invalid={!!errors.nationality}
-                    className={cn(
-                      controlClassName,
-                      "data-[size=default]:h-13 dark:bg-background dark:hover:bg-background data-placeholder:text-foreground [&_svg:not([class*='size-'])]:size-5",
-                    )}
-                  >
-                    <SelectValue
-                      placeholder={t(
-                        "Pages.Profile.Details.nationalityPlaceholder",
-                      )}
-                    />
-                  </SelectTrigger>
-
-                  <SelectContent
-                    position="popper"
-                    className="max-h-72 rounded-[14px] border border-border bg-card"
-                  >
-                    {countries.map(({ code, name }) => (
-                      <SelectItem
-                        key={code}
-                        value={code}
-                        className="py-2 text-[15px] text-white"
-                      >
-                        {name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
+            <Input
+              id="date_of_birth"
+              type="date"
+              autoComplete="bday"
+              max={new Date().toISOString().slice(0, 10)}
+              aria-invalid={!!errors.date_of_birth}
+              className={cn(controlClassName, "scheme-dark")}
+              {...register("date_of_birth")}
             />
           </LabeledField>
+        </div>
 
-          <FieldError errors={[errors.root]} />
-
-          <SubmitBtn
-            label={t("Pages.Profile.Details.save")}
-            loadingLabel={t("Pages.Profile.Details.saving")}
-            loading={isSubmitting}
-            disabled={!isDirty}
-            className="h-auto w-auto self-start rounded-2xl px-7 py-3.5 text-sm"
+        {/* Read-only, like the mobile above. */}
+        <LabeledField id="email" label={t("Pages.Profile.Details.email")}>
+          <Input
+            id="email"
+            type="email"
+            dir="ltr"
+            readOnly
+            aria-describedby="identity-hint"
+            value={user.email ?? ""}
+            className={cn(controlClassName, "text-start opacity-70")}
           />
-        </form>
-      </CardContent>
-    </Card>
+        </LabeledField>
+
+        <p id="identity-hint" className="-mt-2 text-sm text-muted-foreground">
+          {t("Pages.Profile.Details.identityHint")}
+        </p>
+
+        <LabeledField
+          id="nationality"
+          label={t("Pages.Profile.Details.nationality")}
+          error={errors.nationality}
+        >
+          <Controller
+            control={control}
+            name="nationality"
+            render={({ field }) => (
+              <Select
+                // An empty value shows the placeholder.
+                value={field.value}
+                onValueChange={field.onChange}
+                name={field.name}
+                dir={getDirection(locale)}
+              >
+                <SelectTrigger
+                  id="nationality"
+                  ref={field.ref}
+                  onBlur={field.onBlur}
+                  aria-invalid={!!errors.nationality}
+                  className={cn(
+                    controlClassName,
+                    "data-[size=default]:h-13 data-placeholder:text-foreground [&_svg:not([class*='size-'])]:size-5",
+                  )}
+                >
+                  <SelectValue
+                    placeholder={t(
+                      "Pages.Profile.Details.nationalityPlaceholder",
+                    )}
+                  />
+                </SelectTrigger>
+
+                <SelectContent
+                  position="popper"
+                  className="max-h-72 rounded-[14px] border border-border bg-card"
+                >
+                  {countries.map(({ code, name }) => (
+                    <SelectItem
+                      key={code}
+                      value={code}
+                      className="py-2 text-[15px] text-white"
+                    >
+                      {name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          />
+        </LabeledField>
+
+        <FieldError errors={[errors.root]} />
+
+        <SubmitBtn
+          label={t("Pages.Profile.Details.save")}
+          loadingLabel={t("Pages.Profile.Details.saving")}
+          loading={isSubmitting}
+          disabled={!isDirty}
+          className="h-auto w-auto self-start rounded-2xl px-7 py-3.5 text-sm"
+        />
+      </form>
+    </ProfileCard>
   );
 }

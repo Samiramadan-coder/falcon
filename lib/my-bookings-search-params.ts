@@ -1,5 +1,6 @@
 import {
   createLoader,
+  createSerializer,
   parseAsInteger,
   parseAsString,
   parseAsStringLiteral,
@@ -22,3 +23,6 @@ export const myBookingsSearchParams = {
 };
 
 export const loadMyBookingsSearchParams = createLoader(myBookingsSearchParams);
+
+// The tab and page as "?status=…", or "" for the defaults.
+export const myBookingsSearch = createSerializer(myBookingsSearchParams);

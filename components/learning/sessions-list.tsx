@@ -22,7 +22,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import FormError from "@/components/reusable/form-error";
-import { DetailRow } from "@/components/my-courses/detail-card";
+import { DetailRow } from "@/components/reusable/detail/detail-card";
 import SubmitBtn from "@/components/reusable/submit-btn";
 
 const statusClassName: Record<string, string> = {

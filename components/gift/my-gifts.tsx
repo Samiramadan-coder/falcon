@@ -1,9 +1,10 @@
 "use client";
 
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { translateOr } from "@/lib/translate-or";
 import { Link } from "@/i18n/navigation";
 import { getDirection, type Locale } from "@/i18n/routing";
-import { formatDate } from "@/lib/time";
+import { useDate } from "@/hooks/use-date";
 import { cn } from "@/lib/utils";
 import type { BookingCredit, Gift } from "@/types/gift";
 import { Badge } from "@/components/ui/badge";
@@ -35,7 +36,6 @@ const statusClassName: Record<string, string> = {
 
 function StatusBadge({ status }: { status: string }) {
   const t = useTranslations("Pages.MyGifts.statuses");
-  const key = status as Parameters<typeof t>[0];
 
   return (
     <Badge
@@ -45,7 +45,7 @@ function StatusBadge({ status }: { status: string }) {
       )}
     >
       {/* The API's raw value for statuses not translated yet. */}
-      {t.has(key) ? t(key) : status}
+      {translateOr(t, status, status)}
     </Badge>
   );
 }
@@ -57,11 +57,6 @@ function Fact({ label, value }: { label: string; value: React.ReactNode }) {
       <dd className="truncate text-[14px] font-semibold">{value}</dd>
     </div>
   );
-}
-
-function useDate() {
-  const format = useFormatter();
-  return (date: string) => formatDate(format, date);
 }
 
 function GiftCard({ gift }: { gift: Gift }) {

@@ -1,11 +1,4 @@
-type Envelope<T> = { success: boolean; message: string; data: T };
-
-type PageMeta = {
-  current_page: number;
-  per_page: number;
-  total: number;
-  last_page: number;
-};
+import type { Envelope, PageMeta } from "@/types/api";
 
 export const notificationCategories = [
   "bookings",

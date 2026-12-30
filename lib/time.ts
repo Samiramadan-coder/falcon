@@ -12,6 +12,9 @@ export const TIME_24 = {
   numberingSystem: "latn",
 } as const;
 
+// A calendar day, YYYY-MM-DD.
+export const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
 type Formatter = ReturnType<typeof useFormatter>;
 type DateOptions = Pick<
   Intl.DateTimeFormatOptions,
