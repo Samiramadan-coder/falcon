@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { api } from "@/lib/api/client";
+import { publicCache } from "@/lib/api/public-cache";
 import { NotFoundError } from "@/lib/api/errors";
 import type {
   AircraftCategory,
@@ -14,6 +15,7 @@ import type {
 // of the query, so the API returns every aircraft.
 export async function getFleet(category: AircraftCategory | null = null) {
   const { data } = await api.get<AircraftListResponse>("/v1/aircraft", {
+    ...publicCache,
     query: { category },
   });
   return data.aircraft;

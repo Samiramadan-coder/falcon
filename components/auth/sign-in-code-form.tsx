@@ -122,6 +122,7 @@ export default function SignInCodeForm({
   if (destination === null) {
     return (
       <form
+        method="post"
         noValidate
         className="flex flex-col gap-4.5"
         onSubmit={(event) => {
@@ -162,6 +163,7 @@ export default function SignInCodeForm({
   // Step 2: the code.
   return (
     <form
+      method="post"
       noValidate
       className="flex flex-col gap-6"
       onSubmit={handleSubmit(onSubmit)}

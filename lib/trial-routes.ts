@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { api } from "@/lib/api/client";
+import { publicCache } from "@/lib/api/public-cache";
 import { NotFoundError } from "@/lib/api/errors";
 import type {
   TrialRouteCategory,
@@ -16,6 +17,7 @@ export async function getTrialRoutes(
   category: TrialRouteCategory | null = null,
 ) {
   const { data } = await api.get<TrialRouteListResponse>("/v1/trial-routes", {
+    ...publicCache,
     query: { category },
   });
   // Archived routes are no longer sold; the API isn't trusted to drop them.

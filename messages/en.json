@@ -2704,6 +2704,7 @@
       "viewAll": "View all notifications",
       "unread": "Unread",
       "bellUnread": "Notifications, {count} unread",
+      "moreUnread": "{count} more unread",
       "tabs": {
         "label": "Notification categories",
         "all": "All",

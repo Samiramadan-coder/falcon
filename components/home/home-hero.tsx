@@ -139,7 +139,9 @@ export default async function HomeHero({
       </motion.div>
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(13,24,40,0.55)_0%,transparent_30%,transparent_52%,rgba(13,24,40,0.92)_88%,var(--background)_100%)]"
+        // On phones the text starts much higher, over the bright sunset, so
+        // the dark part does too.
+        className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(13,24,40,0.55)_0%,rgba(13,24,40,0.15)_20%,rgba(13,24,40,0.6)_38%,rgba(13,24,40,0.85)_60%,var(--background)_100%)] md:bg-[linear-gradient(180deg,rgba(13,24,40,0.55)_0%,transparent_30%,transparent_52%,rgba(13,24,40,0.92)_88%,var(--background)_100%)]"
       />
 
       {/* Keeps the plane clear of the header on phones, where it is in flow. */}

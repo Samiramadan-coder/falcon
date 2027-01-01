@@ -81,6 +81,9 @@ export default function SignInForm({ callbackUrl }: { callbackUrl?: string }) {
 
   return (
     <form
+      // Without JavaScript a form submits as GET, which would put the password
+      // in the URL. Same on every form with a password or code.
+      method="post"
       noValidate
       className="flex flex-col gap-4.5"
       onSubmit={handleSubmit(onSubmit)}
@@ -117,7 +120,7 @@ export default function SignInForm({ callbackUrl }: { callbackUrl?: string }) {
           <Input
             id="password"
             type="password"
-            autoComplete="new-password"
+            autoComplete="current-password"
             placeholder={t("Auth.Fields.password.placeholder")}
             aria-invalid={!!errors.password}
             aria-required

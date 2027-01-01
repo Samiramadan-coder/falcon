@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { api } from "@/lib/api/client";
+import { publicCache } from "@/lib/api/public-cache";
 import { NotFoundError } from "@/lib/api/errors";
 import type {
   ClubEvent,
@@ -22,6 +23,7 @@ export async function getEvents({
   type?: EventType | null;
 } = {}): Promise<ClubEvent[]> {
   const { data } = await api.get<EventListResponse>("/v1/events", {
+    ...publicCache,
     query: { when, type },
   });
   return data.events;

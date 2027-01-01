@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, Suspense } from "react";
 import type { Metadata } from "next";
 import type { Locale } from "@/i18n/routing";
 import { dashboardMetadata } from "@/lib/seo";
@@ -55,6 +55,10 @@ const bandOf = (type: string): Band =>
       ? "paper"
       : "container";
 
+// Sections with the member's own data stream in, so the rest of the page
+// doesn't wait for it. Keeps roughly their place meanwhile.
+const memberFallback = <div aria-hidden="true" className="min-h-110" />;
+
 function renderSection(
   section: HomeSectionContent,
   locale: Locale,
@@ -91,13 +95,21 @@ function renderSection(
       return <HomeAcademy section={section} />;
 
     case "membership":
-      return <HomeMembership section={section} />;
+      return (
+        <Suspense fallback={memberFallback}>
+          <HomeMembership section={section} />
+        </Suspense>
+      );
 
     case "events":
       return <HomeEvents section={section} />;
 
     case "gift_wallet":
-      return <HomeGift section={section} />;
+      return (
+        <Suspense fallback={memberFallback}>
+          <HomeGift section={section} />
+        </Suspense>
+      );
 
     case "proof":
       return <HomeProof section={section} />;

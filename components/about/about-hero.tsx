@@ -26,8 +26,9 @@ export default async function AboutHero() {
         className="absolute inset-0 bg-linear-to-b from-background/80 via-background/20 to-background/10 md:bg-linear-to-r md:from-background/85 md:via-background/35 md:to-transparent rtl:md:bg-linear-to-l"
       />
 
-      {/* Separate wrappers keep the entrance, float and RTL flip transforms
-          from overriding each other. */}
+      {/* Separate wrappers keep the entrance and float transforms from
+          overriding each other. Not mirrored in Arabic: the registration on
+          the plane would read backwards. */}
       <motion.div
         {...rise(0.42)}
         className="pointer-events-none absolute -bottom-4 inset-e-[-6%] w-[96%] md:bottom-6 md:inset-e-[-3%] md:w-[62%]"
@@ -37,7 +38,7 @@ export default async function AboutHero() {
             src={plane}
             alt={t("Pages.About.hero.planeAlt")}
             sizes="(min-width: 768px) 62vw, 96vw"
-            className="h-auto w-full drop-shadow-[0_30px_40px_rgba(0,0,0,0.45)] rtl:-scale-x-100"
+            className="h-auto w-full drop-shadow-[0_30px_40px_rgba(0,0,0,0.45)]"
             preload
           />
         </motion.div>

@@ -83,6 +83,7 @@ export default function SignUpForm({ callbackUrl }: { callbackUrl?: string }) {
 
   return (
     <form
+      method="post"
       noValidate
       className="flex flex-col gap-4.5"
       onSubmit={handleSubmit(onSubmit)}

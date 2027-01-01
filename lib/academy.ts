@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { api } from "@/lib/api/client";
+import { publicCache } from "@/lib/api/public-cache";
 import { getAuthToken } from "@/lib/api/auth-token";
 import { ApiError, NotFoundError } from "@/lib/api/errors";
 import {
@@ -35,7 +36,10 @@ import type {
 // Every course, in the API's sort_order. Cached per request, so the hero
 // stats and the course list share a single call.
 export const getCourses = cache(async (): Promise<Course[]> => {
-  const { data } = await api.get<CourseListResponse>("/v1/courses");
+  const { data } = await api.get<CourseListResponse>(
+    "/v1/courses",
+    publicCache,
+  );
   return data.courses;
 });
 

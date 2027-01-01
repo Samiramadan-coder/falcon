@@ -8,13 +8,13 @@ import propBlur from "@/public/images/efa-prop-blur.svg";
 const tone = "brightness(0.9) saturate(1.05)";
 
 // The hero aircraft: flies in from the side, then bobs gently while the
-// propeller blur spins behind the spinner cap. Decorative only. In Arabic the
-// wrapper mirrors it all, entrance included, so it flies right to left.
+// propeller blur spins behind the spinner cap. Decorative only. Never
+// mirrored in Arabic: the registration on its side would read backwards.
 export default function HeroPlane() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none relative z-1 my-3 me-6 w-[62vw] self-end md:absolute md:inset-s-[46%] md:top-32 md:m-0 md:w-95 lg:top-47.5 lg:w-110 rtl:-scale-x-100"
+      className="pointer-events-none relative z-1 my-3 me-6 w-[62vw] self-end md:absolute md:inset-s-[46%] md:top-32 md:m-0 md:w-95 lg:top-47.5 lg:w-110"
     >
       <motion.div
         // Visible from the server HTML; only its place is animated (EFA-324).

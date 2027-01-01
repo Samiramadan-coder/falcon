@@ -133,6 +133,7 @@ export default function ResetPasswordForm({
   if (step === "code") {
     return (
       <form
+        method="post"
         noValidate
         className="flex flex-col gap-6"
         onSubmit={(event) => {
@@ -158,6 +159,7 @@ export default function ResetPasswordForm({
 
   return (
     <form
+      method="post"
       noValidate
       className="flex flex-col gap-4.5"
       onSubmit={handleSubmit(onSubmit)}

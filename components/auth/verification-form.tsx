@@ -104,6 +104,7 @@ export default function VerificationForm({
 
   return (
     <form
+      method="post"
       noValidate
       className="flex flex-col gap-6"
       onSubmit={handleSubmit(onSubmit)}

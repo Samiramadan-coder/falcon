@@ -44,6 +44,10 @@ export default function NotificationsBell({
   const t = useTranslations("Pages.Notifications");
   const [open, setOpen] = useState(false);
 
+  // The badge counts the whole inbox, the popover lists only the newest few.
+  const moreUnread =
+    unreadCount - notifications.filter(({ read }) => !read).length;
+
   const label =
     unreadCount > 0 ? t("bellUnread", { count: unreadCount }) : t("title");
 
@@ -112,6 +116,11 @@ export default function NotificationsBell({
           className="border-t border-border px-4 py-3 text-center text-sm font-semibold text-primary transition-colors hover:bg-white/5"
         >
           {t("viewAll")}
+          {moreUnread > 0 && (
+            <span className="block text-[13px] font-normal text-foreground-2">
+              {t("moreUnread", { count: moreUnread })}
+            </span>
+          )}
         </Link>
       </PopoverContent>
     </Popover>

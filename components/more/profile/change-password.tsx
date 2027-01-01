@@ -93,6 +93,7 @@ export default function ChangePassword() {
       title={t("Pages.Profile.Password.title")}
     >
       <form
+        method="post"
         noValidate
         className="flex flex-col gap-4.5"
         onSubmit={handleSubmit(onSubmit)}

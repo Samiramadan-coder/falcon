@@ -91,6 +91,7 @@ export default function ProfilePhoto({
         <input
           ref={inputRef}
           type="file"
+          aria-label={t("title")}
           accept={AVATAR_MIME_TYPES.join(",")}
           className="hidden"
           onChange={onFileChange}
