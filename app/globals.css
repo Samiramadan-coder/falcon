@@ -14,8 +14,8 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-foreground-2: var(--foreground-2);
-  --font-big-shoulders: var(--font-big-shoulders);
-  --font-hanken-grotesk: var(--font-hanken-grotesk);
+  --font-big-shoulders: var(--font-heading);
+  --font-hanken-grotesk: var(--font-body);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -95,6 +95,13 @@ html[data-announcement-dismissed] .has-announcement {
 }
 html[data-announcement-dismissed] [data-announcement] {
   display: none;
+}
+
+/* Cairo first on Arabic pages, not as a fallback: next/font's own fallback
+   faces (Arial) would catch the Arabic letters before it. */
+html:lang(ar) {
+  --font-heading: var(--font-arabic);
+  --font-body: var(--font-arabic);
 }
 
 @layer base {
